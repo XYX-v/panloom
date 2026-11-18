@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: PanLoom
+message: If you use this software, please cite it.
+type: software
+authors:
+  - name: PanLoom contributors
+license: MIT
+version: 0.1.0
+date-released: 2026-11-18
+abstract: >
+  A pangenome graph workspace. Version 0.1.0 is the empty M0 shell:
+  no graph has been extracted and no model has been trained.

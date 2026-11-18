@@ -1,0 +1,37 @@
+# Public starting windows.
+# Source: HPRC JBrowse tutorial windows, frozen as starting points
+# in the 2026-11-17 data-source note and the PanLoom spec.
+# status not_extracted means this repo has not cut a subgraph.
+# These integers are configuration, not measurements in results/.
+
+regions:
+  - id: c4
+    symbol: C4
+    chrom: chr6
+    start: 31980000
+    end: 32050000
+    status: not_extracted
+  - id: mhc-ii
+    symbol: MHC class II
+    chrom: chr6
+    start: 32510000
+    end: 32600000
+    status: not_extracted
+  - id: amy1
+    symbol: AMY1
+    chrom: chr1
+    start: 103690000
+    end: 103780000
+    status: not_extracted
+  - id: lpa
+    symbol: LPA
+    chrom: chr6
+    start: 160525000
+    end: 160655000
+    status: not_extracted
+  - id: kir
+    symbol: KIR
+    chrom: chr19
+    start: 54750000
+    end: 54840000
+    status: not_extracted

@@ -1,0 +1,233 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { ASSEMBLIES, REGIONS, SOURCES, parseAssembliesYaml, parseRegionsYaml } from "./catalog";
+import {
+  COLOR_MODES,
+  DEFAULT_LAYOUT,
+  buildCommands,
+  filterCommands,
+  fitLayout,
+  formatWindow,
+  hydrateState,
+  initialState,
+  reduce,
+  sanitizeLayout,
+  sessionDocument,
+  toSearch,
+  viewModel,
+} from "./logic";
+import { dictionaries } from "./messages";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+
+describe("catalog matches the frozen config", () => {
+  it("keeps the five public windows", () => {
+    const parsed = parseRegionsYaml(readFileSync(join(root, "config/regions.yaml"), "utf8"));
+    expect(parsed).toEqual(REGIONS);
+    expect(REGIONS.map((region) => region.id)).toEqual(["c4", "mhc-ii", "amy1", "lpa", "kir"]);
+    for (const region of REGIONS) expect(region.end).toBeGreaterThan(region.start);
+  });
+
+  it("keeps the five E. coli accessions", () => {
+    const parsed = parseAssembliesYaml(readFileSync(join(root, "config/ecoli.yaml"), "utf8"));
+    expect(parsed).toEqual(ASSEMBLIES);
+  });
+
+  it("prints the published C4 window and no derived length", () => {
+    expect(formatWindow(REGIONS[0])).toBe("chr6:31,980,000-32,050,000");
+    expect(formatWindow(REGIONS[2])).toBe("chr1:103,690,000-103,780,000");
+  });
+});
+
+describe("linked empty workspace", () => {
+  it("starts with the graph in the main cell and no alleles", () => {
+    const vm = viewModel(initialState());
+    expect(initialState().layout.panes[0]).toBe("graph");
+    expect(vm.showsNodes).toBe(false);
+    expect(vm.showsAlleles).toBe(false);
+    expect(vm.showsFeatures).toBe(false);
+    expect(vm.score).toBeNull();
+    expect(vm.bubbleRowCount).toBe(0);
+    expect(vm.graph.symbol).toBeNull();
+  });
+
+  it("echoes one selected window across every surface", () => {
+    const state = reduce(initialState(), { type: "selectRegion", id: "c4", at: "2026-11-18T00:00:00.000Z" });
+    const vm = viewModel(state);
+    expect(vm.windowText).toBe("chr6:31,980,000-32,050,000");
+    expect(vm.graph).toEqual(vm.matrix);
+    expect(vm.graph).toEqual(vm.track);
+    expect(vm.graph).toEqual(vm.inspector);
+    expect(vm.graph).toEqual(vm.bubbles);
+    expect(vm.breadcrumbSymbol).toBe("C4");
+    expect(state.rightTab).toBe("detail");
+    expect(state.focusFrom).toBe("catalog");
+    expect(vm.showsAlleles).toBe(false);
+    expect(vm.score).toBeNull();
+  });
+
+  it("keeps color, level, and focus on the same surfaces", () => {
+    let state = reduce(initialState(), { type: "selectRegion", id: "amy1" });
+    state = reduce(state, { type: "setColorMode", mode: "blind" });
+    state = reduce(state, { type: "setLevel", level: "chain" });
+    state = reduce(state, { type: "focusFrom", source: "track" });
+    const vm = viewModel(state);
+    expect(vm.graph.colorMode).toBe("blind");
+    expect(vm.inspector.colorMode).toBe("blind");
+    expect(vm.matrix.level).toBe("chain");
+    expect(vm.track.focusFrom).toBe("track");
+    expect(vm.score).toBeNull();
+  });
+
+  it("filters the catalog and pins without inventing rows", () => {
+    const byChrom = viewModel(reduce(initialState(), { type: "setQuery", query: "chr19" }));
+    expect(byChrom.filtered.map((region) => region.id)).toEqual(["kir"]);
+    let state = reduce(initialState(), { type: "toggleFavorite", id: "lpa" });
+    expect(viewModel(state).favoriteRegions.map((region) => region.id)).toEqual(["lpa"]);
+    state = reduce(state, { type: "toggleFavorite", id: "lpa" });
+    expect(state.favorites).toEqual([]);
+  });
+});
+
+describe("layout", () => {
+  it("swaps panes, restores the graph to the main cell, and clamps sizes", () => {
+    const swapped = reduce(initialState(), { type: "swapPanes", a: "graph", b: "matrix" });
+    expect(swapped.layout.panes).toEqual(["matrix", "graph", "track"]);
+    const restored = reduce(swapped, { type: "graphToMain" });
+    expect(restored.layout.panes[0]).toBe("graph");
+    expect(sanitizeLayout({ ...DEFAULT_LAYOUT, leftWidth: 10, panes: ["graph", "graph", "track"] })).toMatchObject({
+      leftWidth: 200,
+      panes: ["graph", "matrix", "track"],
+    });
+    expect(sanitizeLayout({ ...DEFAULT_LAYOUT, rightWidth: 900 }).rightWidth).toBe(440);
+  });
+
+  it("fits a short window without dropping the graph out of the layout", () => {
+    const fitted = fitLayout(DEFAULT_LAYOUT, 1366, 768);
+    expect(fitted.panes).toEqual(DEFAULT_LAYOUT.panes);
+    expect(fitted.bandHeight).toBeLessThan(DEFAULT_LAYOUT.bandHeight);
+    expect(fitted.leftOpen).toBe(true);
+  });
+});
+
+describe("extraction and sessions", () => {
+  it("refuses extraction and does not invent a graph", () => {
+    const missing = reduce(initialState(), { type: "requestExtract" });
+    expect(missing.viewMode).toBe("empty");
+    expect(missing.log.at(-1)?.key).toBe("log.extractNeed");
+    let state = reduce(initialState(), { type: "selectRegion", id: "kir" });
+    state = reduce(state, { type: "requestExtract" });
+    const vm = viewModel(state);
+    expect(state.viewMode).toBe("error");
+    expect(state.errorKey).toBe("err.extract");
+    expect(state.selectedRegionId).toBe("kir");
+    expect(vm.showsNodes).toBe(false);
+    expect(vm.bubbleRowCount).toBe(0);
+  });
+
+  it("round-trips a UI session and rejects graph payloads", () => {
+    let state = reduce(initialState(), { type: "selectRegion", id: "c4" });
+    state = reduce(state, { type: "setNotes", notes: "look at the window only" });
+    const doc = sessionDocument(state, "2026-11-18T00:00:00.000Z");
+    expect(doc.contains_graph_data).toBe(false);
+    expect(doc).not.toHaveProperty("nodes");
+    expect(doc).not.toHaveProperty("scores");
+    const imported = reduce(initialState(), { type: "importSession", raw: doc });
+    expect(imported.selectedRegionId).toBe("c4");
+    expect(imported.notes).toBe("look at the window only");
+    expect(imported.importError).toBeNull();
+
+    const withNodes = reduce(initialState(), { type: "importSession", raw: { ...doc, nodes: [] } });
+    expect(withNodes.importError).toBe("importGraph");
+    expect(withNodes.selectedRegionId).toBeNull();
+
+    const claimed = reduce(initialState(), {
+      type: "importSession",
+      raw: { ...doc, contains_graph_data: true },
+    });
+    expect(claimed.importError).toBe("importGraph");
+    expect(hydrateState(initialState(), { theme: "dark", nodes: [1] }).theme).toBe("light");
+  });
+
+  it("restores selection from the URL without clearing unrelated fields", () => {
+    let state = reduce(initialState(), { type: "selectRegion", id: "lpa" });
+    state = reduce(state, { type: "toggleTheme" });
+    state = reduce(state, { type: "toggleLocale" });
+    state = reduce(state, { type: "setLevel", level: "node" });
+    const restored = reduce(initialState(), { type: "applySearch", search: toSearch(state) });
+    expect(restored.selectedRegionId).toBe("lpa");
+    expect(restored.theme).toBe("dark");
+    expect(restored.locale).toBe("en");
+    expect(restored.level).toBe("node");
+
+    const partial = reduce(state, { type: "applySearch", search: "?theme=light" });
+    expect(partial.selectedRegionId).toBe("lpa");
+    expect(partial.theme).toBe("light");
+  });
+});
+
+describe("commands and copy", () => {
+  it("finds a segment command in both languages", () => {
+    const commands = buildCommands();
+    expect(filterCommands(commands, "zh", "c4").some((command) => command.id === "region-c4")).toBe(true);
+    expect(filterCommands(commands, "en", "amy1").some((command) => command.id === "region-amy1")).toBe(true);
+    expect(filterCommands(commands, "zh", "没有这个命令")).toEqual([]);
+  });
+
+  it("uses the same message keys and does not quote unpublished measurements", () => {
+    expect(Object.keys(dictionaries.en).sort()).toEqual(Object.keys(dictionaries.zh).sort());
+    const banned = ["464", "841185082", "2291014302", "58953903", "2212134", "gnomAD", "BRAF", "AlphaMissense", "ChEMBL", "Mol*"];
+    const copy = Object.values(dictionaries.zh).join("\n") + Object.values(dictionaries.en).join("\n");
+    for (const word of banned) expect(copy.includes(word)).toBe(false);
+    const readme = readFileSync(join(root, "README.md"), "utf8");
+    for (const word of banned) expect(readme.includes(word)).toBe(false);
+    expect(readme.includes("M0")).toBe(true);
+  });
+
+  it("lists only checked source URLs in NOTICE", () => {
+    const notice = readFileSync(join(root, "NOTICE.md"), "utf8");
+    for (const source of SOURCES) expect(notice.includes(source.url)).toBe(true);
+  });
+
+  it("keeps text colors above the AA contrast floor", () => {
+    const css = readFileSync(join(root, "web/src/styles/tokens.css"), "utf8");
+    const pairs: [string, string][] = [
+      ["#1a1713", "#f6f3eb"],
+      ["#5c564c", "#f6f3eb"],
+      ["#5c564c", "#e7e1d4"],
+      ["#9a4e12", "#f6f3eb"],
+      ["#ffffff", "#9a4e12"],
+      ["#ffffff", "#1e3a5f"],
+      ["#f4f0e6", "#1a1916"],
+      ["#b7b0a4", "#1a1916"],
+      ["#e39a56", "#1a1916"],
+      ["#1a1713", "#e39a56"],
+      ["#e8e4da", "#14181e"],
+      ["#b7c0c8", "#14181e"],
+      ["#9ebbd4", "#1a1916"],
+      ["#1a1713", "#9ebbd4"],
+    ];
+    for (const [ink, paper] of pairs) {
+      expect(css).toContain(ink);
+      expect(css).toContain(paper);
+      expect(contrast(ink, paper)).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(COLOR_MODES).toContain("blind");
+  });
+});
+
+function contrast(a: string, b: string): number {
+  const lighter = Math.max(luminance(a), luminance(b));
+  const darker = Math.min(luminance(a), luminance(b));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function luminance(hex: string): number {
+  const channels = [1, 3, 5].map((index) => {
+    const value = Number.parseInt(hex.slice(index, index + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}

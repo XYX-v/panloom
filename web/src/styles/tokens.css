@@ -1,0 +1,52 @@
+:root {
+  --bg: #d8d2c4;
+  --panel: #f6f3eb;
+  --panel-2: #efeae0;
+  --header: #e7e1d4;
+  --ink: #1a1713;
+  --muted: #5c564c;
+  --line: #d4ccbe;
+  --line-strong: #b7ad9c;
+  --weft: #9a4e12;
+  --weft-soft: #f3e2d2;
+  --warp: #1e3a5f;
+  --warp-soft: #e4ebf3;
+  --on-weft: #ffffff;
+  --on-warp: #ffffff;
+  --canvas: #14181e;
+  --canvas-ink: #e8e4da;
+  --canvas-muted: #b7c0c8;
+  --weft-canvas: #e39a56;
+  --ink-canvas: #1a1713;
+  --danger: #8f3d2b;
+  --shadow: 0 16px 36px rgba(28, 24, 18, 0.16);
+  --radius: 4px;
+  --sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #100f0c;
+  --panel: #1a1916;
+  --panel-2: #221f1b;
+  --header: #26231e;
+  --ink: #f4f0e6;
+  --muted: #b7b0a4;
+  --line: #3a352e;
+  --line-strong: #524c43;
+  --weft: #e39a56;
+  --weft-soft: #3a2a1c;
+  --warp: #9ebbd4;
+  --warp-soft: #1c2836;
+  --on-weft: #1a1713;
+  --on-warp: #1a1713;
+  --canvas: #14181e;
+  --canvas-ink: #e8e4da;
+  --canvas-muted: #b7c0c8;
+  --weft-canvas: #e39a56;
+  --ink-canvas: #1a1713;
+  --danger: #f0c2b6;
+  --shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}

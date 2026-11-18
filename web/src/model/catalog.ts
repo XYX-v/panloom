@@ -1,0 +1,104 @@
+export interface Region {
+  id: string;
+  symbol: string;
+  chrom: string;
+  start: number;
+  end: number;
+  status: "not_extracted";
+}
+
+export interface Assembly {
+  strain: string;
+  accession: string;
+  status: "not_downloaded";
+}
+
+export interface Source {
+  id: string;
+  url: string;
+}
+
+/** Public starting windows. Must match config/regions.yaml. */
+export const REGIONS: readonly Region[] = [
+  { id: "c4", symbol: "C4", chrom: "chr6", start: 31980000, end: 32050000, status: "not_extracted" },
+  { id: "mhc-ii", symbol: "MHC class II", chrom: "chr6", start: 32510000, end: 32600000, status: "not_extracted" },
+  { id: "amy1", symbol: "AMY1", chrom: "chr1", start: 103690000, end: 103780000, status: "not_extracted" },
+  { id: "lpa", symbol: "LPA", chrom: "chr6", start: 160525000, end: 160655000, status: "not_extracted" },
+  { id: "kir", symbol: "KIR", chrom: "chr19", start: 54750000, end: 54840000, status: "not_extracted" },
+];
+
+/** Frozen assemblies. Must match config/ecoli.yaml. Not downloaded. */
+export const ASSEMBLIES: readonly Assembly[] = [
+  { strain: "K-12 MG1655", accession: "GCF_000005845.2", status: "not_downloaded" },
+  { strain: "Sakai", accession: "GCF_000008865.2", status: "not_downloaded" },
+  { strain: "CFT073", accession: "GCF_000007445.1", status: "not_downloaded" },
+  { strain: "NCTC86", accession: "GCF_002007705.1", status: "not_downloaded" },
+  { strain: "IAI39", accession: "GCF_000026345.1", status: "not_downloaded" },
+];
+
+/** URLs copied from the checked startup notes. Sizes are intentionally absent. */
+export const SOURCES: readonly Source[] = [
+  { id: "hprc", url: "https://github.com/human-pangenomics/hpp_pangenome_resources" },
+  {
+    id: "sv",
+    url: "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz",
+  },
+  {
+    id: "wave",
+    url: "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.wave.vcf.gz",
+  },
+  {
+    id: "gencode",
+    url: "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz",
+  },
+];
+
+export function parseRegionsYaml(text: string): Region[] {
+  return parseBlocks(text, (body) => {
+    const status = field(body, "status");
+    if (status !== "not_extracted") throw new Error(`region status ${status}`);
+    return {
+      id: field(body, "id"),
+      symbol: field(body, "symbol"),
+      chrom: field(body, "chrom"),
+      start: numberField(body, "start"),
+      end: numberField(body, "end"),
+      status: "not_extracted" as const,
+    };
+  });
+}
+
+export function parseAssembliesYaml(text: string): Assembly[] {
+  return parseBlocks(text, (body) => {
+    const status = field(body, "status");
+    if (status !== "not_downloaded") throw new Error(`assembly status ${status}`);
+    return {
+      strain: field(body, "strain"),
+      accession: field(body, "accession"),
+      status: "not_downloaded" as const,
+    };
+  });
+}
+
+function parseBlocks<T>(text: string, build: (body: string) => T): T[] {
+  const parts = text.split(/\n(?=\s*- )/);
+  const out: T[] = [];
+  for (const part of parts) {
+    if (!/^\s*- /.test(part)) continue;
+    out.push(build(part));
+  }
+  if (out.length === 0) throw new Error("no blocks");
+  return out;
+}
+
+function field(body: string, key: string): string {
+  const match = body.match(new RegExp(`^\\s*(?:-\\s*)?${key}:\\s*(.+?)\\s*$`, "m"));
+  if (!match) throw new Error(`missing ${key}`);
+  return match[1];
+}
+
+function numberField(body: string, key: string): number {
+  const value = Number(field(body, key));
+  if (!Number.isInteger(value)) throw new Error(`bad ${key}`);
+  return value;
+}

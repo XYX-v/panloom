@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>PanLoom</title>
+    <script>
+      try {
+        var saved = JSON.parse(localStorage.getItem("panloom.workspace.v1") || "null");
+        var theme = saved && (saved.theme === "dark" || saved.theme === "light") ? saved.theme : "light";
+        var lang = saved && saved.locale === "en" ? "en" : "zh-CN";
+        var params = new URLSearchParams(location.search);
+        if (params.get("theme") === "dark" || params.get("theme") === "light") theme = params.get("theme");
+        if (params.get("lang") === "en") lang = "en";
+        if (params.get("lang") === "zh") lang = "zh-CN";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.lang = lang;
+        if (params.get("motion") === "0" || (saved && saved.motion === false && params.get("motion") !== "1")) {
+          document.documentElement.dataset.motion = "off";
+        }
+      } catch (error) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
