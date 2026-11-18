@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from alleles import REFERENCE, UNKNOWN, call_matrix, call_walk
@@ -49,6 +50,17 @@ class AlleleTest(unittest.TestCase):
         self.assertEqual(by_hap["hap1"], REFERENCE)
         self.assertEqual(by_hap["hap2"], "a")
         self.assertEqual(by_hap["hap3"], UNKNOWN)
+
+    def test_cut_windows_have_no_haplotype_rows(self) -> None:
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parents[1]
+        for region in ("c4", "mhc-ii", "amy1", "lpa", "kir"):
+            disk = json.loads((root / "results" / region / "alleles.json").read_text(encoding="utf-8"))
+            public = json.loads((root / "web" / "public" / "regions" / f"{region}.alleles.json").read_text(encoding="utf-8"))
+            self.assertEqual(disk, public)
+            self.assertEqual(disk["haplotypes"], [])
+            self.assertEqual(disk["cells"], [])
 
 
 if __name__ == "__main__":

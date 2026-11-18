@@ -12,4 +12,4 @@
 
 等长替换先拆成单碱基。插入和缺失先去掉两端相同的碱基，再在参考上向左滑到不能再滑。合成例子在 `pipeline/test_reconcile.py`。
 
-仓库里还没有独立的线性变异集。同一张 Minigraph-Cactus 图派生的 wave VCF 不拿来当线性结果。每个已切开窗口的 `results/<id>/reconcile.json` 里 `status` 是 `not_compared`，记录为空。
+仓库里还没有独立的线性变异集。同一张 Minigraph-Cactus 图派生的 wave VCF 不拿来当线性结果。每个已切开窗口的 `results/<id>/reconcile.json` 里 `status` 是 `not_compared`，记录为空。界面上五类都显示 0，点一类不会列出位点。

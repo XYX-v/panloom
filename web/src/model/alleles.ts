@@ -1,0 +1,69 @@
+export const UNKNOWN = "unknown";
+export const REFERENCE = "ref";
+
+export const RECONCILE_CATEGORIES = [
+  "match",
+  "graph_only",
+  "linear_only",
+  "allele_mismatch",
+  "incomparable",
+] as const;
+
+export type ReconcileCategory = (typeof RECONCILE_CATEGORIES)[number];
+
+export interface AlleleBubble {
+  id: string;
+  kind: "bubble" | "tip";
+  members: string[];
+  touches: string[];
+}
+
+export interface AlleleCell {
+  haplotype: string;
+  bubble: string;
+  allele: string;
+}
+
+export interface AlleleMatrix {
+  haplotypes: string[];
+  cells: AlleleCell[];
+}
+
+export interface ReconcileFile {
+  region_id: string;
+  status: string;
+  records: { category: string }[];
+  reason: string;
+}
+
+/** Same rules as pipeline/alleles.py. A walk that never meets the bubble stays unknown. */
+export function callWalk(bubble: AlleleBubble, walk: readonly string[]): string {
+  const members = new Set(bubble.members);
+  const touches = new Set(bubble.touches);
+  const seenMembers = walk.filter((node) => members.has(node));
+  const seenTouch = walk.filter((node) => touches.has(node));
+  if (!seenMembers.length && !seenTouch.length) return UNKNOWN;
+  if (bubble.kind === "tip") return seenMembers.length ? seenMembers.join("+") : UNKNOWN;
+  if (!seenTouch.length) return UNKNOWN;
+  if (seenMembers.length) return seenMembers.join("+");
+  if (new Set(seenTouch).size === touches.size || seenTouch.length >= 2) return REFERENCE;
+  return UNKNOWN;
+}
+
+export function callMatrix(bubbles: readonly AlleleBubble[], walks: Record<string, readonly string[]>): AlleleCell[] {
+  const rows: AlleleCell[] = [];
+  for (const [haplotype, walk] of Object.entries(walks)) {
+    for (const bubble of bubbles) {
+      rows.push({ haplotype, bubble: bubble.id, allele: callWalk(bubble, walk) });
+    }
+  }
+  return rows;
+}
+
+export function categoryCounts(records: readonly { category: string }[]): Record<ReconcileCategory, number> {
+  const counts = Object.fromEntries(RECONCILE_CATEGORIES.map((category) => [category, 0])) as Record<ReconcileCategory, number>;
+  for (const record of records) {
+    if (record.category in counts) counts[record.category as ReconcileCategory] += 1;
+  }
+  return counts;
+}

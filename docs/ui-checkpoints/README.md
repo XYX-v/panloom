@@ -19,6 +19,8 @@
 | `c4-light-zh-1920-base.png` | 碱基：全部片段，点中 s329765 后说明行写出开头碱基 |
 | `c4-dark-en-1366-overview.png` | 1366 宽，英文，暗色，总览 |
 | `c4-light-zh-1920-bubbles.png` | 气泡清单点中一行后，刻度和路径行标出它碰到的参考片段；下面是 GENCODE 基因和对账说明 |
+| `c4-light-zh-1920-matrix.png` | 矩阵：列是气泡，单倍型行是 0，空格子未填 |
+| `c4-light-zh-1920-reconcile.png` | 对账：五类都是 0，状态 not_compared |
 | `c4-dark-en-1366-bubbles.png` | 1366 宽，英文，暗色，同一清单 |
 | `amy1-light-zh-1920.png` | AMY1 已切开。刻度上有基因条 |
 | `mhc-ii-dark-en-1366.png` | MHC class II，1366 宽，英文，暗色 |

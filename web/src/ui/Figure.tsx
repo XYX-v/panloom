@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { backboneColumns } from "../model/link";
+import { RECONCILE_CATEGORIES, categoryCounts, type AlleleMatrix, type ReconcileCategory, type ReconcileFile } from "../model/alleles";
 import { type ColorMode, type Level } from "../model/logic";
 import type { MessageKey } from "../model/messages";
 import { crumbTrail, findBubbles, nestUpTo, sceneFor, type Crumb } from "../model/zoom";
@@ -26,6 +27,24 @@ const zoomKey: Record<Level, MessageKey> = {
   base: "zoom.base",
 };
 
+type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "reconcile";
+
+const locusTabKey: Record<LocusTab, MessageKey> = {
+  bubbles: "tab.bubbles",
+  matrix: "tab.matrix",
+  compare: "tab.compare",
+  genes: "tab.genes",
+  reconcile: "tab.reconcile",
+};
+
+const catKey: Record<ReconcileCategory, MessageKey> = {
+  match: "cat.match",
+  graph_only: "cat.graph_only",
+  linear_only: "cat.linear_only",
+  allele_mismatch: "cat.allele_mismatch",
+  incomparable: "cat.incomparable",
+};
+
 const hintKey: Record<ColorMode, MessageKey> = {
   frequency: "colorHint.frequency",
   bubble: "colorHint.bubble",
@@ -45,6 +64,10 @@ export function Figure() {
   const [selectedGene, setSelectedGene] = useState<string | null>(null);
   const [open, setOpen] = useState<string[]>([]);
   const [genes, setGenes] = useState<ReferenceGene[] | null>(null);
+  const [alleles, setAlleles] = useState<AlleleMatrix | null>(null);
+  const [reconcile, setReconcile] = useState<ReconcileFile | null>(null);
+  const [panel, setPanel] = useState<LocusTab>("bubbles");
+  const [reconcileCat, setReconcileCat] = useState<ReconcileCategory | null>(null);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
   const [visibleRange, setVisibleRange] = useState<{ start: number; end: number } | null>(null);
   const onSelect = useCallback((id: string | null) => {
@@ -58,6 +81,8 @@ export function Figure() {
     setSelectedGene(null);
     setWindowRange(null);
     setVisibleRange(null);
+    setPanel("bubbles");
+    setReconcileCat(null);
   }, [region?.id]);
   const onView = useCallback((range: { start: number; end: number }) => {
     setVisibleRange((current) =>
@@ -68,16 +93,35 @@ export function Figure() {
   useEffect(() => {
     if (!region || region.status !== "extracted") {
       setGenes(null);
+      setAlleles(null);
+      setReconcile(null);
       return;
     }
     let cancel = false;
-    fetch(`/regions/${region.id}.genes.json`)
+    const id = region.id;
+    fetch(`/regions/${id}.genes.json`)
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: { genes?: ReferenceGene[] } | null) => {
         if (!cancel) setGenes(payload?.genes ?? null);
       })
       .catch(() => {
         if (!cancel) setGenes(null);
+      });
+    fetch(`/regions/${id}.alleles.json`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: AlleleMatrix | null) => {
+        if (!cancel) setAlleles(payload);
+      })
+      .catch(() => {
+        if (!cancel) setAlleles(null);
+      });
+    fetch(`/regions/${id}.reconcile.json`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: ReconcileFile | null) => {
+        if (!cancel) setReconcile(payload);
+      })
+      .catch(() => {
+        if (!cancel) setReconcile(null);
       });
     return () => {
       cancel = true;
@@ -336,34 +380,136 @@ export function Figure() {
         </section>
 
         {showGraph && scene ? (
-          <section className="locus" aria-label={tr("bubbleTable")}>
-            <div className="locus-gutter">{tr("bubbleTable")}</div>
-            <div className="locus-copy">
-              <div className="bubble-list">
-                {scene.bubbles.map((bubble) => (
+          <section className="locus" aria-label={tr(locusTabKey[panel])}>
+            <div className="locus-gutter">
+              <div className="locus-tabs" role="tablist">
+                {(Object.keys(locusTabKey) as LocusTab[]).map((tab) => (
                   <button
-                    key={bubble.id}
+                    key={tab}
                     type="button"
-                    data-surface="bubble"
-                    data-bubble={bubble.id}
-                    aria-pressed={selectedId === bubble.id}
-                    onClick={() => onSelect(bubble.id)}
+                    role="tab"
+                    data-surface="locus-tab"
+                    data-tab={tab}
+                    aria-selected={panel === tab}
+                    onClick={() => setPanel(tab)}
                   >
-                    {bubble.kind === "tip"
-                      ? tr("tipRow", { count: String(bubble.members.length), start: grouped(bubble.start) })
-                      : tr("bubbleRow", {
-                          count: String(bubble.members.length),
-                          start: grouped(bubble.start),
-                          end: grouped(bubble.end),
-                        })}
+                    {tr(locusTabKey[tab])}
                   </button>
                 ))}
               </div>
-              {genes && genes.length > 0 ? (
-                <p>{tr("geneLine", { symbols: genes.map((gene) => gene.symbol).join(state.locale === "zh" ? "、" : ", ") })}</p>
+            </div>
+            <div className="locus-copy">
+              {panel === "bubbles" ? (
+                <>
+                  <div className="bubble-list">
+                    {scene.bubbles.map((bubble) => (
+                      <button
+                        key={bubble.id}
+                        type="button"
+                        data-surface="bubble"
+                        data-bubble={bubble.id}
+                        aria-pressed={selectedId === bubble.id}
+                        onClick={() => onSelect(bubble.id)}
+                      >
+                        {bubble.kind === "tip"
+                          ? tr("tipRow", { count: String(bubble.members.length), start: grouped(bubble.start) })
+                          : tr("bubbleRow", {
+                              count: String(bubble.members.length),
+                              start: grouped(bubble.start),
+                              end: grouped(bubble.end),
+                            })}
+                      </button>
+                    ))}
+                  </div>
+                  {genes && genes.length > 0 ? (
+                    <p>{tr("geneLine", { symbols: genes.map((gene) => gene.symbol).join(state.locale === "zh" ? "、" : ", ") })}</p>
+                  ) : null}
+                </>
               ) : null}
-              {genes && genes.length > 0 ? <p className="quiet">{tr("geneCaveat")}</p> : null}
-              <p className="quiet">{tr("reconcileNone")}</p>
+              {panel === "matrix" ? (
+                <>
+                  <p>{tr("matrixHapRows", { count: String(alleles?.haplotypes.length ?? 0) })}</p>
+                  <div className="allele-head">
+                    {scene.bubbles.map((bubble) => (
+                      <button
+                        key={bubble.id}
+                        type="button"
+                        data-surface="matrix-col"
+                        data-bubble={bubble.id}
+                        aria-pressed={selectedId === bubble.id}
+                        onClick={() => onSelect(bubble.id)}
+                      >
+                        {bubble.kind === "tip" ? tr("tipPick", { count: String(bubble.members.length) }) : tr("bubblePick", { count: String(bubble.members.length) })}
+                      </button>
+                    ))}
+                  </div>
+                  <p>{tr("noRows")}</p>
+                  <p className="quiet">{tr("matrixEmptyBody")}</p>
+                </>
+              ) : null}
+              {panel === "compare" ? (
+                <>
+                  <p>
+                    {tr("hapA")}
+                    <span> · </span>
+                    {tr("noneChosen")}
+                    <span> · </span>
+                    {tr("hapB")}
+                    <span> · </span>
+                    {tr("noneChosen")}
+                  </p>
+                  <button type="button" className="btn" data-surface="compare-add" disabled>
+                    {tr("addCompare")}
+                  </button>
+                  <p className="quiet">{tr("compareEmpty")}</p>
+                </>
+              ) : null}
+              {panel === "genes" ? (
+                <>
+                  <div className="bubble-list">
+                    {(genes ?? []).map((gene) => (
+                      <button
+                        key={`${gene.symbol}-${gene.start}`}
+                        type="button"
+                        data-surface="gene"
+                        data-gene={gene.symbol}
+                        aria-pressed={selectedGene === gene.symbol}
+                        onClick={() => {
+                          setSelectedId(null);
+                          setSelectedGene(gene.symbol);
+                        }}
+                      >
+                        {gene.symbol}
+                      </button>
+                    ))}
+                  </div>
+                  {activeGene ? <p>{tr("genePick", { symbol: activeGene.symbol, start: grouped(activeGene.start), end: grouped(activeGene.end) })}</p> : null}
+                  <p className="quiet">{tr("geneCopiesUnknown")}</p>
+                  <p className="quiet">{tr("geneCaveat")}</p>
+                </>
+              ) : null}
+              {panel === "reconcile" ? (
+                <>
+                  <p>{tr("reconcileStatus", { status: reconcile?.status ?? "not_compared" })}</p>
+                  <p className="quiet">{tr("reconcileNone")}</p>
+                  <div className="bubble-list">
+                    {RECONCILE_CATEGORIES.map((category) => (
+                      <button
+                        key={category}
+                        type="button"
+                        data-surface="reconcile"
+                        data-category={category}
+                        aria-pressed={reconcileCat === category}
+                        onClick={() => setReconcileCat(category)}
+                      >
+                        {tr(catKey[category])}
+                        <span> · {categoryCounts(reconcile?.records ?? [])[category]}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {reconcileCat ? <p>{tr("reconcileSites")}</p> : null}
+                </>
+              ) : null}
             </div>
           </section>
         ) : null}

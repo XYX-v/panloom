@@ -6,6 +6,7 @@ import gzip
 import json
 from pathlib import Path
 
+from alleles import call_matrix
 from bubbles import find_bubbles
 from extract_regions import parse_regions
 
@@ -72,10 +73,21 @@ def main() -> None:
             "individuals_in_cut": 0,
             "genes_on_reference": len(genes),
         }
+        walks = {path["name"]: path["nodes"] for path in graph.get("paths", [])}
+        allele_doc = {
+            "region_id": region["id"],
+            "haplotypes": list(walks),
+            "cells": call_matrix(bubbles, walks),
+            "generated_by": "pipeline/annotate_windows.py",
+            "note": "A missing walk stays unknown. It is not filled with the reference allele. The SV rGFA cut has no walks, so this matrix has no rows.",
+        }
         _write(ROOT / "results" / region["id"] / "bubbles.json", bubble_doc)
         _write(ROOT / "results" / region["id"] / "genes.json", gene_doc)
         _write(ROOT / "web" / "public" / "regions" / f"{region['id']}.genes.json", gene_doc)
         _write(ROOT / "results" / region["id"] / "reconcile.json", reconcile_doc)
+        _write(ROOT / "web" / "public" / "regions" / f"{region['id']}.reconcile.json", reconcile_doc)
+        _write(ROOT / "results" / region["id"] / "alleles.json", allele_doc)
+        _write(ROOT / "web" / "public" / "regions" / f"{region['id']}.alleles.json", allele_doc)
         summaries.append({"id": region["id"], **summary, "gene_symbols": [gene["symbol"] for gene in genes]})
     totals = {
         "bubbles": sum(item["bubbles"]["total"] for item in summaries),

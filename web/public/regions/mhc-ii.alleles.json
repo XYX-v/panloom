@@ -1,0 +1,7 @@
+{
+  "region_id": "mhc-ii",
+  "haplotypes": [],
+  "cells": [],
+  "generated_by": "pipeline/annotate_windows.py",
+  "note": "A missing walk stays unknown. It is not filled with the reference allele. The SV rGFA cut has no walks, so this matrix has no rows."
+}
