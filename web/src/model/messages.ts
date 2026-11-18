@@ -286,6 +286,11 @@ const zh = {
   geneTrack: "基因",
   genePick: "基因 {symbol}，{start}–{end}",
   reconcileNone: "这一窗没有对账类别。独立的线性变异集还不在仓库里；同一张图的 wave VCF 不拿来当线性结果。",
+  crumbNav: "层级位置",
+  minimap: "小地图",
+  minimapHint: "色块是当前画布看到的参考区间。点一下换一段。",
+  crumbBubble: "气泡 · {count} 个片段",
+  crumbTip: "侧枝 · {count} 个片段",
 } as const;
 
 const en: { [K in keyof typeof zh]: string } = {
@@ -576,6 +581,11 @@ const en: { [K in keyof typeof zh]: string } = {
   geneTrack: "Genes",
   genePick: "Gene {symbol}, {start}–{end}",
   reconcileNone: "This window has no reconcile categories. An independent linear callset is not in the repo; the wave VCF from the same graph is not used as a linear result.",
+  crumbNav: "Level",
+  minimap: "Minimap",
+  minimapHint: "The mark is the reference interval now on the canvas. Click to move it.",
+  crumbBubble: "Bubble · {count} segments",
+  crumbTip: "Side branch · {count} segments",
 };
 
 export type MessageKey = keyof typeof zh;

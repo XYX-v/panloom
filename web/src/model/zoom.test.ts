@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { LinkNode } from "./link";
-import { findBubbles, sceneFor } from "./zoom";
+import { crumbTrail, findBubbles, nestUpTo, sceneFor } from "./zoom";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const view = JSON.parse(readFileSync(join(root, "web/public/regions/c4.json"), "utf8")) as {
@@ -75,6 +75,21 @@ describe("C4 semantic levels", () => {
       expect(preview).toBe(sequence.slice(0, 48));
       expect(preview && preview.length > 0).toBe(true);
     }
+  });
+
+  it("puts the opened nest on the chain trail and drops it at overview", () => {
+    const parent = bubbles.find((bubble) => bubbles.some((child) => child.parent === bubble.id));
+    expect(parent).toBeTruthy();
+    const child = bubbles.find((bubble) => bubble.parent === parent!.id)!;
+    const chain = crumbTrail("chain", bubbles, [parent!.id, child.id]);
+    expect(chain.map((crumb) => crumb.kind)).toEqual(["region", "level", "level", "bubble", "bubble"]);
+    expect(chain[1]?.level).toBe("overview");
+    expect(chain[2]?.level).toBe("chain");
+    expect(chain[3]?.bubbleId).toBe(parent!.id);
+    expect(chain[4]?.bubbleId).toBe(child.id);
+    expect(nestUpTo(bubbles, child.id)).toEqual([parent!.id, child.id]);
+    expect(crumbTrail("overview", bubbles, [parent!.id]).some((crumb) => crumb.kind === "bubble")).toBe(false);
+    expect(crumbTrail("node", bubbles, [parent!.id]).map((crumb) => crumb.level)).toEqual([undefined, "overview", "chain", "node"]);
   });
 
   it("matches the bubble file and keeps training closed", () => {

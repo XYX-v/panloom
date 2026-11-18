@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { backboneColumns } from "../model/link";
 import { type ColorMode, type Level } from "../model/logic";
 import type { MessageKey } from "../model/messages";
-import { findBubbles, sceneFor } from "../model/zoom";
+import { crumbTrail, findBubbles, nestUpTo, sceneFor, type Crumb } from "../model/zoom";
 import { EcoliFigure } from "./Ecoli";
 import { GraphCanvas } from "./GraphCanvas";
 import { IconStar } from "./icons";
 import { useRegionGraph, type ViewGraph } from "./regionGraph";
+import { CrumbNav, MiniMap, levelMessage } from "./Trail";
 import { useUi } from "./useUi";
 
 const colorKey: Record<ColorMode, MessageKey> = {
@@ -44,6 +45,8 @@ export function Figure() {
   const [selectedGene, setSelectedGene] = useState<string | null>(null);
   const [open, setOpen] = useState<string[]>([]);
   const [genes, setGenes] = useState<ReferenceGene[] | null>(null);
+  const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
+  const [visibleRange, setVisibleRange] = useState<{ start: number; end: number } | null>(null);
   const onSelect = useCallback((id: string | null) => {
     setSelectedId(id);
     setSelectedGene(null);
@@ -53,7 +56,14 @@ export function Figure() {
   useEffect(() => {
     setSelectedId(null);
     setSelectedGene(null);
+    setWindowRange(null);
+    setVisibleRange(null);
   }, [region?.id]);
+  const onView = useCallback((range: { start: number; end: number }) => {
+    setVisibleRange((current) =>
+      current && current.start === range.start && current.end === range.end ? current : range,
+    );
+  }, []);
   useEffect(() => setOpen([]), [region?.id, state.level]);
   useEffect(() => {
     if (!region || region.status !== "extracted") {
@@ -101,6 +111,24 @@ export function Figure() {
           : [],
   );
   const showGraph = state.viewMode === "empty" && graph != null && phase === "ready";
+  const trail = crumbTrail(state.level, scene?.bubbles ?? [], open);
+  const view = visibleRange ?? windowRange ?? (graph ? { start: graph.start, end: graph.end } : null);
+  const onCrumb = (crumb: Crumb) => {
+    if (crumb.kind === "region") {
+      dispatch({ type: "setLevel", level: "overview" });
+      setOpen([]);
+      return;
+    }
+    if (crumb.kind === "level" && crumb.level) {
+      dispatch({ type: "setLevel", level: crumb.level });
+      if (crumb.level !== "chain") setOpen([]);
+      return;
+    }
+    if (crumb.kind === "bubble" && crumb.bubbleId && scene) {
+      dispatch({ type: "setLevel", level: "chain" });
+      setOpen(nestUpTo(scene.bubbles, crumb.bubbleId));
+    }
+  };
   const dash = windowText ? windowText.lastIndexOf("-") : -1;
   const scaleStart = windowText && dash > 0 ? windowText.slice(0, dash) : null;
   const scaleEnd = windowText && dash > 0 ? windowText.slice(dash + 1) : null;
@@ -121,6 +149,16 @@ export function Figure() {
                 <span className="mono">{windowText}</span>
                 <span className="tag">{showGraph ? tr("extracted") : tr("notExtracted")}</span>
               </p>
+              <CrumbNav
+                symbol={region.symbol}
+                crumbs={trail}
+                bubbles={scene?.bubbles ?? []}
+                label={tr("crumbNav")}
+                levelLabel={(level) => tr(levelMessage(level))}
+                bubbleLabel={(count) => tr("crumbBubble", { count })}
+                tipLabel={(count) => tr("crumbTip", { count })}
+                onCrumb={onCrumb}
+              />
               <p className="quiet">{showGraph ? tr("layoutNote") : tr("fromConfig")}</p>
               {showGraph && graph ? (
                 <p>{tr("cutStats", { nodes: String(graph.node_count), edges: String(graph.edge_count), backbone: String(graph.backbone_count) })}</p>
@@ -199,6 +237,17 @@ export function Figure() {
           <span>{scaleStart ?? tr("noCoord")}</span>
           <i className={scaleStart ? "scale-line" : "scale-line is-dim"} />
           <span>{scaleEnd ?? ""}</span>
+          {showGraph && graph && view ? (
+            <MiniMap
+              graph={graph}
+              view={view}
+              label={tr("minimap")}
+              caption={tr("ecoliWindow", { start: grouped(view.start), end: grouped(view.end) })}
+              hint={tr("minimapHint")}
+              wholeLabel={tr("ecoliWhole")}
+              onWindow={setWindowRange}
+            />
+          ) : null}
           {showGraph && graph ? (
             <BackboneTrack graph={graph} pressed={pressed} onSelect={onSelect} />
           ) : null}
@@ -232,7 +281,14 @@ export function Figure() {
               <p>{tr("errorBody")}</p>
             </div>
           ) : showGraph && graph ? (
-            <GraphCanvas graph={scene?.graph ?? graph} selected={selectedId} glyphs={scene?.glyphs ?? []} onSelect={onSelect} />
+            <GraphCanvas
+              graph={scene?.graph ?? graph}
+              selected={selectedId}
+              glyphs={scene?.glyphs ?? []}
+              viewWindow={windowRange}
+              onView={onView}
+              onSelect={onSelect}
+            />
           ) : (
             <div className="bed-caption">
               {region ? <p>{tr("graphRegionLead", { symbol: region.symbol })}</p> : null}

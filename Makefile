@@ -2,6 +2,7 @@
 
 test:
 	npm test --prefix web
+	D:\Anaconda\python.exe -m unittest discover -s pipeline -p "test_*.py"
 
 data-ecoli:
 	D:\Anaconda\python.exe pipeline/ecoli_download.py

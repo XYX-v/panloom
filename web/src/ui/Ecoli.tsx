@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Level } from "../model/logic";
 import type { MessageKey } from "../model/messages";
-import { findBubbles, sceneFor } from "../model/zoom";
+import { crumbTrail, findBubbles, sceneFor } from "../model/zoom";
 import { GraphCanvas } from "./GraphCanvas";
 import type { ViewGraph, ViewNode } from "./regionGraph";
+import { CrumbNav, MiniMap, levelMessage } from "./Trail";
 import { useUi } from "./useUi";
 
 interface Strain {
@@ -50,7 +51,7 @@ const PAD_BP = 40000;
 const FOCUS_BP = 20000;
 
 export function EcoliFigure() {
-  const { state, tr } = useUi();
+  const { state, tr, dispatch } = useUi();
   const [data, setData] = useState<EcoliView | null>(null);
   const [graph, setGraph] = useState<ViewGraph | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -58,6 +59,12 @@ export function EcoliFigure() {
   const [selectedStrain, setSelectedStrain] = useState<string | null>(null);
   const [open, setOpen] = useState<string[]>([]);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
+  const [visibleRange, setVisibleRange] = useState<{ start: number; end: number } | null>(null);
+  const onView = useCallback((range: { start: number; end: number }) => {
+    setVisibleRange((current) =>
+      current && current.start === range.start && current.end === range.end ? current : range,
+    );
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -157,7 +164,9 @@ export function EcoliFigure() {
     ? graphClasses.core + graphClasses.shell + graphClasses.cloud + (graphClasses.unassigned ?? 0)
     : 1;
   const examples = data?.examples ?? [];
-  const view = windowRange ?? (graph ? { start: graph.start, end: Math.min(graph.start + WINDOW_BP - 1, graph.end) } : null);
+  const fitted = windowRange ?? (graph ? { start: graph.start, end: Math.min(graph.start + WINDOW_BP - 1, graph.end) } : null);
+  const view = visibleRange ?? fitted;
+  const trail = crumbTrail(state.level, scene?.bubbles ?? [], open);
   const scaleStart = graph && view ? `${graph.reference}:${grouped(view.start)}` : null;
   const scaleEnd = view ? grouped(view.end) : null;
 
@@ -169,6 +178,26 @@ export function EcoliFigure() {
             <b>{tr("ecoliTitle")}</b>
             <span className="tag">{tr("extracted")}</span>
           </p>
+          <CrumbNav
+            symbol={tr("ecoliTitle")}
+            crumbs={trail}
+            bubbles={scene?.bubbles ?? []}
+            label={tr("crumbNav")}
+            levelLabel={(level) => tr(levelMessage(level))}
+            bubbleLabel={(count) => tr("crumbBubble", { count })}
+            tipLabel={(count) => tr("crumbTip", { count })}
+            onCrumb={(crumb) => {
+              if (crumb.kind === "region" || (crumb.kind === "level" && crumb.level === "overview")) {
+                dispatch({ type: "setLevel", level: "overview" });
+                setOpen([]);
+                return;
+              }
+              if (crumb.kind === "level" && crumb.level) {
+                dispatch({ type: "setLevel", level: crumb.level });
+                if (crumb.level !== "chain") setOpen([]);
+              }
+            }}
+          />
           <p className="quiet">{tr("ecoliWalkMethod")}</p>
           <p className="quiet">{tr("ecoliGeneCaveat")}</p>
           {data?.graph ? (
@@ -225,10 +254,12 @@ export function EcoliFigure() {
           <i className={scaleStart ? "scale-line" : "scale-line is-dim"} />
           <span>{scaleEnd ?? ""}</span>
           {graph && view ? (
-            <WindowBar
+            <MiniMap
               graph={graph}
               view={view}
-              label={tr("ecoliWindow", { start: grouped(view.start), end: grouped(view.end) })}
+              label={tr("minimap")}
+              caption={tr("ecoliWindow", { start: grouped(view.start), end: grouped(view.end) })}
+              hint={tr("minimapHint")}
               wholeLabel={tr("ecoliWhole")}
               onWindow={setWindowRange}
             />
@@ -242,8 +273,9 @@ export function EcoliFigure() {
               selected={selectedId}
               glyphs={scene?.glyphs ?? []}
               highlight={highlight}
-              viewWindow={view}
+              viewWindow={fitted}
               fillDepth
+              onView={onView}
               onSelect={onSelect}
             />
           ) : (
@@ -376,54 +408,6 @@ function nodeWindow(graph: ViewGraph, node: ViewNode, pad: number) {
     start: Math.max(graph.start, Math.floor(start0) + 1 - pad),
     end: Math.min(graph.end, Math.ceil(start0 + node.length) + pad),
   };
-}
-
-function WindowBar({
-  graph,
-  view,
-  label,
-  wholeLabel,
-  onWindow,
-}: {
-  graph: ViewGraph;
-  view: { start: number; end: number };
-  label: string;
-  wholeLabel: string;
-  onWindow: (range: { start: number; end: number }) => void;
-}) {
-  const origin = graph.start;
-  const span = Math.max(graph.end - origin + 1, 1);
-  const width = Math.max(view.end - view.start + 1, 1);
-  return (
-    <div className="ecoli-window">
-      <button
-        type="button"
-        className="ecoli-window-track"
-        data-surface="window"
-        aria-label={label}
-        onClick={(event) => {
-          const box = event.currentTarget.getBoundingClientRect();
-          const ratio = (event.clientX - box.left) / Math.max(box.width, 1);
-          const center = origin + ratio * span;
-          const half = width / 2;
-          const start = Math.max(origin, Math.round(center - half));
-          const end = Math.min(graph.end, start + width - 1);
-          onWindow({ start: Math.max(origin, end - width + 1), end });
-        }}
-      >
-        <i
-          style={{
-            left: `${((view.start - origin) / span) * 100}%`,
-            width: `${(width / span) * 100}%`,
-          }}
-        />
-      </button>
-      <span>{label}</span>
-      <button type="button" className="btn-quiet" data-surface="window-whole" onClick={() => onWindow({ start: graph.start, end: graph.end })}>
-        {wholeLabel}
-      </button>
-    </div>
-  );
 }
 
 function ShareBars({

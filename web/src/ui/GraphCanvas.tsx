@@ -15,6 +15,7 @@ export function GraphCanvas({
   highlight = null,
   viewWindow = null,
   fillDepth = false,
+  onView,
 }: {
   graph: ViewGraph;
   selected: string | null;
@@ -23,6 +24,7 @@ export function GraphCanvas({
   highlight?: ReadonlySet<string> | null;
   viewWindow?: { start: number; end: number } | null;
   fillDepth?: boolean;
+  onView?: (range: { start: number; end: number }) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef({ panX: 24, panY: 0, scaleX: 1, scaleY: 16 });
@@ -30,10 +32,12 @@ export function GraphCanvas({
   const selectedRef = useRef(selected);
   const glyphsRef = useRef(glyphs);
   const highlightRef = useRef(highlight);
+  const onViewRef = useRef(onView);
   graphRef.current = graph;
   selectedRef.current = selected;
   glyphsRef.current = glyphs;
   highlightRef.current = highlight;
+  onViewRef.current = onView;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -70,6 +74,20 @@ export function GraphCanvas({
       viewRef.current.panX = 24 - (start - 1) * viewRef.current.scaleX;
       viewRef.current.panY = 20;
       draw();
+      report();
+    };
+
+    const report = () => {
+      const fn = onViewRef.current;
+      if (!fn) return;
+      const width = parent.clientWidth;
+      const view = viewRef.current;
+      const current = graphRef.current;
+      const left = (0 - view.panX) / view.scaleX;
+      const right = (width - view.panX) / view.scaleX;
+      const start = Math.max(current.start, Math.floor(left) + 1);
+      const end = Math.min(current.end, Math.max(start, Math.ceil(right)));
+      fn({ start, end });
     };
 
     const draw = () => {
@@ -142,6 +160,7 @@ export function GraphCanvas({
       view.scaleX = Math.min(Math.max(view.scaleX * factor, 1e-6), 20);
       view.panX = x - world * view.scaleX;
       draw();
+      report();
     };
     let drag: { x: number; y: number; panX: number; panY: number } | null = null;
     const onDown = (event: PointerEvent) => {
@@ -153,6 +172,7 @@ export function GraphCanvas({
       viewRef.current.panX = drag.panX + event.clientX - drag.x;
       viewRef.current.panY = drag.panY + event.clientY - drag.y;
       draw();
+      report();
     };
     const onUp = (event: PointerEvent) => {
       if (!drag) return;

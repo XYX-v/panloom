@@ -106,6 +106,53 @@ export function sceneFor(
   return { nodeIds: [...nodeIds], glyphs: spreadGlyphs(glyphs) };
 }
 
+export const LEVEL_ORDER = ["overview", "chain", "node", "base"] as const;
+
+export interface Crumb {
+  id: string;
+  kind: "region" | "level" | "bubble";
+  level?: (typeof LEVEL_ORDER)[number];
+  bubbleId?: string;
+}
+
+/** Outer-to-inner opened bubbles. Overview and node/base trails omit them. */
+export function openedNest(bubbles: readonly Bubble[], open: readonly string[]): Bubble[] {
+  const byId = new Map(bubbles.map((bubble) => [bubble.id, bubble]));
+  return open
+    .map((id) => byId.get(id))
+    .filter((bubble): bubble is Bubble => Boolean(bubble))
+    .sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start || a.id.localeCompare(b.id));
+}
+
+export function nestUpTo(bubbles: readonly Bubble[], id: string): string[] {
+  const byId = new Map(bubbles.map((bubble) => [bubble.id, bubble]));
+  const path: string[] = [];
+  let current = byId.get(id) ?? null;
+  while (current) {
+    path.push(current.id);
+    current = current.parent ? byId.get(current.parent) ?? null : null;
+  }
+  return path.reverse();
+}
+
+export function crumbTrail(
+  level: (typeof LEVEL_ORDER)[number],
+  bubbles: readonly Bubble[],
+  open: readonly string[],
+): Crumb[] {
+  const crumbs: Crumb[] = [{ id: "region", kind: "region" }];
+  for (const item of LEVEL_ORDER) {
+    crumbs.push({ id: `level:${item}`, kind: "level", level: item });
+    if (item === level) break;
+  }
+  if (level === "chain") {
+    for (const bubble of openedNest(bubbles, open)) {
+      crumbs.push({ id: bubble.id, kind: "bubble", bubbleId: bubble.id });
+    }
+  }
+  return crumbs;
+}
+
 export function columnsForBubble(nodes: readonly LinkNode[], bubble: Bubble): number[] {
   const columns = backboneColumns(nodes);
   return bubble.touches.map((id) => columns.findIndex((node) => node.id === id)).filter((index) => index >= 0);
