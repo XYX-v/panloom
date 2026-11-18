@@ -1,6 +1,8 @@
-import { LEVELS, type Level } from "../model/logic";
+import { COLOR_MODES, LEVELS, type ColorMode, type Level } from "../model/logic";
+import { REGIONS } from "../model/catalog";
 import type { MessageKey } from "../model/messages";
-import { IconMark, IconMoon, IconSearch, IconSun } from "./icons";
+import { IconMark, IconMoon, IconSun } from "./icons";
+import { downloadSession } from "./sessionFile";
 import { useUi } from "./useUi";
 
 const levelKey: Record<Level, MessageKey> = {
@@ -10,38 +12,46 @@ const levelKey: Record<Level, MessageKey> = {
   base: "level.base",
 };
 
+const colorKey: Record<ColorMode, MessageKey> = {
+  frequency: "color.frequency",
+  bubble: "color.bubble",
+  gene: "color.gene",
+  repeat: "color.repeat",
+  reconcile: "color.reconcile",
+  blind: "color.blind",
+};
+
 export function TopBar() {
   const { state, vm, tr, dispatch } = useUi();
   return (
     <header className="top">
-      <button className="brand" onClick={() => dispatch({ type: "graphToMain" })}>
+      <span className="brand">
         <IconMark />
         {tr("product")}
-      </button>
-      <label className="search">
-        <IconSearch />
-        <span className="sr-only">{tr("searchPlaceholder")}</span>
-        <input
+      </span>
+      <label className="seg">
+        <span>{tr("segmentLabel")}</span>
+        <select
           id="region-search"
-          value={state.query}
-          placeholder={tr("searchPlaceholder")}
-          onChange={(event) => dispatch({ type: "setQuery", query: event.target.value })}
-        />
-      </label>
-      <label className="path">
-        <span>{tr("pathLabel")}</span>
-        <select disabled value="" aria-describedby="path-hint" title={tr("pathHint")}>
-          <option value="">{tr("pathEmpty")}</option>
+          value={state.selectedRegionId ?? ""}
+          onChange={(event) => {
+            const id = event.target.value;
+            if (!id) dispatch({ type: "clearRegion" });
+            else dispatch({ type: "selectRegion", id });
+          }}
+        >
+          <option value="">{tr("windowNone")}</option>
+          <optgroup label={tr("segmentLabel")}>
+          {REGIONS.map((region) => (
+            <option key={region.id} value={region.id}>{region.symbol}</option>
+          ))}
+          </optgroup>
+          <optgroup label={tr("ecoliTitle")}>
+            <option value="ecoli">{tr("ecoliTitle")}</option>
+          </optgroup>
         </select>
       </label>
-      <p id="path-hint" className="sr-only">{tr("pathHint")}</p>
-      <nav className="crumb" aria-label={tr("crumbRoot")}>
-        <span>{tr("crumbRoot")}</span>
-        <span aria-hidden="true">/</span>
-        <b>{vm.breadcrumbSymbol ?? tr("crumbNone")}</b>
-        <span aria-hidden="true">/</span>
-        <span>{tr(levelKey[state.level])}</span>
-      </nav>
+      <span className="win">{vm.windowText ?? ""}</span>
       <div className="levels" role="group" aria-label={tr("levelLabel")}>
         {LEVELS.map((level) => (
           <button
@@ -54,16 +64,18 @@ export function TopBar() {
           </button>
         ))}
       </div>
-      <div className="window-chip" title={tr("fromConfig")}>
-        <span>{tr("windowLabel")}</span>
-        <strong>{vm.windowText ?? tr("windowNone")}</strong>
-      </div>
-      <button type="button" id="open-palette" className="btn-quiet" onClick={() => dispatch({ type: "togglePalette" })}>
-        {tr("openPalette")}
-      </button>
-      <button type="button" className="badge" onClick={() => dispatch({ type: "openAbout" })}>
-        {tr("badgeUnloaded")}
-      </button>
+      <label className="seg">
+        <span>{tr("colorLabel")}</span>
+        <select
+          value={state.colorMode}
+          onChange={(event) => dispatch({ type: "setColorMode", mode: event.target.value as ColorMode })}
+        >
+          {COLOR_MODES.map((mode) => (
+            <option key={mode} value={mode}>{tr(colorKey[mode])}</option>
+          ))}
+        </select>
+      </label>
+      <span className="top-gap" />
       <button type="button" className="btn-quiet" aria-label={tr("cmd.locale")} onClick={() => dispatch({ type: "toggleLocale" })}>
         {tr("langToggle")}
       </button>
@@ -74,6 +86,9 @@ export function TopBar() {
         onClick={() => dispatch({ type: "toggleTheme" })}
       >
         {state.theme === "light" ? <IconMoon /> : <IconSun />}
+      </button>
+      <button type="button" id="open-palette" className="btn-quiet" onClick={() => dispatch({ type: "togglePalette" })}>
+        {tr("openPalette")}
       </button>
       <div className="session-wrap" id="session-wrap">
         <button
@@ -88,7 +103,8 @@ export function TopBar() {
         {state.sessionMenuOpen ? (
           <div role="menu" className="menu">
             <button type="button" role="menuitem" onClick={() => dispatch({ type: "markSaved" })}>{tr("menuSave")}</button>
-            <button type="button" role="menuitem" onClick={() => dispatch({ type: "resetLayout" })}>{tr("menuReset")}</button>
+            <button type="button" role="menuitem" onClick={() => downloadSession(state)}>{tr("menuExport")}</button>
+            <button type="button" role="menuitem" onClick={() => document.getElementById("session-file")?.click()}>{tr("importButton")}</button>
             <button type="button" role="menuitem" onClick={() => dispatch({ type: "openHelp" })}>{tr("menuHelp")}</button>
             <button type="button" role="menuitem" onClick={() => dispatch({ type: "openAbout" })}>{tr("menuAbout")}</button>
           </div>

@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-11-18T18:24:24Z",
+  "generated_by": "pipeline/ecoli_graph.py",
+  "image": "quay.io/biocontainers/minigraph:0.21--h577a1d6_3",
+  "minigraph": "0.21-r606",
+  "command": "minigraph -cxggs -t 4 k12.fna sakai.fna cft073.fna nctc86.fna iai39.fna",
+  "align_command": "minigraph -cxasm --vc -t 4 ecoli.gfa sample.fna",
+  "gfa": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\ecoli.gfa",
+  "calls": {
+    "GCF_000005845.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\k12.fna.call.bed",
+    "GCF_000008865.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\sakai.fna.call.bed",
+    "GCF_000007445.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\cft073.fna.call.bed",
+    "GCF_002007705.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\nctc86.fna.call.bed",
+    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.call.bed"
+  },
+  "gafs": {
+    "GCF_000005845.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\k12.fna.gaf",
+    "GCF_000008865.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\sakai.fna.gaf",
+    "GCF_000007445.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\cft073.fna.gaf",
+    "GCF_002007705.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\nctc86.fna.gaf",
+    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.gaf"
+  },
+  "fasta_contigs": {
+    "GCF_000005845.2": [
+      "NC_000913.3"
+    ],
+    "GCF_000008865.2": [
+      "NC_002695.2",
+      "NC_002127.1",
+      "NC_002128.1"
+    ],
+    "GCF_000007445.1": [
+      "NC_004431.1"
+    ],
+    "GCF_002007705.1": [
+      "NZ_CP019778.1"
+    ],
+    "GCF_000026345.1": [
+      "NC_011750.1"
+    ]
+  },
+  "gaf_filter": {
+    "tp": "A:P",
+    "min_mapq": 30
+  },
+  "note": "K-12 is the minigraph reference. Occupancy walks come from GAF paths of the same five assemblies that built the graph, so core/shell/cloud is a construction result. --call BED is kept only to compare. Sakai plasmids NC_002127.1 and NC_002128.1 are not in the graph. This is not pggb and not the haplotype imputation training set."
+}

@@ -1,0 +1,7 @@
+{
+  "region_id": "mhc-ii",
+  "status": "not_compared",
+  "records": [],
+  "generated_by": "pipeline/annotate_windows.py",
+  "reason": "No independent linear callset is available. The wave VCF is derived from the same Minigraph-Cactus graph and is not used as a linear result."
+}

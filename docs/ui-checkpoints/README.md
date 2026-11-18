@@ -1,13 +1,27 @@
 # M0 界面截图
 
-这些图记录的是空工作区，不是图数据。选中区段后各视图一起显示的坐标来自 `config/regions.yaml`，并标明尚未抽取。
+这些图里，M0 的几张是空图。C4 的几张用的是 `results/c4/` 里切开的节点，不是示意图。
 
 | 文件 | 画面 |
 |---|---|
 | `m0-light-zh-1920-empty.png` | 1920×1080，亮色，中文，未选择区段 |
-| `m0-light-zh-1920-c4.png` | 同一分辨率，选中 C4 后图画布、矩阵、线性轨道和详情同时显示该窗口 |
+| `m0-light-zh-1920-c4.png` | 同一分辨率，选中 C4 后说明、刻度和路径行同时显示该窗口 |
 | `m0-dark-zh-1920-c4.png` | 暗色，仍是 C4 |
 | `m0-light-en-1366-amy1.png` | 1366×768，英文，亮色，AMY1 |
 | `m0-dark-en-1366-loading.png` | 1366×768，英文，暗色，加载骨架 |
 | `m0-light-zh-1920-error.png` | 抽取按钮进入错误状态：M0 不运行 odgi/vg |
 | `m0-light-zh-1920-palette.png` | 命令面板；LPA；层级为节点；着色为盲区风险，图例写明没有数值 |
+| `c4-light-zh-1920.png` | C4 已切开。参考骨架和其他片段按 SO 画出 |
+| `c4-light-zh-1920-linked.png` | 点中同一参考片段后，图画布、刻度条和路径行一起标出它 |
+| `c4-dark-en-1366.png` | 1366 宽，英文，暗色，同一窗口 |
+| `c4-light-zh-1920-overview.png` | 总览：参考骨架和气泡外框 |
+| `c4-light-zh-1920-chain.png` | 链：点开一个窗口内的气泡，里面的片段画出来，碰到的参考片段在刻度和路径行一起标出 |
+| `c4-light-zh-1920-base.png` | 碱基：全部片段，点中 s329765 后说明行写出开头碱基 |
+| `c4-dark-en-1366-overview.png` | 1366 宽，英文，暗色，总览 |
+| `c4-light-zh-1920-bubbles.png` | 气泡清单点中一行后，刻度和路径行标出它碰到的参考片段；下面是 GENCODE 基因和对账说明 |
+| `c4-dark-en-1366-bubbles.png` | 1366 宽，英文，暗色，同一清单 |
+| `amy1-light-zh-1920.png` | AMY1 已切开。刻度上有基因条 |
+| `mhc-ii-dark-en-1366.png` | MHC class II，1366 宽，英文，暗色 |
+| `ecoli-light-zh-1920.png` | 大肠杆菌五株。图画布缩到基因附近，点 stx2A 后只有 Sakai 标成有，画布亮它的节点 |
+| `ecoli-dark-zh-1920.png` | 暗色中文，同一大肠杆菌图 |
+| `ecoli-light-en-1366.png` | 1366 宽，英文，亮色，大肠杆菌 |

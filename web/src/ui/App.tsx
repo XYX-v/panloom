@@ -1,17 +1,12 @@
-import { useEffect, type ChangeEvent, type CSSProperties } from "react";
+import { useEffect, type ChangeEvent } from "react";
 import { toSearch } from "../model/logic";
-import { BottomDrawer } from "./BottomDrawer";
-import { LeftRail } from "./LeftRail";
+import { Figure } from "./Figure";
 import { Overlays } from "./Overlays";
-import { RightRail } from "./RightRail";
-import { Splitter } from "./Splitter";
-import { Stage } from "./Stage";
 import { TopBar } from "./TopBar";
 import { useUi } from "./useUi";
 
 export function App() {
   const { state, vm, tr, dispatch } = useUi();
-  const layout = state.layout;
   const search = toSearch(state);
 
   useEffect(() => {
@@ -48,18 +43,8 @@ export function App() {
         return;
       }
       if (typing) return;
-      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "b") {
-        event.preventDefault();
-        dispatch({ type: "toggleLeft" });
-      } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "j") {
-        event.preventDefault();
-        dispatch({ type: "toggleBottom" });
-      } else if ((event.ctrlKey || event.metaKey) && event.key === "\\") {
-        event.preventDefault();
-        dispatch({ type: "toggleRight" });
-      } else if (event.key === "?") {
-        dispatch({ type: "openHelp" });
-      } else if (event.key === "1") dispatch({ type: "setLevel", level: "overview" });
+      if (event.key === "?") dispatch({ type: "openHelp" });
+      else if (event.key === "1") dispatch({ type: "setLevel", level: "overview" });
       else if (event.key === "2") dispatch({ type: "setLevel", level: "chain" });
       else if (event.key === "3") dispatch({ type: "setLevel", level: "node" });
       else if (event.key === "4") dispatch({ type: "setLevel", level: "base" });
@@ -94,52 +79,20 @@ export function App() {
     reader.readAsText(file);
   }
 
-  const style = {
-    "--left": layout.leftOpen ? `${layout.leftWidth}px` : "40px",
-    "--right": layout.rightOpen ? `${layout.rightWidth}px` : "40px",
-    "--split-left": layout.leftOpen ? "6px" : "0px",
-    "--split-right": layout.rightOpen ? "6px" : "0px",
-    "--band": `${layout.bandHeight}px`,
-    "--band-left": `${layout.bandRatio}fr`,
-    "--band-right": `${1 - layout.bandRatio}fr`,
-    "--drawer": layout.bottomOpen ? `${layout.bottomHeight + 34}px` : "34px",
-  } as CSSProperties;
-
   return (
-    <div className="app" style={style}>
+    <div className="app">
       <a className="skip" href="#graph-pane">{tr("skip")}</a>
       <TopBar />
-      <div className="main">
-        <LeftRail />
-        <Splitter
-          axis="x"
-          label={tr("splitLeft")}
-          hidden={!layout.leftOpen}
-          onDelta={(dx) => dispatch({ type: "setLayout", patch: { leftWidth: layout.leftWidth + dx } })}
-          onStep={(direction) => dispatch({ type: "setLayout", patch: { leftWidth: layout.leftWidth + direction * 12 } })}
-          onReset={() => dispatch({ type: "setLayout", patch: { leftWidth: 248 } })}
-        />
-        <Stage />
-        <Splitter
-          axis="x"
-          label={tr("splitRight")}
-          hidden={!layout.rightOpen}
-          onDelta={(dx) => dispatch({ type: "setLayout", patch: { rightWidth: layout.rightWidth - dx } })}
-          onStep={(direction) => dispatch({ type: "setLayout", patch: { rightWidth: layout.rightWidth - direction * 12 } })}
-          onReset={() => dispatch({ type: "setLayout", patch: { rightWidth: 320 } })}
-        />
-        <RightRail />
-      </div>
-      <BottomDrawer />
+      <Figure />
       <footer className="status">
         <span>{tr("disclaimer")}</span>
-        <span>{tr("statusUnloaded")}</span>
+        <span>{vm.ecoli || vm.region?.status === "extracted" ? tr("statusCut") : tr("statusUnloaded")}</span>
         <span>{state.savedPulse ? tr("savedFlash") : tr("statusLocal")}</span>
         <b>{tr("milestone")}</b>
       </footer>
       <input id="session-file" type="file" accept="application/json,.json" hidden onChange={onFile} />
       <p className="live" aria-live="polite">
-        {vm.region && vm.windowText ? tr("liveRegion", { symbol: vm.region.symbol, window: vm.windowText }) : tr("liveNone")}
+        {vm.ecoli ? tr("ecoliTitle") : vm.region && vm.windowText ? tr("liveRegion", { symbol: vm.region.symbol, window: vm.windowText }) : tr("liveNone")}
       </p>
       <Overlays />
     </div>

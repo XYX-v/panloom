@@ -1,0 +1,436 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { backboneColumns } from "../model/link";
+import { type ColorMode, type Level } from "../model/logic";
+import type { MessageKey } from "../model/messages";
+import { findBubbles, sceneFor } from "../model/zoom";
+import { EcoliFigure } from "./Ecoli";
+import { GraphCanvas } from "./GraphCanvas";
+import { IconStar } from "./icons";
+import { useRegionGraph, type ViewGraph } from "./regionGraph";
+import { useUi } from "./useUi";
+
+const colorKey: Record<ColorMode, MessageKey> = {
+  frequency: "color.frequency",
+  bubble: "color.bubble",
+  gene: "color.gene",
+  repeat: "color.repeat",
+  reconcile: "color.reconcile",
+  blind: "color.blind",
+};
+
+const zoomKey: Record<Level, MessageKey> = {
+  overview: "zoom.overview",
+  chain: "zoom.chain",
+  node: "zoom.node",
+  base: "zoom.base",
+};
+
+const hintKey: Record<ColorMode, MessageKey> = {
+  frequency: "colorHint.frequency",
+  bubble: "colorHint.bubble",
+  gene: "colorHint.gene",
+  repeat: "colorHint.repeat",
+  reconcile: "colorHint.reconcile",
+  blind: "colorHint.blind",
+};
+
+export function Figure() {
+  const { state, vm, tr, dispatch } = useUi();
+  const region = vm.region;
+  const windowText = vm.windowText;
+  const favored = region ? state.favorites.includes(region.id) : false;
+  const { graph, phase } = useRegionGraph(region?.id ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedGene, setSelectedGene] = useState<string | null>(null);
+  const [open, setOpen] = useState<string[]>([]);
+  const [genes, setGenes] = useState<ReferenceGene[] | null>(null);
+  const onSelect = useCallback((id: string | null) => {
+    setSelectedId(id);
+    setSelectedGene(null);
+    if (!id?.startsWith("b:") || state.level !== "chain") return;
+    setOpen((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+  }, [state.level]);
+  useEffect(() => {
+    setSelectedId(null);
+    setSelectedGene(null);
+  }, [region?.id]);
+  useEffect(() => setOpen([]), [region?.id, state.level]);
+  useEffect(() => {
+    if (!region || region.status !== "extracted") {
+      setGenes(null);
+      return;
+    }
+    let cancel = false;
+    fetch(`/regions/${region.id}.genes.json`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { genes?: ReferenceGene[] } | null) => {
+        if (!cancel) setGenes(payload?.genes ?? null);
+      })
+      .catch(() => {
+        if (!cancel) setGenes(null);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [region]);
+  const scene = useMemo(() => {
+    if (!graph) return null;
+    const bubbles = findBubbles(graph.nodes, graph.edges);
+    const drawn = sceneFor(state.level, graph.nodes, bubbles, open);
+    const ids = new Set(drawn.nodeIds);
+    return {
+      bubbles,
+      glyphs: drawn.glyphs,
+      graph: {
+        ...graph,
+        nodes: graph.nodes.filter((node) => ids.has(node.id)),
+        edges: graph.edges.filter((edge) => ids.has(edge.from) && ids.has(edge.to)),
+      },
+    };
+  }, [graph, open, state.level]);
+  const selectedNode = graph?.nodes.find((node) => node.id === selectedId) ?? null;
+  const selectedBubble = scene?.bubbles.find((bubble) => bubble.id === selectedId) ?? null;
+  const activeGene = genes?.find((gene) => gene.symbol === selectedGene) ?? null;
+  const pressed = new Set(
+    activeGene
+      ? activeGene.backbone
+      : selectedBubble
+        ? selectedBubble.touches
+        : selectedNode?.backbone
+          ? [selectedNode.id]
+          : [],
+  );
+  const showGraph = state.viewMode === "empty" && graph != null && phase === "ready";
+  const dash = windowText ? windowText.lastIndexOf("-") : -1;
+  const scaleStart = windowText && dash > 0 ? windowText.slice(0, dash) : null;
+  const scaleEnd = windowText && dash > 0 ? windowText.slice(dash + 1) : null;
+  if (vm.ecoli) return <EcoliFigure />;
+
+  return (
+    <div className="sheet">
+      <div className="lead">
+        <div className="lead-copy">
+          {state.viewMode === "error" ? (
+            <p><b>{tr("errorKicker")}</b></p>
+          ) : state.viewMode === "loading" ? (
+            <p><b>{tr("loadingKicker")}</b></p>
+          ) : region && windowText ? (
+            <>
+              <p>
+                <b>{region.symbol}</b>
+                <span className="mono">{windowText}</span>
+                <span className="tag">{showGraph ? tr("extracted") : tr("notExtracted")}</span>
+              </p>
+              <p className="quiet">{showGraph ? tr("layoutNote") : tr("fromConfig")}</p>
+              {showGraph && graph ? (
+                <p>{tr("cutStats", { nodes: String(graph.node_count), edges: String(graph.edge_count), backbone: String(graph.backbone_count) })}</p>
+              ) : null}
+              {showGraph ? <p className="quiet">{tr(zoomKey[state.level])}</p> : null}
+              {showGraph && selectedNode ? (
+                <p>
+                  {tr("nodePick", { id: selectedNode.id, length: String(selectedNode.length) })}
+                  {selectedNode.so != null ? <span className="mono"> SO {selectedNode.so}</span> : null}
+                </p>
+              ) : null}
+              {showGraph && selectedBubble ? (
+                <p>
+                  {tr(selectedBubble.kind === "tip" ? "tipPick" : "bubblePick", { count: String(selectedBubble.members.length) })}
+                  {state.level === "chain" && open.includes(selectedBubble.id) ? (
+                    <button type="button" className="btn" onClick={() => setOpen((current) => current.filter((id) => id !== selectedBubble.id))}>
+                      {tr("collapseBubble")}
+                    </button>
+                  ) : null}
+                </p>
+              ) : null}
+              {state.level === "base" && selectedNode?.preview ? <p className="mono">{selectedNode.preview}</p> : null}
+              {showGraph && activeGene ? (
+                <p>
+                  {tr("genePick", { symbol: activeGene.symbol, start: grouped(activeGene.start), end: grouped(activeGene.end) })}
+                </p>
+              ) : null}
+              {showGraph && selectedBubble && geneHits(selectedBubble, genes).length > 0 ? (
+                <p className="quiet">{tr("geneLine", { symbols: geneHits(selectedBubble, genes).join(state.locale === "zh" ? "、" : ", ") })}</p>
+              ) : null}
+              {showGraph && !selectedNode && !selectedBubble && !activeGene ? <p className="quiet">{tr("nodeNone")}</p> : null}
+            </>
+          ) : (
+            <p>{tr("pickSegment")}</p>
+          )}
+          {state.importError ? <p role="alert">{tr(state.importError)}</p> : null}
+        </div>
+        <div className="lead-actions">
+          {region ? (
+            <button
+              type="button"
+              className="icon-btn"
+              aria-pressed={favored}
+              aria-label={favored ? tr("unstar") : tr("star")}
+              onClick={() => dispatch({ type: "toggleFavorite", id: region.id })}
+            >
+              <IconStar filled={favored} />
+            </button>
+          ) : null}
+          {region && state.viewMode === "empty" && !showGraph ? (
+            <button type="button" className="btn-weft" onClick={() => dispatch({ type: "requestExtract" })}>
+              {tr("extract")}
+            </button>
+          ) : null}
+          {state.viewMode !== "empty" ? (
+            <button type="button" className="btn" onClick={() => dispatch({ type: "setViewMode", mode: "empty" })}>
+              {tr("backToEmpty")}
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <details className="note">
+        <summary>{tr("notes")}</summary>
+        <textarea
+          className="notes"
+          value={state.notes}
+          placeholder={tr("notesPlaceholder")}
+          aria-label={tr("notes")}
+          onChange={(event) => dispatch({ type: "setNotes", notes: event.target.value })}
+        />
+      </details>
+
+      <div className="figure">
+        <div className="scale" aria-label={tr("pane.track")}>
+          <span>{scaleStart ?? tr("noCoord")}</span>
+          <i className={scaleStart ? "scale-line" : "scale-line is-dim"} />
+          <span>{scaleEnd ?? ""}</span>
+          {showGraph && graph ? (
+            <BackboneTrack graph={graph} pressed={pressed} onSelect={onSelect} />
+          ) : null}
+          {showGraph && genes && genes.length > 0 ? (
+            <GeneTrack
+              graph={graph!}
+              genes={genes}
+              selected={selectedGene}
+              label={tr("geneTrack")}
+              onSelect={(symbol) => {
+                setSelectedId(null);
+                setSelectedGene(symbol);
+              }}
+            />
+          ) : null}
+          <p className="scale-note">{tr("trackWindowNote")}</p>
+        </div>
+
+        <section id="graph-pane" className="bed" aria-label={tr("pane.graph")}>
+          <div className="loom-warp" />
+          {state.viewMode === "loading" ? (
+            <div className="bed-caption">
+              <p className="kicker">{tr("loadingTitle")}</p>
+              <div className="skel" style={{ width: "46%" }} />
+              <div className="skel" style={{ width: "28%" }} />
+              <div className="skel" style={{ width: "62%" }} />
+              <p>{tr("loadingBody")}</p>
+            </div>
+          ) : state.viewMode === "error" ? (
+            <div className="bed-caption">
+              <p>{tr("errorBody")}</p>
+            </div>
+          ) : showGraph && graph ? (
+            <GraphCanvas graph={scene?.graph ?? graph} selected={selectedId} glyphs={scene?.glyphs ?? []} onSelect={onSelect} />
+          ) : (
+            <div className="bed-caption">
+              {region ? <p>{tr("graphRegionLead", { symbol: region.symbol })}</p> : null}
+              <p>{phase === "loading" ? tr("loadingBody") : tr("graphEmptyBody")}</p>
+            </div>
+          )}
+          <aside className="legend" aria-label={tr("colorLabel")}>
+            {showGraph ? (
+              <>
+                <span><i className="swatch swatch-observed" />{tr("legendBackbone")}</span>
+                <span><i className="swatch swatch-alt" />{tr("legendAlt")}</span>
+                {scene && scene.glyphs.length > 0 ? <span><i className="swatch swatch-bubble" />{tr("legendBubble")}</span> : null}
+              </>
+            ) : (
+              <>
+                <span><i className="swatch swatch-observed" />{tr("legendObserved")}</span>
+                <span><i className="swatch swatch-predicted" />{tr("legendPredicted")}</span>
+              </>
+            )}
+            <span>{tr("legendNoScores")}</span>
+            <span title={tr(hintKey[state.colorMode])}>{tr(colorKey[state.colorMode])}</span>
+          </aside>
+        </section>
+
+        <section className="paths" aria-label={tr("pane.matrix")}>
+          <div className="paths-gutter">
+            <span>{tr("pathsLabel")}</span>
+            {showGraph && graph ? <b>{graph.reference}</b> : region ? <b>{region.symbol}</b> : <span>{tr("pathsNone")}</span>}
+          </div>
+          <div className="paths-copy">
+            {showGraph && graph ? (
+              <>
+                <p>{tr("refRow")}</p>
+                <p>{tr("noWalks", { count: String(graph.path_count) })}</p>
+                <BackboneRow graph={graph} pressed={pressed} onSelect={onSelect} />
+              </>
+            ) : (
+              <>
+                {region ? <p>{tr("matrixRegionLead", { symbol: region.symbol })}</p> : null}
+                <p>{tr("matrixEmptyBody")}</p>
+                <p>{tr("asideEmpty")}</p>
+              </>
+            )}
+          </div>
+        </section>
+
+        {showGraph && scene ? (
+          <section className="locus" aria-label={tr("bubbleTable")}>
+            <div className="locus-gutter">{tr("bubbleTable")}</div>
+            <div className="locus-copy">
+              <div className="bubble-list">
+                {scene.bubbles.map((bubble) => (
+                  <button
+                    key={bubble.id}
+                    type="button"
+                    data-surface="bubble"
+                    data-bubble={bubble.id}
+                    aria-pressed={selectedId === bubble.id}
+                    onClick={() => onSelect(bubble.id)}
+                  >
+                    {bubble.kind === "tip"
+                      ? tr("tipRow", { count: String(bubble.members.length), start: grouped(bubble.start) })
+                      : tr("bubbleRow", {
+                          count: String(bubble.members.length),
+                          start: grouped(bubble.start),
+                          end: grouped(bubble.end),
+                        })}
+                  </button>
+                ))}
+              </div>
+              {genes && genes.length > 0 ? (
+                <p>{tr("geneLine", { symbols: genes.map((gene) => gene.symbol).join(state.locale === "zh" ? "、" : ", ") })}</p>
+              ) : null}
+              {genes && genes.length > 0 ? <p className="quiet">{tr("geneCaveat")}</p> : null}
+              <p className="quiet">{tr("reconcileNone")}</p>
+            </div>
+          </section>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function grouped(value: number) {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function geneHits(bubble: { start: number; end: number }, genes: ReferenceGene[] | null) {
+  if (!genes) return [];
+  return genes
+    .filter((gene) => bubble.start < gene.end && gene.start - 1 < bubble.end)
+    .map((gene) => gene.symbol);
+}
+
+interface ReferenceGene {
+  symbol: string;
+  start: number;
+  end: number;
+  backbone: string[];
+}
+
+function GeneTrack({
+  graph,
+  genes,
+  selected,
+  label,
+  onSelect,
+}: {
+  graph: ViewGraph;
+  genes: ReferenceGene[];
+  selected: string | null;
+  label: string;
+  onSelect: (symbol: string) => void;
+}) {
+  const origin = graph.start - 1;
+  const span = Math.max(graph.end - origin, 1);
+  return (
+    <div className="gene-bar" aria-label={label}>
+      {genes.map((gene) => {
+        const start0 = Math.max(gene.start - 1, origin);
+        const end0 = Math.min(gene.end, graph.end);
+        if (end0 <= start0) return null;
+        return (
+          <button
+            key={`${gene.symbol}-${gene.start}`}
+            type="button"
+            data-surface="gene"
+            data-gene={gene.symbol}
+            aria-pressed={selected === gene.symbol}
+            aria-label={gene.symbol}
+            title={gene.symbol}
+            style={{
+              left: `${((start0 - origin) / span) * 100}%`,
+              width: `${((end0 - start0) / span) * 100}%`,
+            }}
+            onClick={() => onSelect(gene.symbol)}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function BackboneTrack({
+  graph,
+  pressed,
+  onSelect,
+}: {
+  graph: ViewGraph;
+  pressed: Set<string>;
+  onSelect: (id: string | null) => void;
+}) {
+  const origin = graph.start - 1;
+  const span = Math.max(graph.end - origin, 1);
+  return (
+    <div className="track-bar">
+      {backboneColumns(graph.nodes).map((node) => (
+        <button
+          key={node.id}
+          type="button"
+          data-surface="track"
+          data-node={node.id}
+          aria-pressed={pressed.has(node.id)}
+          aria-label={node.id}
+          style={{
+            left: `${(((node.so ?? origin) - origin) / span) * 100}%`,
+            width: `${(node.length / span) * 100}%`,
+          }}
+          onClick={() => onSelect(node.id)}
+        />
+      ))}
+    </div>
+  );
+}
+
+function BackboneRow({
+  graph,
+  pressed,
+  onSelect,
+}: {
+  graph: ViewGraph;
+  pressed: Set<string>;
+  onSelect: (id: string | null) => void;
+}) {
+  return (
+    <div className="matrix-row">
+      {backboneColumns(graph.nodes).map((node) => (
+        <button
+          key={node.id}
+          type="button"
+          data-surface="matrix"
+          data-node={node.id}
+          aria-pressed={pressed.has(node.id)}
+          aria-label={node.id}
+          style={{ flexGrow: node.length }}
+          onClick={() => onSelect(node.id)}
+        />
+      ))}
+    </div>
+  );
+}

@@ -1,0 +1,1413 @@
+{
+  "region_id": "mhc-ii",
+  "source": "results/mhc-ii/graph.json",
+  "generated_by": "pipeline/annotate_windows.py",
+  "bubbles": [
+    {
+      "id": "b:s345754",
+      "kind": "tip",
+      "start": 32510887,
+      "end": 32511255,
+      "members": [
+        "s345754"
+      ],
+      "touches": [
+        "s329850"
+      ],
+      "parent": null,
+      "member_bp": 1,
+      "genes": []
+    },
+    {
+      "id": "b:s346633",
+      "kind": "tip",
+      "start": 32511255,
+      "end": 32512251,
+      "members": [
+        "s346633"
+      ],
+      "touches": [
+        "s329851"
+      ],
+      "parent": null,
+      "member_bp": 938,
+      "genes": []
+    },
+    {
+      "id": "b:s346634",
+      "kind": "bubble",
+      "start": 32511255,
+      "end": 32512802,
+      "members": [
+        "s346634"
+      ],
+      "touches": [
+        "s329851",
+        "s329853"
+      ],
+      "parent": null,
+      "member_bp": 299,
+      "genes": []
+    },
+    {
+      "id": "b:s346635",
+      "kind": "bubble",
+      "start": 32512256,
+      "end": 32513758,
+      "members": [
+        "s346635"
+      ],
+      "touches": [
+        "s329853",
+        "s329857"
+      ],
+      "parent": null,
+      "member_bp": 36,
+      "genes": []
+    },
+    {
+      "id": "b:s345755",
+      "kind": "bubble",
+      "start": 32512802,
+      "end": 32513412,
+      "members": [
+        "s345755"
+      ],
+      "touches": [
+        "s329854",
+        "s329856"
+      ],
+      "parent": "b:s346635",
+      "member_bp": 17,
+      "genes": []
+    },
+    {
+      "id": "b:s346636.s346637.s346638",
+      "kind": "bubble",
+      "start": 32513412,
+      "end": 32514680,
+      "members": [
+        "s346636",
+        "s346637",
+        "s346638"
+      ],
+      "touches": [
+        "s329857",
+        "s329859"
+      ],
+      "parent": null,
+      "member_bp": 22122,
+      "genes": []
+    },
+    {
+      "id": "b:s346639",
+      "kind": "bubble",
+      "start": 32513773,
+      "end": 32514841,
+      "members": [
+        "s346639"
+      ],
+      "touches": [
+        "s329859",
+        "s329860"
+      ],
+      "parent": null,
+      "member_bp": 313,
+      "genes": []
+    },
+    {
+      "id": "b:s348698",
+      "kind": "bubble",
+      "start": 32514680,
+      "end": 32516203,
+      "members": [
+        "s348698"
+      ],
+      "touches": [
+        "s329860",
+        "s329869"
+      ],
+      "parent": null,
+      "member_bp": 543,
+      "genes": []
+    },
+    {
+      "id": "b:s346640",
+      "kind": "bubble",
+      "start": 32514841,
+      "end": 32515348,
+      "members": [
+        "s346640"
+      ],
+      "touches": [
+        "s329861",
+        "s329864"
+      ],
+      "parent": "b:s348698",
+      "member_bp": 7,
+      "genes": []
+    },
+    {
+      "id": "b:s346641",
+      "kind": "bubble",
+      "start": 32515155,
+      "end": 32515614,
+      "members": [
+        "s346641"
+      ],
+      "touches": [
+        "s329864",
+        "s329868"
+      ],
+      "parent": "b:s348698",
+      "member_bp": 97,
+      "genes": []
+    },
+    {
+      "id": "b:s345756",
+      "kind": "bubble",
+      "start": 32515348,
+      "end": 32515602,
+      "members": [
+        "s345756"
+      ],
+      "touches": [
+        "s329865",
+        "s329867"
+      ],
+      "parent": "b:s346641",
+      "member_bp": 169,
+      "genes": []
+    },
+    {
+      "id": "b:s345757",
+      "kind": "bubble",
+      "start": 32515614,
+      "end": 32516534,
+      "members": [
+        "s345757"
+      ],
+      "touches": [
+        "s329869",
+        "s329871"
+      ],
+      "parent": "b:s346642",
+      "member_bp": 7,
+      "genes": []
+    },
+    {
+      "id": "b:s346642",
+      "kind": "bubble",
+      "start": 32515614,
+      "end": 32517047,
+      "members": [
+        "s346642"
+      ],
+      "touches": [
+        "s329869",
+        "s329872"
+      ],
+      "parent": null,
+      "member_bp": 8,
+      "genes": []
+    },
+    {
+      "id": "b:s348699",
+      "kind": "bubble",
+      "start": 32516534,
+      "end": 32517416,
+      "members": [
+        "s348699"
+      ],
+      "touches": [
+        "s329872",
+        "s329874"
+      ],
+      "parent": null,
+      "member_bp": 347,
+      "genes": [
+        "HLA-DRB5"
+      ]
+    },
+    {
+      "id": "b:s348700",
+      "kind": "bubble",
+      "start": 32517112,
+      "end": 32531173,
+      "members": [
+        "s348700"
+      ],
+      "touches": [
+        "s329874",
+        "s329886"
+      ],
+      "parent": null,
+      "member_bp": 1780,
+      "genes": [
+        "HLA-DRB5",
+        "ENSG00000304559"
+      ]
+    },
+    {
+      "id": "b:s345758",
+      "kind": "bubble",
+      "start": 32517416,
+      "end": 32521743,
+      "members": [
+        "s345758"
+      ],
+      "touches": [
+        "s329875",
+        "s329877"
+      ],
+      "parent": "b:s348700",
+      "member_bp": 496,
+      "genes": [
+        "HLA-DRB5"
+      ]
+    },
+    {
+      "id": "b:s346643",
+      "kind": "bubble",
+      "start": 32518013,
+      "end": 32526028,
+      "members": [
+        "s346643"
+      ],
+      "touches": [
+        "s329877",
+        "s329879"
+      ],
+      "parent": "b:s348700",
+      "member_bp": 499,
+      "genes": [
+        "HLA-DRB5"
+      ]
+    },
+    {
+      "id": "b:s346644",
+      "kind": "bubble",
+      "start": 32521748,
+      "end": 32526491,
+      "members": [
+        "s346644"
+      ],
+      "touches": [
+        "s329879",
+        "s329881"
+      ],
+      "parent": "b:s348700",
+      "member_bp": 1854,
+      "genes": [
+        "HLA-DRB5"
+      ]
+    },
+    {
+      "id": "b:s346645",
+      "kind": "bubble",
+      "start": 32526029,
+      "end": 32526831,
+      "members": [
+        "s346645"
+      ],
+      "touches": [
+        "s329881",
+        "s329884"
+      ],
+      "parent": "b:s348700",
+      "member_bp": 18,
+      "genes": [
+        "HLA-DRB5"
+      ]
+    },
+    {
+      "id": "b:s346646",
+      "kind": "bubble",
+      "start": 32529437,
+      "end": 32533839,
+      "members": [
+        "s346646"
+      ],
+      "touches": [
+        "s329886",
+        "s329891"
+      ],
+      "parent": null,
+      "member_bp": 59,
+      "genes": [
+        "HLA-DRB5",
+        "ENSG00000304559"
+      ]
+    },
+    {
+      "id": "b:s345759",
+      "kind": "bubble",
+      "start": 32531173,
+      "end": 32533040,
+      "members": [
+        "s345759"
+      ],
+      "touches": [
+        "s329887",
+        "s329890"
+      ],
+      "parent": "b:s346646",
+      "member_bp": 1,
+      "genes": []
+    },
+    {
+      "id": "b:s355915",
+      "kind": "bubble",
+      "start": 32531527,
+      "end": 32533030,
+      "members": [
+        "s355915"
+      ],
+      "touches": [
+        "s329888",
+        "s329889"
+      ],
+      "parent": "b:s345759",
+      "member_bp": 233,
+      "genes": []
+    },
+    {
+      "id": "b:s346647",
+      "kind": "bubble",
+      "start": 32533040,
+      "end": 32536090,
+      "members": [
+        "s346647"
+      ],
+      "touches": [
+        "s329891",
+        "s329893"
+      ],
+      "parent": null,
+      "member_bp": 71,
+      "genes": []
+    },
+    {
+      "id": "b:s345760.s345761.s345762.s345763.s345764.s346648.s346649.s346650",
+      "kind": "bubble",
+      "start": 32534403,
+      "end": 32540120,
+      "members": [
+        "s345760",
+        "s345761",
+        "s345762",
+        "s345763",
+        "s345764",
+        "s346648",
+        "s346649",
+        "s346650"
+      ],
+      "touches": [
+        "s329893",
+        "s329896",
+        "s329898",
+        "s329901"
+      ],
+      "parent": null,
+      "member_bp": 53488,
+      "genes": []
+    },
+    {
+      "id": "b:s349696",
+      "kind": "bubble",
+      "start": 32536090,
+      "end": 32537915,
+      "members": [
+        "s349696"
+      ],
+      "touches": [
+        "s329894",
+        "s329896"
+      ],
+      "parent": "b:s345760.s345761.s345762.s345763.s345764.s346648.s346649.s346650",
+      "member_bp": 320,
+      "genes": []
+    },
+    {
+      "id": "b:s346651",
+      "kind": "bubble",
+      "start": 32539879,
+      "end": 32540844,
+      "members": [
+        "s346651"
+      ],
+      "touches": [
+        "s329901",
+        "s329903"
+      ],
+      "parent": null,
+      "member_bp": 4,
+      "genes": []
+    },
+    {
+      "id": "b:s346652",
+      "kind": "bubble",
+      "start": 32540436,
+      "end": 32541532,
+      "members": [
+        "s346652"
+      ],
+      "touches": [
+        "s329903",
+        "s329905"
+      ],
+      "parent": null,
+      "member_bp": 319,
+      "genes": []
+    },
+    {
+      "id": "b:s346653",
+      "kind": "bubble",
+      "start": 32540856,
+      "end": 32542901,
+      "members": [
+        "s346653"
+      ],
+      "touches": [
+        "s329905",
+        "s329907"
+      ],
+      "parent": null,
+      "member_bp": 342,
+      "genes": []
+    },
+    {
+      "id": "b:s346654",
+      "kind": "bubble",
+      "start": 32541571,
+      "end": 32544848,
+      "members": [
+        "s346654"
+      ],
+      "touches": [
+        "s329907",
+        "s329909"
+      ],
+      "parent": null,
+      "member_bp": 7,
+      "genes": []
+    },
+    {
+      "id": "b:s346655",
+      "kind": "bubble",
+      "start": 32543767,
+      "end": 32545247,
+      "members": [
+        "s346655"
+      ],
+      "touches": [
+        "s329909",
+        "s329912"
+      ],
+      "parent": null,
+      "member_bp": 535,
+      "genes": []
+    },
+    {
+      "id": "b:s345765",
+      "kind": "bubble",
+      "start": 32544848,
+      "end": 32545892,
+      "members": [
+        "s345765"
+      ],
+      "touches": [
+        "s329910",
+        "s329913"
+      ],
+      "parent": null,
+      "member_bp": 11,
+      "genes": []
+    },
+    {
+      "id": "b:s346656",
+      "kind": "bubble",
+      "start": 32545247,
+      "end": 32546591,
+      "members": [
+        "s346656"
+      ],
+      "touches": [
+        "s329913",
+        "s329915"
+      ],
+      "parent": null,
+      "member_bp": 318,
+      "genes": []
+    },
+    {
+      "id": "b:s346657",
+      "kind": "bubble",
+      "start": 32545915,
+      "end": 32546835,
+      "members": [
+        "s346657"
+      ],
+      "touches": [
+        "s329915",
+        "s329918"
+      ],
+      "parent": null,
+      "member_bp": 17,
+      "genes": []
+    },
+    {
+      "id": "b:s348701",
+      "kind": "bubble",
+      "start": 32546591,
+      "end": 32547055,
+      "members": [
+        "s348701"
+      ],
+      "touches": [
+        "s329916",
+        "s329919"
+      ],
+      "parent": null,
+      "member_bp": 1614,
+      "genes": [
+        "ENSG00000304542"
+      ]
+    },
+    {
+      "id": "b:s346658",
+      "kind": "bubble",
+      "start": 32546835,
+      "end": 32550418,
+      "members": [
+        "s346658"
+      ],
+      "touches": [
+        "s329919",
+        "s329924"
+      ],
+      "parent": null,
+      "member_bp": 3406,
+      "genes": [
+        "ENSG00000304542",
+        "RNU1-61P"
+      ]
+    },
+    {
+      "id": "b:s348702",
+      "kind": "bubble",
+      "start": 32547134,
+      "end": 32548486,
+      "members": [
+        "s348702"
+      ],
+      "touches": [
+        "s329921",
+        "s329922"
+      ],
+      "parent": "b:s346658",
+      "member_bp": 88,
+      "genes": [
+        "ENSG00000304542"
+      ]
+    },
+    {
+      "id": "b:s346659",
+      "kind": "bubble",
+      "start": 32549488,
+      "end": 32551147,
+      "members": [
+        "s346659"
+      ],
+      "touches": [
+        "s329924",
+        "s329926"
+      ],
+      "parent": null,
+      "member_bp": 529,
+      "genes": [
+        "RNU1-61P"
+      ]
+    },
+    {
+      "id": "b:s346660",
+      "kind": "bubble",
+      "start": 32550951,
+      "end": 32551374,
+      "members": [
+        "s346660"
+      ],
+      "touches": [
+        "s329926",
+        "s329928"
+      ],
+      "parent": null,
+      "member_bp": 172,
+      "genes": []
+    },
+    {
+      "id": "b:s346661",
+      "kind": "bubble",
+      "start": 32551241,
+      "end": 32552712,
+      "members": [
+        "s346661"
+      ],
+      "touches": [
+        "s329928",
+        "s329929"
+      ],
+      "parent": null,
+      "member_bp": 3565,
+      "genes": [
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346662",
+      "kind": "bubble",
+      "start": 32551374,
+      "end": 32553635,
+      "members": [
+        "s346662"
+      ],
+      "touches": [
+        "s329929",
+        "s329931"
+      ],
+      "parent": null,
+      "member_bp": 354,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346663",
+      "kind": "bubble",
+      "start": 32552737,
+      "end": 32554523,
+      "members": [
+        "s346663"
+      ],
+      "touches": [
+        "s329931",
+        "s329933"
+      ],
+      "parent": null,
+      "member_bp": 322,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s345766.s345767.s345768.s351369",
+      "kind": "bubble",
+      "start": 32553659,
+      "end": 32555163,
+      "members": [
+        "s345766",
+        "s345767",
+        "s345768",
+        "s351369"
+      ],
+      "touches": [
+        "s329933",
+        "s329934"
+      ],
+      "parent": null,
+      "member_bp": 231,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s350912",
+      "kind": "bubble",
+      "start": 32553659,
+      "end": 32555163,
+      "members": [
+        "s350912"
+      ],
+      "touches": [
+        "s329933",
+        "s329934"
+      ],
+      "parent": null,
+      "member_bp": 52,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346664",
+      "kind": "bubble",
+      "start": 32554523,
+      "end": 32555407,
+      "members": [
+        "s346664"
+      ],
+      "touches": [
+        "s329934",
+        "s329936"
+      ],
+      "parent": null,
+      "member_bp": 5253,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346665",
+      "kind": "bubble",
+      "start": 32555176,
+      "end": 32555757,
+      "members": [
+        "s346665"
+      ],
+      "touches": [
+        "s329936",
+        "s329938"
+      ],
+      "parent": null,
+      "member_bp": 432,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346666",
+      "kind": "bubble",
+      "start": 32555437,
+      "end": 32556542,
+      "members": [
+        "s346666"
+      ],
+      "touches": [
+        "s329938",
+        "s329943"
+      ],
+      "parent": null,
+      "member_bp": 6,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s351370",
+      "kind": "bubble",
+      "start": 32555757,
+      "end": 32556010,
+      "members": [
+        "s351370"
+      ],
+      "touches": [
+        "s329939",
+        "s329941"
+      ],
+      "parent": "b:s346666",
+      "member_bp": 64,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s345769",
+      "kind": "bubble",
+      "start": 32555870,
+      "end": 32567861,
+      "members": [
+        "s345769"
+      ],
+      "touches": [
+        "s329941",
+        "s329953"
+      ],
+      "parent": null,
+      "member_bp": 1,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346667",
+      "kind": "bubble",
+      "start": 32556203,
+      "end": 32557405,
+      "members": [
+        "s346667"
+      ],
+      "touches": [
+        "s329943",
+        "s329945"
+      ],
+      "parent": "b:s345769",
+      "member_bp": 338,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346668",
+      "kind": "bubble",
+      "start": 32556858,
+      "end": 32558241,
+      "members": [
+        "s346668"
+      ],
+      "touches": [
+        "s329945",
+        "s329947"
+      ],
+      "parent": "b:s345769",
+      "member_bp": 23,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346669",
+      "kind": "bubble",
+      "start": 32557482,
+      "end": 32559187,
+      "members": [
+        "s346669"
+      ],
+      "touches": [
+        "s329947",
+        "s329949"
+      ],
+      "parent": "b:s345769",
+      "member_bp": 28,
+      "genes": [
+        "HLA-DRB6",
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346670",
+      "kind": "bubble",
+      "start": 32558325,
+      "end": 32559719,
+      "members": [
+        "s346670"
+      ],
+      "touches": [
+        "s329949",
+        "s329951"
+      ],
+      "parent": "b:s345769",
+      "member_bp": 647,
+      "genes": [
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346671",
+      "kind": "bubble",
+      "start": 32559250,
+      "end": 32568994,
+      "members": [
+        "s346671"
+      ],
+      "touches": [
+        "s329951",
+        "s329954"
+      ],
+      "parent": null,
+      "member_bp": 510,
+      "genes": [
+        "HLA-DRB6"
+      ]
+    },
+    {
+      "id": "b:s346672",
+      "kind": "bubble",
+      "start": 32567861,
+      "end": 32569250,
+      "members": [
+        "s346672"
+      ],
+      "touches": [
+        "s329954",
+        "s329956"
+      ],
+      "parent": null,
+      "member_bp": 343,
+      "genes": []
+    },
+    {
+      "id": "b:s345770.s345771.s346673",
+      "kind": "bubble",
+      "start": 32569011,
+      "end": 32569387,
+      "members": [
+        "s345770",
+        "s345771",
+        "s346673"
+      ],
+      "touches": [
+        "s329956",
+        "s329958"
+      ],
+      "parent": null,
+      "member_bp": 338,
+      "genes": []
+    },
+    {
+      "id": "b:s350913",
+      "kind": "bubble",
+      "start": 32569264,
+      "end": 32570531,
+      "members": [
+        "s350913"
+      ],
+      "touches": [
+        "s329958",
+        "s329959"
+      ],
+      "parent": null,
+      "member_bp": 328,
+      "genes": []
+    },
+    {
+      "id": "b:s346674",
+      "kind": "bubble",
+      "start": 32569387,
+      "end": 32570628,
+      "members": [
+        "s346674"
+      ],
+      "touches": [
+        "s329959",
+        "s329961"
+      ],
+      "parent": null,
+      "member_bp": 78,
+      "genes": []
+    },
+    {
+      "id": "b:s345772.s345773.s345774.s345775.s345776.s345777.s345778.s345779.s345780.s345781.s345782.s345783.s345784.s346676.s346677.s346678.s346679.s346680.s346681.s346682.s346683.s346684.s346685.s346686.s346687.s351520.s352942.s352943.s354145",
+      "kind": "bubble",
+      "start": 32570542,
+      "end": 32576772,
+      "members": [
+        "s345772",
+        "s345773",
+        "s345774",
+        "s345775",
+        "s345776",
+        "s345777",
+        "s345778",
+        "s345779",
+        "s345780",
+        "s345781",
+        "s345782",
+        "s345783",
+        "s345784",
+        "s346676",
+        "s346677",
+        "s346678",
+        "s346679",
+        "s346680",
+        "s346681",
+        "s346682",
+        "s346683",
+        "s346684",
+        "s346685",
+        "s346686",
+        "s346687",
+        "s351520",
+        "s352942",
+        "s352943",
+        "s354145"
+      ],
+      "touches": [
+        "s329961",
+        "s329964",
+        "s329965",
+        "s329971"
+      ],
+      "parent": null,
+      "member_bp": 26405,
+      "genes": []
+    },
+    {
+      "id": "b:s346675",
+      "kind": "bubble",
+      "start": 32570628,
+      "end": 32571259,
+      "members": [
+        "s346675"
+      ],
+      "touches": [
+        "s329962",
+        "s329964"
+      ],
+      "parent": "b:s345772.s345773.s345774.s345775.s345776.s345777.s345778.s345779.s345780.s345781.s345782.s345783.s345784.s346676.s346677.s346678.s346679.s346680.s346681.s346682.s346683.s346684.s346685.s346686.s346687.s351520.s352942.s352943.s354145",
+      "member_bp": 308,
+      "genes": []
+    },
+    {
+      "id": "b:s347864",
+      "kind": "bubble",
+      "start": 32572458,
+      "end": 32575299,
+      "members": [
+        "s347864"
+      ],
+      "touches": [
+        "s329968",
+        "s329970"
+      ],
+      "parent": "b:s345772.s345773.s345774.s345775.s345776.s345777.s345778.s345779.s345780.s345781.s345782.s345783.s345784.s346676.s346677.s346678.s346679.s346680.s346681.s346682.s346683.s346684.s346685.s346686.s346687.s351520.s352942.s352943.s354145",
+      "member_bp": 12,
+      "genes": []
+    },
+    {
+      "id": "b:s346688",
+      "kind": "bubble",
+      "start": 32575299,
+      "end": 32577173,
+      "members": [
+        "s346688"
+      ],
+      "touches": [
+        "s329971",
+        "s329973"
+      ],
+      "parent": null,
+      "member_bp": 335,
+      "genes": []
+    },
+    {
+      "id": "b:s346689",
+      "kind": "bubble",
+      "start": 32576812,
+      "end": 32579365,
+      "members": [
+        "s346689"
+      ],
+      "touches": [
+        "s329973",
+        "s329977"
+      ],
+      "parent": null,
+      "member_bp": 104,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s347865",
+      "kind": "bubble",
+      "start": 32577173,
+      "end": 32577529,
+      "members": [
+        "s347865"
+      ],
+      "touches": [
+        "s329974",
+        "s329976"
+      ],
+      "parent": "b:s346689",
+      "member_bp": 182,
+      "genes": []
+    },
+    {
+      "id": "b:s346690.s346691.s346692.s347196",
+      "kind": "bubble",
+      "start": 32577529,
+      "end": 32583315,
+      "members": [
+        "s346690",
+        "s346691",
+        "s346692",
+        "s347196"
+      ],
+      "touches": [
+        "s329977",
+        "s329983"
+      ],
+      "parent": null,
+      "member_bp": 444,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s347101",
+      "kind": "bubble",
+      "start": 32579365,
+      "end": 32579817,
+      "members": [
+        "s347101"
+      ],
+      "touches": [
+        "s329978",
+        "s329980"
+      ],
+      "parent": "b:s346690.s346691.s346692.s347196",
+      "member_bp": 18,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s345785",
+      "kind": "bubble",
+      "start": 32579712,
+      "end": 32580234,
+      "members": [
+        "s345785"
+      ],
+      "touches": [
+        "s329980",
+        "s329982"
+      ],
+      "parent": "b:s346690.s346691.s346692.s347196",
+      "member_bp": 34,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s347197",
+      "kind": "bubble",
+      "start": 32580234,
+      "end": 32584381,
+      "members": [
+        "s347197"
+      ],
+      "touches": [
+        "s329983",
+        "s329985"
+      ],
+      "parent": null,
+      "member_bp": 1209,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s347198",
+      "kind": "bubble",
+      "start": 32583323,
+      "end": 32584976,
+      "members": [
+        "s347198"
+      ],
+      "touches": [
+        "s329985",
+        "s329987"
+      ],
+      "parent": null,
+      "member_bp": 53,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s345786.s345787.s345788.s346693",
+      "kind": "bubble",
+      "start": 32584488,
+      "end": 32585129,
+      "members": [
+        "s345786",
+        "s345787",
+        "s345788",
+        "s346693"
+      ],
+      "touches": [
+        "s329987",
+        "s329989"
+      ],
+      "parent": null,
+      "member_bp": 2365,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s347199",
+      "kind": "bubble",
+      "start": 32584982,
+      "end": 32587367,
+      "members": [
+        "s347199"
+      ],
+      "touches": [
+        "s329989",
+        "s329991"
+      ],
+      "parent": null,
+      "member_bp": 335,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s347200",
+      "kind": "bubble",
+      "start": 32585159,
+      "end": 32590726,
+      "members": [
+        "s347200"
+      ],
+      "touches": [
+        "s329991",
+        "s329995"
+      ],
+      "parent": null,
+      "member_bp": 432,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s345789.s345790.s345791.s346694",
+      "kind": "bubble",
+      "start": 32587367,
+      "end": 32587459,
+      "members": [
+        "s345789",
+        "s345790",
+        "s345791",
+        "s346694"
+      ],
+      "touches": [
+        "s329992",
+        "s329994"
+      ],
+      "parent": "b:s347200",
+      "member_bp": 3034,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s346695",
+      "kind": "bubble",
+      "start": 32587459,
+      "end": 32591519,
+      "members": [
+        "s346695"
+      ],
+      "touches": [
+        "s329995",
+        "s329997"
+      ],
+      "parent": null,
+      "member_bp": 1126,
+      "genes": [
+        "HLA-DRB1"
+      ]
+    },
+    {
+      "id": "b:s346696",
+      "kind": "bubble",
+      "start": 32590729,
+      "end": 32592196,
+      "members": [
+        "s346696"
+      ],
+      "touches": [
+        "s329997",
+        "s329999"
+      ],
+      "parent": null,
+      "member_bp": 15,
+      "genes": []
+    },
+    {
+      "id": "b:s345792",
+      "kind": "bubble",
+      "start": 32591660,
+      "end": 32594178,
+      "members": [
+        "s345792"
+      ],
+      "touches": [
+        "s329999",
+        "s330001"
+      ],
+      "parent": null,
+      "member_bp": 77,
+      "genes": []
+    },
+    {
+      "id": "b:s356017",
+      "kind": "bubble",
+      "start": 32594938,
+      "end": 32595164,
+      "members": [
+        "s356017"
+      ],
+      "touches": [
+        "s330006",
+        "s330008"
+      ],
+      "parent": null,
+      "member_bp": 1,
+      "genes": []
+    },
+    {
+      "id": "b:s359296",
+      "kind": "bubble",
+      "start": 32595036,
+      "end": 32595658,
+      "members": [
+        "s359296"
+      ],
+      "touches": [
+        "s330008",
+        "s330009"
+      ],
+      "parent": null,
+      "member_bp": 50,
+      "genes": []
+    },
+    {
+      "id": "b:s354068",
+      "kind": "bubble",
+      "start": 32595164,
+      "end": 32596351,
+      "members": [
+        "s354068"
+      ],
+      "touches": [
+        "s330009",
+        "s330011"
+      ],
+      "parent": null,
+      "member_bp": 6,
+      "genes": []
+    },
+    {
+      "id": "b:s352020",
+      "kind": "bubble",
+      "start": 32595868,
+      "end": 32596831,
+      "members": [
+        "s352020"
+      ],
+      "touches": [
+        "s330011",
+        "s330012"
+      ],
+      "parent": null,
+      "member_bp": 156,
+      "genes": []
+    }
+  ]
+}

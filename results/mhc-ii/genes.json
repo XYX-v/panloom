@@ -1,0 +1,161 @@
+{
+  "region_id": "mhc-ii",
+  "source": "gencode.v47.annotation.gtf.gz",
+  "reference": "GRCh38",
+  "chrom": "chr6",
+  "start": 32510000,
+  "end": 32600000,
+  "generated_by": "pipeline/annotate_windows.py",
+  "note": "These genes are the GENCODE annotation on the reference interval. This cut has no haplotype walks, so copy number per haplotype is not computed.",
+  "genes": [
+    {
+      "gene_id": "ENSG00000198502.7",
+      "symbol": "HLA-DRB5",
+      "start": 32517353,
+      "end": 32530287,
+      "strand": "-",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s329874",
+        "s329875",
+        "s329876",
+        "s329877",
+        "s329878",
+        "s329879",
+        "s329880",
+        "s329881",
+        "s329882",
+        "s329883",
+        "s329884",
+        "s329885",
+        "s329886"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000304559.1",
+      "symbol": "ENSG00000304559",
+      "start": 32530487,
+      "end": 32530991,
+      "strand": "+",
+      "gene_type": "lncRNA",
+      "backbone": [
+        "s329886"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000304542.1",
+      "symbol": "ENSG00000304542",
+      "start": 32546883,
+      "end": 32547565,
+      "strand": "-",
+      "gene_type": "lncRNA",
+      "backbone": [
+        "s329919",
+        "s329920",
+        "s329921",
+        "s329922"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000251916.1",
+      "symbol": "RNU1-61P",
+      "start": 32549940,
+      "end": 32550090,
+      "strand": "-",
+      "gene_type": "snRNA",
+      "backbone": [
+        "s329924"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000290878.2",
+      "symbol": "HLA-DRB6",
+      "start": 32551855,
+      "end": 32560022,
+      "strand": "-",
+      "gene_type": "lncRNA",
+      "backbone": [
+        "s329929",
+        "s329930",
+        "s329931",
+        "s329932",
+        "s329933",
+        "s329934",
+        "s329935",
+        "s329936",
+        "s329937",
+        "s329938",
+        "s329939",
+        "s329940",
+        "s329941",
+        "s329942",
+        "s329943",
+        "s329944",
+        "s329945",
+        "s329946",
+        "s329947",
+        "s329948",
+        "s329949",
+        "s329950",
+        "s329951",
+        "s329952"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000229391.8",
+      "symbol": "HLA-DRB6",
+      "start": 32553046,
+      "end": 32558186,
+      "strand": "-",
+      "gene_type": "transcribed_unprocessed_pseudogene",
+      "backbone": [
+        "s329931",
+        "s329932",
+        "s329933",
+        "s329934",
+        "s329935",
+        "s329936",
+        "s329937",
+        "s329938",
+        "s329939",
+        "s329940",
+        "s329941",
+        "s329942",
+        "s329943",
+        "s329944",
+        "s329945",
+        "s329946",
+        "s329947"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000196126.12",
+      "symbol": "HLA-DRB1",
+      "start": 32577902,
+      "end": 32589848,
+      "strand": "-",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s329977",
+        "s329978",
+        "s329979",
+        "s329980",
+        "s329981",
+        "s329982",
+        "s329983",
+        "s329984",
+        "s329985",
+        "s329986",
+        "s329987",
+        "s329988",
+        "s329989",
+        "s329990",
+        "s329991",
+        "s329992",
+        "s329993",
+        "s329994",
+        "s329995"
+      ]
+    }
+  ]
+}

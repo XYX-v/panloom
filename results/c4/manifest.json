@@ -1,0 +1,20 @@
+{
+  "region_id": "c4",
+  "source": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\hprc\\hprc-v2.1-mc-grch38.sv.gfa.gz",
+  "source_bytes": 841185082,
+  "source_sha256": "c5a3be2a218e086d7454895cccd0761a5a61c5f273b022827ac81d6d043cd22d",
+  "reference": "GRCh38#0#chr6",
+  "start": 31980000,
+  "end": 32050000,
+  "node_count": 35,
+  "edge_count": 47,
+  "backbone_count": 13,
+  "alt_count": 22,
+  "path_count": 0,
+  "generated_at": "2026-11-18T16:16:45Z",
+  "generated_by": "D:\\Anaconda\\python.exe pipeline\\extract_window.py",
+  "method": "streaming rGFA window cut (pipeline/rgfa_cut.py). Rank-0 segments outside the window are not crossed.",
+  "odgi": null,
+  "vg": null,
+  "tool_note": "odgi extract and vg chunk index the whole graph before a window cut. Docker Desktop reports about 8 GB RAM. This cut uses the rGFA SN/SO/SR tags instead. odgi and vg versions are filled when those images have been run."
+}

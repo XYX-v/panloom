@@ -1,0 +1,99 @@
+{
+  "generated_by": "pipeline/annotate_windows.py",
+  "regions": {
+    "c4": {
+      "bubbles": {
+        "total": 7,
+        "two_ended": 6,
+        "tips": 1,
+        "nested": 1,
+        "member_bp_min": 1,
+        "member_bp_max": 32933,
+        "reference_span_min": 10769,
+        "reference_span_max": 63976
+      },
+      "haplotypes_in_cut": 0,
+      "individuals_in_cut": 0,
+      "genes_on_reference": 13
+    },
+    "mhc-ii": {
+      "bubbles": {
+        "total": 79,
+        "two_ended": 77,
+        "tips": 2,
+        "nested": 24,
+        "member_bp_min": 1,
+        "member_bp_max": 53488,
+        "reference_span_min": 92,
+        "reference_span_max": 14061
+      },
+      "haplotypes_in_cut": 0,
+      "individuals_in_cut": 0,
+      "genes_on_reference": 7
+    },
+    "amy1": {
+      "bubbles": {
+        "total": 11,
+        "two_ended": 9,
+        "tips": 2,
+        "nested": 0,
+        "member_bp_min": 7,
+        "member_bp_max": 160551,
+        "reference_span_min": 1135,
+        "reference_span_max": 34888
+      },
+      "haplotypes_in_cut": 0,
+      "individuals_in_cut": 0,
+      "genes_on_reference": 3
+    },
+    "lpa": {
+      "bubbles": {
+        "total": 12,
+        "two_ended": 10,
+        "tips": 2,
+        "nested": 6,
+        "member_bp_min": 2,
+        "member_bp_max": 105366,
+        "reference_span_min": 31,
+        "reference_span_max": 54946
+      },
+      "haplotypes_in_cut": 0,
+      "individuals_in_cut": 0,
+      "genes_on_reference": 1
+    },
+    "kir": {
+      "bubbles": {
+        "total": 40,
+        "two_ended": 38,
+        "tips": 2,
+        "nested": 30,
+        "member_bp_min": 5,
+        "member_bp_max": 67872,
+        "reference_span_min": 5,
+        "reference_span_max": 53278
+      },
+      "haplotypes_in_cut": 0,
+      "individuals_in_cut": 0,
+      "genes_on_reference": 8
+    }
+  },
+  "totals": {
+    "bubbles": 149,
+    "nested": 61,
+    "haplotypes_in_cut": 0,
+    "individuals_in_cut": 0,
+    "regions_extracted": 5,
+    "genes_on_reference": 32
+  },
+  "reconcile_counts": null,
+  "gates": {
+    "m1_train": false,
+    "m2_train": false
+  },
+  "notes": [
+    "Five windows are cut. None of them have haplotype walks.",
+    "Blind-spot labels need reconcile categories from an independent linear callset. These cuts have none.",
+    "Allele imputation needs haplotype walks. The SV rGFA cuts have none.",
+    "Training stays closed until those two inputs exist."
+  ]
+}

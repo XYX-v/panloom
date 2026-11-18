@@ -1,20 +1,20 @@
-# Frozen complete assemblies for a later core/shell/cloud demo.
-# Not downloaded in M0. Not the training set for haplotype imputation.
+# Frozen complete assemblies for the core/shell/cloud demo.
+# Downloaded as genome FASTA and GFF. Not the training set for haplotype imputation.
 # Assemblies only; do not build a graph from reads.
 
 assemblies:
   - strain: K-12 MG1655
     accession: GCF_000005845.2
-    status: not_downloaded
+    status: downloaded
   - strain: Sakai
     accession: GCF_000008865.2
-    status: not_downloaded
+    status: downloaded
   - strain: CFT073
     accession: GCF_000007445.1
-    status: not_downloaded
+    status: downloaded
   - strain: NCTC86
     accession: GCF_002007705.1
-    status: not_downloaded
+    status: downloaded
   - strain: IAI39
     accession: GCF_000026345.1
-    status: not_downloaded
+    status: downloaded

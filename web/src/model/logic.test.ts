@@ -33,6 +33,71 @@ describe("catalog matches the frozen config", () => {
   it("keeps the five E. coli accessions", () => {
     const parsed = parseAssembliesYaml(readFileSync(join(root, "config/ecoli.yaml"), "utf8"));
     expect(parsed).toEqual(ASSEMBLIES);
+    expect(ASSEMBLIES.every((item) => item.status === "downloaded")).toBe(true);
+  });
+
+  it("matches the C4 cut on disk", () => {
+    const manifest = JSON.parse(readFileSync(join(root, "results/c4/manifest.json"), "utf8")) as {
+      node_count: number;
+      edge_count: number;
+      backbone_count: number;
+      path_count: number;
+    };
+    const view = JSON.parse(readFileSync(join(root, "web/public/regions/c4.json"), "utf8")) as {
+      node_count: number;
+      edge_count: number;
+      backbone_count: number;
+      path_count: number;
+      nodes: { id: string; backbone: boolean; so: number | null; length: number }[];
+      edges: { from: string; to: string }[];
+    };
+    const full = JSON.parse(readFileSync(join(root, "results/c4/graph.json"), "utf8")) as {
+      paths: unknown[];
+      nodes: { backbone: boolean; so: number; length: number; sequence: string }[];
+    };
+    expect(manifest.path_count).toBe(0);
+    expect(view.path_count).toBe(0);
+    expect(full.paths).toEqual([]);
+    expect(view.node_count).toBe(manifest.node_count);
+    expect(view.edge_count).toBe(manifest.edge_count);
+    expect(view.nodes).toHaveLength(manifest.node_count);
+    expect(view.backbone_count).toBe(manifest.backbone_count);
+    const ids = new Set(view.nodes.map((node) => node.id));
+    for (const edge of view.edges) {
+      expect(ids.has(edge.from)).toBe(true);
+      expect(ids.has(edge.to)).toBe(true);
+    }
+    const backbone = full.nodes.filter((node) => node.backbone).sort((a, b) => a.so - b.so);
+    expect(backbone).toHaveLength(manifest.backbone_count);
+    for (let index = 1; index < backbone.length; index += 1) {
+      expect(backbone[index - 1].so + backbone[index - 1].length).toBe(backbone[index].so);
+    }
+    for (const node of full.nodes) expect(node.sequence.length).toBe(node.length);
+    expect(JSON.stringify(view).includes("sequence")).toBe(false);
+  });
+
+  it("keeps a matching cut for every extracted window", () => {
+    for (const region of REGIONS.filter((item) => item.status === "extracted")) {
+      const manifest = JSON.parse(readFileSync(join(root, "results", region.id, "manifest.json"), "utf8")) as {
+        node_count: number;
+        edge_count: number;
+        path_count: number;
+        start: number;
+        end: number;
+      };
+      const view = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.json`), "utf8")) as {
+        node_count: number;
+        nodes: unknown[];
+        path_count: number;
+      };
+      expect(manifest.start).toBe(region.start);
+      expect(manifest.end).toBe(region.end);
+      expect(manifest.path_count).toBe(0);
+      expect(view.path_count).toBe(0);
+      expect(view.node_count).toBe(manifest.node_count);
+      expect(view.nodes).toHaveLength(manifest.node_count);
+      expect(JSON.stringify(view).includes("sequence")).toBe(false);
+    }
   });
 
   it("prints the published C4 window and no derived length", () => {
@@ -47,6 +112,7 @@ describe("linked empty workspace", () => {
     expect(initialState().layout.panes[0]).toBe("graph");
     expect(vm.showsNodes).toBe(false);
     expect(vm.showsAlleles).toBe(false);
+    expect(vm.ecoli).toBe(false);
     expect(vm.showsFeatures).toBe(false);
     expect(vm.score).toBeNull();
     expect(vm.bubbleRowCount).toBe(0);
@@ -165,6 +231,11 @@ describe("extraction and sessions", () => {
     const partial = reduce(state, { type: "applySearch", search: "?theme=light" });
     expect(partial.selectedRegionId).toBe("lpa");
     expect(partial.theme).toBe("light");
+
+    const ecoli = reduce(initialState(), { type: "selectRegion", id: "ecoli" });
+    expect(viewModel(ecoli).ecoli).toBe(true);
+    expect(viewModel(ecoli).region).toBeNull();
+    expect(reduce(initialState(), { type: "applySearch", search: "?region=ecoli" }).selectedRegionId).toBe("ecoli");
   });
 });
 
@@ -173,6 +244,7 @@ describe("commands and copy", () => {
     const commands = buildCommands();
     expect(filterCommands(commands, "zh", "c4").some((command) => command.id === "region-c4")).toBe(true);
     expect(filterCommands(commands, "en", "amy1").some((command) => command.id === "region-amy1")).toBe(true);
+    expect(filterCommands(commands, "zh", "大肠杆菌").some((command) => command.id === "region-ecoli")).toBe(true);
     expect(filterCommands(commands, "zh", "没有这个命令")).toEqual([]);
   });
 

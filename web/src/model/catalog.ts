@@ -4,14 +4,16 @@ export interface Region {
   chrom: string;
   start: number;
   end: number;
-  status: "not_extracted";
+  status: "not_extracted" | "extracted";
 }
 
 export interface Assembly {
   strain: string;
   accession: string;
-  status: "not_downloaded";
+  status: "not_downloaded" | "downloaded";
 }
+
+export const ECOLI_ID = "ecoli";
 
 export interface Source {
   id: string;
@@ -20,20 +22,20 @@ export interface Source {
 
 /** Public starting windows. Must match config/regions.yaml. */
 export const REGIONS: readonly Region[] = [
-  { id: "c4", symbol: "C4", chrom: "chr6", start: 31980000, end: 32050000, status: "not_extracted" },
-  { id: "mhc-ii", symbol: "MHC class II", chrom: "chr6", start: 32510000, end: 32600000, status: "not_extracted" },
-  { id: "amy1", symbol: "AMY1", chrom: "chr1", start: 103690000, end: 103780000, status: "not_extracted" },
-  { id: "lpa", symbol: "LPA", chrom: "chr6", start: 160525000, end: 160655000, status: "not_extracted" },
-  { id: "kir", symbol: "KIR", chrom: "chr19", start: 54750000, end: 54840000, status: "not_extracted" },
+  { id: "c4", symbol: "C4", chrom: "chr6", start: 31980000, end: 32050000, status: "extracted" },
+  { id: "mhc-ii", symbol: "MHC class II", chrom: "chr6", start: 32510000, end: 32600000, status: "extracted" },
+  { id: "amy1", symbol: "AMY1", chrom: "chr1", start: 103690000, end: 103780000, status: "extracted" },
+  { id: "lpa", symbol: "LPA", chrom: "chr6", start: 160525000, end: 160655000, status: "extracted" },
+  { id: "kir", symbol: "KIR", chrom: "chr19", start: 54750000, end: 54840000, status: "extracted" },
 ];
 
-/** Frozen assemblies. Must match config/ecoli.yaml. Not downloaded. */
+/** Frozen assemblies. Must match config/ecoli.yaml. */
 export const ASSEMBLIES: readonly Assembly[] = [
-  { strain: "K-12 MG1655", accession: "GCF_000005845.2", status: "not_downloaded" },
-  { strain: "Sakai", accession: "GCF_000008865.2", status: "not_downloaded" },
-  { strain: "CFT073", accession: "GCF_000007445.1", status: "not_downloaded" },
-  { strain: "NCTC86", accession: "GCF_002007705.1", status: "not_downloaded" },
-  { strain: "IAI39", accession: "GCF_000026345.1", status: "not_downloaded" },
+  { strain: "K-12 MG1655", accession: "GCF_000005845.2", status: "downloaded" },
+  { strain: "Sakai", accession: "GCF_000008865.2", status: "downloaded" },
+  { strain: "CFT073", accession: "GCF_000007445.1", status: "downloaded" },
+  { strain: "NCTC86", accession: "GCF_002007705.1", status: "downloaded" },
+  { strain: "IAI39", accession: "GCF_000026345.1", status: "downloaded" },
 ];
 
 /** URLs copied from the checked startup notes. Sizes are intentionally absent. */
@@ -51,19 +53,23 @@ export const SOURCES: readonly Source[] = [
     id: "gencode",
     url: "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz",
   },
+  {
+    id: "ncbi-ecoli",
+    url: "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/",
+  },
 ];
 
 export function parseRegionsYaml(text: string): Region[] {
   return parseBlocks(text, (body) => {
     const status = field(body, "status");
-    if (status !== "not_extracted") throw new Error(`region status ${status}`);
+    if (status !== "not_extracted" && status !== "extracted") throw new Error(`region status ${status}`);
     return {
       id: field(body, "id"),
       symbol: field(body, "symbol"),
       chrom: field(body, "chrom"),
       start: numberField(body, "start"),
       end: numberField(body, "end"),
-      status: "not_extracted" as const,
+      status,
     };
   });
 }
@@ -71,11 +77,11 @@ export function parseRegionsYaml(text: string): Region[] {
 export function parseAssembliesYaml(text: string): Assembly[] {
   return parseBlocks(text, (body) => {
     const status = field(body, "status");
-    if (status !== "not_downloaded") throw new Error(`assembly status ${status}`);
+    if (status !== "not_downloaded" && status !== "downloaded") throw new Error(`assembly status ${status}`);
     return {
       strain: field(body, "strain"),
       accession: field(body, "accession"),
-      status: "not_downloaded" as const,
+      status,
     };
   });
 }

@@ -1,4 +1,4 @@
-import { REGIONS, type Region } from "./catalog";
+import { ECOLI_ID, REGIONS, type Region } from "./catalog";
 import { dictionaries, t, type Locale, type MessageKey } from "./messages";
 
 export type Theme = "light" | "dark";
@@ -132,6 +132,7 @@ export interface Surface {
 
 export interface ViewModel {
   region: Region | null;
+  ecoli: boolean;
   windowText: string | null;
   filtered: Region[];
   favoriteRegions: Region[];
@@ -191,8 +192,10 @@ export function viewModel(state: State): ViewModel {
     if (!needle) return true;
     return `${item.symbol} ${item.chrom} ${item.id}`.toLowerCase().includes(needle);
   });
+  const ecoli = state.selectedRegionId === ECOLI_ID;
   return {
     region,
+    ecoli,
     windowText: region ? formatWindow(region) : null,
     filtered,
     favoriteRegions: REGIONS.filter((item) => state.favorites.includes(item.id)),
@@ -201,7 +204,7 @@ export function viewModel(state: State): ViewModel {
     track: surface,
     inspector: surface,
     bubbles: surface,
-    breadcrumbSymbol: region?.symbol ?? null,
+    breadcrumbSymbol: region?.symbol ?? (ecoli ? "E. coli" : null),
     showsAlleles: false,
     showsNodes: false,
     showsFeatures: false,
@@ -269,6 +272,21 @@ export function reduce(state: State, action: Action): State {
     case "setQuery":
       return { ...state, query: action.query.slice(0, 80) };
     case "selectRegion": {
+      if (action.id === ECOLI_ID) {
+        return withLog(
+          {
+            ...closeTransient(state),
+            selectedRegionId: ECOLI_ID,
+            focusFrom: "catalog",
+            rightTab: "detail",
+            importError: null,
+            savedPulse: false,
+          },
+          "log.select",
+          { symbol: "E. coli" },
+          action.at,
+        );
+      }
       const region = REGIONS.find((item) => item.id === action.id);
       if (!region) return state;
       return withLog(
@@ -497,11 +515,6 @@ export function buildCommands(): Command[] {
     { id: "theme", labelKey: "cmd.theme", keywords: "dark light theme 主题 亮 暗", action: { type: "toggleTheme" } },
     { id: "locale", labelKey: "cmd.locale", keywords: "english chinese 中文 英文 language", action: { type: "toggleLocale" } },
     { id: "motion", labelKey: "cmd.motion", keywords: "animation motion 动效", action: { type: "toggleMotion" } },
-    { id: "left", labelKey: "cmd.left", keywords: "sidebar left 左栏", action: { type: "toggleLeft" } },
-    { id: "right", labelKey: "cmd.right", keywords: "sidebar right 右栏", action: { type: "toggleRight" } },
-    { id: "bottom", labelKey: "cmd.bottom", keywords: "drawer bottom 底栏", action: { type: "toggleBottom" } },
-    { id: "reset", labelKey: "cmd.reset", keywords: "reset layout 重置 布局", action: { type: "resetLayout" } },
-    { id: "graph-main", labelKey: "cmd.graphMain", keywords: "graph main 主画布", action: { type: "graphToMain" } },
     { id: "loading", labelKey: "cmd.loading", keywords: "loading skeleton 加载 骨架", action: { type: "setViewMode", mode: "loading" } },
     { id: "empty", labelKey: "cmd.empty", keywords: "empty 空", action: { type: "setViewMode", mode: "empty" } },
     { id: "about", labelKey: "cmd.about", keywords: "about 关于", action: { type: "openAbout" } },
@@ -520,6 +533,12 @@ export function buildCommands(): Command[] {
       action: { type: "selectRegion", id: region.id },
     });
   }
+  commands.push({
+    id: "region-ecoli",
+    labelKey: "ecoliTitle",
+    keywords: "ecoli e. coli 大肠杆菌",
+    action: { type: "selectRegion", id: ECOLI_ID },
+  });
   const levelKeys = {
     overview: "cmd.level.overview",
     chain: "cmd.level.chain",
@@ -564,9 +583,6 @@ export function filterCommands(commands: readonly Command[], locale: Locale, que
 
 export const SHORTCUTS: readonly { keys: string; labelKey: MessageKey }[] = [
   { keys: "Ctrl+K", labelKey: "cmd.palette" },
-  { keys: "Ctrl+B", labelKey: "cmd.left" },
-  { keys: "Ctrl+J", labelKey: "cmd.bottom" },
-  { keys: "Ctrl+\\", labelKey: "cmd.right" },
   { keys: "1 2 3 4", labelKey: "levelLabel" },
   { keys: "?", labelKey: "cmd.help" },
   { keys: "Esc", labelKey: "close" },
@@ -702,6 +718,7 @@ function forbiddenKey(value: unknown, depth = 0): boolean {
 
 function knownRegion(value: unknown): string | null {
   if (typeof value !== "string") return null;
+  if (value === ECOLI_ID) return value;
   return REGIONS.some((region) => region.id === value) ? value : null;
 }
 

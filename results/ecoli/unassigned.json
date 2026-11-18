@@ -1,0 +1,78 @@
+{
+  "count": 9,
+  "note": "These GFA nodes are on no GAF walk, including a remap with -l 1000. They are leftover construction fragments, not a biological cloud class, and not caused by the mapping length cutoff. Sakai plasmids are not in the graph.",
+  "nodes": [
+    {
+      "id": "s1665",
+      "sn": "NC_002695.2",
+      "so": 2748254,
+      "length": 105,
+      "sr": 1,
+      "in_any_gaf": false
+    },
+    {
+      "id": "s1666",
+      "sn": "NC_002695.2",
+      "so": 2748359,
+      "length": 131,
+      "sr": 1,
+      "in_any_gaf": false
+    },
+    {
+      "id": "s1667",
+      "sn": "NC_002695.2",
+      "so": 2748490,
+      "length": 16,
+      "sr": 1,
+      "in_any_gaf": false
+    },
+    {
+      "id": "s2133",
+      "sn": "NC_004431.1",
+      "so": 2365198,
+      "length": 146,
+      "sr": 2,
+      "in_any_gaf": false
+    },
+    {
+      "id": "s2258",
+      "sn": "NC_004431.1",
+      "so": 4341933,
+      "length": 1083,
+      "sr": 2,
+      "in_any_gaf": false
+    },
+    {
+      "id": "s2355",
+      "sn": "NZ_CP019778.1",
+      "so": 679167,
+      "length": 26,
+      "sr": 3,
+      "in_any_gaf": false
+    },
+    {
+      "id": "s2397",
+      "sn": "NZ_CP019778.1",
+      "so": 2340048,
+      "length": 1,
+      "sr": 3,
+      "in_any_gaf": false
+    },
+    {
+      "id": "s2518",
+      "sn": "NC_011750.1",
+      "so": 928342,
+      "length": 351,
+      "sr": 4,
+      "in_any_gaf": false
+    },
+    {
+      "id": "s2534",
+      "sn": "NC_011750.1",
+      "so": 1115200,
+      "length": 1,
+      "sr": 4,
+      "in_any_gaf": false
+    }
+  ]
+}

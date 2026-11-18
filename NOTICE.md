@@ -14,6 +14,7 @@ M0 不携带图、序列、注释切片或模型分数。下面的 URL 来自开
 - SV 分辨率 rGFA（计划中的默认图入口）：https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz
 - 同目录 wave VCF：https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.wave.vcf.gz
 - GENCODE v47 注释（计划用于把基因映射到图上，不是图本身）：https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz
+- 大肠杆菌装配（NCBI Datasets v2，登录号来自 `config/ecoli.yaml`）：https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{accession}/download?include_annotation_type=GENOME_FASTA&include_annotation_type=GENOME_GFF
 
 wave VCF 与 SV 图来自同一次 Minigraph-Cactus 构建。它不能被写成独立的短读长变异集。真正的线性基线要另外准备，并在 manifest 里写明流程和版本。
 
@@ -22,12 +23,12 @@ wave VCF 与 SV 图来自同一次 Minigraph-Cactus 构建。它不能被写成�
 ## 配置里的起点
 
 - 人类区段起点窗口：`config/regions.yaml`（公开窗口，尚未抽取）
-- 大肠杆菌装配登录号：`config/ecoli.yaml`（尚未下载，只计划用于核心/壳/云演示）
+- 大肠杆菌装配登录号：`config/ecoli.yaml`（装配已下载到 overnight_raw/ecoli；基因名核心/壳/云和图节点核心/壳/云都写在 results/ecoli）
 
 ## 外部程序
 
-odgi、vg、minimap2、bcftools 只计划在 Docker 镜像里运行。M0 没有运行它们，也不把任何版本号写成已经检测过。
+odgi、vg、minimap2、bcftools 只计划在 Docker 镜像里运行。M0 没有运行它们，也不把任何版本号写成已经检测过。大肠杆菌图用的 minigraph 镜像和版本写在 `results/ecoli/graph_manifest.json`。
 
 ## 界面
 
-视觉语法是本项目自己的，见 `docs/visual-grammar.md`。交互上使用停靠、命令面板和多视图联动这些通用做法。不复制现有基因组浏览器或泛基因组网站的版式、配色、图标和文案。
+视觉语法是本项目自己的，见 `docs/visual-grammar.md`。交互上使用区段选择、命令面板，以及同一窗口在刻度和路径行里同时出现。不复制现有基因组浏览器或泛基因组网站的版式、配色、图标和文案。

@@ -1,0 +1,168 @@
+{
+  "region_id": "c4",
+  "source": "results/c4/graph.json",
+  "generated_by": "pipeline/annotate_windows.py",
+  "bubbles": [
+    {
+      "id": "b:s349695",
+      "kind": "bubble",
+      "start": 31932655,
+      "end": 31996631,
+      "members": [
+        "s349695"
+      ],
+      "touches": [
+        "s329760",
+        "s329763"
+      ],
+      "parent": null,
+      "member_bp": 1,
+      "genes": [
+        "STK19",
+        "C4A"
+      ]
+    },
+    {
+      "id": "b:s352179.s352180.s352181.s352182.s352183.s352184.s355491.s356415.s359058",
+      "kind": "bubble",
+      "start": 31984683,
+      "end": 31996631,
+      "members": [
+        "s352179",
+        "s352180",
+        "s352181",
+        "s352182",
+        "s352183",
+        "s352184",
+        "s355491",
+        "s356415",
+        "s359058"
+      ],
+      "touches": [
+        "s329761",
+        "s329762",
+        "s329763"
+      ],
+      "parent": "b:s349695",
+      "member_bp": 32933,
+      "genes": [
+        "C4A"
+      ]
+    },
+    {
+      "id": "b:s353635",
+      "kind": "bubble",
+      "start": 31996631,
+      "end": 32017421,
+      "members": [
+        "s353635"
+      ],
+      "touches": [
+        "s329764",
+        "s329766"
+      ],
+      "parent": null,
+      "member_bp": 127,
+      "genes": [
+        "C4A",
+        "C4A-AS1",
+        "ENSG00000290788",
+        "CYP21A1P",
+        "ENSG00000308247",
+        "TNXA",
+        "ENSG00000308228",
+        "STK19B",
+        "C4B"
+      ]
+    },
+    {
+      "id": "b:s346622",
+      "kind": "bubble",
+      "start": 32010984,
+      "end": 32029368,
+      "members": [
+        "s346622"
+      ],
+      "touches": [
+        "s329766",
+        "s329769"
+      ],
+      "parent": null,
+      "member_bp": 1,
+      "genes": [
+        "TNXA",
+        "ENSG00000308228",
+        "STK19B",
+        "C4B"
+      ]
+    },
+    {
+      "id": "b:s348269.s348270.s348271.s348272.s348273.s349372.s349373.s356416",
+      "kind": "bubble",
+      "start": 32010984,
+      "end": 32029368,
+      "members": [
+        "s348269",
+        "s348270",
+        "s348271",
+        "s348272",
+        "s348273",
+        "s349372",
+        "s349373",
+        "s356416"
+      ],
+      "touches": [
+        "s329766",
+        "s329767",
+        "s329768",
+        "s329769"
+      ],
+      "parent": null,
+      "member_bp": 32877,
+      "genes": [
+        "TNXA",
+        "ENSG00000308228",
+        "STK19B",
+        "C4B"
+      ]
+    },
+    {
+      "id": "b:s359454",
+      "kind": "bubble",
+      "start": 32029368,
+      "end": 32054607,
+      "members": [
+        "s359454"
+      ],
+      "touches": [
+        "s329770",
+        "s329772"
+      ],
+      "parent": null,
+      "member_bp": 16,
+      "genes": [
+        "C4B",
+        "C4B-AS1",
+        "CYP21A2",
+        "TNXB"
+      ]
+    },
+    {
+      "id": "b:s357234",
+      "kind": "tip",
+      "start": 32043838,
+      "end": 32054607,
+      "members": [
+        "s357234"
+      ],
+      "touches": [
+        "s329772"
+      ],
+      "parent": null,
+      "member_bp": 3596,
+      "genes": [
+        "TNXB"
+      ]
+    }
+  ]
+}

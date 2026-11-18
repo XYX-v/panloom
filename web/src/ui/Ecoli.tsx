@@ -1,0 +1,470 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Level } from "../model/logic";
+import type { MessageKey } from "../model/messages";
+import { findBubbles, sceneFor } from "../model/zoom";
+import { GraphCanvas } from "./GraphCanvas";
+import type { ViewGraph, ViewNode } from "./regionGraph";
+import { useUi } from "./useUi";
+
+interface Strain {
+  strain: string;
+  accession: string;
+  named_genes: number;
+}
+
+interface GeneRow {
+  name: string;
+  present: boolean[];
+  class: "core" | "shell" | "cloud";
+  nodes?: string[];
+  by_strain?: string[][];
+  status?: Array<"mapped" | "unmapped" | "absent">;
+}
+
+interface GraphCounts {
+  minigraph: string;
+  node_count: number;
+  edge_count: number;
+  path_count: number;
+  node_classes: { core: number; shell: number; cloud: number; unassigned?: number };
+}
+
+interface EcoliView {
+  strains: Strain[];
+  core: number;
+  shell: number;
+  cloud: number;
+  examples: GeneRow[];
+  graph?: GraphCounts;
+}
+
+const zoomKey: Record<Level, MessageKey> = {
+  overview: "zoom.overview",
+  chain: "zoom.chain",
+  node: "zoom.node",
+  base: "zoom.base",
+};
+
+const WINDOW_BP = 250000;
+const PAD_BP = 40000;
+const FOCUS_BP = 20000;
+
+export function EcoliFigure() {
+  const { state, tr } = useUi();
+  const [data, setData] = useState<EcoliView | null>(null);
+  const [graph, setGraph] = useState<ViewGraph | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedStrain, setSelectedStrain] = useState<string | null>(null);
+  const [open, setOpen] = useState<string[]>([]);
+  const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/regions/ecoli.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: EcoliView | null) => {
+        if (!live) return;
+        setData(payload);
+        const preferred = payload?.examples.find((item) => item.name === "stx2A") ?? payload?.examples[0];
+        setSelected(preferred?.name ?? null);
+      })
+      .catch(() => {
+        if (live) setData(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/regions/ecoli.graph.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: ViewGraph | null) => {
+        if (live) setGraph(payload);
+      })
+      .catch(() => {
+        if (live) setGraph(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const onSelect = useCallback((id: string | null) => {
+    setSelectedId(id);
+    if (!id?.startsWith("b:") || state.level !== "chain") return;
+    setOpen((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
+  }, [state.level]);
+
+  useEffect(() => setOpen([]), [state.level]);
+
+  const gene = useMemo(
+    () => data?.examples.find((item) => item.name === selected) ?? null,
+    [data, selected],
+  );
+  const scene = useMemo(() => {
+    if (!graph) return null;
+    const bubbles = findBubbles(graph.nodes, graph.edges);
+    const drawn = sceneFor(state.level, graph.nodes, bubbles, open);
+    const ids = new Set(drawn.nodeIds);
+    for (const id of gene?.nodes ?? []) ids.add(id);
+    return {
+      bubbles,
+      glyphs: drawn.glyphs,
+      graph: {
+        ...graph,
+        nodes: graph.nodes.filter((node) => ids.has(node.id)),
+        edges: graph.edges.filter((edge) => ids.has(edge.from) && ids.has(edge.to)),
+      },
+    };
+  }, [gene, graph, open, state.level]);
+  const selectedNode = graph?.nodes.find((node) => node.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (!graph) return;
+    if (gene?.nodes?.length) {
+      const around = locusWindow(graph, gene.nodes);
+      if (around) {
+        setWindowRange(around);
+        return;
+      }
+    }
+    setWindowRange({ start: graph.start, end: Math.min(graph.start + WINDOW_BP - 1, graph.end) });
+  }, [gene, graph]);
+
+  const highlight = useMemo(() => {
+    if (!graph) return null;
+    const geneNodes = gene?.nodes ?? [];
+    const strainIndex = selectedStrain ? data?.strains.findIndex((item) => item.accession === selectedStrain) ?? -1 : -1;
+    const strainBit = strainIndex >= 0 ? 1 << strainIndex : 0;
+    if (geneNodes.length && strainIndex >= 0) {
+      return new Set(geneNodes.filter((id) => {
+        const node = graph.nodes.find((item) => item.id === id);
+        return ((node?.mask ?? 0) & strainBit) !== 0;
+      }));
+    }
+    if (geneNodes.length) return new Set(geneNodes);
+    if (strainIndex >= 0) {
+      return new Set(graph.nodes.filter((node) => ((node.mask ?? 0) & strainBit) !== 0).map((node) => node.id));
+    }
+    return null;
+  }, [data, gene, graph, selectedStrain]);
+  const total = data ? data.core + data.shell + data.cloud : 1;
+  const graphClasses = data?.graph?.node_classes ?? graph?.node_classes;
+  const graphTotal = graphClasses
+    ? graphClasses.core + graphClasses.shell + graphClasses.cloud + (graphClasses.unassigned ?? 0)
+    : 1;
+  const examples = data?.examples ?? [];
+  const view = windowRange ?? (graph ? { start: graph.start, end: Math.min(graph.start + WINDOW_BP - 1, graph.end) } : null);
+  const scaleStart = graph && view ? `${graph.reference}:${grouped(view.start)}` : null;
+  const scaleEnd = view ? grouped(view.end) : null;
+
+  return (
+    <div className="sheet">
+      <div className="lead">
+        <div className="lead-copy">
+          <p>
+            <b>{tr("ecoliTitle")}</b>
+            <span className="tag">{tr("extracted")}</span>
+          </p>
+          <p className="quiet">{tr("ecoliWalkMethod")}</p>
+          <p className="quiet">{tr("ecoliGeneCaveat")}</p>
+          {data?.graph ? (
+            <p>
+              {tr("cutStats", {
+                nodes: String(data.graph.node_count),
+                edges: String(data.graph.edge_count),
+                backbone: String(graph?.backbone_count ?? 0),
+              })}
+              <span> · minigraph {data.graph.minigraph}</span>
+            </p>
+          ) : null}
+          {graphClasses ? (
+            <p>
+              {tr("ecoliNodeBar")}
+              <span> · </span>
+              {tr("ecoliCore", { count: String(graphClasses.core) })}
+              <span> · </span>
+              {tr("ecoliShell", { count: String(graphClasses.shell) })}
+              <span> · </span>
+              {tr("ecoliCloud", { count: String(graphClasses.cloud) })}
+              {graphClasses.unassigned != null ? (
+                <>
+                  <span> · </span>
+                  {tr("ecoliUnassigned", { count: String(graphClasses.unassigned) })}
+                </>
+              ) : null}
+            </p>
+          ) : null}
+          {graph ? <p className="quiet">{tr(zoomKey[state.level])}</p> : null}
+          {selectedNode ? (
+            <p>
+              {tr("nodePick", { id: selectedNode.id, length: String(selectedNode.length) })}
+              {selectedNode.occupancy != null ? <span> · {tr("ecoliOccupancy", { count: String(selectedNode.occupancy) })}</span> : null}
+              {graph ? (
+                <button
+                  type="button"
+                  className="btn"
+                  data-surface="focus-node"
+                  onClick={() => setWindowRange(nodeWindow(graph, selectedNode, FOCUS_BP))}
+                >
+                  {tr("ecoliFocus")}
+                </button>
+              ) : null}
+            </p>
+          ) : null}
+          {state.level === "base" && selectedNode?.preview ? <p className="mono">{selectedNode.preview}</p> : null}
+          {gene ? <p>{tr("ecoliGene", { name: gene.name })}</p> : <p className="quiet">{tr("ecoliPick")}</p>}
+        </div>
+      </div>
+      <div className="figure">
+        <div className="scale" aria-label={tr("pane.track")}>
+          <span>{scaleStart ?? tr("noCoord")}</span>
+          <i className={scaleStart ? "scale-line" : "scale-line is-dim"} />
+          <span>{scaleEnd ?? ""}</span>
+          {graph && view ? (
+            <WindowBar
+              graph={graph}
+              view={view}
+              label={tr("ecoliWindow", { start: grouped(view.start), end: grouped(view.end) })}
+              wholeLabel={tr("ecoliWhole")}
+              onWindow={setWindowRange}
+            />
+          ) : null}
+          <p className="scale-note">{tr("ecoliScaleNote")}</p>
+        </div>
+        <section id="graph-pane" className="bed" aria-label={tr("pane.graph")}>
+          {graph ? (
+            <GraphCanvas
+              graph={scene?.graph ?? graph}
+              selected={selectedId}
+              glyphs={scene?.glyphs ?? []}
+              highlight={highlight}
+              viewWindow={view}
+              fillDepth
+              onSelect={onSelect}
+            />
+          ) : (
+            <div className="bed-caption">
+              <p>{tr("ecoliMissing")}</p>
+            </div>
+          )}
+          <aside className="legend">
+            <span><i className="swatch swatch-observed" />{tr("ecoliCore", { count: graphClasses ? String(graphClasses.core) : "0" })}</span>
+            <span><i className="swatch swatch-alt" />{tr("ecoliShell", { count: graphClasses ? String(graphClasses.shell) : "0" })}</span>
+            <span><i className="swatch swatch-bubble" />{tr("ecoliCloud", { count: graphClasses ? String(graphClasses.cloud) : "0" })}</span>
+            {graphClasses?.unassigned != null ? (
+              <span><i className="swatch swatch-unassigned" />{tr("ecoliUnassigned", { count: String(graphClasses.unassigned) })}</span>
+            ) : null}
+            {scene && scene.glyphs.length > 0 ? <span><i className="swatch swatch-bubble" />{tr("legendBubble")}</span> : null}
+          </aside>
+        </section>
+        <section className="paths" aria-label={tr("ecoliTitle")}>
+          <div className="paths-gutter">
+            <span>{tr("ecoliTitle")}</span>
+          </div>
+          <div className="paths-copy">
+            {data ? (
+              <div className="ecoli-strains">
+                {data.strains.map((strain, index) => (
+                  <button
+                    key={strain.accession}
+                    type="button"
+                    data-surface="strain"
+                    data-strain={strain.accession}
+                    data-walk={selectedStrain === strain.accession ? "true" : "false"}
+                    aria-pressed={strainPressed(gene, selectedNode, index)}
+                    onClick={() => setSelectedStrain((current) => (current === strain.accession ? null : strain.accession))}
+                  >
+                    <b>{strain.strain}</b>
+                    <span className="mono">{strain.accession}</span>
+                    <span>{strainLabel(gene, selectedNode, index, tr)}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </section>
+        <section className="locus" aria-label={tr("ecoliPick")}>
+          <div className="locus-gutter">{tr("ecoliPick")}</div>
+          <div className="locus-copy">
+            {data ? (
+              <ShareBars
+                label={tr("ecoliNamedBar")}
+                core={data.core}
+                shell={data.shell}
+                cloud={data.cloud}
+                total={total}
+                tr={tr}
+              />
+            ) : null}
+            {graphClasses ? (
+              <ShareBars
+                label={tr("ecoliNodeBar")}
+                core={graphClasses.core}
+                shell={graphClasses.shell}
+                cloud={graphClasses.cloud}
+                unassigned={graphClasses.unassigned}
+                total={graphTotal}
+                tr={tr}
+              />
+            ) : null}
+            <div className="bubble-list">
+              {examples.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  data-surface="gene"
+                  data-gene={item.name}
+                  aria-pressed={selected === item.name}
+                  onClick={() => setSelected(item.name)}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+            <p className="quiet">{tr("ecoliMethod")}</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function grouped(value: number) {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function strainPressed(gene: GeneRow | null, node: { mask?: number } | null, index: number) {
+  if (node) return ((node.mask ?? 0) & (1 << index)) !== 0;
+  return gene ? gene.present[index] : false;
+}
+
+function strainLabel(
+  gene: GeneRow | null,
+  node: { mask?: number } | null,
+  index: number,
+  tr: (key: MessageKey) => string,
+) {
+  if (node) return ((node.mask ?? 0) & (1 << index)) !== 0 ? tr("ecoliPresent") : tr("ecoliAbsent");
+  if (!gene) return "";
+  if (gene.status?.[index] === "unmapped") return tr("ecoliUnmapped");
+  return gene.present[index] ? tr("ecoliPresent") : tr("ecoliAbsent");
+}
+
+function locusWindow(graph: ViewGraph, nodeIds: string[]) {
+  const wanted = new Set(nodeIds);
+  const nodes = graph.nodes.filter((node) => wanted.has(node.id));
+  if (!nodes.length) return null;
+  const start0 = Math.min(...nodes.map((node) => originOf(node)));
+  const end0 = Math.max(...nodes.map((node) => originOf(node) + node.length));
+  return {
+    start: Math.max(graph.start, Math.floor(start0) + 1 - PAD_BP),
+    end: Math.min(graph.end, Math.ceil(end0) + PAD_BP),
+  };
+}
+
+function originOf(node: ViewNode) {
+  return node.backbone && node.so != null ? node.so : node.x;
+}
+
+function nodeWindow(graph: ViewGraph, node: ViewNode, pad: number) {
+  const start0 = originOf(node);
+  return {
+    start: Math.max(graph.start, Math.floor(start0) + 1 - pad),
+    end: Math.min(graph.end, Math.ceil(start0 + node.length) + pad),
+  };
+}
+
+function WindowBar({
+  graph,
+  view,
+  label,
+  wholeLabel,
+  onWindow,
+}: {
+  graph: ViewGraph;
+  view: { start: number; end: number };
+  label: string;
+  wholeLabel: string;
+  onWindow: (range: { start: number; end: number }) => void;
+}) {
+  const origin = graph.start;
+  const span = Math.max(graph.end - origin + 1, 1);
+  const width = Math.max(view.end - view.start + 1, 1);
+  return (
+    <div className="ecoli-window">
+      <button
+        type="button"
+        className="ecoli-window-track"
+        data-surface="window"
+        aria-label={label}
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          const ratio = (event.clientX - box.left) / Math.max(box.width, 1);
+          const center = origin + ratio * span;
+          const half = width / 2;
+          const start = Math.max(origin, Math.round(center - half));
+          const end = Math.min(graph.end, start + width - 1);
+          onWindow({ start: Math.max(origin, end - width + 1), end });
+        }}
+      >
+        <i
+          style={{
+            left: `${((view.start - origin) / span) * 100}%`,
+            width: `${(width / span) * 100}%`,
+          }}
+        />
+      </button>
+      <span>{label}</span>
+      <button type="button" className="btn-quiet" data-surface="window-whole" onClick={() => onWindow({ start: graph.start, end: graph.end })}>
+        {wholeLabel}
+      </button>
+    </div>
+  );
+}
+
+function ShareBars({
+  label,
+  core,
+  shell,
+  cloud,
+  unassigned = 0,
+  total,
+  tr,
+}: {
+  label: string;
+  core: number;
+  shell: number;
+  cloud: number;
+  unassigned?: number;
+  total: number;
+  tr: (key: MessageKey, vars?: Record<string, string>) => string;
+}) {
+  return (
+    <div className="ecoli-bars" aria-label={label}>
+      <p>{label}</p>
+      <div className="ecoli-track">
+        <i className="ecoli-core" style={{ width: `${(core / total) * 100}%` }} />
+        <i className="ecoli-shell" style={{ width: `${(shell / total) * 100}%` }} />
+        <i className="ecoli-cloud" style={{ width: `${(cloud / total) * 100}%` }} />
+        {unassigned > 0 ? <i className="ecoli-unassigned" style={{ width: `${(unassigned / total) * 100}%` }} /> : null}
+      </div>
+      <p>
+        {tr("ecoliCore", { count: String(core) })}
+        <span> · </span>
+        {tr("ecoliShell", { count: String(shell) })}
+        <span> · </span>
+        {tr("ecoliCloud", { count: String(cloud) })}
+        {unassigned > 0 ? (
+          <>
+            <span> · </span>
+            {tr("ecoliUnassigned", { count: String(unassigned) })}
+          </>
+        ) : null}
+      </p>
+    </div>
+  );
+}

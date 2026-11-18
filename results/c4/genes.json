@@ -1,0 +1,167 @@
+{
+  "region_id": "c4",
+  "source": "gencode.v47.annotation.gtf.gz",
+  "reference": "GRCh38",
+  "chrom": "chr6",
+  "start": 31980000,
+  "end": 32050000,
+  "generated_by": "pipeline/annotate_windows.py",
+  "note": "These genes are the GENCODE annotation on the reference interval. This cut has no haplotype walks, so copy number per haplotype is not computed.",
+  "genes": [
+    {
+      "gene_id": "ENSG00000204344.16",
+      "symbol": "STK19",
+      "start": 31971091,
+      "end": 31982821,
+      "strand": "+",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s329760"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000244731.10",
+      "symbol": "C4A",
+      "start": 31982057,
+      "end": 32002681,
+      "strand": "+",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s329760",
+        "s329761",
+        "s329762",
+        "s329763",
+        "s329764"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000233627.2",
+      "symbol": "C4A-AS1",
+      "start": 31999976,
+      "end": 32003521,
+      "strand": "-",
+      "gene_type": "lncRNA",
+      "backbone": [
+        "s329764"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000290788.1",
+      "symbol": "ENSG00000290788",
+      "start": 32005636,
+      "end": 32008451,
+      "strand": "+",
+      "gene_type": "lncRNA",
+      "backbone": [
+        "s329764"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000204338.9",
+      "symbol": "CYP21A1P",
+      "start": 32005689,
+      "end": 32008399,
+      "strand": "+",
+      "gene_type": "transcribed_unprocessed_pseudogene",
+      "backbone": [
+        "s329764"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000308247.1",
+      "symbol": "ENSG00000308247",
+      "start": 32008419,
+      "end": 32009106,
+      "strand": "-",
+      "gene_type": "lncRNA",
+      "backbone": [
+        "s329764"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000248290.1",
+      "symbol": "TNXA",
+      "start": 32008614,
+      "end": 32012472,
+      "strand": "-",
+      "gene_type": "transcribed_unprocessed_pseudogene",
+      "backbone": [
+        "s329764",
+        "s329765",
+        "s329766"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000308228.1",
+      "symbol": "ENSG00000308228",
+      "start": 32012939,
+      "end": 32014189,
+      "strand": "+",
+      "gene_type": "lncRNA",
+      "backbone": [
+        "s329766"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000250535.1",
+      "symbol": "STK19B",
+      "start": 32013270,
+      "end": 32013787,
+      "strand": "+",
+      "gene_type": "transcribed_unprocessed_pseudogene",
+      "backbone": [
+        "s329766"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000224389.9",
+      "symbol": "C4B",
+      "start": 32014795,
+      "end": 32035418,
+      "strand": "+",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s329766",
+        "s329767",
+        "s329768",
+        "s329769",
+        "s329770"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000229776.1",
+      "symbol": "C4B-AS1",
+      "start": 32032713,
+      "end": 32036258,
+      "strand": "-",
+      "gene_type": "lncRNA",
+      "backbone": [
+        "s329770"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000231852.9",
+      "symbol": "CYP21A2",
+      "start": 32038327,
+      "end": 32041644,
+      "strand": "+",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s329770"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000168477.21",
+      "symbol": "TNXB",
+      "start": 32041153,
+      "end": 32115334,
+      "strand": "-",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s329770",
+        "s329771",
+        "s329772"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# 坐标
+
+公开窗口写在 `config/regions.yaml` 里，是 1-based 闭区间。rGFA 的 SO 是 0-based。切开时，一个 rank-0 片段与窗口相交，当且仅当 `[SO, SO+length)` 与 `[start-1, end)` 相交。
+
+参考骨架上的一个碱基：
+
+- 1-based 位置 `P` 对应 SO `P-1`
+- 落在骨架节点 `n` 上时，节点内偏移是 `(P-1) - n.SO`
+- 反过来：`n.SO + offset + 1` 得到 1-based 位置
+
+往返由 `pipeline/coordinates.py` 和 `web/src/model/coordinates.ts` 实现。不在骨架上的节点没有参考坐标，不编一个。
+
+当前切开没有单倍型走法，所以没有“任意路径坐标”。基因外显子用的是 GENCODE 在 GRCh38 上的区间，再交到碰到的骨架节点。

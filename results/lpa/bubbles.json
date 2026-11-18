@@ -1,0 +1,237 @@
+{
+  "region_id": "lpa",
+  "source": "results/lpa/graph.json",
+  "generated_by": "pipeline/annotate_windows.py",
+  "bubbles": [
+    {
+      "id": "b:s358730",
+      "kind": "tip",
+      "start": 160521387,
+      "end": 160535205,
+      "members": [
+        "s358730"
+      ],
+      "touches": [
+        "s338851"
+      ],
+      "parent": null,
+      "member_bp": 439,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s343602",
+      "kind": "bubble",
+      "start": 160521387,
+      "end": 160576333,
+      "members": [
+        "s343602"
+      ],
+      "touches": [
+        "s338851",
+        "s338852"
+      ],
+      "parent": null,
+      "member_bp": 1245,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s357716",
+      "kind": "bubble",
+      "start": 160576333,
+      "end": 160576391,
+      "members": [
+        "s357716"
+      ],
+      "touches": [
+        "s338853",
+        "s338854"
+      ],
+      "parent": null,
+      "member_bp": 80,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s343603.s343604.s343605.s343606.s343607.s343608.s343609.s343610.s343611.s353755",
+      "kind": "bubble",
+      "start": 160616002,
+      "end": 160653972,
+      "members": [
+        "s343603",
+        "s343604",
+        "s343605",
+        "s343606",
+        "s343607",
+        "s343608",
+        "s343609",
+        "s343610",
+        "s343611",
+        "s353755"
+      ],
+      "touches": [
+        "s338860",
+        "s338862",
+        "s338863",
+        "s338864",
+        "s338869",
+        "s338870",
+        "s338871",
+        "s338872",
+        "s338874"
+      ],
+      "parent": null,
+      "member_bp": 105366,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s349821",
+      "kind": "bubble",
+      "start": 160617168,
+      "end": 160622369,
+      "members": [
+        "s349821"
+      ],
+      "touches": [
+        "s338861",
+        "s338862"
+      ],
+      "parent": "b:s343603.s343604.s343605.s343606.s343607.s343608.s343609.s343610.s343611.s353755",
+      "member_bp": 11084,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s345890",
+      "kind": "bubble",
+      "start": 160641199,
+      "end": 160643083,
+      "members": [
+        "s345890"
+      ],
+      "touches": [
+        "s338867",
+        "s338868"
+      ],
+      "parent": "b:s343603.s343604.s343605.s343606.s343607.s343608.s343609.s343610.s343611.s353755",
+      "member_bp": 22201,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s346387",
+      "kind": "bubble",
+      "start": 160642710,
+      "end": 160643093,
+      "members": [
+        "s346387"
+      ],
+      "touches": [
+        "s338868",
+        "s338869"
+      ],
+      "parent": "b:s343603.s343604.s343605.s343606.s343607.s343608.s343609.s343610.s343611.s353755",
+      "member_bp": 5564,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s350481",
+      "kind": "bubble",
+      "start": 160646753,
+      "end": 160669051,
+      "members": [
+        "s350481"
+      ],
+      "touches": [
+        "s338874",
+        "s338884"
+      ],
+      "parent": null,
+      "member_bp": 2,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s349328",
+      "kind": "bubble",
+      "start": 160653972,
+      "end": 160654003,
+      "members": [
+        "s349328"
+      ],
+      "touches": [
+        "s338875",
+        "s338877"
+      ],
+      "parent": "b:s350481",
+      "member_bp": 92,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s351755",
+      "kind": "bubble",
+      "start": 160654003,
+      "end": 160654042,
+      "members": [
+        "s351755"
+      ],
+      "touches": [
+        "s338878",
+        "s338880"
+      ],
+      "parent": "b:s350481",
+      "member_bp": 62,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s348348",
+      "kind": "bubble",
+      "start": 160654020,
+      "end": 160654060,
+      "members": [
+        "s348348"
+      ],
+      "touches": [
+        "s338880",
+        "s338882"
+      ],
+      "parent": "b:s350481",
+      "member_bp": 99,
+      "genes": [
+        "LPA"
+      ]
+    },
+    {
+      "id": "b:s343612",
+      "kind": "tip",
+      "start": 160654098,
+      "end": 160669051,
+      "members": [
+        "s343612"
+      ],
+      "touches": [
+        "s338884"
+      ],
+      "parent": null,
+      "member_bp": 241,
+      "genes": [
+        "LPA"
+      ]
+    }
+  ]
+}
