@@ -1,4 +1,5 @@
 import { useEffect, type ChangeEvent } from "react";
+import { DEMO_MS } from "../model/demo";
 import { toSearch } from "../model/logic";
 import { Figure } from "./Figure";
 import { Overlays } from "./Overlays";
@@ -43,15 +44,32 @@ export function App() {
         return;
       }
       if (typing) return;
+      const key = event.key.toLowerCase();
       if (event.key === "?") dispatch({ type: "openHelp" });
       else if (event.key === "1") dispatch({ type: "setLevel", level: "overview" });
       else if (event.key === "2") dispatch({ type: "setLevel", level: "chain" });
       else if (event.key === "3") dispatch({ type: "setLevel", level: "node" });
       else if (event.key === "4") dispatch({ type: "setLevel", level: "base" });
+      else if (key === "d") {
+        event.preventDefault();
+        dispatch({ type: state.demoOn ? "stopDemo" : "startDemo" });
+      } else if (key === "g") {
+        event.preventDefault();
+        dispatch({ type: "showGuide" });
+      } else if (key === "m") {
+        event.preventDefault();
+        dispatch({ type: "toggleMotion" });
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [dispatch]);
+  }, [dispatch, state.demoOn]);
+
+  useEffect(() => {
+    if (!state.demoOn) return;
+    const timer = window.setTimeout(() => dispatch({ type: "demoTick" }), DEMO_MS);
+    return () => window.clearTimeout(timer);
+  }, [state.demoOn, state.demoIndex, dispatch]);
 
   useEffect(() => {
     if (!state.sessionMenuOpen) return;
@@ -92,7 +110,13 @@ export function App() {
       </footer>
       <input id="session-file" type="file" accept="application/json,.json" hidden onChange={onFile} />
       <p className="live" aria-live="polite">
-        {vm.ecoli ? tr("ecoliTitle") : vm.region && vm.windowText ? tr("liveRegion", { symbol: vm.region.symbol, window: vm.windowText }) : tr("liveNone")}
+        {state.demoOn
+          ? tr("demoPlaying")
+          : vm.ecoli
+            ? tr("ecoliTitle")
+            : vm.region && vm.windowText
+              ? tr("liveRegion", { symbol: vm.region.symbol, window: vm.windowText })
+              : tr("liveNone")}
       </p>
       <Overlays />
     </div>

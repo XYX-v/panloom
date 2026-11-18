@@ -16,6 +16,7 @@
         if (params.get("lang") === "zh") lang = "zh-CN";
         document.documentElement.dataset.theme = theme;
         document.documentElement.lang = lang;
+        document.documentElement.dataset.motion = "on";
         if (params.get("motion") === "0" || (saved && saved.motion === false && params.get("motion") !== "1")) {
           document.documentElement.dataset.motion = "off";
         }

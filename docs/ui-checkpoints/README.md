@@ -29,3 +29,6 @@
 | `ecoli-light-zh-1920.png` | 大肠杆菌五株。图画布缩到基因附近，点 stx2A 后只有 Sakai 标成有，画布亮它的节点 |
 | `ecoli-dark-zh-1920.png` | 暗色中文，同一大肠杆菌图 |
 | `ecoli-light-en-1366.png` | 1366 宽，英文，亮色，大肠杆菌 |
+| `m5-light-zh-1920-guide.png` | 第一次打开的引导，C4 图画在后面 |
+| `m5-light-zh-1920-demo.png` | C4 演示条，四个层级自动走，可以停 |
+| `m5-dark-en-1366-help.png` | 1366 宽，英文，暗色，快捷键含 D / G / M |

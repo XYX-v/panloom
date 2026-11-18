@@ -16,10 +16,50 @@ export function Overlays() {
   const { state } = useUi();
   return (
     <>
+      {state.demoOn ? <DemoBanner /> : null}
+      {!state.guideDismissed && !state.paletteOpen && !state.aboutOpen && !state.helpOpen ? <GuideDialog /> : null}
       {state.paletteOpen ? <CommandPalette /> : null}
       {state.aboutOpen ? <AboutDialog /> : null}
       {state.helpOpen ? <HelpDialog /> : null}
     </>
+  );
+}
+
+function DemoBanner() {
+  const { tr, dispatch } = useUi();
+  return (
+    <div className="demo-banner" role="status">
+      <span>{tr("demoPlaying")}</span>
+      <button type="button" className="btn" onClick={() => dispatch({ type: "stopDemo" })}>
+        {tr("demoStop")}
+      </button>
+    </div>
+  );
+}
+
+function GuideDialog() {
+  const { tr, dispatch } = useUi();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.querySelector("button")?.focus();
+  }, []);
+  return (
+    <div className="backdrop" onMouseDown={() => dispatch({ type: "dismissGuide" })}>
+      <div
+        className="dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guide-title"
+        ref={ref}
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <h2 id="guide-title">{tr("guideTitle")}</h2>
+        <p>{tr("guideBody")}</p>
+        <button type="button" className="btn-weft" onClick={() => dispatch({ type: "dismissGuide" })}>
+          {tr("guideSkip")}
+        </button>
+      </div>
+    </div>
   );
 }
 

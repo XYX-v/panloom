@@ -1,4 +1,5 @@
 import { ECOLI_ID, REGIONS, type Region } from "./catalog";
+import { DEMO_STEPS } from "./demo";
 import { dictionaries, t, type Locale, type MessageKey } from "./messages";
 
 export type Theme = "light" | "dark";
@@ -74,6 +75,9 @@ export interface State {
   sessionMenuOpen: boolean;
   importError: MessageKey | null;
   savedPulse: boolean;
+  guideDismissed: boolean;
+  demoOn: boolean;
+  demoIndex: number;
 }
 
 export type Action =
@@ -109,7 +113,12 @@ export type Action =
   | { type: "markSaved"; at?: string }
   | { type: "applySearch"; search: string }
   | { type: "fit"; width: number; height: number }
-  | { type: "importSession"; raw: unknown; at?: string };
+  | { type: "importSession"; raw: unknown; at?: string }
+  | { type: "dismissGuide" }
+  | { type: "showGuide" }
+  | { type: "startDemo"; at?: string }
+  | { type: "stopDemo" }
+  | { type: "demoTick"; at?: string };
 
 export interface Command {
   id: string;
@@ -177,6 +186,9 @@ export function initialState(): State {
     sessionMenuOpen: false,
     importError: null,
     savedPulse: false,
+    guideDismissed: false,
+    demoOn: false,
+    demoIndex: 0,
   };
 }
 
@@ -269,6 +281,30 @@ export function reduce(state: State, action: Action): State {
       );
     case "toggleMotion":
       return { ...state, motion: !state.motion, savedPulse: false };
+    case "dismissGuide":
+      return { ...state, guideDismissed: true };
+    case "showGuide":
+      return { ...state, guideDismissed: false, demoOn: false, aboutOpen: false, helpOpen: false, paletteOpen: false, sessionMenuOpen: false };
+    case "startDemo":
+      return applyDemoStep(
+        {
+          ...closeTransient(state),
+          demoOn: true,
+          demoIndex: 0,
+          viewMode: "empty",
+          guideDismissed: true,
+        },
+        0,
+        action.at,
+      );
+    case "stopDemo":
+      return { ...state, demoOn: false };
+    case "demoTick": {
+      if (!state.demoOn) return state;
+      const next = state.demoIndex + 1;
+      if (next >= DEMO_STEPS.length) return { ...state, demoOn: false };
+      return applyDemoStep({ ...state, demoIndex: next }, next, action.at);
+    }
     case "setQuery":
       return { ...state, query: action.query.slice(0, 80) };
     case "selectRegion": {
@@ -281,6 +317,7 @@ export function reduce(state: State, action: Action): State {
             rightTab: "detail",
             importError: null,
             savedPulse: false,
+            demoOn: false,
           },
           "log.select",
           { symbol: "E. coli" },
@@ -297,6 +334,7 @@ export function reduce(state: State, action: Action): State {
           rightTab: "detail",
           importError: null,
           savedPulse: false,
+          demoOn: false,
         },
         "log.select",
         { symbol: region.symbol },
@@ -305,7 +343,7 @@ export function reduce(state: State, action: Action): State {
     }
     case "clearRegion":
       return withLog(
-        { ...state, selectedRegionId: null, focusFrom: null, savedPulse: false },
+        { ...state, selectedRegionId: null, focusFrom: null, savedPulse: false, demoOn: false },
         "log.clear",
         undefined,
         action.at,
@@ -327,7 +365,7 @@ export function reduce(state: State, action: Action): State {
       return withLog({ ...state, colorMode: action.mode, savedPulse: false }, "log.color", { color: action.mode }, action.at);
     case "setLevel":
       if (!isLevel(action.level)) return state;
-      return withLog({ ...state, level: action.level, savedPulse: false }, "log.level", { level: action.level }, action.at);
+      return withLog({ ...state, level: action.level, savedPulse: false, demoOn: false }, "log.level", { level: action.level }, action.at);
     case "setRightTab":
       return isRightTab(action.tab) ? { ...state, rightTab: action.tab } : state;
     case "setBottomTab":
@@ -401,8 +439,14 @@ export function reduce(state: State, action: Action): State {
       return { ...closeTransient(state), aboutOpen: true };
     case "openHelp":
       return { ...closeTransient(state), helpOpen: true };
-    case "closeMenus":
+    case "closeMenus": {
+      if (state.paletteOpen || state.aboutOpen || state.helpOpen || state.sessionMenuOpen) {
+        return closeTransient(state);
+      }
+      if (state.demoOn) return { ...state, demoOn: false };
+      if (!state.guideDismissed) return { ...state, guideDismissed: true };
       return closeTransient(state);
+    }
     case "toggleSessionMenu":
       return { ...closeTransient(state), sessionMenuOpen: !state.sessionMenuOpen };
     case "markSaved":
@@ -461,6 +505,7 @@ export function pickPersistable(state: State) {
     log: state.log,
     nextLogId: state.nextLogId,
     focusFrom: state.focusFrom,
+    guideDismissed: state.guideDismissed,
   };
 }
 
@@ -493,6 +538,9 @@ export function hydrateState(base: State, raw: unknown): State {
     sessionMenuOpen: false,
     importError: null,
     savedPulse: false,
+    guideDismissed: bool(record.guideDismissed, base.guideDismissed),
+    demoOn: false,
+    demoIndex: 0,
   };
 }
 
@@ -519,6 +567,8 @@ export function buildCommands(): Command[] {
     { id: "empty", labelKey: "cmd.empty", keywords: "empty 空", action: { type: "setViewMode", mode: "empty" } },
     { id: "about", labelKey: "cmd.about", keywords: "about 关于", action: { type: "openAbout" } },
     { id: "help", labelKey: "cmd.help", keywords: "help shortcut 快捷键", action: { type: "openHelp" } },
+    { id: "demo", labelKey: "cmd.demo", keywords: "demo play 演示", action: { type: "startDemo" } },
+    { id: "guide", labelKey: "cmd.guide", keywords: "guide tour 引导", action: { type: "showGuide" } },
     { id: "export", labelKey: "cmd.export", keywords: "export session 导出", action: { type: "closePalette" }, kind: "download" },
     { id: "import", labelKey: "cmd.import", keywords: "import session 导入", action: { type: "closePalette" }, kind: "import" },
     { id: "search", labelKey: "cmd.search", keywords: "search focus 搜索", action: { type: "closePalette" }, kind: "focus-search" },
@@ -585,6 +635,9 @@ export function filterCommands(commands: readonly Command[], locale: Locale, que
 export const SHORTCUTS: readonly { keys: string; labelKey: MessageKey }[] = [
   { keys: "Ctrl+K", labelKey: "cmd.palette" },
   { keys: "1 2 3 4", labelKey: "levelLabel" },
+  { keys: "D", labelKey: "cmd.demo" },
+  { keys: "G", labelKey: "cmd.guide" },
+  { keys: "M", labelKey: "cmd.motion" },
   { keys: "?", labelKey: "cmd.help" },
   { keys: "Esc", labelKey: "close" },
 ];
@@ -674,6 +727,23 @@ function withLog(state: State, key: MessageKey, vars: Record<string, string> | u
 
 function closeTransient(state: State): State {
   return { ...state, paletteOpen: false, aboutOpen: false, helpOpen: false, sessionMenuOpen: false };
+}
+
+function applyDemoStep(state: State, index: number, at?: string): State {
+  const step = DEMO_STEPS[index];
+  if (!step) return { ...state, demoOn: false };
+  return withLog(
+    {
+      ...state,
+      selectedRegionId: step.region,
+      level: step.level,
+      viewMode: "empty",
+      focusFrom: "catalog",
+    },
+    "log.demo",
+    { level: step.level },
+    at,
+  );
 }
 
 function sanitizePanes(input: unknown): [PaneId, PaneId, PaneId] {

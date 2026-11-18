@@ -23,7 +23,13 @@
   --radius: 4px;
   --sans: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
   --mono: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace;
+  --motion: 180ms;
   color-scheme: light;
+}
+
+:root[data-motion="off"] { --motion: 0ms; }
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion: 0ms; }
 }
 
 :root[data-theme="dark"] {

@@ -77,6 +77,26 @@ export function TopBar() {
         </select>
       </label>
       <span className="top-gap" />
+      <button
+        type="button"
+        className="btn-quiet"
+        aria-pressed={state.demoOn}
+        onClick={() => dispatch({ type: state.demoOn ? "stopDemo" : "startDemo" })}
+      >
+        {state.demoOn ? tr("demoStop") : tr("topDemo")}
+      </button>
+      <button type="button" className="btn-quiet" onClick={() => dispatch({ type: "showGuide" })}>
+        {tr("topGuide")}
+      </button>
+      <button
+        type="button"
+        className="btn-quiet"
+        aria-pressed={state.motion}
+        aria-label={tr("cmd.motion")}
+        onClick={() => dispatch({ type: "toggleMotion" })}
+      >
+        {tr("topMotion")}
+      </button>
       <button type="button" className="btn-quiet" aria-label={tr("cmd.locale")} onClick={() => dispatch({ type: "toggleLocale" })}>
         {tr("langToggle")}
       </button>

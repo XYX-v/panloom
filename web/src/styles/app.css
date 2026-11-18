@@ -122,6 +122,9 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; color: v
   color: var(--muted);
 }
 .levels button[aria-pressed="true"] { background: var(--warp); color: var(--on-warp); }
+.levels button, .locus-tabs button, .bubble-list button, .icon-btn, .btn, .btn-quiet, .btn-weft, .crumb button {
+  transition: background-color var(--motion) ease, color var(--motion) ease, box-shadow var(--motion) ease, border-color var(--motion) ease;
+}
 .window-chip {
   display: flex;
   flex-direction: column;
@@ -483,6 +486,21 @@ kbd { font-family: var(--mono); font-size: 12px; }
 :root[data-motion="off"] .skel { animation: none; }
 @keyframes sheen { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
+.demo-banner {
+  position: fixed;
+  left: 50%;
+  top: 52px;
+  z-index: 8;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+}
+
 .top-gap { flex: 1; min-width: 8px; }
 .seg {
   display: flex;
@@ -808,4 +826,21 @@ kbd { font-family: var(--mono); font-size: 12px; }
 }
 @media (max-width: 1180px) {
   .win { display: none; }
+}
+@media print {
+  .skip, .live, .status, .demo-banner, .backdrop, .session-wrap, .top-gap,
+  .icon-btn, .btn-quiet, .lead-actions, .note {
+    display: none !important;
+  }
+  html, body, #root, .app, .sheet, .figure, .bed {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .app {
+    display: block;
+    background: #fff;
+  }
+  .sheet, .figure, .bed, .paths, .locus {
+    break-inside: avoid;
+  }
 }

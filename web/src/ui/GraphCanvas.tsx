@@ -232,7 +232,7 @@ export function GraphCanvas({
     paintGlyphs(ctx, glyphs, view, selected, width, height);
   }, [selected, graph, glyphs, highlight]);
 
-  return <canvas ref={canvasRef} className="graph-canvas" aria-label={graph.reference} />;
+  return <canvas ref={canvasRef} className="graph-canvas" role="img" aria-label={graph.reference} />;
 }
 
 function paintNodes(

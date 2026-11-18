@@ -3,15 +3,18 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ASSEMBLIES, REGIONS, SOURCES, parseAssembliesYaml, parseRegionsYaml } from "./catalog";
+import { DEMO_MS, DEMO_REGION, DEMO_STEPS } from "./demo";
 import {
   COLOR_MODES,
   DEFAULT_LAYOUT,
+  SHORTCUTS,
   buildCommands,
   filterCommands,
   fitLayout,
   formatWindow,
   hydrateState,
   initialState,
+  pickPersistable,
   reduce,
   sanitizeLayout,
   sessionDocument,
@@ -288,6 +291,63 @@ describe("commands and copy", () => {
     }
     expect(COLOR_MODES).toContain("blind");
     expect(COLOR_MODES).toContain("impute");
+    const appCss = readFileSync(join(root, "web/src/styles/app.css"), "utf8");
+    expect(css).toContain("--motion: 180ms");
+    expect(css).toContain("prefers-reduced-motion");
+    expect(appCss).toContain("@media print");
+  });
+
+  it("plays the C4 demo through four levels then stops", () => {
+    const at = "2026-11-19T00:00:00.000Z";
+    expect(DEMO_MS).toBeGreaterThan(300);
+    expect(DEMO_MS).toBeLessThanOrEqual(2000);
+    expect(DEMO_STEPS.map((step) => `${step.region}:${step.level}`)).toEqual([
+      "c4:overview",
+      "c4:chain",
+      "c4:node",
+      "c4:base",
+    ]);
+    expect(SHORTCUTS.some((item) => item.keys === "D")).toBe(true);
+    expect(SHORTCUTS.some((item) => item.keys === "G")).toBe(true);
+    expect(SHORTCUTS.some((item) => item.keys === "M")).toBe(true);
+    expect(filterCommands(buildCommands(), "zh", "演示").some((command) => command.id === "demo")).toBe(true);
+
+    let state = reduce(initialState(), { type: "startDemo", at });
+    expect(state.demoOn).toBe(true);
+    expect(state.selectedRegionId).toBe(DEMO_REGION);
+    expect(state.level).toBe("overview");
+    expect(state.guideDismissed).toBe(true);
+    expect(state.viewMode).toBe("empty");
+    state = reduce(state, { type: "demoTick", at });
+    expect(state.level).toBe("chain");
+    state = reduce(state, { type: "demoTick", at });
+    expect(state.level).toBe("node");
+    state = reduce(state, { type: "demoTick", at });
+    expect(state.level).toBe("base");
+    expect(state.demoOn).toBe(true);
+    state = reduce(state, { type: "demoTick", at });
+    expect(state.demoOn).toBe(false);
+    expect(state.level).toBe("base");
+
+    const playing = reduce(initialState(), { type: "startDemo", at });
+    expect(reduce(playing, { type: "setLevel", level: "node", at }).demoOn).toBe(false);
+    expect(reduce(playing, { type: "stopDemo" }).demoOn).toBe(false);
+  });
+
+  it("remembers a dismissed guide and never hydrates a running demo", () => {
+    const dismissed = reduce(initialState(), { type: "dismissGuide" });
+    const saved = pickPersistable(dismissed);
+    expect(saved.guideDismissed).toBe(true);
+    expect(hydrateState(initialState(), saved).guideDismissed).toBe(true);
+    expect(hydrateState(initialState(), { ...saved, demoOn: true, demoIndex: 3 }).demoOn).toBe(false);
+    expect(hydrateState(initialState(), { ...saved, demoOn: true }).demoIndex).toBe(0);
+  });
+
+  it("records that classmate trials have not been run", () => {
+    const usability = readFileSync(join(root, "docs/usability.md"), "utf8");
+    expect(usability.includes("未做")).toBe(true);
+    expect(usability.includes("M5")).toBe(true);
+    expect(/\d+\s*(秒|分钟|min|s)\b/.test(usability)).toBe(false);
   });
 });
 
