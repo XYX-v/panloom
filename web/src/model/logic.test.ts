@@ -287,6 +287,7 @@ describe("commands and copy", () => {
       expect(contrast(ink, paper)).toBeGreaterThanOrEqual(4.5);
     }
     expect(COLOR_MODES).toContain("blind");
+    expect(COLOR_MODES).toContain("impute");
   });
 });
 

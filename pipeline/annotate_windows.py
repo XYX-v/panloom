@@ -114,6 +114,19 @@ def main() -> None:
         ],
     }
     _write(ROOT / "results" / "ml_feasibility.json", feasibility)
+    models = {
+        "generated_by": "pipeline/annotate_windows.py",
+        "source": "results/ml_feasibility.json",
+        "gates": feasibility["gates"],
+        "scores": None,
+        "metrics": None,
+        "threshold": None,
+        "blind_spot_count": 0,
+        "imputed_cells": 0,
+        "notes": feasibility["notes"],
+    }
+    _write(ROOT / "results" / "models.json", models)
+    _write(ROOT / "web" / "public" / "models.json", models)
     print(json.dumps({"totals": totals, "regions": [{ "id": item["id"], "bubbles": item["bubbles"]["total"], "genes": item["gene_symbols"] } for item in summaries]}, ensure_ascii=False))
 
 

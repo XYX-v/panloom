@@ -1,0 +1,19 @@
+{
+  "generated_by": "pipeline/annotate_windows.py",
+  "source": "results/ml_feasibility.json",
+  "gates": {
+    "m1_train": false,
+    "m2_train": false
+  },
+  "scores": null,
+  "metrics": null,
+  "threshold": null,
+  "blind_spot_count": 0,
+  "imputed_cells": 0,
+  "notes": [
+    "Five windows are cut. None of them have haplotype walks.",
+    "Blind-spot labels need reconcile categories from an independent linear callset. These cuts have none.",
+    "Allele imputation needs haplotype walks. The SV rGFA cuts have none.",
+    "Training stays closed until those two inputs exist."
+  ]
+}

@@ -3,6 +3,7 @@ import { backboneColumns } from "../model/link";
 import { RECONCILE_CATEGORIES, categoryCounts, type AlleleMatrix, type ReconcileCategory, type ReconcileFile } from "../model/alleles";
 import { type ColorMode, type Level } from "../model/logic";
 import type { MessageKey } from "../model/messages";
+import type { ModelCard } from "../model/models";
 import { crumbTrail, findBubbles, nestUpTo, sceneFor, type Crumb } from "../model/zoom";
 import { EcoliFigure } from "./Ecoli";
 import { GraphCanvas } from "./GraphCanvas";
@@ -18,6 +19,7 @@ const colorKey: Record<ColorMode, MessageKey> = {
   repeat: "color.repeat",
   reconcile: "color.reconcile",
   blind: "color.blind",
+  impute: "color.impute",
 };
 
 const zoomKey: Record<Level, MessageKey> = {
@@ -27,7 +29,7 @@ const zoomKey: Record<Level, MessageKey> = {
   base: "zoom.base",
 };
 
-type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "reconcile";
+type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "reconcile" | "models";
 
 const locusTabKey: Record<LocusTab, MessageKey> = {
   bubbles: "tab.bubbles",
@@ -35,6 +37,7 @@ const locusTabKey: Record<LocusTab, MessageKey> = {
   compare: "tab.compare",
   genes: "tab.genes",
   reconcile: "tab.reconcile",
+  models: "tab.models",
 };
 
 const catKey: Record<ReconcileCategory, MessageKey> = {
@@ -52,6 +55,7 @@ const hintKey: Record<ColorMode, MessageKey> = {
   repeat: "colorHint.repeat",
   reconcile: "colorHint.reconcile",
   blind: "colorHint.blind",
+  impute: "colorHint.impute",
 };
 
 export function Figure() {
@@ -68,6 +72,7 @@ export function Figure() {
   const [reconcile, setReconcile] = useState<ReconcileFile | null>(null);
   const [panel, setPanel] = useState<LocusTab>("bubbles");
   const [reconcileCat, setReconcileCat] = useState<ReconcileCategory | null>(null);
+  const [models, setModels] = useState<ModelCard | null>(null);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
   const [visibleRange, setVisibleRange] = useState<{ start: number; end: number } | null>(null);
   const onSelect = useCallback((id: string | null) => {
@@ -127,6 +132,20 @@ export function Figure() {
       cancel = true;
     };
   }, [region]);
+  useEffect(() => {
+    let cancel = false;
+    fetch("/models.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: ModelCard | null) => {
+        if (!cancel) setModels(payload);
+      })
+      .catch(() => {
+        if (!cancel) setModels(null);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, []);
   const scene = useMemo(() => {
     if (!graph) return null;
     const bubbles = findBubbles(graph.nodes, graph.edges);
@@ -223,6 +242,9 @@ export function Figure() {
                     </button>
                   ) : null}
                 </p>
+              ) : null}
+              {showGraph && selectedBubble && (state.colorMode === "blind" || state.colorMode === "impute") ? (
+                <p className="quiet">{tr("modelNoProb")}</p>
               ) : null}
               {state.level === "base" && selectedNode?.preview ? <p className="mono">{selectedNode.preview}</p> : null}
               {showGraph && activeGene ? (
@@ -345,6 +367,12 @@ export function Figure() {
                 <span><i className="swatch swatch-observed" />{tr("legendBackbone")}</span>
                 <span><i className="swatch swatch-alt" />{tr("legendAlt")}</span>
                 {scene && scene.glyphs.length > 0 ? <span><i className="swatch swatch-bubble" />{tr("legendBubble")}</span> : null}
+                {state.colorMode === "blind" || state.colorMode === "impute" ? (
+                  <>
+                    <span><i className="swatch swatch-observed" />{tr("legendObserved")}</span>
+                    <span><i className="swatch swatch-predicted" />{tr("legendPredicted")}</span>
+                  </>
+                ) : null}
               </>
             ) : (
               <>
@@ -445,6 +473,10 @@ export function Figure() {
                   </div>
                   <p>{tr("noRows")}</p>
                   <p className="quiet">{tr("matrixEmptyBody")}</p>
+                  <button type="button" className="btn" data-surface="impute" disabled>
+                    {tr("modelImpute")}
+                  </button>
+                  <p className="quiet">{tr("modelImputeOff")}</p>
                 </>
               ) : null}
               {panel === "compare" ? (
@@ -508,6 +540,20 @@ export function Figure() {
                     ))}
                   </div>
                   {reconcileCat ? <p>{tr("reconcileSites")}</p> : null}
+                </>
+              ) : null}
+              {panel === "models" ? (
+                <>
+                  <p>{tr("modelGatesClosed")}</p>
+                  <p>{tr("modelM1Gate")}</p>
+                  <p>{tr("modelM2Gate")}</p>
+                  <p className="quiet">{tr("modelNoScores")}</p>
+                  <label className="model-threshold">
+                    <span>{tr("modelThreshold")}</span>
+                    <input type="range" min={0} max={100} value={0} disabled data-surface="threshold" aria-label={tr("modelThreshold")} />
+                  </label>
+                  <p>{tr("modelBlindCount", { count: String(models?.blind_spot_count ?? 0) })}</p>
+                  <p className="quiet">{tr("modelNoMetrics")}</p>
                 </>
               ) : null}
             </div>

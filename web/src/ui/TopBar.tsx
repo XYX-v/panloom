@@ -19,6 +19,7 @@ const colorKey: Record<ColorMode, MessageKey> = {
   repeat: "color.repeat",
   reconcile: "color.reconcile",
   blind: "color.blind",
+  impute: "color.impute",
 };
 
 export function TopBar() {

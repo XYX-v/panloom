@@ -3,7 +3,7 @@ import { dictionaries, t, type Locale, type MessageKey } from "./messages";
 
 export type Theme = "light" | "dark";
 export type Level = "overview" | "chain" | "node" | "base";
-export type ColorMode = "frequency" | "bubble" | "gene" | "repeat" | "reconcile" | "blind";
+export type ColorMode = "frequency" | "bubble" | "gene" | "repeat" | "reconcile" | "blind" | "impute";
 export type ViewMode = "empty" | "loading" | "error";
 export type PaneId = "graph" | "matrix" | "track";
 export type RightTab = "detail" | "bubbles" | "genes" | "reconcile" | "stats";
@@ -11,7 +11,7 @@ export type BottomTab = "compare" | "timeline" | "export" | "log";
 export type FocusFrom = "catalog" | "graph" | "matrix" | "track" | "bubbles";
 
 export const LEVELS: readonly Level[] = ["overview", "chain", "node", "base"];
-export const COLOR_MODES: readonly ColorMode[] = ["frequency", "bubble", "gene", "repeat", "reconcile", "blind"];
+export const COLOR_MODES: readonly ColorMode[] = ["frequency", "bubble", "gene", "repeat", "reconcile", "blind", "impute"];
 export const PANES: readonly PaneId[] = ["graph", "matrix", "track"];
 export const RIGHT_TABS: readonly RightTab[] = ["detail", "bubbles", "genes", "reconcile", "stats"];
 export const BOTTOM_TABS: readonly BottomTab[] = ["compare", "timeline", "export", "log"];
@@ -560,6 +560,7 @@ export function buildCommands(): Command[] {
     repeat: "cmd.color.repeat",
     reconcile: "cmd.color.reconcile",
     blind: "cmd.color.blind",
+    impute: "cmd.color.impute",
   } as const;
   for (const mode of COLOR_MODES) {
     commands.push({
@@ -748,7 +749,7 @@ function isLevel(value: unknown): value is Level {
 }
 
 function isColorMode(value: unknown): value is ColorMode {
-  return value === "frequency" || value === "bubble" || value === "gene" || value === "repeat" || value === "reconcile" || value === "blind";
+  return value === "frequency" || value === "bubble" || value === "gene" || value === "repeat" || value === "reconcile" || value === "blind" || value === "impute";
 }
 
 function isViewMode(value: unknown): value is ViewMode {

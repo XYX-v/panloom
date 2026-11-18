@@ -621,6 +621,9 @@ kbd { font-family: var(--mono); font-size: 12px; }
 .sheet:has(.ecoli-strains) .bed:has(.graph-canvas) { min-height: 160px; }
 .sheet:has(.ecoli-strains) .paths,
 .sheet:has(.ecoli-strains) .locus { flex: none; }
+.sheet:has(.locus-tabs) .bed { flex: 0 0 auto; min-height: 160px; height: 200px; }
+.sheet:has(.locus-tabs) .paths,
+.sheet:has(.locus-tabs) .locus { flex: none; }
 .sheet:has(.ecoli-strains) .lead { padding: 8px 16px 2px; }
 .sheet:has(.ecoli-strains) .lead-copy p { margin: 0 0 2px; }
 .graph-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: none; }
@@ -781,6 +784,13 @@ kbd { font-family: var(--mono); font-size: 12px; }
   font-size: 11px;
 }
 .allele-head button[aria-pressed="true"] { border-color: var(--weft-canvas); }
+.model-threshold {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.model-threshold input { width: 160px; }
 .locus-copy p { margin: 0 0 6px; }
 .bubble-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .bubble-list button {
