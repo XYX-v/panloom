@@ -5,7 +5,7 @@ alwaysApply: true
 
 # PanLoom acceptance plan
 
-Read and follow `docs/acceptance.md` for every task in this repo.
+Read and follow `docs/plan-v2.md` (current step order and red lines) and `docs/acceptance.md` (verdict tables and log) for every task in this repo. If they conflict, `docs/plan-v2.md` wins.
 
 - Only work on PanLoom. Never read, edit, or copy `E:\生物信息学\landfall`.
 - After each step, verify against the matching row in `docs/acceptance.md`. If it does not match, stop and discuss with the user. Do not invent a workaround.
