@@ -4,6 +4,8 @@ import type { MessageKey } from "../model/messages";
 import { crumbTrail, findBubbles, sceneFor } from "../model/zoom";
 import { GraphCanvas } from "./GraphCanvas";
 import type { ViewGraph, ViewNode } from "./regionGraph";
+import { ReproduceList } from "./Reproduce";
+import type { ReproduceFile, ReproduceItem } from "../model/reproduce";
 import { CrumbNav, MiniMap, levelMessage } from "./Trail";
 import { useUi } from "./useUi";
 
@@ -53,6 +55,7 @@ const FOCUS_BP = 20000;
 export function EcoliFigure() {
   const { state, tr, dispatch } = useUi();
   const [data, setData] = useState<EcoliView | null>(null);
+  const [reproduce, setReproduce] = useState<ReproduceItem[]>([]);
   const [graph, setGraph] = useState<ViewGraph | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -78,6 +81,14 @@ export function EcoliFigure() {
       })
       .catch(() => {
         if (live) setData(null);
+      });
+    fetch("/regions/reproduce.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: ReproduceFile | null) => {
+        if (live) setReproduce(payload?.items ?? []);
+      })
+      .catch(() => {
+        if (live) setReproduce([]);
       });
     return () => {
       live = false;
@@ -358,6 +369,7 @@ export function EcoliFigure() {
               ))}
             </div>
             <p className="quiet">{tr("ecoliMethod")}</p>
+            <ReproduceList items={reproduce} regionId="ecoli" />
           </div>
         </section>
       </div>

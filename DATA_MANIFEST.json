@@ -1,0 +1,96 @@
+{
+  "generated_by": "pipeline/data_manifest.py",
+  "note": "These files stay in overnight_raw. They are not in git. Sizes are from this machine.",
+  "files": [
+    {
+      "id": "hprc-sv-gfa",
+      "path": "E:\\生物信息学\\overnight_raw\\hprc\\hprc-v2.1-mc-grch38.sv.gfa.gz",
+      "role": "human SV rGFA used for the five window cuts",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz",
+      "bytes": 841185082,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "hprc-wave-vcf",
+      "path": "E:\\生物信息学\\overnight_raw\\hprc\\hprc-v2.1-mc-grch38.wave.vcf.gz",
+      "role": "wave VCF from the same Minigraph-Cactus build; not used as an independent linear callset",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.wave.vcf.gz",
+      "bytes": 2291014302,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "hprc-wave-tbi",
+      "path": "E:\\生物信息学\\overnight_raw\\hprc\\hprc-v2.1-mc-grch38.wave.vcf.gz.tbi",
+      "role": "tabix for the wave VCF",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.wave.vcf.gz.tbi",
+      "bytes": 2212134,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "gencode-v47",
+      "path": "E:\\生物信息学\\overnight_raw\\gencode\\gencode.v47.annotation.gtf.gz",
+      "role": "GENCODE v47 genes mapped onto the five windows",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz",
+      "bytes": 58953903,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-GCF_000005845.2",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000005845.2\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000005845.2",
+      "url": null,
+      "bytes": 1771206,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-GCF_000008865.2",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000008865.2\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000008865.2",
+      "url": null,
+      "bytes": 2019288,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-GCF_000007445.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000007445.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000007445.1",
+      "url": null,
+      "bytes": 2038902,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-GCF_002007705.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_002007705.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_002007705.1",
+      "url": null,
+      "bytes": 1993514,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-GCF_000026345.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000026345.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000026345.1",
+      "url": null,
+      "bytes": 2010927,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-gfa",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\work\\ecoli.gfa",
+      "role": "minigraph rGFA for the five assemblies",
+      "url": null,
+      "bytes": 8171135,
+      "present": true,
+      "sha256": null
+    }
+  ]
+}

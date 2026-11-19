@@ -9,6 +9,8 @@ import { EcoliFigure } from "./Ecoli";
 import { GraphCanvas } from "./GraphCanvas";
 import { IconStar } from "./icons";
 import { useRegionGraph, type ViewGraph } from "./regionGraph";
+import { ReproduceList } from "./Reproduce";
+import type { ReproduceFile, ReproduceItem } from "../model/reproduce";
 import { CrumbNav, MiniMap, levelMessage } from "./Trail";
 import { useUi } from "./useUi";
 
@@ -29,13 +31,14 @@ const zoomKey: Record<Level, MessageKey> = {
   base: "zoom.base",
 };
 
-type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "reconcile" | "models";
+type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "literature" | "reconcile" | "models";
 
 const locusTabKey: Record<LocusTab, MessageKey> = {
   bubbles: "tab.bubbles",
   matrix: "tab.matrix",
   compare: "tab.compare",
   genes: "tab.genes",
+  literature: "tab.literature",
   reconcile: "tab.reconcile",
   models: "tab.models",
 };
@@ -73,6 +76,7 @@ export function Figure() {
   const [panel, setPanel] = useState<LocusTab>("bubbles");
   const [reconcileCat, setReconcileCat] = useState<ReconcileCategory | null>(null);
   const [models, setModels] = useState<ModelCard | null>(null);
+  const [reproduce, setReproduce] = useState<ReproduceItem[]>([]);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
   const [visibleRange, setVisibleRange] = useState<{ start: number; end: number } | null>(null);
   const onSelect = useCallback((id: string | null) => {
@@ -141,6 +145,14 @@ export function Figure() {
       })
       .catch(() => {
         if (!cancel) setModels(null);
+      });
+    fetch("/regions/reproduce.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: ReproduceFile | null) => {
+        if (!cancel) setReproduce(payload?.items ?? []);
+      })
+      .catch(() => {
+        if (!cancel) setReproduce([]);
       });
     return () => {
       cancel = true;
@@ -520,6 +532,7 @@ export function Figure() {
                   <p className="quiet">{tr("geneCaveat")}</p>
                 </>
               ) : null}
+              {panel === "literature" ? <ReproduceList items={reproduce} regionId={region?.id ?? null} /> : null}
               {panel === "reconcile" ? (
                 <>
                   <p>{tr("reconcileStatus", { status: reconcile?.status ?? "not_compared" })}</p>

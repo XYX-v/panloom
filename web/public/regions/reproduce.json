@@ -1,0 +1,138 @@
+{
+  "generated_by": "pipeline/reproduce.py",
+  "items": [
+    {
+      "id": "ecoli-core",
+      "region_ids": [
+        "ecoli"
+      ],
+      "title_zh": "大肠杆菌核心 / 泛基因组量级",
+      "title_en": "E. coli core and pan-genome magnitude",
+      "ours": {
+        "genomes": 5,
+        "core": 2806,
+        "shell": 1439,
+        "cloud": 5015,
+        "pan": 9260,
+        "method": "RefSeq gene Name on five GFFs; names are not clustered"
+      },
+      "published": {
+        "genomes": 20,
+        "core": 1976,
+        "pan": 17838,
+        "mean_genes_per_genome": 4721,
+        "method": "ortholog clustering of 20 complete E. coli genomes"
+      },
+      "verdict": "same_order_different_method",
+      "difference_zh": "文献是 20 株直系同源聚类，本仓库是 5 株基因名。株数少、定义宽，核心会偏大、泛基因组会偏小。",
+      "difference_en": "The paper clustered orthologs in 20 genomes. This repo counts gene names in five. Fewer genomes and a looser definition make core larger and the pan-genome smaller.",
+      "citation": {
+        "label": "Touchon et al., PLoS Genetics 2009",
+        "doi": "10.1371/journal.pgen.1000344",
+        "url": "https://doi.org/10.1371/journal.pgen.1000344"
+      }
+    },
+    {
+      "id": "stx2a",
+      "region_ids": [
+        "ecoli"
+      ],
+      "title_zh": "stx2A 只在 Sakai",
+      "title_en": "stx2A is present only in Sakai",
+      "ours": {
+        "gene": "stx2A",
+        "strains": [
+          "K-12 MG1655",
+          "Sakai",
+          "CFT073",
+          "NCTC86",
+          "IAI39"
+        ],
+        "present": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "class": "cloud",
+        "sakai": true,
+        "k12": false
+      },
+      "published": {
+        "sakai_has_stx": true,
+        "k12_has_stx": false,
+        "note": "Sakai is EHEC O157:H7 and encodes Shiga toxin; laboratory K-12 does not."
+      },
+      "verdict": "agrees",
+      "difference_zh": "文献写 Sakai 编码志贺毒素、K-12 没有。本仓库按基因名 stx2A 统计，五株里只有 Sakai 有。",
+      "difference_en": "The paper reports Shiga toxin in Sakai and not in K-12. The Name stx2A is present only in Sakai among these five GFFs.",
+      "citation": {
+        "label": "Hayashi et al., DNA Research 2001",
+        "doi": "10.1093/dnares/8.1.11",
+        "url": "https://doi.org/10.1093/dnares/8.1.11"
+      }
+    },
+    {
+      "id": "c4-rccx",
+      "region_ids": [
+        "c4"
+      ],
+      "title_zh": "C4 窗口含 RCCX 双模块基因",
+      "title_en": "The C4 window holds the bimodular RCCX genes",
+      "ours": {
+        "chrom": "chr6",
+        "start": 31980000,
+        "end": 32050000,
+        "rccx_present": [
+          "STK19",
+          "C4A",
+          "CYP21A1P",
+          "TNXA",
+          "STK19B",
+          "C4B",
+          "CYP21A2",
+          "TNXB"
+        ],
+        "rccx_missing": [],
+        "nested_bubbles": 1,
+        "copy_number": null,
+        "note": "GENCODE genes on the reference interval. Nested bubbles come from the SV cut. Copy number per haplotype is not computed."
+      },
+      "published": {
+        "module": [
+          "RP",
+          "C4",
+          "CYP21",
+          "TNX"
+        ],
+        "bimodular_order": [
+          "STK19",
+          "C4A",
+          "CYP21A1P",
+          "TNXA",
+          "STK19B",
+          "C4B",
+          "CYP21A2",
+          "TNXB"
+        ],
+        "note": "RCCX is a copy-number variable module. This comparison is gene content on GRCh38, not haplotype copy number."
+      },
+      "verdict": "gene_content_matches_copy_number_not_computed",
+      "difference_zh": "文献的双模块顺序在这份 GENCODE 切片里都有。切出的图有嵌套气泡。没有走法，所以不算每条单倍型的拷贝数，也不对照人群频率。",
+      "difference_en": "Every gene in the published bimodular order is on this GENCODE slice. The cut has nested bubbles. There are no walks, so haplotype copy number and population frequencies are not compared.",
+      "citation": [
+        {
+          "label": "Yang et al., J. Biol. Chem. 1999",
+          "doi": "10.1074/jbc.274.17.12147",
+          "url": "https://doi.org/10.1074/jbc.274.17.12147"
+        },
+        {
+          "label": "Bánlaki et al., Front. Endocrinol. 2021",
+          "doi": "10.3389/fendo.2021.709758",
+          "url": "https://doi.org/10.3389/fendo.2021.709758"
+        }
+      ]
+    }
+  ]
+}

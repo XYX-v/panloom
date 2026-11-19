@@ -6,9 +6,9 @@ PanLoom 是研究与教学用的泛基因组图工作区。不用于临床决策
 
 代码与原创界面文案采用 MIT 许可证，见 `LICENSE`。版权持有人写为 PanLoom contributors，因为本文件创建时没有另行登记个人姓名。
 
-## 数据还没有进入本仓库
+## 原始文件不进 git
 
-M0 不携带图、序列、注释切片或模型分数。下面的 URL 来自开工时已核对的公开地址，供后续管线使用。文件体积、校验和、单倍型复算结果在写入 `DATA_MANIFEST.json` 与 `results/` 之前，不在 README 或界面里当成数字引用。
+五个公开窗口已经切开，产物在 `results/`。原始图、VCF、GTF 和大肠杆菌 zip 仍留在本机 `overnight_raw/`，体积写在 `DATA_MANIFEST.json`。下面的 URL 来自开工时已核对的公开地址。文件体积、校验和不要写进 README 或界面文案。
 
 - HPRC 资源索引：https://github.com/human-pangenomics/hpp_pangenome_resources
 - SV 分辨率 rGFA（计划中的默认图入口）：https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz
@@ -22,8 +22,9 @@ wave VCF 与 SV 图来自同一次 Minigraph-Cactus 构建。它不能被写成�
 
 ## 配置里的起点
 
-- 人类区段起点窗口：`config/regions.yaml`（公开窗口，尚未抽取）
+- 人类区段起点窗口：`config/regions.yaml`（五个窗口已切开）
 - 大肠杆菌装配登录号：`config/ecoli.yaml`（装配已下载到 overnight_raw/ecoli；基因名核心/壳/云和图节点核心/壳/云都写在 results/ecoli）
+- 文献对照出处：`config/literature.json`
 
 ## 外部程序
 

@@ -824,6 +824,15 @@ kbd { font-family: var(--mono); font-size: 12px; }
   background: var(--weft-canvas);
   color: var(--ink-canvas);
 }
+.repro { display: grid; gap: 10px; }
+.repro-item h3 {
+  margin: 0 0 4px;
+  color: var(--canvas-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.repro-item.is-here h3 { box-shadow: inset 0 -2px 0 var(--weft-canvas); width: fit-content; }
+.repro-item a { color: var(--weft-canvas); }
 @media (max-width: 1180px) {
   .win { display: none; }
 }

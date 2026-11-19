@@ -1,0 +1,32 @@
+{
+  "touchon_2009": {
+    "citation": "Touchon et al., PLoS Genetics 2009",
+    "doi": "10.1371/journal.pgen.1000344",
+    "url": "https://doi.org/10.1371/journal.pgen.1000344",
+    "genomes": 20,
+    "core_genes": 1976,
+    "pan_genes": 17838,
+    "mean_genes_per_genome": 4721,
+    "method": "ortholog clustering of 20 complete E. coli genomes"
+  },
+  "hayashi_2001": {
+    "citation": "Hayashi et al., DNA Research 2001",
+    "doi": "10.1093/dnares/8.1.11",
+    "url": "https://doi.org/10.1093/dnares/8.1.11",
+    "sakai_has_stx": true,
+    "k12_has_stx": false,
+    "note": "Sakai is EHEC O157:H7 and encodes Shiga toxin; laboratory K-12 does not."
+  },
+  "yang_1999": {
+    "citation": "Yang et al., J. Biol. Chem. 1999",
+    "doi": "10.1074/jbc.274.17.12147",
+    "url": "https://doi.org/10.1074/jbc.274.17.12147",
+    "module": ["RP", "C4", "CYP21", "TNX"]
+  },
+  "banlaki_2021": {
+    "citation": "Bánlaki et al., Front. Endocrinol. 2021",
+    "doi": "10.3389/fendo.2021.709758",
+    "url": "https://doi.org/10.3389/fendo.2021.709758",
+    "bimodular_order": ["STK19", "C4A", "CYP21A1P", "TNXA", "STK19B", "C4B", "CYP21A2", "TNXB"]
+  }
+}
