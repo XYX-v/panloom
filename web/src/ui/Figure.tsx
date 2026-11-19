@@ -560,13 +560,82 @@ export function Figure() {
                   <p>{tr("modelGatesClosed")}</p>
                   <p>{tr("modelM1Gate")}</p>
                   <p>{tr("modelM2Gate")}</p>
-                  <p className="quiet">{tr("modelNoScores")}</p>
+                  {models?.metrics?.m1 ? (
+                    <>
+                      <p className="quiet">{tr("modelEcoliLead")}</p>
+                      {models.metrics.m1_ablation_auroc?.no_occ != null && models.metrics.m1_ablation_auroc.full != null ? (
+                        <p className="quiet">
+                          {tr("modelEcoliAblation", {
+                            noOcc: fmtScore(models.metrics.m1_ablation_auroc.no_occ),
+                            full: fmtScore(models.metrics.m1_ablation_auroc.full),
+                          })}
+                        </p>
+                      ) : null}
+                      {models.metrics.m1_audit_auroc?.type_only != null || models.metrics.m1_covered?.auroc != null ? (
+                        <p className="quiet">
+                          {tr("modelEcoliAudit", {
+                            typeAuc: fmtScore(typeof models.metrics.m1_audit_auroc?.type_only === "number" ? models.metrics.m1_audit_auroc.type_only : null),
+                            covered: fmtScore(models.metrics.m1_covered?.auroc),
+                            noIai: fmtScore(models.metrics.m1_no_iai39?.without),
+                          })}
+                        </p>
+                      ) : null}
+                      {models.metrics.m2_gene_block?.mlp ? (
+                        <p className="quiet">
+                          {tr("modelEcoliGeneBlock", {
+                            mlp: fmtScore(models.metrics.m2_gene_block.mlp.accuracy_mean),
+                            maj: fmtScore(models.metrics.m2_gene_block.majority?.accuracy_mean),
+                            nonCore: fmtScore(models.metrics.m2_gene_block.non_core?.mlp?.mean),
+                          })}
+                        </p>
+                      ) : null}
+                      {models.metrics.m2_paired?.["random:0.2"]?.accuracy ? (
+                        <p className="quiet">
+                          {tr("modelEcoliM2Delta", {
+                            delta: fmtScore(models.metrics.m2_paired["random:0.2"].accuracy.mean),
+                            lo: fmtScore(models.metrics.m2_paired["random:0.2"].accuracy.ci?.[0]),
+                            hi: fmtScore(models.metrics.m2_paired["random:0.2"].accuracy.ci?.[1]),
+                            shell: fmtScore(models.metrics.m2_paired["random:0.2"].shell?.mean),
+                            cloud: fmtScore(models.metrics.m2_paired["random:0.2"].cloud?.mean),
+                          })}
+                        </p>
+                      ) : null}
+                      {Object.entries(models.metrics.m1)
+                        .filter(([, row]) => typeof row.auroc === "number")
+                        .map(([name, row]) => (
+                        <p key={name}>
+                          {tr("modelEcoliM1", {
+                            name,
+                            auroc: fmtScore(row.auroc),
+                            auprc: fmtScore(row.auprc),
+                          })}
+                        </p>
+                      ))}
+                      {models.metrics.m2
+                        ? Object.entries(models.metrics.m2).flatMap(([mask, methods]) =>
+                            Object.entries(methods).map(([name, row]) => (
+                              <p key={`${mask}-${name}`}>
+                                {tr("modelEcoliM2", {
+                                  mask,
+                                  name,
+                                  acc: fmtScore(row.accuracy_mean),
+                                })}
+                              </p>
+                            )),
+                          )
+                        : null}
+                    </>
+                  ) : (
+                    <>
+                      <p className="quiet">{tr("modelNoScores")}</p>
+                      <p className="quiet">{tr("modelNoMetrics")}</p>
+                    </>
+                  )}
                   <label className="model-threshold">
                     <span>{tr("modelThreshold")}</span>
-                    <input type="range" min={0} max={100} value={0} disabled data-surface="threshold" aria-label={tr("modelThreshold")} />
+                    <input type="range" min={0} max={100} value={Math.round((models?.threshold ?? 0) * 100)} disabled data-surface="threshold" aria-label={tr("modelThreshold")} />
                   </label>
                   <p>{tr("modelBlindCount", { count: String(models?.blind_spot_count ?? 0) })}</p>
-                  <p className="quiet">{tr("modelNoMetrics")}</p>
                 </>
               ) : null}
             </div>
@@ -579,6 +648,10 @@ export function Figure() {
 
 function grouped(value: number) {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function fmtScore(value: number | null | undefined) {
+  return value == null || Number.isNaN(value) ? "—" : value.toFixed(3);
 }
 
 function geneHits(bubble: { start: number; end: number }, genes: ReferenceGene[] | null) {

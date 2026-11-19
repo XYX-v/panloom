@@ -1,5 +1,5 @@
 {
-  "generated_by": "pipeline/annotate_windows.py",
+  "generated_by": "pipeline/ecoli_ml.py",
   "regions": {
     "c4": {
       "bubbles": {
@@ -86,14 +86,43 @@
     "genes_on_reference": 32
   },
   "reconcile_counts": null,
+  "ecoli": {
+    "m1_events_all": 1238,
+    "m1_train": 637,
+    "m1_positive": 564,
+    "m1_negative": 73,
+    "m1_categories": {
+      "allele_mismatch": 489,
+      "uncovered": 564,
+      "writing_diff": 112,
+      "match": 73
+    },
+    "m1_strains": [
+      "CFT073",
+      "IAI39",
+      "NCTC86",
+      "Sakai"
+    ],
+    "m1_split": "leave-100kb-block-out, five consecutive folds",
+    "m2_genes": 9260,
+    "m2_strains": 5,
+    "below_human_line": true
+  },
   "gates": {
     "m1_train": false,
-    "m2_train": false
+    "m2_train": false,
+    "ecoli_m1_train": false,
+    "ecoli_m1_explore": true,
+    "ecoli_m2_train": true
   },
   "notes": [
-    "Five windows are cut. None of them have haplotype walks.",
-    "Blind-spot labels need reconcile categories from an independent linear callset. These cuts have none.",
-    "Allele imputation needs haplotype walks. The SV rGFA cuts have none.",
-    "Training stays closed until those two inputs exist."
+    "Human windows still have no haplotype walks and no independent linear callset. Those gates stay closed.",
+    "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
+    "ecoli_m1_train is false: 73 negatives and 564 positives, below the 300/300 line.",
+    "GBDT AUROC full 0.976 vs no occupancy 0.976. GCN 0.890 vs no occupancy 0.622.",
+    "GBDT type-only AUROC 0.967. Event type almost determines the uncovered label; M1 is a diagnostic of the label rule, not a blind-spot predictor.",
+    "Covered vs uncovered (negatives = match + writing_diff, n_neg=185): AUROC 0.902. Still below the 300 line; M1 stays diagnostic.",
+    "GBDT without IAI39 AUROC 0.985; IAI39 held-out AUROC 0.971.",
+    "M2 gene-block MLP 0.857 vs majority 0.816; non-core MLP 0.794. Random 20% paired delta 0.042 (95% CI 0.037–0.047)."
   ]
 }

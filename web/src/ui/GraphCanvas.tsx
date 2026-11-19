@@ -16,6 +16,7 @@ export function GraphCanvas({
   viewWindow = null,
   fillDepth = false,
   onView,
+  risk = null,
 }: {
   graph: ViewGraph;
   selected: string | null;
@@ -25,6 +26,7 @@ export function GraphCanvas({
   viewWindow?: { start: number; end: number } | null;
   fillDepth?: boolean;
   onView?: (range: { start: number; end: number }) => void;
+  risk?: Record<string, number> | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef({ panX: 24, panY: 0, scaleX: 1, scaleY: 16 });
@@ -33,11 +35,13 @@ export function GraphCanvas({
   const glyphsRef = useRef(glyphs);
   const highlightRef = useRef(highlight);
   const onViewRef = useRef(onView);
+  const riskRef = useRef(risk);
   graphRef.current = graph;
   selectedRef.current = selected;
   glyphsRef.current = glyphs;
   highlightRef.current = highlight;
   onViewRef.current = onView;
+  riskRef.current = risk;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -119,7 +123,7 @@ export function GraphCanvas({
         ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
       }
       ctx.stroke();
-      paintNodes(ctx, current.nodes, view, selectedRef.current, highlightRef.current, width, height);
+      paintNodes(ctx, current.nodes, view, selectedRef.current, highlightRef.current, width, height, riskRef.current);
       paintGlyphs(ctx, glyphsRef.current, view, selectedRef.current, width, height);
     };
 
@@ -228,9 +232,9 @@ export function GraphCanvas({
       ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
     }
     ctx.stroke();
-    paintNodes(ctx, graph.nodes, view, selected, highlight, width, height);
+    paintNodes(ctx, graph.nodes, view, selected, highlight, width, height, risk);
     paintGlyphs(ctx, glyphs, view, selected, width, height);
-  }, [selected, graph, glyphs, highlight]);
+  }, [selected, graph, glyphs, highlight, risk]);
 
   return <canvas ref={canvasRef} className="graph-canvas" role="img" aria-label={graph.reference} />;
 }
@@ -243,15 +247,20 @@ function paintNodes(
   highlight: ReadonlySet<string> | null | undefined,
   width: number,
   height: number,
+  risk: Record<string, number> | null,
 ) {
   for (const node of nodes) {
     const box = rectOf(node, view);
     if (box.x > width || box.x + box.w < 0 || box.y > height || box.y + box.h < 0) continue;
     const dim = highlight != null && !highlight.has(node.id);
     ctx.globalAlpha = dim ? 0.18 : 1;
-    ctx.fillStyle = fillOf(node);
+    const score = risk?.[node.id];
+    ctx.fillStyle = score == null ? fillOf(node) : riskFill(score);
     ctx.fillRect(box.x, box.y, box.w, box.h);
-    if (node.occupancy === 1) {
+    if (score != null && score >= 0.5) {
+      hatch(ctx, box);
+    }
+    if (node.occupancy === 1 && score == null) {
       ctx.strokeStyle = ALT;
       ctx.strokeRect(box.x, box.y, box.w, box.h);
     }
@@ -261,6 +270,28 @@ function paintNodes(
     }
     ctx.globalAlpha = 1;
   }
+}
+
+function riskFill(score: number) {
+  const t = Math.max(0, Math.min(1, score));
+  return `rgba(227, 154, 86, ${0.12 + 0.72 * t})`;
+}
+
+function hatch(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(box.x, box.y, box.w, box.h);
+  ctx.clip();
+  ctx.strokeStyle = "rgba(246, 243, 235, 0.55)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const extra = box.h;
+  for (let x = box.x - extra; x < box.x + box.w + extra; x += 4) {
+    ctx.moveTo(x, box.y);
+    ctx.lineTo(x - extra, box.y + extra);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 function originOf(node: ViewGraph["nodes"][number]) {

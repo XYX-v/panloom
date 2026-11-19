@@ -115,7 +115,10 @@ export function App() {
           : vm.ecoli
             ? tr("ecoliTitle")
             : vm.region && vm.windowText
-              ? tr("liveRegion", { symbol: vm.region.symbol, window: vm.windowText })
+              ? tr(
+                  vm.region.status === "extracted" ? "liveRegionCut" : "liveRegion",
+                  { symbol: vm.region.symbol, window: vm.windowText },
+                )
               : tr("liveNone")}
       </p>
       <Overlays />

@@ -6,6 +6,7 @@ import { GraphCanvas } from "./GraphCanvas";
 import type { ViewGraph, ViewNode } from "./regionGraph";
 import { ReproduceList } from "./Reproduce";
 import type { ReproduceFile, ReproduceItem } from "../model/reproduce";
+import { RECONCILE_CATEGORIES, type ReconcileCategory, type ReconcileFile } from "../model/alleles";
 import { CrumbNav, MiniMap, levelMessage } from "./Trail";
 import { useUi } from "./useUi";
 
@@ -41,6 +42,19 @@ interface EcoliView {
   graph?: GraphCounts;
 }
 
+interface EcoliReconcile extends ReconcileFile {
+  totals?: Record<string, number>;
+  linear_snv_total?: number;
+}
+
+const catKey: Record<ReconcileCategory, MessageKey> = {
+  match: "cat.match",
+  graph_only: "cat.graph_only",
+  linear_only: "cat.linear_only",
+  allele_mismatch: "cat.allele_mismatch",
+  incomparable: "cat.incomparable",
+};
+
 const zoomKey: Record<Level, MessageKey> = {
   overview: "zoom.overview",
   chain: "zoom.chain",
@@ -56,6 +70,10 @@ export function EcoliFigure() {
   const { state, tr, dispatch } = useUi();
   const [data, setData] = useState<EcoliView | null>(null);
   const [reproduce, setReproduce] = useState<ReproduceItem[]>([]);
+  const [reconcile, setReconcile] = useState<EcoliReconcile | null>(null);
+  const [reconcileCat, setReconcileCat] = useState<ReconcileCategory | null>(null);
+  const [m1, setM1] = useState<{ nodes: Record<string, number>; model: string; threshold: number } | null>(null);
+  const [m2, setM2] = useState<{ examples: { name: string; observed: number[]; predicted: number[] }[] } | null>(null);
   const [graph, setGraph] = useState<ViewGraph | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -89,6 +107,30 @@ export function EcoliFigure() {
       })
       .catch(() => {
         if (live) setReproduce([]);
+      });
+    fetch("/regions/ecoli.reconcile.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: EcoliReconcile | null) => {
+        if (live) setReconcile(payload);
+      })
+      .catch(() => {
+        if (live) setReconcile(null);
+      });
+    fetch("/regions/ecoli.m1.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (live) setM1(payload);
+      })
+      .catch(() => {
+        if (live) setM1(null);
+      });
+    fetch("/regions/ecoli.m2.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (live) setM2(payload);
+      })
+      .catch(() => {
+        if (live) setM2(null);
       });
     return () => {
       live = false;
@@ -243,6 +285,15 @@ export function EcoliFigure() {
             <p>
               {tr("nodePick", { id: selectedNode.id, length: String(selectedNode.length) })}
               {selectedNode.occupancy != null ? <span> · {tr("ecoliOccupancy", { count: String(selectedNode.occupancy) })}</span> : null}
+              {m1?.nodes[selectedNode.id] != null ? (
+                <span>
+                  {" · "}
+                  {tr("modelNodeRisk", {
+                    p: m1.nodes[selectedNode.id].toFixed(2),
+                    model: m1.model,
+                  })}
+                </span>
+              ) : null}
               {graph ? (
                 <button
                   type="button"
@@ -288,6 +339,7 @@ export function EcoliFigure() {
               fillDepth
               onView={onView}
               onSelect={onSelect}
+              risk={state.colorMode === "blind" ? m1?.nodes ?? null : null}
             />
           ) : (
             <div className="bed-caption">
@@ -302,6 +354,9 @@ export function EcoliFigure() {
               <span><i className="swatch swatch-unassigned" />{tr("ecoliUnassigned", { count: String(graphClasses.unassigned) })}</span>
             ) : null}
             {scene && scene.glyphs.length > 0 ? <span><i className="swatch swatch-bubble" />{tr("legendBubble")}</span> : null}
+            {state.colorMode === "blind" && m1 ? (
+              <span><i className="swatch swatch-predicted" />{tr("legendPredicted")}</span>
+            ) : null}
           </aside>
         </section>
         <section className="paths" aria-label={tr("ecoliTitle")}>
@@ -318,6 +373,7 @@ export function EcoliFigure() {
                     data-surface="strain"
                     data-strain={strain.accession}
                     data-walk={selectedStrain === strain.accession ? "true" : "false"}
+                    data-predicted={state.colorMode === "impute" && m2?.examples.find((item) => item.name === selected)?.predicted[index] === 1 ? "true" : "false"}
                     aria-pressed={strainPressed(gene, selectedNode, index)}
                     onClick={() => setSelectedStrain((current) => (current === strain.accession ? null : strain.accession))}
                   >
@@ -369,6 +425,48 @@ export function EcoliFigure() {
               ))}
             </div>
             <p className="quiet">{tr("ecoliMethod")}</p>
+            {reconcile ? (
+              <>
+                <p>{tr("ecoliReconcileStatus", { status: reconcile.status })}</p>
+                <p className="quiet">{tr("ecoliReconcileLead")}</p>
+                <div className="bubble-list">
+                  {RECONCILE_CATEGORIES.map((category) => (
+                    <button
+                      key={category}
+                      type="button"
+                      data-surface="reconcile"
+                      data-category={category}
+                      aria-pressed={reconcileCat === category}
+                      onClick={() => setReconcileCat((current) => (current === category ? null : category))}
+                    >
+                      {tr(catKey[category])}
+                      <span> · {String(reconcile.totals?.[category] ?? 0)}</span>
+                    </button>
+                  ))}
+                </div>
+                {typeof reconcile.linear_snv_total === "number" ? (
+                  <p className="quiet">{tr("ecoliLinearSnv", { n: grouped(reconcile.linear_snv_total) })}</p>
+                ) : null}
+                {reconcileCat ? <p className="quiet">{tr("ecoliReconcileSites")}</p> : null}
+              </>
+            ) : null}
+            {m2?.examples?.length ? (
+              <>
+                <p className="quiet">{tr("modelEcoliImpute")}</p>
+                {m2.examples.map((item) => (
+                  <p key={item.name}>
+                    {item.name}
+                    {data?.strains.map((strain, index) => (
+                      <span key={strain.accession}>
+                        {" · "}
+                        {strain.strain}
+                        {item.predicted[index] !== item.observed[index] ? " Δ" : ""}
+                      </span>
+                    ))}
+                  </p>
+                ))}
+              </>
+            ) : null}
             <ReproduceList items={reproduce} regionId="ecoli" />
           </div>
         </section>

@@ -1,0 +1,15 @@
+seed: 0
+m1:
+  linear: "minimap2 -cx asm5 --cs; all cs alleles, events not split"
+  graph: "minigraph --call BED events, not split into SNPs"
+  grouping: leave-strain-out
+  deployed: gbdt
+  threshold: 0.5
+m2:
+  matrix: named-gene presence from results/ecoli/pangenome.json
+  grouping: leave-strain-out
+  masks: [0.05, 0.20, 0.50]
+  repeats: 5
+notes:
+  - Human windows stay closed. Wave VCF is not used.
+  - The graph is built from the same five assemblies. Occupancy is not an independent sample.

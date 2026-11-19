@@ -729,6 +729,9 @@ kbd { font-family: var(--mono); font-size: 12px; }
   border-color: var(--weft-canvas);
   background: rgba(227, 154, 86, 0.2);
 }
+.ecoli-strains button[data-predicted="true"] {
+  background-image: repeating-linear-gradient(-45deg, var(--weft-canvas), var(--weft-canvas) 2px, transparent 2px, transparent 5px);
+}
 .ecoli-strains button[data-walk="true"] {
   box-shadow: inset 3px 0 0 var(--warp);
 }
