@@ -1,4 +1,4 @@
-.PHONY: test data-ecoli data-ecoli-graph reproduce
+.PHONY: test data-ecoli data-ecoli-graph data-ecoli-linear reproduce serve manifest train
 
 test:
 	npm test --prefix web
@@ -15,3 +15,16 @@ data-ecoli:
 data-ecoli-graph:
 	D:\Anaconda\python.exe pipeline/ecoli_graph.py
 	D:\Anaconda\python.exe pipeline/ecoli_view.py
+
+data-ecoli-linear:
+	D:\Anaconda\python.exe pipeline/ecoli_linear.py
+	D:\Anaconda\python.exe pipeline/ecoli_reconcile.py
+
+serve:
+	D:\Anaconda\python.exe -m panloom serve --port 8088
+
+manifest:
+	D:\Anaconda\python.exe pipeline/data_manifest.py
+
+train:
+	D:\Anaconda\python.exe pipeline/ecoli_ml.py

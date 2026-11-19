@@ -91,6 +91,51 @@
       "bytes": 8171135,
       "present": true,
       "sha256": null
+    },
+    {
+      "id": "ecoli-k12-fasta",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\work\\k12.fna",
+      "role": "K-12 chromosome used as the linear reference",
+      "url": null,
+      "bytes": 4699745,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-paf-sakai",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\work\\sakai.fna.k12.paf",
+      "role": "minimap2 PAF of this chromosome onto K-12",
+      "url": null,
+      "bytes": 778930,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-paf-cft073",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\work\\cft073.fna.k12.paf",
+      "role": "minimap2 PAF of this chromosome onto K-12",
+      "url": null,
+      "bytes": 887195,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-paf-nctc86",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\work\\nctc86.fna.k12.paf",
+      "role": "minimap2 PAF of this chromosome onto K-12",
+      "url": null,
+      "bytes": 593692,
+      "present": true,
+      "sha256": null
+    },
+    {
+      "id": "ecoli-paf-iai39",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\work\\iai39.fna.k12.paf",
+      "role": "minimap2 PAF of this chromosome onto K-12",
+      "url": null,
+      "bytes": 863715,
+      "present": true,
+      "sha256": null
     }
   ]
 }

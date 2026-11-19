@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-11-19T14:55:59Z",
+  "generated_by": "pipeline/ecoli_linear.py",
+  "image": "quay.io/biocontainers/minimap2:2.28--h577a1d6_4",
+  "minimap2": "2.28-r1209",
+  "command": "minimap2 -cx asm5 --cs -t 4 k12.fna sample.fna",
+  "reference": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\k12.fna",
+  "reference_accession": "GCF_000005845.2",
+  "pafs": {
+    "GCF_000008865.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\sakai.fna.k12.paf",
+    "GCF_000007445.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\cft073.fna.k12.paf",
+    "GCF_002007705.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\nctc86.fna.k12.paf",
+    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.k12.paf"
+  },
+  "note": "Linear variants are minimap2 alignments of the same four assemblies onto K-12. This is not minigraph --call and not the HPRC wave VCF. Sakai plasmids may appear in the PAF and are dropped when alleles are parsed."
+}

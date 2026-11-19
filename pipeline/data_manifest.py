@@ -60,6 +60,14 @@ def main() -> None:
             )
         )
     files.append(_optional(RAW / "ecoli" / "work" / "ecoli.gfa", "ecoli-gfa", "minigraph rGFA for the five assemblies"))
+    files.append(_optional(RAW / "ecoli" / "work" / "k12.fna", "ecoli-k12-fasta", "K-12 chromosome used as the linear reference"))
+    for name, ident in (
+        ("sakai.fna.k12.paf", "ecoli-paf-sakai"),
+        ("cft073.fna.k12.paf", "ecoli-paf-cft073"),
+        ("nctc86.fna.k12.paf", "ecoli-paf-nctc86"),
+        ("iai39.fna.k12.paf", "ecoli-paf-iai39"),
+    ):
+        files.append(_optional(RAW / "ecoli" / "work" / name, ident, "minimap2 PAF of this chromosome onto K-12"))
     doc = {
         "generated_by": "pipeline/data_manifest.py",
         "note": "These files stay in overnight_raw. They are not in git. Sizes are from this machine.",

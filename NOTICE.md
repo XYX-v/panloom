@@ -28,7 +28,7 @@ wave VCF 与 SV 图来自同一次 Minigraph-Cactus 构建。它不能被写成�
 
 ## 外部程序
 
-odgi、vg、minimap2、bcftools 只计划在 Docker 镜像里运行。M0 没有运行它们，也不把任何版本号写成已经检测过。大肠杆菌图用的 minigraph 镜像和版本写在 `results/ecoli/graph_manifest.json`。
+odgi、vg、minimap2、bcftools 只在 Docker 镜像里运行。大肠杆菌图用的 minigraph 镜像和版本写在 `results/ecoli/graph_manifest.json`。大肠杆菌线性对照用的 minimap2 镜像和版本写在 `results/ecoli/linear_manifest.json`。
 
 ## 界面
 

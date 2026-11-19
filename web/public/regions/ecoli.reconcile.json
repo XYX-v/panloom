@@ -1,0 +1,79 @@
+{
+  "region_id": "ecoli",
+  "status": "compared",
+  "reference": "NC_000913.3",
+  "minimap2": "2.28-r1209",
+  "minigraph": "0.21-r606",
+  "linear_snv_total": 240343,
+  "totals": {
+    "match": 174,
+    "graph_only": 4450,
+    "linear_only": 2090,
+    "allele_mismatch": 263,
+    "incomparable": 0
+  },
+  "strains": [
+    {
+      "strain": "Sakai",
+      "accession": "GCF_000008865.2",
+      "chrom": "NC_002695.2",
+      "graph_alleles": 295,
+      "linear_alleles": 689,
+      "linear_snv": 60936,
+      "counts": {
+        "match": 61,
+        "graph_only": 357,
+        "linear_only": 567,
+        "allele_mismatch": 61,
+        "incomparable": 0
+      }
+    },
+    {
+      "strain": "CFT073",
+      "accession": "GCF_000007445.1",
+      "chrom": "NC_004431.1",
+      "graph_alleles": 414,
+      "linear_alleles": 796,
+      "linear_snv": 86525,
+      "counts": {
+        "match": 41,
+        "graph_only": 1098,
+        "linear_only": 673,
+        "allele_mismatch": 82,
+        "incomparable": 0
+      }
+    },
+    {
+      "strain": "NCTC86",
+      "accession": "GCF_002007705.1",
+      "chrom": "NZ_CP019778.1",
+      "graph_alleles": 113,
+      "linear_alleles": 274,
+      "linear_snv": 10770,
+      "counts": {
+        "match": 33,
+        "graph_only": 2076,
+        "linear_only": 217,
+        "allele_mismatch": 24,
+        "incomparable": 0
+      }
+    },
+    {
+      "strain": "IAI39",
+      "accession": "GCF_000026345.1",
+      "chrom": "NC_011750.1",
+      "graph_alleles": 416,
+      "linear_alleles": 768,
+      "linear_snv": 82112,
+      "counts": {
+        "match": 39,
+        "graph_only": 919,
+        "linear_only": 633,
+        "allele_mismatch": 96,
+        "incomparable": 0
+      }
+    }
+  ],
+  "records": [],
+  "reason": "Same four assemblies, two call methods. minigraph --call is graph-derived. minimap2 is the independent linear set. Single-base substitutions from cs tags are counted as linear_snv and not entered into reconcile, because --call is bubble scale. K-12 is the reference, not a query. Human windows are unchanged. Training gates stay closed."
+}

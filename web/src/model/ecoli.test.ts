@@ -41,4 +41,25 @@ describe("E. coli named genes", () => {
     expect(stx!.nodes?.length).toBeGreaterThan(0);
     expect(stx!.status).toEqual(["absent", "mapped", "absent", "absent", "absent"]);
   });
+
+  it("keeps the public E. coli reconcile counts in lockstep with results", () => {
+    const full = JSON.parse(readFileSync(join(root, "results/ecoli/reconcile.json"), "utf8")) as {
+      status: string;
+      totals: Record<string, number>;
+      linear_snv_total: number;
+    };
+    const view = JSON.parse(readFileSync(join(root, "web/public/regions/ecoli.reconcile.json"), "utf8")) as {
+      status: string;
+      totals: Record<string, number>;
+      records: unknown[];
+      linear_snv_total: number;
+    };
+    const human = JSON.parse(readFileSync(join(root, "results/c4/reconcile.json"), "utf8")) as { status: string };
+    expect(full.status).toBe("compared");
+    expect(view.totals).toEqual(full.totals);
+    expect(view.linear_snv_total).toBe(full.linear_snv_total);
+    expect(full.linear_snv_total).toBeGreaterThan(0);
+    expect(view.records).toEqual([]);
+    expect(human.status).toBe("not_compared");
+  });
 });
