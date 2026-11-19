@@ -28,3 +28,7 @@ manifest:
 
 train:
 	D:\Anaconda\python.exe pipeline/ecoli_ml.py
+
+wave-probe:
+	D:\Anaconda\python.exe pipeline/wave_vcf_probe.py
+	D:\Anaconda\python.exe pipeline/remote_probe.py

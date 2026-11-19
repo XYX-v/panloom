@@ -1,0 +1,127 @@
+{
+  "generated_at": "2026-11-19T17:37:19Z",
+  "generated_by": "pipeline/remote_probe.py",
+  "method": "HTTP HEAD only. Bodies were not downloaded.",
+  "files": [
+    {
+      "id": "mc-gbz-db",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz.db",
+      "role": "gbz-base random-access index for the MC GRCh38 graph",
+      "status": 200,
+      "bytes": 10050412544,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "mc-gbz",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz",
+      "role": "MC GRCh38 haplotype GBZ; start-pack forbids downloading this onto the local machine",
+      "status": 200,
+      "bytes": 5492627216,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "impg-paf-grch38",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/impg/pafs/hprc465vsgrch38.aln.paf.gz",
+      "role": "all haplotypes vs GRCh38 PAF from IMPG, not Minigraph-Cactus",
+      "status": 200,
+      "bytes": 6342372371,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "impg-paf-grch38-gzi",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/impg/pafs/hprc465vsgrch38.aln.paf.gz.gzi",
+      "role": "gzip index for the IMPG PAF, if present",
+      "status": 404,
+      "bytes": null,
+      "accept_ranges": null,
+      "error": "HTTP 404",
+      "present": false
+    },
+    {
+      "id": "impg-paf-grch38-tbi",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/impg/pafs/hprc465vsgrch38.aln.paf.gz.tbi",
+      "role": "tabix for the IMPG PAF, if present",
+      "status": 404,
+      "bytes": null,
+      "accept_ranges": null,
+      "error": "HTTP 404",
+      "present": false
+    },
+    {
+      "id": "impg-paf-grch38-tai",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/impg/pafs/hprc465vsgrch38.aln.paf.gz.tai",
+      "role": "taffy-style index for the IMPG PAF, if present",
+      "status": 404,
+      "bytes": null,
+      "accept_ranges": null,
+      "error": "HTTP 404",
+      "present": false
+    },
+    {
+      "id": "mc-l95-vcf",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.L95.vcf.gz",
+      "role": "L95 VCF from the same MC graph; not an independent linear callset",
+      "status": 200,
+      "bytes": 3898414292,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "mc-l95-tbi",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.L95.vcf.gz.tbi",
+      "role": "tabix for the L95 VCF",
+      "status": 200,
+      "bytes": 2261246,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "hgsvc3-sv-vcf",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz",
+      "role": "HGSVC3 GRCh38 insertion/deletion SV VCF; candidate independent linear set",
+      "status": 200,
+      "bytes": 53014672,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "hgsvc3-sv-tbi",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+      "role": "tabix for the HGSVC3 SV VCF",
+      "status": 200,
+      "bytes": 546178,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "giab-hg002-sv",
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NIST_SV_v0.6/HG002_SVs_Tier1_v0.6.vcf.gz",
+      "role": "GIAB HG002 Tier1 SV VCF; candidate independent linear set, one sample",
+      "status": 200,
+      "bytes": 25738211,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "giab-hg002-sv-tbi",
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NIST_SV_v0.6/HG002_SVs_Tier1_v0.6.vcf.gz.tbi",
+      "role": "tabix for the GIAB HG002 SV VCF",
+      "status": 200,
+      "bytes": 458653,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    }
+  ]
+}
