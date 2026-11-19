@@ -18,23 +18,46 @@ describe("haplotype alleles stay unknown without a walk", () => {
     expect(rows.find((row) => row.haplotype === "hap2")?.allele).toBe(UNKNOWN);
   });
 
-  it("writes an empty matrix for every extracted window", () => {
+  it("keeps wave VCF haplotype rows in lockstep with results and leaves graph walks empty", () => {
+    const windows = JSON.parse(readFileSync(join(root, "results/human/wave_window_counts.json"), "utf8")) as {
+      windows: { id: string; site_count: number }[];
+    };
+    const byId = Object.fromEntries(windows.windows.map((item) => [item.id, item.site_count]));
     for (const region of REGIONS.filter((item) => item.status === "extracted")) {
       const disk = JSON.parse(readFileSync(join(root, "results", region.id, "alleles.json"), "utf8")) as {
         haplotypes: string[];
-        cells: unknown[];
+        haplotype_count: number;
+        individual_count: number;
+        site_count: number;
+        calls: string[];
+        bubble_calls: string[];
+        bubble_ids: string[];
+        note: string;
       };
       const publicFile = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.alleles.json`), "utf8")) as {
         haplotypes: string[];
-        cells: unknown[];
+        haplotype_count: number;
+        site_count: number;
+        bubble_calls: string[];
+        bubble_ids: string[];
       };
       const view = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.json`), "utf8")) as {
         path_count: number;
       };
-      expect(disk).toEqual(publicFile);
-      expect(disk.haplotypes).toEqual([]);
-      expect(disk.cells).toEqual([]);
+      expect(publicFile.haplotypes).toEqual(disk.haplotypes);
+      expect(publicFile.haplotype_count).toBe(disk.haplotype_count);
+      expect(publicFile.site_count).toBe(disk.site_count);
+      expect(disk.site_count).toBe(byId[region.id]);
+      expect(disk.haplotype_count).toBe(disk.haplotypes.length);
+      expect(disk.haplotype_count).toBe(disk.individual_count * 2);
+      expect(disk.haplotype_count).toBeGreaterThanOrEqual(40);
+      expect(disk.individual_count).toBeGreaterThanOrEqual(20);
+      expect(disk.calls).toHaveLength(disk.haplotype_count);
+      expect(disk.calls[0]).toHaveLength(disk.site_count);
+      expect(publicFile.bubble_calls).toEqual(disk.bubble_calls);
+      expect(publicFile.bubble_ids).toEqual(disk.bubble_ids);
       expect(view.path_count).toBe(0);
+      expect(disk.note.includes("independent")).toBe(true);
       expect(callMatrix([], {})).toEqual([]);
     }
   });

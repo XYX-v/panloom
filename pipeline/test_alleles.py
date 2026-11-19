@@ -51,16 +51,18 @@ class AlleleTest(unittest.TestCase):
         self.assertEqual(by_hap["hap2"], "a")
         self.assertEqual(by_hap["hap3"], UNKNOWN)
 
-    def test_cut_windows_have_no_haplotype_rows(self) -> None:
+    def test_cut_windows_keep_graph_walks_out_of_the_wave_matrix(self) -> None:
         from pathlib import Path
 
         root = Path(__file__).resolve().parents[1]
         for region in ("c4", "mhc-ii", "amy1", "lpa", "kir"):
             disk = json.loads((root / "results" / region / "alleles.json").read_text(encoding="utf-8"))
             public = json.loads((root / "web" / "public" / "regions" / f"{region}.alleles.json").read_text(encoding="utf-8"))
-            self.assertEqual(disk, public)
-            self.assertEqual(disk["haplotypes"], [])
-            self.assertEqual(disk["cells"], [])
+            graph = json.loads((root / "results" / region / "graph.json").read_text(encoding="utf-8"))
+            self.assertEqual(public["haplotypes"], disk["haplotypes"])
+            self.assertGreaterEqual(disk["haplotype_count"], 40)
+            self.assertEqual(graph.get("paths"), [])
+            self.assertIn("wave VCF", disk["note"])
 
 
 if __name__ == "__main__":

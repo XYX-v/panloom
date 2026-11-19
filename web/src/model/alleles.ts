@@ -26,7 +26,18 @@ export interface AlleleCell {
 
 export interface AlleleMatrix {
   haplotypes: string[];
-  cells: AlleleCell[];
+  cells?: AlleleCell[];
+  haplotype_count?: number;
+  site_count?: number;
+  mapped_site_count?: number;
+  unmapped_site_count?: number;
+  bubble_ids?: string[];
+  bubble_calls?: string[];
+  note?: string;
+}
+
+export function callIsObserved(char: string | undefined): boolean {
+  return Boolean(char && char !== "." && char !== "u");
 }
 
 export interface ReconcileFile {

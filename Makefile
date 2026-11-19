@@ -32,3 +32,6 @@ train:
 wave-probe:
 	D:\Anaconda\python.exe pipeline/wave_vcf_probe.py
 	D:\Anaconda\python.exe pipeline/remote_probe.py
+
+wave-alleles:
+	D:\Anaconda\python.exe pipeline/wave_alleles.py

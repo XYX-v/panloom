@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { backboneColumns } from "../model/link";
-import { RECONCILE_CATEGORIES, categoryCounts, type AlleleMatrix, type ReconcileCategory, type ReconcileFile } from "../model/alleles";
+import { RECONCILE_CATEGORIES, callIsObserved, categoryCounts, type AlleleMatrix, type ReconcileCategory, type ReconcileFile } from "../model/alleles";
 import { type ColorMode, type Level } from "../model/logic";
 import type { MessageKey } from "../model/messages";
 import type { ModelCard } from "../model/models";
@@ -468,7 +468,18 @@ export function Figure() {
               ) : null}
               {panel === "matrix" ? (
                 <>
-                  <p>{tr("matrixHapRows", { count: String(alleles?.haplotypes.length ?? 0) })}</p>
+                  <p>{tr("matrixHapRows", { count: String(alleles?.haplotype_count ?? alleles?.haplotypes.length ?? 0) })}</p>
+                  {alleles && alleles.site_count ? (
+                    <p>
+                      {tr("matrixWaveLead", {
+                        sites: String(alleles.site_count),
+                        mapped: String(alleles.mapped_site_count ?? 0),
+                        unmapped: String(alleles.unmapped_site_count ?? 0),
+                      })}
+                    </p>
+                  ) : (
+                    <p className="quiet">{tr("matrixEmptyBody")}</p>
+                  )}
                   <div className="allele-head">
                     {scene.bubbles.map((bubble) => (
                       <button
@@ -483,8 +494,36 @@ export function Figure() {
                       </button>
                     ))}
                   </div>
-                  <p>{tr("noRows")}</p>
-                  <p className="quiet">{tr("matrixEmptyBody")}</p>
+                  {alleles?.bubble_calls?.length ? (
+                    <div className="allele-grid" data-surface="allele-grid">
+                      {alleles.haplotypes.map((name, row) => (
+                        <div className="matrix-row" key={name}>
+                          <span className="matrix-hap">{name}</span>
+                          {scene.bubbles.map((bubble) => {
+                            const col = alleles.bubble_ids?.indexOf(bubble.id) ?? -1;
+                            const code = col >= 0 ? alleles.bubble_calls?.[row]?.[col] ?? "." : "u";
+                            const observed = callIsObserved(code);
+                            const label = code === "u" ? tr("matrixCellUnmapped") : observed ? tr("matrixCellObserved", { allele: code }) : tr("matrixCellUnknown");
+                            return (
+                              <button
+                                key={`${name}-${bubble.id}`}
+                                type="button"
+                                data-surface="matrix-cell"
+                                data-bubble={bubble.id}
+                                data-call={code}
+                                data-observed={observed ? "true" : "false"}
+                                aria-label={`${name} ${label}`}
+                                aria-pressed={selectedId === bubble.id}
+                                onClick={() => onSelect(bubble.id)}
+                              />
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p>{tr("noRows")}</p>
+                  )}
                   <button type="button" className="btn" data-surface="impute" disabled>
                     {tr("modelImpute")}
                   </button>

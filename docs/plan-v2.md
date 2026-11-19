@@ -193,3 +193,4 @@ A → B → C → D → E → F → G → H → I → J
 | 2026-11-20 | A1–A2 | Docker bcftools 1.21；wave VCF 样本 232，contig 为 `chr6` 不是 `GRCh38#0#chr6`；五窗位点均 > 0 | 通过 |
 | 2026-11-20 | A3 | HEAD 写入 `results/human/remote_probe.json`；PAF 无索引为 404 | 通过 |
 | 2026-11-20 | A4 | HGSVC3 与 GIAB 方法独立于 MC；wave/L95 排除。停下条件未触发 | 通过 |
+| 2026-11-20 | B1–B3 | wave VCF 矩阵写入 `results/<id>/alleles.json`；页面气泡格区分观测/未知；`m1_train`/`m2_train` 仍关；`m2_preconditions` 为真 | 通过 |

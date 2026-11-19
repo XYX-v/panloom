@@ -19,7 +19,7 @@
 | `c4-light-zh-1920-base.png` | 碱基：全部片段，点中 s329765 后说明行写出开头碱基 |
 | `c4-dark-en-1366-overview.png` | 1366 宽，英文，暗色，总览 |
 | `c4-light-zh-1920-bubbles.png` | 气泡清单点中一行后，刻度和路径行标出它碰到的参考片段；下面是 GENCODE 基因和对账说明 |
-| `c4-light-zh-1920-matrix.png` | 矩阵：列是气泡，单倍型行是 0，空格子未填 |
+| `c4-light-zh-1920-matrix.png` | 矩阵：列是气泡。旧截图还是 0 行；现在行来自 wave VCF，以 `results/c4/alleles.json` 为准 |
 | `c4-light-zh-1920-reconcile.png` | 对账：五类都是 0，状态 not_compared |
 | `c4-light-zh-1920-models.png` | 模型页：关口关闭，阈值不能动，盲区气泡 0 |
 | `c4-light-zh-1920-literature.png` | 文献：三项对照，数字来自 results/reproduce.json |

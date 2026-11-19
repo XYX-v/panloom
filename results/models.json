@@ -7,7 +7,8 @@
     "m2_train": false,
     "ecoli_m1_train": false,
     "ecoli_m1_explore": true,
-    "ecoli_m2_train": true
+    "ecoli_m2_train": true,
+    "m2_preconditions": true
   },
   "scores": "results/ecoli/m1_scores.json",
   "metrics": {
@@ -4191,6 +4192,7 @@
   "blind_spot_count": 557,
   "imputed_cells": 2083500,
   "notes": [
+    "Human windows have a wave VCF allele matrix. Graph walks are still empty. The wave VCF is not an independent linear callset, so m1_train stays closed. m2_train stays closed until split tests exist.",
     "Human windows still have no haplotype walks and no independent linear callset. Those gates stay closed.",
     "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
     "ecoli_m1_train is false: 73 negatives and 564 positives, below the 300/300 line.",

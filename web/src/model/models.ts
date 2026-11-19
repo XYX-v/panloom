@@ -31,6 +31,7 @@ export interface ModelCard {
     ecoli_m1_train?: boolean;
     ecoli_m1_explore?: boolean;
     ecoli_m2_train?: boolean;
+    m2_preconditions?: boolean;
   };
   scores: string | null;
   metrics: {

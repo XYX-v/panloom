@@ -14,7 +14,10 @@
       },
       "haplotypes_in_cut": 0,
       "individuals_in_cut": 0,
-      "genes_on_reference": 13
+      "genes_on_reference": 13,
+      "haplotypes_in_vcf": 464,
+      "individuals_in_vcf": 232,
+      "wave_sites": 970
     },
     "mhc-ii": {
       "bubbles": {
@@ -29,7 +32,10 @@
       },
       "haplotypes_in_cut": 0,
       "individuals_in_cut": 0,
-      "genes_on_reference": 7
+      "genes_on_reference": 7,
+      "haplotypes_in_vcf": 464,
+      "individuals_in_vcf": 232,
+      "wave_sites": 9782
     },
     "amy1": {
       "bubbles": {
@@ -44,7 +50,10 @@
       },
       "haplotypes_in_cut": 0,
       "individuals_in_cut": 0,
-      "genes_on_reference": 3
+      "genes_on_reference": 3,
+      "haplotypes_in_vcf": 464,
+      "individuals_in_vcf": 232,
+      "wave_sites": 3409
     },
     "lpa": {
       "bubbles": {
@@ -59,7 +68,10 @@
       },
       "haplotypes_in_cut": 0,
       "individuals_in_cut": 0,
-      "genes_on_reference": 1
+      "genes_on_reference": 1,
+      "haplotypes_in_vcf": 464,
+      "individuals_in_vcf": 232,
+      "wave_sites": 3320
     },
     "kir": {
       "bubbles": {
@@ -74,7 +86,10 @@
       },
       "haplotypes_in_cut": 0,
       "individuals_in_cut": 0,
-      "genes_on_reference": 8
+      "genes_on_reference": 8,
+      "haplotypes_in_vcf": 464,
+      "individuals_in_vcf": 232,
+      "wave_sites": 5664
     }
   },
   "totals": {
@@ -113,9 +128,11 @@
     "m2_train": false,
     "ecoli_m1_train": false,
     "ecoli_m1_explore": true,
-    "ecoli_m2_train": true
+    "ecoli_m2_train": true,
+    "m2_preconditions": true
   },
   "notes": [
+    "Human windows have a wave VCF allele matrix. Graph walks are still empty. The wave VCF is not an independent linear callset, so m1_train stays closed. m2_train stays closed until split tests exist.",
     "Human windows still have no haplotype walks and no independent linear callset. Those gates stay closed.",
     "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
     "ecoli_m1_train is false: 73 negatives and 564 positives, below the 300/300 line.",
@@ -123,6 +140,44 @@
     "GBDT type-only AUROC 0.967. Event type almost determines the uncovered label; M1 is a diagnostic of the label rule, not a blind-spot predictor.",
     "Covered vs uncovered (negatives = match + writing_diff, n_neg=185): AUROC 0.902. Still below the 300 line; M1 stays diagnostic.",
     "GBDT without IAI39 AUROC 0.985; IAI39 held-out AUROC 0.971.",
-    "M2 gene-block MLP 0.857 vs majority 0.816; non-core MLP 0.794. Random 20% paired delta 0.042 (95% CI 0.037–0.047)."
-  ]
+    "M2 gene-block MLP 0.857 vs majority 0.816; non-core MLP 0.794. Random 20% paired delta 0.042 (95% CI 0.037\u20130.047)."
+  ],
+  "wave": {
+    "c4": {
+      "haplotype_count": 464,
+      "individual_count": 232,
+      "site_count": 970,
+      "mapped_site_count": 970,
+      "unmapped_site_count": 0
+    },
+    "mhc-ii": {
+      "haplotype_count": 464,
+      "individual_count": 232,
+      "site_count": 9782,
+      "mapped_site_count": 9533,
+      "unmapped_site_count": 249
+    },
+    "amy1": {
+      "haplotype_count": 464,
+      "individual_count": 232,
+      "site_count": 3409,
+      "mapped_site_count": 3355,
+      "unmapped_site_count": 54
+    },
+    "lpa": {
+      "haplotype_count": 464,
+      "individual_count": 232,
+      "site_count": 3320,
+      "mapped_site_count": 2222,
+      "unmapped_site_count": 1098
+    },
+    "kir": {
+      "haplotype_count": 464,
+      "individual_count": 232,
+      "site_count": 5664,
+      "mapped_site_count": 4615,
+      "unmapped_site_count": 1049
+    }
+  },
+  "generated_by_wave": "pipeline/wave_alleles.py"
 }

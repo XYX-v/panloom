@@ -746,8 +746,20 @@ kbd { font-family: var(--mono); font-size: 12px; }
 }
 .track-bar button[aria-pressed="true"],
 .matrix-row button[aria-pressed="true"] { background: var(--weft-canvas); }
-.matrix-row { display: flex; gap: 2px; height: 18px; margin-top: 8px; }
+.matrix-row { display: flex; gap: 2px; height: 18px; margin-top: 2px; align-items: center; }
 .matrix-row button { border: 0; padding: 0; min-width: 4px; height: 16px; background: #9ebbd4; }
+.allele-grid { max-height: 280px; overflow: auto; margin: 0 0 8px; }
+.matrix-hap {
+  flex: 0 0 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--canvas-ink);
+}
+.matrix-row button[data-observed="true"] { background: #6f9e7a; }
+.matrix-row button[data-call="."] { background: rgba(232, 228, 218, 0.28); }
+.matrix-row button[data-call="u"] { background: transparent; outline: 1px dashed rgba(232, 228, 218, 0.4); }
 .paths {
   display: grid;
   grid-template-columns: 168px minmax(0, 1fr);
