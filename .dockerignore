@@ -1,0 +1,9 @@
+.git
+web/node_modules
+web/dist
+**/__pycache__
+**/*.pyc
+docs/ui-checkpoints
+*.log
+.idea
+.vscode

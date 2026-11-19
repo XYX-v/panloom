@@ -1,0 +1,120 @@
+openapi: 3.0.3
+info:
+  title: PanLoom
+  version: 0.1.0
+  description: >
+    Local REST view of files already in results/. It does not invent haplotypes,
+    scores, or an independent linear callset for human windows.
+servers:
+  - url: http://127.0.0.1:8088
+paths:
+  /api/health:
+    get:
+      summary: Process is up
+      responses:
+        "200":
+          description: ok
+  /openapi.yaml:
+    get:
+      summary: This document
+      responses:
+        "200":
+          description: OpenAPI YAML
+  /api/regions:
+    get:
+      summary: Region directories under results/
+      responses:
+        "200":
+          description: id and kind
+  /api/regions/{id}:
+    get:
+      summary: Region manifest (graph_manifest.json for ecoli)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: JSON from results
+        "404":
+          description: missing file
+  /api/regions/{id}/bubbles:
+    get:
+      summary: Bubble table for a human window
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: bubbles.json
+        "404":
+          description: missing file
+  /api/regions/{id}/reconcile:
+    get:
+      summary: Reconcile file; human windows stay not_compared
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: reconcile.json
+  /api/regions/{id}/alleles:
+    get:
+      summary: Allele matrix; haplotype rows are 0 until walks exist
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: alleles.json
+        "404":
+          description: missing file
+  /api/regions/{id}/genes:
+    get:
+      summary: Genes on the window
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: genes.json
+        "404":
+          description: missing file
+  /api/regions/ecoli/pangenome:
+    get:
+      summary: Named-gene core/shell/cloud for the five assemblies
+      responses:
+        "200":
+          description: pangenome.json
+  /api/feasibility:
+    get:
+      summary: Training gates
+      responses:
+        "200":
+          description: ml_feasibility.json
+  /api/models/feasibility:
+    get:
+      summary: Same file as /api/feasibility
+      responses:
+        "200":
+          description: ml_feasibility.json
+  /api/reproduce:
+    get:
+      summary: Three literature comparisons
+      responses:
+        "200":
+          description: reproduce.json
