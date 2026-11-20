@@ -194,3 +194,4 @@ A → B → C → D → E → F → G → H → I → J
 | 2026-11-20 | A3 | HEAD 写入 `results/human/remote_probe.json`；PAF 无索引为 404 | 通过 |
 | 2026-11-20 | A4 | HGSVC3 与 GIAB 方法独立于 MC；wave/L95 排除。停下条件未触发 | 通过 |
 | 2026-11-20 | B1–B3 | wave VCF 矩阵写入 `results/<id>/alleles.json`；页面气泡格区分观测/未知；`m1_train`/`m2_train` 仍关；`m2_preconditions` 为真 | 通过 |
+| 2026-11-20 | C1–C6 | 按个体留出+位点块；NN 0.988 / LS 0.979 / 众数 0.904，NN 配对差 0.084 区间不含 0；GRU 0.894 低于众数，未部署；固定种子重训差 0.005≤0.02；去近邻后 NN 只降 0.004；页面斜线为预测。`m2_train` 开，`m1_train` 仍关 | 通过（GRU 未优于众数，已如实记录，未换指标） |

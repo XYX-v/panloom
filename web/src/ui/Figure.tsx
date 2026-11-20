@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { backboneColumns } from "../model/link";
-import { RECONCILE_CATEGORIES, callIsObserved, categoryCounts, type AlleleMatrix, type ReconcileCategory, type ReconcileFile } from "../model/alleles";
+import { RECONCILE_CATEGORIES, callIsObserved, categoryCounts, type AlleleMatrix, type HumanM2View, type ReconcileCategory, type ReconcileFile } from "../model/alleles";
 import { type ColorMode, type Level } from "../model/logic";
 import type { MessageKey } from "../model/messages";
 import type { ModelCard } from "../model/models";
@@ -72,6 +72,7 @@ export function Figure() {
   const [open, setOpen] = useState<string[]>([]);
   const [genes, setGenes] = useState<ReferenceGene[] | null>(null);
   const [alleles, setAlleles] = useState<AlleleMatrix | null>(null);
+  const [humanM2, setHumanM2] = useState<HumanM2View | null>(null);
   const [reconcile, setReconcile] = useState<ReconcileFile | null>(null);
   const [panel, setPanel] = useState<LocusTab>("bubbles");
   const [reconcileCat, setReconcileCat] = useState<ReconcileCategory | null>(null);
@@ -103,6 +104,7 @@ export function Figure() {
     if (!region || region.status !== "extracted") {
       setGenes(null);
       setAlleles(null);
+      setHumanM2(null);
       setReconcile(null);
       return;
     }
@@ -123,6 +125,14 @@ export function Figure() {
       })
       .catch(() => {
         if (!cancel) setAlleles(null);
+      });
+    fetch(`/regions/${id}.m2.json`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: HumanM2View | null) => {
+        if (!cancel) setHumanM2(payload);
+      })
+      .catch(() => {
+        if (!cancel) setHumanM2(null);
       });
     fetch(`/regions/${id}.reconcile.json`)
       .then((response) => (response.ok ? response.json() : null))
@@ -501,9 +511,12 @@ export function Figure() {
                           <span className="matrix-hap">{name}</span>
                           {scene.bubbles.map((bubble) => {
                             const col = alleles.bubble_ids?.indexOf(bubble.id) ?? -1;
-                            const code = col >= 0 ? alleles.bubble_calls?.[row]?.[col] ?? "." : "u";
-                            const observed = callIsObserved(code);
-                            const label = code === "u" ? tr("matrixCellUnmapped") : observed ? tr("matrixCellObserved", { allele: code }) : tr("matrixCellUnknown");
+                            const observedCode = col >= 0 ? alleles.bubble_calls?.[row]?.[col] ?? "." : "u";
+                            const predictedCode = col >= 0 ? humanM2?.bubble_predicted[row]?.[col] : undefined;
+                            const showPredicted = state.colorMode === "impute" && Boolean(predictedCode);
+                            const code = showPredicted && predictedCode ? predictedCode : observedCode;
+                            const observed = callIsObserved(observedCode);
+                            const label = code === "u" ? tr("matrixCellUnmapped") : showPredicted ? tr("matrixCellPredicted", { allele: code }) : observed ? tr("matrixCellObserved", { allele: code }) : tr("matrixCellUnknown");
                             return (
                               <button
                                 key={`${name}-${bubble.id}`}
@@ -512,6 +525,7 @@ export function Figure() {
                                 data-bubble={bubble.id}
                                 data-call={code}
                                 data-observed={observed ? "true" : "false"}
+                                data-predicted={showPredicted ? "true" : "false"}
                                 aria-label={`${name} ${label}`}
                                 aria-pressed={selectedId === bubble.id}
                                 onClick={() => onSelect(bubble.id)}
@@ -524,10 +538,16 @@ export function Figure() {
                   ) : (
                     <p>{tr("noRows")}</p>
                   )}
-                  <button type="button" className="btn" data-surface="impute" disabled>
+                  <button
+                    type="button"
+                    className="btn"
+                    data-surface="impute"
+                    disabled={!humanM2}
+                    onClick={() => dispatch({ type: "setColorMode", mode: "impute" })}
+                  >
                     {tr("modelImpute")}
                   </button>
-                  <p className="quiet">{tr("modelImputeOff")}</p>
+                  <p className="quiet">{humanM2 ? tr("modelImputeWave") : tr("modelImputeOff")}</p>
                 </>
               ) : null}
               {panel === "compare" ? (
@@ -596,9 +616,42 @@ export function Figure() {
               ) : null}
               {panel === "models" ? (
                 <>
-                  <p>{tr("modelGatesClosed")}</p>
                   <p>{tr("modelM1Gate")}</p>
-                  <p>{tr("modelM2Gate")}</p>
+                  <p>{models?.gates.m2_train ? tr("modelM2GateOpen") : tr("modelM2Gate")}</p>
+                  <p className="quiet">{tr("modelGatesNote")}</p>
+                  {models?.metrics?.human_m2?.site_block ? (
+                    <>
+                      <p className="quiet">{tr("modelHumanLead", { method: models.metrics.human_m2.deployed ?? "majority" })}</p>
+                      {(["gru", "li_stephens", "nn", "majority"] as const).map((name) => {
+                        const row = models.metrics?.human_m2?.site_block?.[name];
+                        if (!row || row.accuracy_mean == null) return null;
+                        return (
+                          <p key={name} className="quiet">
+                            {tr("modelHumanM2", {
+                              name,
+                              acc: fmtScore(row.accuracy_mean),
+                              maj: fmtScore(models.metrics?.human_m2?.site_block?.majority?.accuracy_mean),
+                            })}
+                          </p>
+                        );
+                      })}
+                      {(() => {
+                        const deployed = models.metrics?.human_m2?.deployed ?? "nn";
+                        const paired = models.metrics?.human_m2?.paired?.[deployed];
+                        if (!paired) return null;
+                        return (
+                          <p className="quiet">
+                            {tr("modelHumanM2Delta", {
+                              name: deployed,
+                              delta: fmtScore(paired.mean),
+                              lo: fmtScore(paired.ci?.[0]),
+                              hi: fmtScore(paired.ci?.[1]),
+                            })}
+                          </p>
+                        );
+                      })()}
+                    </>
+                  ) : null}
                   {models?.metrics?.m1 ? (
                     <>
                       <p className="quiet">{tr("modelEcoliLead")}</p>

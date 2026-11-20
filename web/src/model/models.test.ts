@@ -21,12 +21,24 @@ describe("model product keeps human gates closed", () => {
     expect(publicFile).toEqual(disk);
     expect(disk.gates).toEqual(feasibility.gates);
     expect(disk.gates.m1_train).toBe(false);
-    expect(disk.gates.m2_train).toBe(false);
-    expect(trainingClosed(disk)).toBe(true);
+    expect(disk.gates.m2_train).toBe(feasibility.gates.m2_train);
+    expect(trainingClosed(disk)).toBe(!disk.gates.m1_train && !disk.gates.m2_train);
     expect(ecoliModelsOpen(disk)).toBe(true);
     expect(disk.gates.ecoli_m1_explore).toBe(true);
     expect(disk.metrics?.m1?.gbdt?.auroc).toBe(metrics.m1.gbdt.auroc);
     expect(disk.metrics?.m1_deployed).toBe(metrics.m1_deployed);
+    if (disk.metrics?.human_m2) {
+      const human = JSON.parse(readFileSync(join(root, "results/models/human_m2.json"), "utf8")) as {
+        beats_majority: boolean;
+        deployed: string;
+        site_block: { nn?: { accuracy_mean: number }; majority?: { accuracy_mean: number } };
+      };
+      expect(disk.metrics.human_m2.beats_majority).toBe(human.beats_majority);
+      expect(disk.metrics.human_m2.deployed).toBe(human.deployed);
+      expect(disk.gates.m2_train).toBe(human.beats_majority);
+      expect(disk.metrics.human_m2.site_block?.nn?.accuracy_mean).toBe(human.site_block.nn?.accuracy_mean);
+      expect(disk.metrics.human_m2.site_block?.majority?.accuracy_mean).toBe(human.site_block.majority?.accuracy_mean);
+    }
     expect(disk.blind_spot_count).toBeGreaterThan(0);
     expect(COLOR_MODES).toContain("impute");
   });

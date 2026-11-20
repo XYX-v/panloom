@@ -1053,12 +1053,17 @@ def write_outputs(samples: list[dict], m1: dict, m2: dict) -> None:
         },
         "gates": {
             "m1_train": False,
-            "m2_train": False,
+            "m2_train": bool((human.get("gates") or {}).get("m2_train")),
             "ecoli_m1_train": not below,
             "ecoli_m1_explore": True,
             "ecoli_m2_train": True,
+            "m2_preconditions": bool((human.get("gates") or {}).get("m2_preconditions")),
         },
-        "notes": _feasibility_notes(m1, m2),
+        "wave": human.get("wave"),
+        "human_m2": human.get("human_m2"),
+        "generated_by_wave": human.get("generated_by_wave"),
+        "generated_by_human_m2": human.get("generated_by_human_m2"),
+        "notes": _feasibility_notes(m1, m2, human),
     }
     metrics = {
         "scope": "ecoli",
@@ -1141,6 +1146,14 @@ def write_outputs(samples: list[dict], m1: dict, m2: dict) -> None:
         "imputed_cells": m2["imputed_cells"],
         "notes": feasibility["notes"],
     }
+    existing_path = ROOT / "results" / "models.json"
+    if existing_path.is_file():
+        existing = json.loads(existing_path.read_text(encoding="utf-8"))
+        human_metrics = (existing.get("metrics") or {}).get("human_m2")
+        if human_metrics:
+            models["metrics"]["human_m2"] = human_metrics
+        if existing.get("imputed_cells"):
+            models["imputed_cells"] = existing["imputed_cells"]
     _write(ROOT / "results" / "models.json", models)
     _write(ROOT / "web" / "public" / "models.json", models)
     _write_cards(m1, m2, feasibility, metrics)
@@ -1168,7 +1181,7 @@ def _fmt(value) -> str:
     return str(value)
 
 
-def _feasibility_notes(m1: dict, m2: dict) -> list[str]:
+def _feasibility_notes(m1: dict, m2: dict, human: dict | None = None) -> list[str]:
     ablation = m1.get("ablation_auroc") or {}
     audit = m1.get("audit") or {}
     covered = m1.get("covered") or {}
@@ -1200,8 +1213,14 @@ def _feasibility_notes(m1: dict, m2: dict) -> list[str]:
         f"M2 gene-block MLP {_fmt(mlp_block)} vs majority {_fmt(maj_block)}; non-core MLP {_fmt(non_core)}. "
         f"Random 20% paired delta {_fmt(paired.get('mean'))} (95% CI {_fmt(ci[0])}–{_fmt(ci[1])})."
     )
-    return [
-        "Human windows still have no haplotype walks and no independent linear callset. Those gates stay closed.",
+    kept = []
+    if human:
+        for item in human.get("notes") or []:
+            if "wave VCF" in item or "Human imputation" in item:
+                kept.append(item)
+    if not kept:
+        kept = ["Human M1 stays closed without an independent linear callset. Human M2 is pipeline/human_m2.py."]
+    return kept + [
         "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
         f"ecoli_m1_train is false: {m1['n_neg']} negatives and {m1['n_pos']} positives, below the 300/300 line.",
         (

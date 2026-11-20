@@ -125,15 +125,14 @@
   },
   "gates": {
     "m1_train": false,
-    "m2_train": false,
+    "m2_train": true,
     "ecoli_m1_train": false,
     "ecoli_m1_explore": true,
     "ecoli_m2_train": true,
     "m2_preconditions": true
   },
   "notes": [
-    "Human windows have a wave VCF allele matrix. Graph walks are still empty. The wave VCF is not an independent linear callset, so m1_train stays closed. m2_train stays closed until split tests exist.",
-    "Human windows still have no haplotype walks and no independent linear callset. Those gates stay closed.",
+    "Human windows have a wave VCF allele matrix. Graph walks are still empty. The wave VCF is not an independent linear callset, so m1_train stays closed. m2_train is open: nn beats majority on the site-block split.",
     "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
     "ecoli_m1_train is false: 73 negatives and 564 positives, below the 300/300 line.",
     "GBDT AUROC full 0.976 vs no occupancy 0.976. GCN 0.890 vs no occupancy 0.622.",
@@ -179,5 +178,11 @@
       "unmapped_site_count": 1049
     }
   },
-  "generated_by_wave": "pipeline/wave_alleles.py"
+  "generated_by_wave": "pipeline/wave_alleles.py",
+  "generated_by_human_m2": "pipeline/human_m2.py",
+  "human_m2": {
+    "deployed": "nn",
+    "beats_majority": true,
+    "split_tests": true
+  }
 }

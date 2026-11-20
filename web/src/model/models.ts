@@ -54,6 +54,16 @@ export interface ModelCard {
       majority?: ImputeMetric;
       non_core?: Record<string, PairedDelta>;
     };
+    human_m2?: {
+      source?: string;
+      split?: string;
+      deployed?: string;
+      beats_majority?: boolean;
+      site_block?: Record<string, ImputeMetric & { ci?: [number, number] | null; bins?: Record<string, PairedDelta> }>;
+      paired?: Record<string, PairedDelta>;
+      retrain?: { abs_delta?: number | null; tol?: number; within_tol?: boolean | null };
+      note?: string;
+    };
   } | null;
   threshold: number | null;
   blind_spot_count: number;

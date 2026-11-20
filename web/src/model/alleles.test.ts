@@ -59,6 +59,33 @@ describe("haplotype alleles stay unknown without a walk", () => {
       expect(view.path_count).toBe(0);
       expect(disk.note.includes("independent")).toBe(true);
       expect(callMatrix([], {})).toEqual([]);
+      const previewPath = join(root, "web/public/regions", `${region.id}.m2.json`);
+      let preview: {
+        haplotypes: string[];
+        bubble_ids: string[];
+        bubble_predicted: string[];
+        bubble_observed: string[];
+        method: string;
+        note: string;
+      } | null = null;
+      try {
+        preview = JSON.parse(readFileSync(previewPath, "utf8"));
+      } catch {
+        preview = null;
+      }
+      if (!preview) continue;
+      const diskPreview = JSON.parse(readFileSync(join(root, "results", region.id, "m2_preview.json"), "utf8")) as {
+        bubble_predicted: string[];
+        haplotypes: string[];
+        imputed_cells: number;
+      };
+      expect(preview.haplotypes).toEqual(disk.haplotypes);
+      expect(preview.bubble_ids).toEqual(disk.bubble_ids);
+      expect(preview.bubble_predicted).toHaveLength(disk.haplotypes.length);
+      expect(preview.bubble_observed).toEqual(disk.bubble_calls);
+      expect(preview.note.includes("walk")).toBe(true);
+      expect(diskPreview.imputed_cells).toBeGreaterThan(0);
+      expect(preview.method.length).toBeGreaterThan(0);
     }
   });
 

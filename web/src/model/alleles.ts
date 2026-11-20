@@ -36,6 +36,16 @@ export interface AlleleMatrix {
   note?: string;
 }
 
+export interface HumanM2View {
+  method: string;
+  note?: string;
+  haplotypes: string[];
+  bubble_ids: string[];
+  bubble_predicted: string[];
+  bubble_observed?: string[];
+  masked_bubble?: string[];
+}
+
 export function callIsObserved(char: string | undefined): boolean {
   return Boolean(char && char !== "." && char !== "u");
 }

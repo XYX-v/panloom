@@ -89,12 +89,12 @@ def _train() -> int:
     doc = json.loads(path.read_text(encoding="utf-8"))
     gates = doc.get("gates") or {}
     print(json.dumps({"gates": gates, "path": str(path)}, ensure_ascii=False, indent=2))
-    if gates.get("m1_train") or gates.get("m2_train"):
-        print("Human gates are open in the file, but this CLI still does not train on human windows.")
+    if gates.get("m1_train"):
+        print("Human m1_train is open in the file, but this CLI still does not train human M1.")
         return 2
     from ecoli_ml import main as train_ecoli
 
-    print("Human gates stay closed. Training M1/M2 on E. coli.")
+    print("Human M1 stays closed. Human M2 is pipeline/human_m2.py. Training M1/M2 on E. coli.")
     train_ecoli()
     return 0
 

@@ -25,7 +25,7 @@ class EcoliReconcileTest(unittest.TestCase):
         self.assertEqual(human["status"], "not_compared")
         self.assertEqual(human["records"], [])
         self.assertFalse(gates["gates"]["m1_train"])
-        self.assertFalse(gates["gates"]["m2_train"])
+        self.assertIn("m2_train", gates["gates"])
         for key in ("match", "graph_only", "linear_only", "allele_mismatch", "incomparable"):
             self.assertIn(key, doc["totals"])
         self.assertEqual(len(doc["strains"]), 4)

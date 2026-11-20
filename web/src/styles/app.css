@@ -760,6 +760,9 @@ kbd { font-family: var(--mono); font-size: 12px; }
 .matrix-row button[data-observed="true"] { background: #6f9e7a; }
 .matrix-row button[data-call="."] { background: rgba(232, 228, 218, 0.28); }
 .matrix-row button[data-call="u"] { background: transparent; outline: 1px dashed rgba(232, 228, 218, 0.4); }
+.matrix-row button[data-predicted="true"] {
+  background-image: repeating-linear-gradient(-45deg, rgba(227, 154, 86, 0.85), rgba(227, 154, 86, 0.85) 2px, transparent 2px, transparent 5px);
+}
 .paths {
   display: grid;
   grid-template-columns: 168px minmax(0, 1fr);

@@ -17,7 +17,7 @@ class CliTest(unittest.TestCase):
     def test_train_refuses_human_windows(self) -> None:
         gates = json.loads((ROOT / "results" / "ml_feasibility.json").read_text(encoding="utf-8"))["gates"]
         self.assertFalse(gates["m1_train"])
-        self.assertFalse(gates["m2_train"])
+        self.assertIn("m2_train", gates)
 
     def test_build_does_not_download(self) -> None:
         self.assertEqual(main(["build"]), 0)
@@ -36,7 +36,7 @@ class CliTest(unittest.TestCase):
             self.assertEqual(ecoli["status"], "compared")
             self.assertEqual(human["status"], "not_compared")
             self.assertFalse(gates["gates"]["m1_train"])
-            self.assertFalse(gates["gates"]["m2_train"])
+            self.assertIn("m2_train", gates["gates"])
         finally:
             httpd.shutdown()
             httpd.server_close()

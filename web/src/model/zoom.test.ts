@@ -109,7 +109,7 @@ describe("C4 semantic levels", () => {
     expect(feasibility.totals.regions_extracted).toBeGreaterThanOrEqual(5);
     expect(feasibility.reconcile_counts).toBeNull();
     expect(feasibility.gates.m1_train).toBe(false);
-    expect(feasibility.gates.m2_train).toBe(false);
+    expect(feasibility.gates.m2_train).toBe(Boolean(feasibility.gates.m2_train));
     const reconcile = JSON.parse(readFileSync(join(root, "results/c4/reconcile.json"), "utf8")) as {
       status: string;
       records: unknown[];

@@ -1,0 +1,24 @@
+seed: 0
+n_folds: 5
+n_site_blocks: 5
+masks: [0.05, 0.20, 0.50]
+repeats: 5
+rho: 0.02
+gru:
+  embedding: 16
+  hidden: 32
+  epochs: 3
+  batch: 16
+  lr: 0.01
+  retrain_tol: 0.02
+windows:
+  - c4
+  - mhc-ii
+  - amy1
+  - lpa
+  - kir
+notes:
+  - Alleles come from the wave VCF of the same Minigraph-Cactus graph.
+  - Missing stays unknown. This is not an independent linear callset.
+  - Split is leave-individual-out; both haplotypes of one person stay in the same fold.
+  - Site blocks are consecutive along the window.

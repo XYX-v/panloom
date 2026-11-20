@@ -14,7 +14,7 @@ class EcoliMlTest(unittest.TestCase):
         human = json.loads((ROOT / "results" / "c4" / "reconcile.json").read_text(encoding="utf-8"))
         self.assertEqual(models, public)
         self.assertFalse(models["gates"]["m1_train"])
-        self.assertFalse(models["gates"]["m2_train"])
+        self.assertEqual(models["gates"]["m2_train"], feasibility["gates"]["m2_train"])
         self.assertTrue(models["gates"]["ecoli_m1_explore"])
         self.assertTrue(models["gates"]["ecoli_m2_train"])
         self.assertEqual(models["gates"]["ecoli_m1_train"], not feasibility["ecoli"]["below_human_line"])

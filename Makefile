@@ -35,3 +35,6 @@ wave-probe:
 
 wave-alleles:
 	D:\Anaconda\python.exe pipeline/wave_alleles.py
+
+human-m2:
+	D:\Anaconda\python.exe pipeline/human_m2.py
