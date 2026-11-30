@@ -29,7 +29,7 @@ class GbzWalksTest(unittest.TestCase):
     def test_actions_env_name(self) -> None:
         self.assertEqual(os.environ.get("PANLOOM_HPRC_UNSET", None), None)
         workflow = (ROOT / ".github" / "workflows" / "gbz-walks.yml").read_text(encoding="utf-8")
-        self.assertIn("PANLOOM_HPRC: ${{ runner.temp }}/hprc", workflow)
+        self.assertIn("PANLOOM_HPRC=$RUNNER_TEMP/hprc", workflow)
         self.assertIn("Commit walk slices", workflow)
         self.assertNotIn("overnight_raw/hprc/walks", workflow)
 

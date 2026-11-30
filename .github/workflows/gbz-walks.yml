@@ -10,8 +10,6 @@ jobs:
   chunk:
     runs-on: ubuntu-latest
     timeout-minutes: 360
-    env:
-      PANLOOM_HPRC: ${{ runner.temp }}/hprc
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,10 +17,11 @@ jobs:
           python-version: "3.12"
       - name: Fetch GBZ into PANLOOM_HPRC
         run: |
-          mkdir -p "$PANLOOM_HPRC"
-          curl -L --fail --retry 5 -o "$PANLOOM_HPRC/hprc-v2.1-mc-grch38.gbz" \
+          echo "PANLOOM_HPRC=$RUNNER_TEMP/hprc" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/hprc"
+          curl -L --fail --retry 5 -o "$RUNNER_TEMP/hprc/hprc-v2.1-mc-grch38.gbz" \
             "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz"
-          python3 -c "from pathlib import Path; import os; p=Path(os.environ['PANLOOM_HPRC'])/'hprc-v2.1-mc-grch38.gbz'; print({'bytes': p.stat().st_size})"
+          python3 -c "from pathlib import Path; import os; p=Path(os.environ['RUNNER_TEMP'])/'hprc'/'hprc-v2.1-mc-grch38.gbz'; print({'bytes': p.stat().st_size})"
       - name: Chunk five windows
         run: |
           docker pull quay.io/vgteam/vg:v1.64.0
