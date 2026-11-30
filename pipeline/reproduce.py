@@ -77,7 +77,7 @@ def ecoli_core(pangenome: dict, paper: dict) -> dict:
         "shell": pangenome["shell"],
         "cloud": pangenome["cloud"],
         "pan": pangenome["named_gene_count"],
-        "method": "RefSeq gene Name on five GFFs; names are not clustered",
+        "method": f"RefSeq gene Name on {len(pangenome['strains'])} GFFs; names are not clustered",
     }
     published = {
         "genomes": paper["genomes"],
@@ -94,8 +94,8 @@ def ecoli_core(pangenome: dict, paper: dict) -> dict:
         "ours": ours,
         "published": published,
         "verdict": "same_order_different_method",
-        "difference_zh": "文献是 20 株直系同源聚类，本仓库是 5 株基因名。株数少、定义宽，核心会偏大、泛基因组会偏小。",
-        "difference_en": "The paper clustered orthologs in 20 genomes. This repo counts gene names in five. Fewer genomes and a looser definition make core larger and the pan-genome smaller.",
+        "difference_zh": f"文献是 20 株直系同源聚类，本仓库是 {len(pangenome['strains'])} 株基因名。未聚类，核心和泛基因组都会偏大；株数仍少于文献。",
+        "difference_en": f"The paper clustered orthologs in 20 genomes. This repo counts unclustered gene names in {len(pangenome['strains'])}. Both core and pan are larger; the genome count is still below the paper.",
         "citation": _cite(paper),
     }
 
@@ -128,8 +128,8 @@ def stx2a(pangenome: dict, paper: dict) -> dict:
         "ours": ours,
         "published": published,
         "verdict": "agrees" if agrees else "disagrees",
-        "difference_zh": "文献写 Sakai 编码志贺毒素、K-12 没有。本仓库按基因名 stx2A 统计，五株里只有 Sakai 有。",
-        "difference_en": "The paper reports Shiga toxin in Sakai and not in K-12. The Name stx2A is present only in Sakai among these five GFFs.",
+        "difference_zh": f"文献写 Sakai 编码志贺毒素、K-12 没有。本仓库按基因名 stx2A 统计，{len(strains)} 株里 Sakai 有、K-12 没有。",
+        "difference_en": f"The paper reports Shiga toxin in Sakai and not in K-12. The Name stx2A is present in Sakai and absent in K-12 among these {len(strains)} GFFs.",
         "citation": _cite(paper),
     }
 
@@ -173,8 +173,8 @@ def core_svg(item: dict, path: Path) -> str:
     ours = item["ours"]
     published = item["published"]
     rows = [
-        ("this repo, 5 genomes, gene names", ours["core"], ours["pan"], WARP, WEFT),
-        ("Touchon 2009, 20 genomes, orthologs", published["core"], published["pan"], "#5c7a9a", "#c47a3a"),
+        (f"this repo, {ours['genomes']} genomes, gene names", ours["core"], ours["pan"], WARP, WEFT),
+        (f"Touchon 2009, {published['genomes']} genomes, orthologs", published["core"], published["pan"], "#5c7a9a", "#c47a3a"),
     ]
     max_v = max(row[2] for row in rows)
     width, height = 720, 220
@@ -203,22 +203,29 @@ def core_svg(item: dict, path: Path) -> str:
 def stx_svg(item: dict, path: Path) -> str:
     strains = item["ours"]["strains"]
     present = item["ours"]["present"]
-    width, height = 720, 160
+    cols = 6
+    box_w, box_h, gap = 112, 46, 8
+    rows_n = max(1, (len(strains) + cols - 1) // cols)
+    width = 16 + cols * (box_w + gap)
+    height = 40 + rows_n * (box_h + gap) + 28
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         f'<rect width="{width}" height="{height}" fill="{PAPER}"/>',
-        f'<text x="16" y="22" font-size="13" font-family="Segoe UI, sans-serif" fill="{INK}">stx2A Name on five RefSeq GFFs</text>',
+        f'<text x="16" y="22" font-size="13" font-family="Segoe UI, sans-serif" fill="{INK}">stx2A Name on {len(strains)} RefSeq GFFs</text>',
     ]
     for index, (strain, flag) in enumerate(zip(strains, present)):
-        x = 40 + index * 140
+        col = index % cols
+        row = index // cols
+        x = 16 + col * (box_w + gap)
+        y = 36 + row * (box_h + gap)
         fill = WEFT if flag else PAPER
         stroke = WEFT if flag else LINE
-        parts.append(f'<rect x="{x}" y="48" width="110" height="56" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>')
+        parts.append(f'<rect x="{x}" y="{y}" width="{box_w}" height="{box_h}" rx="4" fill="{fill}" stroke="{stroke}" stroke-width="1.5"/>')
         label_fill = PAPER if flag else INK
-        parts.append(f'<text x="{x + 55}" y="74" text-anchor="middle" font-size="12" font-family="Segoe UI, sans-serif" fill="{label_fill}">{_xml(strain)}</text>')
+        parts.append(f'<text x="{x + box_w / 2}" y="{y + 20}" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="{label_fill}">{_xml(strain)}</text>')
         status = "present" if flag else "absent"
-        parts.append(f'<text x="{x + 55}" y="92" text-anchor="middle" font-size="11" font-family="Segoe UI, sans-serif" fill="{label_fill}">{status}</text>')
-    parts.append(f'<text x="16" y="{height - 16}" font-size="11" font-family="Segoe UI, sans-serif" fill="{MUTED}">Hayashi 2001: Shiga toxin in Sakai, not in K-12.</text>')
+        parts.append(f'<text x="{x + box_w / 2}" y="{y + 34}" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="{label_fill}">{status}</text>')
+    parts.append(f'<text x="16" y="{height - 12}" font-size="11" font-family="Segoe UI, sans-serif" fill="{MUTED}">Hayashi 2001: Shiga toxin in Sakai, not in K-12. Filled = Name present.</text>')
     parts.append("</svg>")
     path.write_text("\n".join(parts) + "\n", encoding="utf-8")
     return str(path.relative_to(ROOT)).replace("\\", "/")

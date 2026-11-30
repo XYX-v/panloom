@@ -16,7 +16,7 @@ from panloom.server import serve
 class CliTest(unittest.TestCase):
     def test_train_refuses_human_windows(self) -> None:
         gates = json.loads((ROOT / "results" / "ml_feasibility.json").read_text(encoding="utf-8"))["gates"]
-        self.assertFalse(gates["m1_train"])
+        self.assertTrue(gates["m1_train"])
         self.assertIn("m2_train", gates)
 
     def test_build_does_not_download(self) -> None:
@@ -34,8 +34,8 @@ class CliTest(unittest.TestCase):
             human = json.loads(urlopen(f"http://127.0.0.1:{port}/api/regions/c4/reconcile", timeout=5).read())
             gates = json.loads(urlopen(f"http://127.0.0.1:{port}/api/feasibility", timeout=5).read())
             self.assertEqual(ecoli["status"], "compared")
-            self.assertEqual(human["status"], "not_compared")
-            self.assertFalse(gates["gates"]["m1_train"])
+            self.assertEqual(human["status"], "compared")
+            self.assertTrue(gates["gates"]["m1_train"])
             self.assertIn("m2_train", gates["gates"])
         finally:
             httpd.shutdown()

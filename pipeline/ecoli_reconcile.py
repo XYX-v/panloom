@@ -1,7 +1,7 @@
 """Reconcile minigraph --call alleles with minimap2 alleles on K-12.
 
-Human windows stay not_compared. Training gates stay closed. The wave VCF
-is not read.
+Human windows are written by pipeline/hgsvc3.py, not this module. The wave
+VCF is not read here.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from call_bed import alleles_from_call_bed
 from cs_alleles import alleles_from_paf
-from ecoli_download import parse_assemblies
+from ecoli_download import fasta_name, parse_assemblies
 from ecoli_graph import FASTA, WORK
 from ecoli_linear import K12, REFERENCE
 from reconcile import Allele, reconcile
@@ -37,20 +37,23 @@ def main() -> None:
     graph_manifest = json.loads((ROOT / "results" / "ecoli" / "graph_manifest.json").read_text(encoding="utf-8"))
     strains = []
     totals: Counter[str] = Counter()
+    all_records: list[dict] = []
     for item in assemblies:
         accession = item["accession"]
         if accession == K12:
             continue
+        name = FASTA.get(accession) or fasta_name(item)
+        chrom = CHROM.get(accession) or fasta_chrom(WORK / name)
         graph = unique_alleles(
             keep_on_reference(
                 reference,
-                alleles_from_call_bed(WORK / f"{FASTA[accession]}.call.bed", reference, nodes, backbone),
+                alleles_from_call_bed(WORK / f"{name}.call.bed", reference, nodes, backbone),
             )
         )
         linear_all = unique_alleles(
             keep_on_reference(
                 reference,
-                alleles_from_paf(WORK / f"{FASTA[accession]}.k12.paf", TARGET, queries={CHROM[accession]}),
+                alleles_from_paf(WORK / f"{name}.k12.paf", TARGET, queries={chrom} if chrom else None),
             )
         )
         linear_snv = [allele for allele in linear_all if is_snv(allele)]
@@ -58,11 +61,13 @@ def main() -> None:
         records = reconcile(reference, graph, linear)
         counts = Counter(record.category for record in records)
         totals.update(counts)
+        compact = [compact_record(record, item["strain"]) for record in records]
+        all_records.extend(compact)
         strains.append(
             {
                 "strain": item["strain"],
                 "accession": accession,
-                "chrom": CHROM[accession],
+                "chrom": chrom,
                 "graph_alleles": len(graph),
                 "linear_alleles": len(linear),
                 "linear_snv": len(linear_snv),
@@ -70,6 +75,8 @@ def main() -> None:
             }
         )
     public_counts = {key: int(totals.get(key, 0)) for key in ("match", "graph_only", "linear_only", "allele_mismatch", "incomparable")}
+    if sum(public_counts.values()) != len(all_records):
+        raise SystemExit("ecoli reconcile counts do not sum to records")
     doc = {
         "region_id": "ecoli",
         "status": "compared",
@@ -79,12 +86,12 @@ def main() -> None:
         "linear_method": linear_manifest["command"],
         "minigraph": graph_manifest["minigraph"],
         "minimap2": linear_manifest["minimap2"],
-        "note": "Same four assemblies, two call methods. minigraph --call is graph-derived. minimap2 is the independent linear set. Single-base substitutions from cs tags are counted as linear_snv and not entered into reconcile, because --call is bubble scale. K-12 is the reference, not a query. Human windows are unchanged. Training gates stay closed.",
+        "note": "Query assemblies versus K-12, two call methods. minigraph --call is graph-derived. minimap2 is the independent linear set. Single-base substitutions from cs tags are counted as linear_snv and not entered into reconcile, because --call is bubble scale. K-12 is the reference, not a query. Human windows are unchanged. Training gates stay closed until the script writes them.",
         "linear_snv_total": sum(row["linear_snv"] for row in strains),
         "linear_snv_note": "single-base substitutions from minimap2 cs; not reconciled",
         "totals": public_counts,
         "strains": strains,
-        "records": [],
+        "records": all_records,
         "reason": "",
     }
     _write(ROOT / "results" / "ecoli" / "reconcile.json", doc)
@@ -97,17 +104,34 @@ def main() -> None:
         "linear_snv_total": doc["linear_snv_total"],
         "totals": public_counts,
         "strains": strains,
-        "records": [{"category": key} for key, count in public_counts.items() for _ in range(count)],
+        "records": all_records,
         "reason": doc["note"],
     }
-    # Do not ship one dummy record per count if the total is large; UI uses totals.
-    public["records"] = []
     _write(ROOT / "web" / "public" / "regions" / "ecoli.reconcile.json", public)
-    print(json.dumps({"totals": public_counts, "strains": [{row["strain"]: row["counts"] for row in strains}]}, indent=2))
+    print(json.dumps({"totals": public_counts, "n_records": len(all_records), "strains": [{row["strain"]: row["counts"] for row in strains}]}, indent=2))
 
 
 def is_snv(allele: Allele) -> bool:
     return len(allele.ref) == 1 and len(allele.alt) == 1
+
+
+def clip_seq(text: str) -> str:
+    if len(text) <= 16:
+        return text
+    return f"N:{len(text)}"
+
+
+def compact_record(record, strain: str) -> dict:
+    return {
+        "category": record.category,
+        "pos": record.pos,
+        "ref": clip_seq(record.ref),
+        "alt": clip_seq(record.alt),
+        "side": record.side,
+        "strain": strain,
+        "ref_len": len(record.ref),
+        "alt_len": len(record.alt),
+    }
 
 
 def keep_on_reference(reference: str, alleles: list[Allele]) -> list[Allele]:
@@ -129,6 +153,15 @@ def unique_alleles(alleles: list[Allele]) -> list[Allele]:
         seen.add(key)
         unique.append(allele)
     return unique
+
+
+def fasta_chrom(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith(">"):
+            return line[1:].split()[0]
+    return None
 
 
 def load_fasta(path: Path) -> dict[str, str]:

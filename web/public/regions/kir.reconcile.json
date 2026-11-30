@@ -1,7 +1,301 @@
 {
   "region_id": "kir",
-  "status": "not_compared",
-  "records": [],
-  "generated_by": "pipeline/annotate_windows.py",
-  "reason": "No independent linear callset is available. The wave VCF is derived from the same Minigraph-Cactus graph and is not used as a linear result."
+  "status": "compared",
+  "generated_by": "pipeline/hgsvc3_snv.py",
+  "graph_method": "wave VCF of hprc-v2.1-mc-grch38",
+  "linear_method": "HGSVC3 PAV SNV+indel on GRCh38",
+  "unit": "wave_site",
+  "reason": "Graph alleles are wave VCF sites from the same Minigraph-Cactus graph. Linear alleles are HGSVC3 SNV and indel calls. M1 is site-level, not bubble-level.",
+  "totals": {
+    "match": 2475,
+    "graph_only": 3383,
+    "linear_only": 894,
+    "allele_mismatch": 395,
+    "incomparable": 0
+  },
+  "records": [
+    {
+      "category": "allele_mismatch",
+      "pos": 54749713,
+      "ref": "N:1599",
+      "alt": "N:1599",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 54749713,
+      "ref": "N:1599",
+      "alt": "N:65",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 54749713,
+      "ref": "N:1599",
+      "alt": "N:1599",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750010,
+      "ref": "T",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 54750036,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750049,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 54750050,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750066,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 54750069,
+      "ref": "A",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750079,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750096,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750099,
+      "ref": "T",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750101,
+      "ref": "A",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750121,
+      "ref": "G",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750129,
+      "ref": "G",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750131,
+      "ref": "G",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750143,
+      "ref": "T",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750146,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750149,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750152,
+      "ref": "AC",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750153,
+      "ref": "CAA",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750153,
+      "ref": "CAA",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750153,
+      "ref": "CAA",
+      "alt": "GAA",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 54750161,
+      "ref": "T",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750167,
+      "ref": "A",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750202,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 54750206,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750221,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750225,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750227,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750236,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 54750241,
+      "ref": "CAT",
+      "alt": "TTC",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 54750243,
+      "ref": "T",
+      "alt": "C",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 54750245,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 54750247,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750271,
+      "ref": "T",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750278,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 54750282,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 54750285,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 54750288,
+      "ref": "TG",
+      "alt": "CG",
+      "side": "both"
+    }
+  ],
+  "records_clipped": 7107,
+  "n_records": 7147,
+  "records_listed": 40
 }

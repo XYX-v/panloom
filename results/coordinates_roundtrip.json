@@ -1,0 +1,20 @@
+{
+  "generated_by": "pipeline/roundtrip.py",
+  "n": 100000,
+  "seed": 0,
+  "windows": [
+    "c4",
+    "mhc-ii",
+    "amy1",
+    "lpa",
+    "kir"
+  ],
+  "n_mapped": 100000,
+  "n_unmapped": 0,
+  "n_mismatch": 0,
+  "mapped_rate": 1.0,
+  "consistent_rate": 1.0,
+  "unmapped_note": "Unmapped bases are not on the reconstructed rank-0 backbone of the SV rGFA cut.",
+  "unmapped_examples": [],
+  "mismatches": []
+}

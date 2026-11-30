@@ -7,7 +7,7 @@ import { ASSEMBLIES } from "./catalog";
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 describe("E. coli named genes", () => {
-  it("keeps the public counts in lockstep with the five downloaded accessions", () => {
+  it("keeps the public counts in lockstep with the downloaded accessions", () => {
     const full = JSON.parse(readFileSync(join(root, "results/ecoli/pangenome.json"), "utf8")) as {
       core: number;
       shell: number;
@@ -34,12 +34,14 @@ describe("E. coli named genes", () => {
     expect(stx).toBeTruthy();
     expect(stx!.present.filter(Boolean)).toHaveLength(1);
     expect(view).not.toHaveProperty("sequence");
-    expect(view.graph?.path_count).toBe(5);
+    expect(view.graph?.path_count).toBe(ASSEMBLIES.length);
     expect(view.graph?.minigraph).toBe("0.21-r606");
     const classes = view.graph!.node_classes;
     expect(classes.core + classes.shell + classes.cloud + (classes.unassigned ?? 0)).toBeGreaterThan(0);
     expect(stx!.nodes?.length).toBeGreaterThan(0);
-    expect(stx!.status).toEqual(["absent", "mapped", "absent", "absent", "absent"]);
+    const sakai = ASSEMBLIES.findIndex((item) => item.strain === "Sakai");
+    expect(stx!.status?.[sakai]).toBe("mapped");
+    expect(stx!.status?.filter((row) => row === "mapped")).toHaveLength(1);
   });
 
   it("keeps the public E. coli reconcile counts in lockstep with results", () => {
@@ -59,7 +61,25 @@ describe("E. coli named genes", () => {
     expect(view.totals).toEqual(full.totals);
     expect(view.linear_snv_total).toBe(full.linear_snv_total);
     expect(full.linear_snv_total).toBeGreaterThan(0);
-    expect(view.records).toEqual([]);
-    expect(human.status).toBe("not_compared");
+    expect(view.records.length).toBeGreaterThan(0);
+    expect(Object.values(full.totals).reduce((sum, value) => sum + value, 0)).toBe(view.records.length);
+    expect(human.status).toBe("compared");
+  });
+
+  it("keeps the gene-name growth curve in lockstep with the 18-strain pangenome", () => {
+    const pangenome = JSON.parse(readFileSync(join(root, "results/ecoli/pangenome.json"), "utf8")) as {
+      core: number;
+      named_gene_count: number;
+      strains: unknown[];
+    };
+    const growth = JSON.parse(readFileSync(join(root, "results/ecoli/growth.json"), "utf8")) as {
+      series: { k: number; core_mean: number; pan_mean: number }[];
+    };
+    const publicFile = JSON.parse(readFileSync(join(root, "web/public/ecoli_growth.json"), "utf8")) as typeof growth;
+    const last = growth.series[growth.series.length - 1];
+    expect(publicFile).toEqual(growth);
+    expect(last.k).toBe(pangenome.strains.length);
+    expect(Math.round(last.core_mean)).toBe(pangenome.core);
+    expect(Math.round(last.pan_mean)).toBe(pangenome.named_gene_count);
   });
 });

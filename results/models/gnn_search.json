@@ -5,8 +5,8 @@
       "outer_fold": 0,
       "lr": 0.01,
       "hidden": 16,
-      "best_epoch": 12,
-      "val_auroc": 0.9445921985815603,
+      "best_epoch": 2,
+      "val_auroc": 0.9806990702600917,
       "use_occupancy": true
     },
     {
@@ -14,219 +14,219 @@
       "lr": 0.003,
       "hidden": 16,
       "best_epoch": 0,
-      "val_auroc": 0.9437056737588653,
+      "val_auroc": 0.9821701777097799,
       "use_occupancy": true
     },
     {
       "outer_fold": 0,
-      "chosen_lr": 0.01,
+      "chosen_lr": 0.003,
       "retrain_epochs": 39,
       "val_auroc": -1.0,
       "use_occupancy": true
     },
     {
       "outer_fold": 1,
+      "lr": 0.01,
+      "hidden": 16,
+      "best_epoch": 2,
+      "val_auroc": 0.9820524891138048,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 1,
+      "lr": 0.003,
+      "hidden": 16,
+      "best_epoch": 0,
+      "val_auroc": 0.9821701777097799,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 1,
+      "chosen_lr": 0.003,
+      "retrain_epochs": 39,
+      "val_auroc": -1.0,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 2,
+      "lr": 0.01,
+      "hidden": 16,
+      "best_epoch": 2,
+      "val_auroc": 0.9816111568788983,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 2,
+      "lr": 0.003,
+      "hidden": 16,
+      "best_epoch": 0,
+      "val_auroc": 0.98217017770978,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 2,
+      "chosen_lr": 0.003,
+      "retrain_epochs": 39,
+      "val_auroc": -1.0,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 3,
+      "lr": 0.01,
+      "hidden": 16,
+      "best_epoch": 2,
+      "val_auroc": 0.9820524891138048,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 3,
+      "lr": 0.003,
+      "hidden": 16,
+      "best_epoch": 0,
+      "val_auroc": 0.9821701777097799,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 3,
+      "chosen_lr": 0.003,
+      "retrain_epochs": 39,
+      "val_auroc": -1.0,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 4,
+      "lr": 0.01,
+      "hidden": 16,
+      "best_epoch": 12,
+      "val_auroc": 0.9283901377810008,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 4,
+      "lr": 0.003,
+      "hidden": 16,
+      "best_epoch": 10,
+      "val_auroc": 0.9273023930384336,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 4,
+      "chosen_lr": 0.01,
+      "retrain_epochs": 39,
+      "val_auroc": -1.0,
+      "use_occupancy": true
+    },
+    {
+      "outer_fold": 0,
+      "lr": 0.01,
+      "hidden": 16,
+      "best_epoch": 7,
+      "val_auroc": 0.892844533364717,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 0,
+      "lr": 0.003,
+      "hidden": 16,
+      "best_epoch": 21,
+      "val_auroc": 0.8917853360009416,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 0,
+      "chosen_lr": 0.01,
+      "retrain_epochs": 39,
+      "val_auroc": -1.0,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 1,
+      "lr": 0.01,
+      "hidden": 16,
+      "best_epoch": 7,
+      "val_auroc": 0.8933152877486172,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 1,
+      "lr": 0.003,
+      "hidden": 16,
+      "best_epoch": 21,
+      "val_auroc": 0.8920207131928917,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 1,
+      "chosen_lr": 0.01,
+      "retrain_epochs": 39,
+      "val_auroc": -1.0,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 2,
+      "lr": 0.01,
+      "hidden": 16,
+      "best_epoch": 7,
+      "val_auroc": 0.8933152877486172,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 2,
+      "lr": 0.003,
+      "hidden": 16,
+      "best_epoch": 22,
+      "val_auroc": 0.8921972460868542,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 2,
+      "chosen_lr": 0.01,
+      "retrain_epochs": 39,
+      "val_auroc": -1.0,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 3,
+      "lr": 0.01,
+      "hidden": 16,
+      "best_epoch": 7,
+      "val_auroc": 0.8933152877486172,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 3,
+      "lr": 0.003,
+      "hidden": 16,
+      "best_epoch": 23,
+      "val_auroc": 0.8921972460868542,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 3,
+      "chosen_lr": 0.01,
+      "retrain_epochs": 39,
+      "val_auroc": -1.0,
+      "use_occupancy": false
+    },
+    {
+      "outer_fold": 4,
       "lr": 0.01,
       "hidden": 16,
       "best_epoch": 8,
-      "val_auroc": 0.9463652482269503,
-      "use_occupancy": true
+      "val_auroc": 0.9039158810732414,
+      "use_occupancy": false
     },
     {
-      "outer_fold": 1,
+      "outer_fold": 4,
       "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 0,
-      "val_auroc": 0.9419326241134751,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 1,
-      "chosen_lr": 0.01,
-      "retrain_epochs": 39,
-      "val_auroc": -1.0,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 2,
-      "lr": 0.01,
-      "hidden": 16,
-      "best_epoch": 6,
-      "val_auroc": 0.9472517730496454,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 2,
-      "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 0,
-      "val_auroc": 0.938386524822695,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 2,
-      "chosen_lr": 0.01,
-      "retrain_epochs": 39,
-      "val_auroc": -1.0,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 3,
-      "lr": 0.01,
       "hidden": 16,
       "best_epoch": 13,
-      "val_auroc": 0.9454787234042553,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 3,
-      "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 0,
-      "val_auroc": 0.9419326241134751,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 3,
-      "chosen_lr": 0.01,
-      "retrain_epochs": 39,
-      "val_auroc": -1.0,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 4,
-      "lr": 0.01,
-      "hidden": 16,
-      "best_epoch": 16,
-      "val_auroc": 0.9311827956989248,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 4,
-      "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 0,
-      "val_auroc": 0.9053763440860215,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 4,
-      "chosen_lr": 0.01,
-      "retrain_epochs": 39,
-      "val_auroc": -1.0,
-      "use_occupancy": true
-    },
-    {
-      "outer_fold": 0,
-      "lr": 0.01,
-      "hidden": 16,
-      "best_epoch": 1,
-      "val_auroc": 0.8922872340425532,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 0,
-      "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 7,
-      "val_auroc": 0.8914007092198581,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 0,
-      "chosen_lr": 0.01,
-      "retrain_epochs": 39,
-      "val_auroc": -1.0,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 1,
-      "lr": 0.01,
-      "hidden": 16,
-      "best_epoch": 1,
-      "val_auroc": 0.8922872340425532,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 1,
-      "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 7,
-      "val_auroc": 0.8914007092198581,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 1,
-      "chosen_lr": 0.01,
-      "retrain_epochs": 39,
-      "val_auroc": -1.0,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 2,
-      "lr": 0.01,
-      "hidden": 16,
-      "best_epoch": 1,
-      "val_auroc": 0.8922872340425532,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 2,
-      "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 7,
-      "val_auroc": 0.8914007092198581,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 2,
-      "chosen_lr": 0.01,
-      "retrain_epochs": 39,
-      "val_auroc": -1.0,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 3,
-      "lr": 0.01,
-      "hidden": 16,
-      "best_epoch": 1,
-      "val_auroc": 0.8922872340425532,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 3,
-      "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 7,
-      "val_auroc": 0.8914007092198581,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 3,
-      "chosen_lr": 0.01,
-      "retrain_epochs": 39,
-      "val_auroc": -1.0,
+      "val_auroc": 0.9029187817258882,
       "use_occupancy": false
     },
     {
       "outer_fold": 4,
-      "lr": 0.01,
-      "hidden": 16,
-      "best_epoch": 6,
-      "val_auroc": 0.6182795698924731,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 4,
-      "lr": 0.003,
-      "hidden": 16,
-      "best_epoch": 0,
-      "val_auroc": 0.7268817204301075,
-      "use_occupancy": false
-    },
-    {
-      "outer_fold": 4,
-      "chosen_lr": 0.003,
+      "chosen_lr": 0.01,
       "retrain_epochs": 39,
       "val_auroc": -1.0,
       "use_occupancy": false

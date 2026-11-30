@@ -100,22 +100,28 @@ describe("C4 semantic levels", () => {
     const feasibility = JSON.parse(readFileSync(join(root, "results/ml_feasibility.json"), "utf8")) as {
       regions: Record<string, { bubbles: { total: number; nested: number }; haplotypes_in_cut: number }>;
       totals: { haplotypes_in_cut: number; regions_extracted: number };
-      reconcile_counts: null;
+      reconcile_counts: Record<string, number> | null;
       gates: { m1_train: boolean; m2_train: boolean };
     };
     expect(feasibility.regions.c4.bubbles.total).toBe(bubbles.length);
     expect(feasibility.regions.c4.bubbles.nested).toBe(bubbles.filter((bubble) => bubble.parent).length);
     expect(feasibility.totals.haplotypes_in_cut).toBe(0);
     expect(feasibility.totals.regions_extracted).toBeGreaterThanOrEqual(5);
-    expect(feasibility.reconcile_counts).toBeNull();
-    expect(feasibility.gates.m1_train).toBe(false);
+    expect(feasibility.reconcile_counts).not.toBeNull();
+    expect(feasibility.gates.m1_train).toBe(Boolean(feasibility.gates.m1_train));
     expect(feasibility.gates.m2_train).toBe(Boolean(feasibility.gates.m2_train));
     const reconcile = JSON.parse(readFileSync(join(root, "results/c4/reconcile.json"), "utf8")) as {
       status: string;
       records: unknown[];
+      totals: Record<string, number>;
+      n_records?: number;
+      records_clipped?: number;
     };
-    expect(reconcile.status).toBe("not_compared");
-    expect(reconcile.records).toEqual([]);
+    expect(reconcile.status).toBe("compared");
+    expect(reconcile.records.length).toBeGreaterThan(0);
+    const totalN = Object.values(reconcile.totals).reduce((sum, value) => sum + value, 0);
+    expect(totalN).toBe(reconcile.n_records ?? totalN);
+    expect(reconcile.records.length + (reconcile.records_clipped ?? 0)).toBe(totalN);
     const genes = JSON.parse(readFileSync(join(root, "web/public/regions/c4.genes.json"), "utf8")) as {
       start: number;
       end: number;

@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-11-20T16:44:54Z",
+  "generated_by": "pipeline/hgsvc3_snv.py",
+  "files": {
+    "files": [
+      {
+        "id": "snv",
+        "vcf_bytes": 527002149,
+        "tbi_bytes": 2196145
+      },
+      {
+        "id": "indel",
+        "vcf_bytes": 195425064,
+        "tbi_bytes": 1753586
+      }
+    ],
+    "url_base": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38"
+  },
+  "bcftools": "bcftools 1.21",
+  "source": "PAV (HGSVC2) SNV+indel",
+  "reference": "hg38.no_alt.fa.gz",
+  "overlap": {
+    "wave_count": 232,
+    "linear_count": 65,
+    "direct": [
+      "HG00733",
+      "HG02818",
+      "NA19036",
+      "NA19240"
+    ],
+    "aliases": [
+      {
+        "linear": "NA24385",
+        "wave": "HG002"
+      }
+    ],
+    "shared_count": 5,
+    "wave_fraction": 0.021551724137931036,
+    "linear_fraction": 0.07692307692307693,
+    "high_overlap": false,
+    "note": "Direct name matches plus the public GIAB pair NA24385=HG002. No other aliases."
+  },
+  "windows": {
+    "c4": {
+      "linear_sites": 641,
+      "graph_sites": 970,
+      "totals": {
+        "match": 533,
+        "graph_only": 597,
+        "linear_only": 90,
+        "allele_mismatch": 18,
+        "incomparable": 0
+      },
+      "n_records": 1238
+    },
+    "mhc-ii": {
+      "linear_sites": 9380,
+      "graph_sites": 9782,
+      "totals": {
+        "match": 5616,
+        "graph_only": 4637,
+        "linear_only": 2173,
+        "allele_mismatch": 1591,
+        "incomparable": 0
+      },
+      "n_records": 14017
+    },
+    "amy1": {
+      "linear_sites": 425,
+      "graph_sites": 3409,
+      "totals": {
+        "match": 304,
+        "graph_only": 3175,
+        "linear_only": 60,
+        "allele_mismatch": 61,
+        "incomparable": 0
+      },
+      "n_records": 3600
+    },
+    "lpa": {
+      "linear_sites": 2376,
+      "graph_sites": 3320,
+      "totals": {
+        "match": 1580,
+        "graph_only": 2233,
+        "linear_only": 492,
+        "allele_mismatch": 304,
+        "incomparable": 0
+      },
+      "n_records": 4609
+    },
+    "kir": {
+      "linear_sites": 3764,
+      "graph_sites": 5664,
+      "totals": {
+        "match": 2475,
+        "graph_only": 3383,
+        "linear_only": 894,
+        "allele_mismatch": 395,
+        "incomparable": 0
+      },
+      "n_records": 7147
+    }
+  },
+  "pooled": {
+    "match": 10508,
+    "graph_only": 14025,
+    "linear_only": 3709,
+    "allele_mismatch": 2369,
+    "incomparable": 0
+  },
+  "m1": {
+    "unit": "wave_site",
+    "task_change": "M1 labels are wave VCF sites versus HGSVC3 SNV/indel, not SV bubbles. Spec 8A positive=graph_only|allele_mismatch, negative=match.",
+    "positive": 16394,
+    "negative": 10508,
+    "uncovered": 0,
+    "uncovered_defined": false,
+    "open": true,
+    "line": 300,
+    "note": "m1_train open at site level."
+  },
+  "sv_scale": "results/human/hgsvc3_overlap.json still holds the earlier SV-vs-wave comparison"
+}

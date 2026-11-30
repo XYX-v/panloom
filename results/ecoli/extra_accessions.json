@@ -1,0 +1,27 @@
+{
+  "generated_at": "2026-11-20T16:06:00Z",
+  "generated_by": "NCBI Datasets v2 dataset_report",
+  "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{accession}/dataset_report",
+  "note": "Verified organism and assembly level before download. Rejected non-E. coli hits and empty accessions. Graph rebuild waits until zips land in overnight_raw/ecoli.",
+  "kept": [
+    {"strain": "536", "accession": "GCF_000013305.1", "organism": "Escherichia coli 536", "level": "Complete Genome"},
+    {"strain": "UTI89", "accession": "GCF_000013265.1", "organism": "Escherichia coli UTI89", "level": "Complete Genome"},
+    {"strain": "APEC O1", "accession": "GCF_000014845.1", "organism": "Escherichia coli APEC O1", "level": "Complete Genome"},
+    {"strain": "E2348/69", "accession": "GCF_000026545.1", "organism": "Escherichia coli O127:H6 str. E2348/69", "level": "Complete Genome"},
+    {"strain": "EDL933", "accession": "GCF_000732965.1", "organism": "Escherichia coli O157:H7 str. EDL933", "level": "Complete Genome"},
+    {"strain": "55989", "accession": "GCF_000026245.1", "organism": "Escherichia coli 55989", "level": "Complete Genome"},
+    {"strain": "IAI1", "accession": "GCF_000026265.1", "organism": "Escherichia coli IAI1", "level": "Complete Genome"},
+    {"strain": "ED1a", "accession": "GCF_000026305.1", "organism": "Escherichia coli ED1a", "level": "Chromosome"},
+    {"strain": "UMN026", "accession": "GCF_000026325.1", "organism": "Escherichia coli UMN026", "level": "Chromosome"},
+    {"strain": "SE15", "accession": "GCF_000010485.1", "organism": "Escherichia coli SE15", "level": "Complete Genome"},
+    {"strain": "HS", "accession": "GCF_000017765.1", "organism": "Escherichia coli HS", "level": "Complete Genome"},
+    {"strain": "BL21(DE3)", "accession": "GCF_000009565.1", "organism": "Escherichia coli BL21(DE3)", "level": "Complete Genome"},
+    {"strain": "TW14359", "accession": "GCF_000022225.1", "organism": "Escherichia coli O157:H7 str. TW14359", "level": "Complete Genome"}
+  ],
+  "rejected": [
+    {"accession": "GCF_000013305.2", "reason": "empty dataset_report"},
+    {"accession": "GCF_000163915.1", "reason": "empty dataset_report"},
+    {"accession": "GCF_000020225.1", "reason": "Akkermansia muciniphila, not E. coli"},
+    {"accession": "GCF_000147455.1", "reason": "Enterococcus faecalis, not E. coli"}
+  ]
+}

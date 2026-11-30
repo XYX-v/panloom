@@ -1,0 +1,21 @@
+{
+  "generated_by": "web/e2e/perf.spec.ts",
+  "url": "http://127.0.0.1:5192/?region=c4",
+  "region": "c4",
+  "first_paint_ms": 114.79999999701977,
+  "first_paint_budget_ms": 3000,
+  "zoom_fps": 59.936068194164385,
+  "zoom_fps_budget": 30,
+  "zoom_frames": 45,
+  "zoom_elapsed_ms": 750.7999999970198,
+  "mean_draw_ms": 0.0977777769168218,
+  "machine": {
+    "os": "Windows_NT 10.0.26100",
+    "platform": "win32",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "cpu_count": 24,
+    "memory_bytes": 16763248640,
+    "node": "v24.21.0"
+  }
+}

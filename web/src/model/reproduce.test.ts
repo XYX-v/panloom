@@ -18,4 +18,11 @@ describe("literature comparisons", () => {
     expect(rccx?.ours.copy_number).toBeNull();
     expect(citationsOf(view.items[0])[0].doi).toBe("10.1371/journal.pgen.1000344");
   });
+
+  it("copies literature figures into the public tree", () => {
+    for (const name of ["ecoli-core.svg", "stx2a.svg", "c4-rccx.svg"]) {
+      const body = readFileSync(join(root, "web/public/reproduce", name), "utf8");
+      expect(body).toContain("<svg");
+    }
+  });
 });

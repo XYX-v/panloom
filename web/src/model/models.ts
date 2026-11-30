@@ -1,3 +1,8 @@
+export interface CalibrationBin {
+  mean_pred: number;
+  frac_pos: number;
+}
+
 export interface BinaryMetric {
   auroc?: number | null;
   auprc?: number | null;
@@ -6,6 +11,7 @@ export interface BinaryMetric {
   n_pos?: number;
   n_neg?: number;
   prevalence?: number;
+  calibration?: CalibrationBin[];
 }
 
 export interface ImputeMetric {
@@ -49,18 +55,31 @@ export interface ModelCard {
     m1_audit_auroc?: Record<string, number | boolean | null>;
     m1_covered?: { n?: number; n_neg?: number; auroc?: number | null };
     m1_no_iai39?: { without?: number | null; held?: number | null };
+    m1_repeat?: Record<string, { auroc?: number | null; n?: number; n_pos?: number; n_neg?: number }>;
     m2_gene_block?: {
       mlp?: ImputeMetric;
       majority?: ImputeMetric;
       non_core?: Record<string, PairedDelta>;
+      by_method?: Record<string, ImputeMetric>;
+    };
+    human_m1?: {
+      deployed?: string;
+      n?: number;
+      n_pos?: number;
+      n_neg?: number;
+      pooled?: Record<string, BinaryMetric>;
+      note?: string;
     };
     human_m2?: {
       source?: string;
       split?: string;
       deployed?: string;
       beats_majority?: boolean;
-      site_block?: Record<string, ImputeMetric & { ci?: [number, number] | null; bins?: Record<string, PairedDelta> }>;
+      site_block?: Record<string, ImputeMetric & { ci?: [number, number] | null; bins?: Record<string, PairedDelta & { n_scored?: number }> }>;
       paired?: Record<string, PairedDelta>;
+      leakage?: {
+        by_k?: Record<string, { nn?: { accuracy_drop?: number | null } }>;
+      };
       retrain?: { abs_delta?: number | null; tol?: number; within_tol?: boolean | null };
       note?: string;
     };

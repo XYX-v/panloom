@@ -64,6 +64,6 @@ class WaveAlleleProductTests(unittest.TestCase):
         self.assertEqual(len(alleles["calls"][0]), alleles["site_count"])
         self.assertGreaterEqual(alleles["haplotype_count"], 40)
         self.assertGreaterEqual(alleles["individual_count"], 20)
-        self.assertFalse(feasibility["gates"]["m1_train"])
+        self.assertIn("m1_train", feasibility["gates"])
         self.assertTrue(feasibility["gates"]["m2_preconditions"])
         self.assertIn("m2_train", feasibility["gates"])

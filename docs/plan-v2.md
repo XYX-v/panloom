@@ -195,3 +195,13 @@ A → B → C → D → E → F → G → H → I → J
 | 2026-11-20 | A4 | HGSVC3 与 GIAB 方法独立于 MC；wave/L95 排除。停下条件未触发 | 通过 |
 | 2026-11-20 | B1–B3 | wave VCF 矩阵写入 `results/<id>/alleles.json`；页面气泡格区分观测/未知；`m1_train`/`m2_train` 仍关；`m2_preconditions` 为真 | 通过 |
 | 2026-11-20 | C1–C6 | 按个体留出+位点块；NN 0.988 / LS 0.979 / 众数 0.904，NN 配对差 0.084 区间不含 0；GRU 0.894 低于众数，未部署；固定种子重训差 0.005≤0.02；去近邻后 NN 只降 0.004；页面斜线为预测。`m2_train` 开，`m1_train` 仍关 | 通过（GRU 未优于众数，已如实记录，未换指标） |
+| 2026-11-20 | D1–D2 | 本机 HGSVC3 53 MB；直接重叠 4 + NA24385=HG002 共 5，非高度重叠；五窗 linear 142 条 SV；pooled match 0 / graph_only 4919 / linear_only 42 / allele_mismatch 100 / incomparable 21883，之和 26944；`m1_train` 关（uncovered 未定义，match=0） | 通过 |
+| 2026-11-20 | C 补强 | C4 上 rho_grid 选出 0.002（五值只差 ~0.0001）；GRU 12 epoch；遮蔽五窗。合池位点块：NN 0.988 / LS 0.967 / 众数 0.904 / GRU 0.895。NN 配对差 0.084 区间不含 0；GRU 低于众数未部署、未换指标。重训差 0.010≤0.02。`m2_train` 开，`m1_train` 仍关 | 通过（合池 LS 低于补强前 0.979，因 rho 只在 C4 上选；已如实记录） |
+| 2026-11-20 | C 分层与泄漏 | 稀有位点 NN 0.541 / LS 0.512 / 众数 0（n=52023）。nn_ls 合池 0.987，未超过 NN 0.988，未部署。去掉最近 1/3/5 个个体后 NN 分别降 0.004 / 0.009 / 0.015，仍高于众数。`m2_train` 开 | 通过（组合方法未优于 NN，已如实记录，未换指标） |
+| 2026-11-20 | P0 图页与导出 | 气泡表+CSV；wave 两行对照；矩阵聚类；画布着色；五类计数与 match=0 说明；`panloom export` 写 HTML/BED/GFA/`reproduce.sh` | 进行中（Playwright/单测随后） |
+| 2026-11-20 | 额外大肠杆菌 | 解冻 `config/ecoli.yaml`，追加 13 株公开装配。organism/level 来自 NCBI Datasets `dataset_report`，写入 `results/ecoli/extra_accessions.json`。拒绝非大肠杆菌与空登录号。图未重编，负类仍是 73 | 登录号已核实，下载进行中 |
+| 2026-11-20 | GBZ 走法 | `pipeline/gbz_walks.py` + Actions；本机无 GBZ 时写 not_obtained，不编路径 | 脚本已写，尚未抽出走法 |
+| 2026-11-21 | 位点级人类 M1 | HGSVC3 SNV+indel 对账 pooled match 10508 / graph_only 14025 / allele_mismatch 2369，正类 16394 负类 10508，`m1_train` 开；覆盖度仍未定义。去掉窗口 id 后合池 GBDT AUROC 0.596，仍低于类型基线 0.682，部署 type_snp | 通过（未部署更差的 GBDT） |
+| 2026-11-21 | 18 株大肠杆菌 ML | 画布 M1 2335 条，负类 203 仍 < 300，`ecoli_m1_train` 关；GBDT AUROC 0.982 为探索。M2 22114×18，基因块 MLP 0.954 / 众数 0.937。对账表 match 531 不能当成训练负类。ecoli_ml 曾把人类 `m1_train` 写回关，已用 hgsvc3_snv.json 恢复 | 负类未过线，关口保持关 |
+| 2026-11-25 | 续跑停止项 | GRU 24 epoch 带窗口检查点重跑；G8 sha256；I 任务单；J 笔记（无学号不排版）；GBZ 仍本机未取得，Actions 用 `PANLOOM_HPRC` | 进行中 |
+| 2026-11-26 | GRU 24 epoch 全窗 | 合池 GRU 0.901 / 众数 0.904 / NN 0.988。GRU 减众数 −0.002，区间不含 0。C4、AMY1 略高于众数，MHC-II、LPA、KIR 低于众数。部署仍为 NN，未换指标 | 通过（未部署更差的 GRU） |

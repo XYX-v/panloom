@@ -1,0 +1,176 @@
+{
+  "generated_by": "pipeline/ecoli_growth.py",
+  "n_strains": 18,
+  "n_genes": 22114,
+  "repeats": 40,
+  "seed": 0,
+  "note": "Gene Name presence on these GFFs. Not ortholog clustering. k equals the number of genomes in the random prefix.",
+  "full": {
+    "core": 2451,
+    "pan": 22114
+  },
+  "series": [
+    {
+      "k": 1,
+      "core_mean": 4720.35,
+      "core_min": 4192,
+      "core_max": 5230,
+      "pan_mean": 4720.35,
+      "pan_min": 4192,
+      "pan_max": 5230
+    },
+    {
+      "k": 2,
+      "core_mean": 3444.025,
+      "core_min": 2985,
+      "core_max": 3723,
+      "pan_mean": 6080.625,
+      "pan_min": 4976,
+      "pan_max": 7301
+    },
+    {
+      "k": 3,
+      "core_mean": 3245.65,
+      "core_min": 2938,
+      "core_max": 3427,
+      "pan_mean": 7179.6,
+      "pan_min": 6079,
+      "pan_max": 8373
+    },
+    {
+      "k": 4,
+      "core_mean": 3164.675,
+      "core_min": 2838,
+      "core_max": 3379,
+      "pan_mean": 8232.65,
+      "pan_min": 6955,
+      "pan_max": 9848
+    },
+    {
+      "k": 5,
+      "core_mean": 3079.675,
+      "core_min": 2769,
+      "core_max": 3294,
+      "pan_mean": 9169.675,
+      "pan_min": 7464,
+      "pan_max": 10841
+    },
+    {
+      "k": 6,
+      "core_mean": 3033.625,
+      "core_min": 2697,
+      "core_max": 3258,
+      "pan_mean": 10062.175,
+      "pan_min": 8410,
+      "pan_max": 11850
+    },
+    {
+      "k": 7,
+      "core_mean": 2975.25,
+      "core_min": 2707,
+      "core_max": 3168,
+      "pan_mean": 11123.85,
+      "pan_min": 9415,
+      "pan_max": 12939
+    },
+    {
+      "k": 8,
+      "core_mean": 2871.05,
+      "core_min": 2616,
+      "core_max": 3113,
+      "pan_mean": 12130.0,
+      "pan_min": 10303,
+      "pan_max": 14181
+    },
+    {
+      "k": 9,
+      "core_mean": 2813.475,
+      "core_min": 2594,
+      "core_max": 3053,
+      "pan_mean": 13254.975,
+      "pan_min": 11122,
+      "pan_max": 14702
+    },
+    {
+      "k": 10,
+      "core_mean": 2796.7,
+      "core_min": 2635,
+      "core_max": 3008,
+      "pan_mean": 14265.125,
+      "pan_min": 12888,
+      "pan_max": 15683
+    },
+    {
+      "k": 11,
+      "core_mean": 2746.5,
+      "core_min": 2551,
+      "core_max": 2995,
+      "pan_mean": 15078.95,
+      "pan_min": 13413,
+      "pan_max": 17519
+    },
+    {
+      "k": 12,
+      "core_mean": 2673.2,
+      "core_min": 2532,
+      "core_max": 2895,
+      "pan_mean": 16291.925,
+      "pan_min": 14349,
+      "pan_max": 17576
+    },
+    {
+      "k": 13,
+      "core_mean": 2650.35,
+      "core_min": 2512,
+      "core_max": 2900,
+      "pan_mean": 17186.75,
+      "pan_min": 15873,
+      "pan_max": 19003
+    },
+    {
+      "k": 14,
+      "core_mean": 2594.15,
+      "core_min": 2496,
+      "core_max": 2799,
+      "pan_mean": 18261.3,
+      "pan_min": 16945,
+      "pan_max": 19560
+    },
+    {
+      "k": 15,
+      "core_mean": 2541.55,
+      "core_min": 2467,
+      "core_max": 2688,
+      "pan_mean": 19338.1,
+      "pan_min": 17968,
+      "pan_max": 20433
+    },
+    {
+      "k": 16,
+      "core_mean": 2526.2,
+      "core_min": 2463,
+      "core_max": 2711,
+      "pan_mean": 20164.55,
+      "pan_min": 19032,
+      "pan_max": 21054
+    },
+    {
+      "k": 17,
+      "core_mean": 2486.975,
+      "core_min": 2452,
+      "core_max": 2647,
+      "pan_mean": 21122.6,
+      "pan_min": 20472,
+      "pan_max": 21712
+    },
+    {
+      "k": 18,
+      "core_mean": 2451.0,
+      "core_min": 2451,
+      "core_max": 2451,
+      "pan_mean": 22114.0,
+      "pan_min": 22114,
+      "pan_max": 22114
+    }
+  ]
+}

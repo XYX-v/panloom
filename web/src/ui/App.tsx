@@ -101,7 +101,9 @@ export function App() {
     <div className="app">
       <a className="skip" href="#graph-pane">{tr("skip")}</a>
       <TopBar />
-      <Figure />
+      <main>
+        <Figure />
+      </main>
       <footer className="status">
         <span>{tr("disclaimer")}</span>
         <span>{vm.ecoli || vm.region?.status === "extracted" ? tr("statusCut") : tr("statusUnloaded")}</span>

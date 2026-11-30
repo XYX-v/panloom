@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ecoli_download import parse_assemblies
+from ecoli_download import fasta_name, parse_assemblies
 from ecoli_gaf import MIN_MAPQ, allele_nodes, gaf_records, jaccard, map_interval, walk_from_gaf
 from ecoli_genes import gene_intervals
 from ecoli_graph import FASTA, RAW, WORK
@@ -37,7 +37,7 @@ def main() -> None:
     records_by_acc = {}
     compare = {}
     for item in assemblies:
-        name = FASTA[item["accession"]]
+        name = FASTA.get(item["accession"]) or fasta_name(item)
         raw_records = gaf_records(WORK / f"{name}.gaf", min_mapq=0, primary_only=False)
         records = gaf_records(WORK / f"{name}.gaf")
         records_by_acc[item["accession"]] = records
@@ -92,7 +92,7 @@ def main() -> None:
         "start": graph["start"],
         "end": graph["end"],
         "layout": "reference-anchored. Rank-0 x is SO. Other x is the mean of placed neighbors. y is hop distance from the backbone. This is not an odgi layout.",
-        "path_note": "Walks come from minigraph GAF vertex paths of the same five assemblies that built the graph. Occupancy is the construction result, not an independent sample. --call BED is only a comparison. This is not pggb and not the haplotype imputation training set.",
+        "path_note": "Walks come from minigraph GAF vertex paths of the same assemblies that built the graph. Occupancy is the construction result, not an independent sample. --call BED is only a comparison. This is not pggb and not the haplotype imputation training set.",
         "gaf_filter": {"tp": "A:P", "min_mapq": MIN_MAPQ},
         "paths": [
             {

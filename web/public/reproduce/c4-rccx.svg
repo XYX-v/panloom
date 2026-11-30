@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="140" viewBox="0 0 720 140">
+<rect width="720" height="140" fill="#f6f3eb"/>
+<text x="16" y="22" font-size="13" font-family="Segoe UI, sans-serif" fill="#1a1713">RCCX bimodular genes on the C4 GENCODE slice</text>
+<rect x="16" y="40" width="82" height="44" rx="3" fill="#1e3a5f" stroke="#1e3a5f"/>
+<text x="57.0" y="66" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="#f6f3eb">STK19</text>
+<rect x="104" y="40" width="82" height="44" rx="3" fill="#1e3a5f" stroke="#1e3a5f"/>
+<text x="145.0" y="66" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="#f6f3eb">C4A</text>
+<rect x="192" y="40" width="82" height="44" rx="3" fill="#1e3a5f" stroke="#1e3a5f"/>
+<text x="233.0" y="66" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="#f6f3eb">CYP21A1P</text>
+<rect x="280" y="40" width="82" height="44" rx="3" fill="#1e3a5f" stroke="#1e3a5f"/>
+<text x="321.0" y="66" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="#f6f3eb">TNXA</text>
+<rect x="368" y="40" width="82" height="44" rx="3" fill="#1e3a5f" stroke="#1e3a5f"/>
+<text x="409.0" y="66" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="#f6f3eb">STK19B</text>
+<rect x="456" y="40" width="82" height="44" rx="3" fill="#1e3a5f" stroke="#1e3a5f"/>
+<text x="497.0" y="66" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="#f6f3eb">C4B</text>
+<rect x="544" y="40" width="82" height="44" rx="3" fill="#1e3a5f" stroke="#1e3a5f"/>
+<text x="585.0" y="66" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="#f6f3eb">CYP21A2</text>
+<rect x="632" y="40" width="82" height="44" rx="3" fill="#1e3a5f" stroke="#1e3a5f"/>
+<text x="673.0" y="66" text-anchor="middle" font-size="10" font-family="Segoe UI, sans-serif" fill="#f6f3eb">TNXB</text>
+<text x="16" y="124" font-size="11" font-family="Segoe UI, sans-serif" fill="#5c564c">Filled = present on GRCh38 in this window. Nested bubbles in the cut: 1. Copy number not computed.</text>
+</svg>

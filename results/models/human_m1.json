@@ -1,0 +1,151 @@
+{
+  "generated_by": "pipeline/human_m1.py",
+  "task_change": "Site-level wave vs HGSVC3 SNV/indel. Uncovered is undefined.",
+  "split": "leave-window-out",
+  "features": "allele length and SNP/indel indicators; no window id, no occupancy",
+  "n": 26902,
+  "n_pos": 16394,
+  "n_neg": 10508,
+  "pooled": {
+    "majority": {
+      "auroc": 0.38231477342370285,
+      "auprc": 0.5541510236065696,
+      "n": 26902,
+      "n_pos": 16394,
+      "n_neg": 10508
+    },
+    "type_snp": {
+      "auroc": 0.681635320497314,
+      "auprc": 0.738485409861253,
+      "n": 26902,
+      "n_pos": 16394,
+      "n_neg": 10508
+    },
+    "gbdt": {
+      "auroc": 0.5961777543187438,
+      "auprc": 0.7663991934394705,
+      "n": 26902,
+      "n_pos": 16394,
+      "n_neg": 10508
+    }
+  },
+  "by_window": {
+    "c4": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.5357142857142857,
+        "n": 1148,
+        "n_pos": 615,
+        "n_neg": 533
+      },
+      "type_snp": {
+        "auroc": 0.6460287679799874,
+        "auprc": 0.6527009177654801,
+        "n": 1148,
+        "n_pos": 615,
+        "n_neg": 533
+      },
+      "gbdt": {
+        "auroc": 0.6566375326042191,
+        "auprc": 0.698450761535199,
+        "n": 1148,
+        "n_pos": 615,
+        "n_neg": 533
+      }
+    },
+    "mhc-ii": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.5258358662613982,
+        "n": 11844,
+        "n_pos": 6228,
+        "n_neg": 5616
+      },
+      "type_snp": {
+        "auroc": 0.7513524529420483,
+        "auprc": 0.7404001000793762,
+        "n": 11844,
+        "n_pos": 6228,
+        "n_neg": 5616
+      },
+      "gbdt": {
+        "auroc": 0.7681919987987346,
+        "auprc": 0.7917437882861407,
+        "n": 11844,
+        "n_pos": 6228,
+        "n_neg": 5616
+      }
+    },
+    "amy1": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.9141242937853107,
+        "n": 3540,
+        "n_pos": 3236,
+        "n_neg": 304
+      },
+      "type_snp": {
+        "auroc": 0.5984158480255026,
+        "auprc": 0.9305358845901571,
+        "n": 3540,
+        "n_pos": 3236,
+        "n_neg": 304
+      },
+      "gbdt": {
+        "auroc": 0.608339161407846,
+        "auprc": 0.9375841183479752,
+        "n": 3540,
+        "n_pos": 3236,
+        "n_neg": 304
+      }
+    },
+    "lpa": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.6162254068496478,
+        "n": 4117,
+        "n_pos": 2537,
+        "n_neg": 1580
+      },
+      "type_snp": {
+        "auroc": 0.6781366160570393,
+        "auprc": 0.738729835024801,
+        "n": 4117,
+        "n_pos": 2537,
+        "n_neg": 1580
+      },
+      "gbdt": {
+        "auroc": 0.6933969654181407,
+        "auprc": 0.780184463550018,
+        "n": 4117,
+        "n_pos": 2537,
+        "n_neg": 1580
+      }
+    },
+    "kir": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.6041899888053734,
+        "n": 6253,
+        "n_pos": 3778,
+        "n_neg": 2475
+      },
+      "type_snp": {
+        "auroc": 0.6377133965381716,
+        "auprc": 0.7040462986324177,
+        "n": 6253,
+        "n_pos": 3778,
+        "n_neg": 2475
+      },
+      "gbdt": {
+        "auroc": 0.6434428990808028,
+        "auprc": 0.727608199334517,
+        "n": 6253,
+        "n_pos": 3778,
+        "n_neg": 2475
+      }
+    }
+  },
+  "deployed": "type_snp",
+  "note": "Type_snp predicts non-SNP as positive. GBDT is deployed only if it beats that baseline. Occupancy is not used. This is not a coverage label."
+}

@@ -12,3 +12,10 @@ __pycache__/
 .vscode/
 Thumbs.db
 overnight_raw/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+tmp-export-c4/
+*.egg-info/
+results/models/human_m2_partial.json

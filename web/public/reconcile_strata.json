@@ -1,0 +1,441 @@
+{
+  "generated_by": "pipeline/reconcile_strata.py",
+  "unit": "wave_site",
+  "note": "by_window totals are complete. by_kind, by_size and m1 use M1 rows only (match / graph_only / allele_mismatch). linear_only is excluded from that split. Uncovered is undefined.",
+  "pooled": {
+    "match": 10508,
+    "graph_only": 14025,
+    "linear_only": 3709,
+    "allele_mismatch": 2369,
+    "incomparable": 0
+  },
+  "by_window": {
+    "c4": {
+      "totals": {
+        "match": 533,
+        "graph_only": 597,
+        "linear_only": 90,
+        "allele_mismatch": 18,
+        "incomparable": 0
+      },
+      "n_records": 1238,
+      "linear_sites": 641,
+      "graph_sites": 970,
+      "by_kind": {
+        "snp": {
+          "match": 498,
+          "graph_only": 393,
+          "allele_mismatch": 2
+        },
+        "indel": {
+          "match": 35,
+          "graph_only": 204,
+          "allele_mismatch": 16
+        }
+      },
+      "by_size": {
+        "1": {
+          "match": 498,
+          "graph_only": 393,
+          "allele_mismatch": 2
+        },
+        "2-10": {
+          "match": 33,
+          "graph_only": 32,
+          "allele_mismatch": 10
+        },
+        "11-50": {
+          "match": 2,
+          "graph_only": 0,
+          "allele_mismatch": 0
+        },
+        ">50": {
+          "match": 0,
+          "graph_only": 172,
+          "allele_mismatch": 6
+        }
+      },
+      "m1": {
+        "n": 1148,
+        "n_pos": 615,
+        "n_neg": 533
+      },
+      "by_size_agreement": {
+        "1": {
+          "match": 498,
+          "comparable": 893,
+          "agreement": 0.5576707726763718
+        },
+        "2-10": {
+          "match": 33,
+          "comparable": 75,
+          "agreement": 0.44
+        },
+        "11-50": {
+          "match": 2,
+          "comparable": 2,
+          "agreement": 1.0
+        },
+        ">50": {
+          "match": 0,
+          "comparable": 178,
+          "agreement": 0.0
+        }
+      }
+    },
+    "mhc-ii": {
+      "totals": {
+        "match": 5616,
+        "graph_only": 4637,
+        "linear_only": 2173,
+        "allele_mismatch": 1591,
+        "incomparable": 0
+      },
+      "n_records": 14017,
+      "linear_sites": 9380,
+      "graph_sites": 9782,
+      "by_kind": {
+        "snp": {
+          "match": 5220,
+          "graph_only": 2576,
+          "allele_mismatch": 82
+        },
+        "indel": {
+          "match": 396,
+          "graph_only": 2061,
+          "allele_mismatch": 1509
+        }
+      },
+      "by_size": {
+        "1": {
+          "match": 5220,
+          "graph_only": 2576,
+          "allele_mismatch": 82
+        },
+        "2-10": {
+          "match": 370,
+          "graph_only": 1204,
+          "allele_mismatch": 1089
+        },
+        "11-50": {
+          "match": 26,
+          "graph_only": 240,
+          "allele_mismatch": 79
+        },
+        ">50": {
+          "match": 0,
+          "graph_only": 617,
+          "allele_mismatch": 341
+        }
+      },
+      "m1": {
+        "n": 11844,
+        "n_pos": 6228,
+        "n_neg": 5616
+      },
+      "by_size_agreement": {
+        "1": {
+          "match": 5220,
+          "comparable": 7878,
+          "agreement": 0.6626047220106626
+        },
+        "2-10": {
+          "match": 370,
+          "comparable": 2663,
+          "agreement": 0.13894104393541118
+        },
+        "11-50": {
+          "match": 26,
+          "comparable": 345,
+          "agreement": 0.07536231884057971
+        },
+        ">50": {
+          "match": 0,
+          "comparable": 958,
+          "agreement": 0.0
+        }
+      }
+    },
+    "amy1": {
+      "totals": {
+        "match": 304,
+        "graph_only": 3175,
+        "linear_only": 60,
+        "allele_mismatch": 61,
+        "incomparable": 0
+      },
+      "n_records": 3600,
+      "linear_sites": 425,
+      "graph_sites": 3409,
+      "by_kind": {
+        "snp": {
+          "match": 276,
+          "graph_only": 2297,
+          "allele_mismatch": 4
+        },
+        "indel": {
+          "match": 28,
+          "graph_only": 878,
+          "allele_mismatch": 57
+        }
+      },
+      "by_size": {
+        "1": {
+          "match": 276,
+          "graph_only": 2297,
+          "allele_mismatch": 4
+        },
+        "2-10": {
+          "match": 24,
+          "graph_only": 569,
+          "allele_mismatch": 23
+        },
+        "11-50": {
+          "match": 4,
+          "graph_only": 134,
+          "allele_mismatch": 19
+        },
+        ">50": {
+          "match": 0,
+          "graph_only": 175,
+          "allele_mismatch": 15
+        }
+      },
+      "m1": {
+        "n": 3540,
+        "n_pos": 3236,
+        "n_neg": 304
+      },
+      "by_size_agreement": {
+        "1": {
+          "match": 276,
+          "comparable": 2577,
+          "agreement": 0.10710128055878929
+        },
+        "2-10": {
+          "match": 24,
+          "comparable": 616,
+          "agreement": 0.03896103896103896
+        },
+        "11-50": {
+          "match": 4,
+          "comparable": 157,
+          "agreement": 0.025477707006369428
+        },
+        ">50": {
+          "match": 0,
+          "comparable": 190,
+          "agreement": 0.0
+        }
+      }
+    },
+    "lpa": {
+      "totals": {
+        "match": 1580,
+        "graph_only": 2233,
+        "linear_only": 492,
+        "allele_mismatch": 304,
+        "incomparable": 0
+      },
+      "n_records": 4609,
+      "linear_sites": 2376,
+      "graph_sites": 3320,
+      "by_kind": {
+        "snp": {
+          "match": 1451,
+          "graph_only": 1420,
+          "allele_mismatch": 6
+        },
+        "indel": {
+          "match": 129,
+          "graph_only": 813,
+          "allele_mismatch": 298
+        }
+      },
+      "by_size": {
+        "1": {
+          "match": 1451,
+          "graph_only": 1420,
+          "allele_mismatch": 6
+        },
+        "2-10": {
+          "match": 120,
+          "graph_only": 260,
+          "allele_mismatch": 166
+        },
+        "11-50": {
+          "match": 9,
+          "graph_only": 117,
+          "allele_mismatch": 99
+        },
+        ">50": {
+          "match": 0,
+          "graph_only": 436,
+          "allele_mismatch": 33
+        }
+      },
+      "m1": {
+        "n": 4117,
+        "n_pos": 2537,
+        "n_neg": 1580
+      },
+      "by_size_agreement": {
+        "1": {
+          "match": 1451,
+          "comparable": 2877,
+          "agreement": 0.5043448036148767
+        },
+        "2-10": {
+          "match": 120,
+          "comparable": 546,
+          "agreement": 0.21978021978021978
+        },
+        "11-50": {
+          "match": 9,
+          "comparable": 225,
+          "agreement": 0.04
+        },
+        ">50": {
+          "match": 0,
+          "comparable": 469,
+          "agreement": 0.0
+        }
+      }
+    },
+    "kir": {
+      "totals": {
+        "match": 2475,
+        "graph_only": 3383,
+        "linear_only": 894,
+        "allele_mismatch": 395,
+        "incomparable": 0
+      },
+      "n_records": 7147,
+      "linear_sites": 3764,
+      "graph_sites": 5664,
+      "by_kind": {
+        "snp": {
+          "match": 2364,
+          "graph_only": 2532,
+          "allele_mismatch": 36
+        },
+        "indel": {
+          "match": 111,
+          "graph_only": 851,
+          "allele_mismatch": 359
+        }
+      },
+      "by_size": {
+        "1": {
+          "match": 2364,
+          "graph_only": 2532,
+          "allele_mismatch": 36
+        },
+        "2-10": {
+          "match": 99,
+          "graph_only": 557,
+          "allele_mismatch": 304
+        },
+        "11-50": {
+          "match": 12,
+          "graph_only": 35,
+          "allele_mismatch": 15
+        },
+        ">50": {
+          "match": 0,
+          "graph_only": 259,
+          "allele_mismatch": 40
+        }
+      },
+      "m1": {
+        "n": 6253,
+        "n_pos": 3778,
+        "n_neg": 2475
+      },
+      "by_size_agreement": {
+        "1": {
+          "match": 2364,
+          "comparable": 4932,
+          "agreement": 0.4793187347931874
+        },
+        "2-10": {
+          "match": 99,
+          "comparable": 960,
+          "agreement": 0.103125
+        },
+        "11-50": {
+          "match": 12,
+          "comparable": 62,
+          "agreement": 0.1935483870967742
+        },
+        ">50": {
+          "match": 0,
+          "comparable": 299,
+          "agreement": 0.0
+        }
+      }
+    }
+  },
+  "by_kind": {
+    "snp": {
+      "match": 9809,
+      "graph_only": 9218,
+      "allele_mismatch": 130
+    },
+    "indel": {
+      "match": 699,
+      "graph_only": 4807,
+      "allele_mismatch": 2239
+    }
+  },
+  "by_kind_n": 26902,
+  "by_size": {
+    "1": {
+      "match": 9809,
+      "graph_only": 9218,
+      "allele_mismatch": 130
+    },
+    "2-10": {
+      "match": 646,
+      "graph_only": 2622,
+      "allele_mismatch": 1592
+    },
+    "11-50": {
+      "match": 53,
+      "graph_only": 526,
+      "allele_mismatch": 212
+    },
+    ">50": {
+      "match": 0,
+      "graph_only": 1659,
+      "allele_mismatch": 435
+    }
+  },
+  "by_size_agreement": {
+    "1": {
+      "match": 9809,
+      "comparable": 19157,
+      "agreement": 0.5120321553479146
+    },
+    "2-10": {
+      "match": 646,
+      "comparable": 4860,
+      "agreement": 0.13292181069958847
+    },
+    "11-50": {
+      "match": 53,
+      "comparable": 791,
+      "agreement": 0.06700379266750948
+    },
+    ">50": {
+      "match": 0,
+      "comparable": 2094,
+      "agreement": 0.0
+    }
+  },
+  "m1": {
+    "n": 26902,
+    "n_pos": 16394,
+    "n_neg": 10508
+  }
+}

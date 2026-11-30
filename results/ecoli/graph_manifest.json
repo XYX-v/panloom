@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-18T18:24:24Z",
+  "generated_at": "2026-11-20T16:30:16Z",
   "generated_by": "pipeline/ecoli_graph.py",
   "image": "quay.io/biocontainers/minigraph:0.21--h577a1d6_3",
   "minigraph": "0.21-r606",
-  "command": "minigraph -cxggs -t 4 k12.fna sakai.fna cft073.fna nctc86.fna iai39.fna",
+  "command": "minigraph -cxggs -t 4 k12.fna sakai.fna cft073.fna nctc86.fna iai39.fna 536.fna uti89.fna apeco1.fna e234869.fna edl933.fna 55989.fna iai1.fna ed1a.fna umn026.fna se15.fna hs.fna bl21de3.fna tw14359.fna",
   "align_command": "minigraph -cxasm --vc -t 4 ecoli.gfa sample.fna",
   "gfa": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\ecoli.gfa",
   "calls": {
@@ -11,14 +11,40 @@
     "GCF_000008865.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\sakai.fna.call.bed",
     "GCF_000007445.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\cft073.fna.call.bed",
     "GCF_002007705.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\nctc86.fna.call.bed",
-    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.call.bed"
+    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.call.bed",
+    "GCF_000013305.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\536.fna.call.bed",
+    "GCF_000013265.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\uti89.fna.call.bed",
+    "GCF_000014845.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\apeco1.fna.call.bed",
+    "GCF_000026545.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\e234869.fna.call.bed",
+    "GCF_000732965.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\edl933.fna.call.bed",
+    "GCF_000026245.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\55989.fna.call.bed",
+    "GCF_000026265.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai1.fna.call.bed",
+    "GCF_000026305.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\ed1a.fna.call.bed",
+    "GCF_000026325.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\umn026.fna.call.bed",
+    "GCF_000010485.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\se15.fna.call.bed",
+    "GCF_000017765.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\hs.fna.call.bed",
+    "GCF_000009565.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\bl21de3.fna.call.bed",
+    "GCF_000022225.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\tw14359.fna.call.bed"
   },
   "gafs": {
     "GCF_000005845.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\k12.fna.gaf",
     "GCF_000008865.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\sakai.fna.gaf",
     "GCF_000007445.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\cft073.fna.gaf",
     "GCF_002007705.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\nctc86.fna.gaf",
-    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.gaf"
+    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.gaf",
+    "GCF_000013305.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\536.fna.gaf",
+    "GCF_000013265.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\uti89.fna.gaf",
+    "GCF_000014845.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\apeco1.fna.gaf",
+    "GCF_000026545.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\e234869.fna.gaf",
+    "GCF_000732965.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\edl933.fna.gaf",
+    "GCF_000026245.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\55989.fna.gaf",
+    "GCF_000026265.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai1.fna.gaf",
+    "GCF_000026305.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\ed1a.fna.gaf",
+    "GCF_000026325.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\umn026.fna.gaf",
+    "GCF_000010485.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\se15.fna.gaf",
+    "GCF_000017765.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\hs.fna.gaf",
+    "GCF_000009565.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\bl21de3.fna.gaf",
+    "GCF_000022225.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\tw14359.fna.gaf"
   },
   "fasta_contigs": {
     "GCF_000005845.2": [
@@ -37,6 +63,55 @@
     ],
     "GCF_000026345.1": [
       "NC_011750.1"
+    ],
+    "GCF_000013305.1": [
+      "NC_008253.1"
+    ],
+    "GCF_000013265.1": [
+      "NC_007946.1",
+      "NC_007941.1"
+    ],
+    "GCF_000014845.1": [
+      "NC_008563.1",
+      "NC_009837.1",
+      "NC_009838.1"
+    ],
+    "GCF_000026545.1": [
+      "NC_011601.1",
+      "NC_011603.1",
+      "NC_011602.1"
+    ],
+    "GCF_000732965.1": [
+      "NZ_CP008957.1",
+      "NZ_CP008958.1"
+    ],
+    "GCF_000026245.1": [
+      "NC_011748.1"
+    ],
+    "GCF_000026265.1": [
+      "NC_011741.1"
+    ],
+    "GCF_000026305.1": [
+      "NC_011745.1"
+    ],
+    "GCF_000026325.1": [
+      "NC_011751.1",
+      "NC_011749.1",
+      "NC_011739.1"
+    ],
+    "GCF_000010485.1": [
+      "NC_013654.1",
+      "NC_013655.1"
+    ],
+    "GCF_000017765.1": [
+      "NC_009800.1"
+    ],
+    "GCF_000009565.1": [
+      "NC_012892.2"
+    ],
+    "GCF_000022225.1": [
+      "NC_013008.1",
+      "NC_013010.1"
     ]
   },
   "gaf_filter": {

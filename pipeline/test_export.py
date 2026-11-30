@@ -1,0 +1,38 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "pipeline") not in __import__("sys").path:
+    __import__("sys").path.insert(0, str(ROOT / "pipeline"))
+
+from export_bundle import export_region
+
+
+class ExportBundleTest(unittest.TestCase):
+    def test_c4_writes_html_bed_gfa(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "c4"
+            self.assertEqual(export_region("c4", dest), 0)
+            html = (dest / "report.html").read_text(encoding="utf-8")
+            self.assertIn("path_count", html)
+            self.assertTrue((dest / "bubbles.bed").is_file())
+            self.assertTrue((dest / "subgraph.gfa").is_file())
+            self.assertTrue((dest / "reproduce.sh").is_file())
+            self.assertTrue((dest / "reconcile.vcf").is_file())
+            vcf = (dest / "reconcile.vcf").read_text(encoding="utf-8")
+            self.assertIn("##fileformat=VCFv4.2", vcf)
+            self.assertIn("CAT=", vcf)
+            gfa = (dest / "subgraph.gfa").read_text(encoding="utf-8")
+            self.assertTrue(gfa.startswith("H\tVN:Z:1.0"))
+            graph = json.loads((ROOT / "results" / "c4" / "graph.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(graph.get("paths") or []), 0)
+            self.assertIn("path_count 0", html)
+            reconcile = json.loads((ROOT / "results" / "c4" / "reconcile.json").read_text(encoding="utf-8"))
+            self.assertIn(f"n_records {reconcile['n_records']}", html)
+            self.assertIn("Totals are complete", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

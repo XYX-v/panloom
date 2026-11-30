@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-11-20T07:16:41Z",
+  "generated_by": "pipeline/hgsvc3.py",
+  "files": {
+    "vcf_bytes": 53014672,
+    "tbi_bytes": 546178,
+    "vcf_matches_head": true,
+    "tbi_matches_head": true,
+    "path": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\hgsvc3\\variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz",
+    "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz"
+  },
+  "bcftools": "bcftools 1.21",
+  "source": "PAV (HGSVC2)",
+  "reference": "hg38.no_alt.fa.gz",
+  "overlap": {
+    "wave_count": 232,
+    "linear_count": 65,
+    "direct": [
+      "HG00733",
+      "HG02818",
+      "NA19036",
+      "NA19240"
+    ],
+    "aliases": [
+      {
+        "linear": "NA24385",
+        "wave": "HG002"
+      }
+    ],
+    "shared_count": 5,
+    "wave_fraction": 0.021551724137931036,
+    "linear_fraction": 0.07692307692307693,
+    "high_overlap": false,
+    "note": "Direct name matches plus the public GIAB pair NA24385=HG002. No other aliases."
+  },
+  "windows": {
+    "c4": {
+      "linear_sites": 4,
+      "graph_sites": 970,
+      "totals": {
+        "match": 0,
+        "graph_only": 240,
+        "linear_only": 2,
+        "allele_mismatch": 2,
+        "incomparable": 906
+      }
+    },
+    "mhc-ii": {
+      "linear_sites": 71,
+      "graph_sites": 9782,
+      "totals": {
+        "match": 0,
+        "graph_only": 2333,
+        "linear_only": 17,
+        "allele_mismatch": 54,
+        "incomparable": 9457
+      }
+    },
+    "amy1": {
+      "linear_sites": 6,
+      "graph_sites": 3409,
+      "totals": {
+        "match": 0,
+        "graph_only": 636,
+        "linear_only": 3,
+        "allele_mismatch": 3,
+        "incomparable": 2901
+      }
+    },
+    "lpa": {
+      "linear_sites": 22,
+      "graph_sites": 3320,
+      "totals": {
+        "match": 0,
+        "graph_only": 1034,
+        "linear_only": 9,
+        "allele_mismatch": 13,
+        "incomparable": 3070
+      }
+    },
+    "kir": {
+      "linear_sites": 39,
+      "graph_sites": 5664,
+      "totals": {
+        "match": 0,
+        "graph_only": 676,
+        "linear_only": 11,
+        "allele_mismatch": 28,
+        "incomparable": 5549
+      }
+    }
+  },
+  "m1": {
+    "match": 0,
+    "uncovered": 0,
+    "uncovered_defined": false,
+    "open": false,
+    "line": 300,
+    "note": "Uncovered needs linear alignments covering the locus. A VCF-vs-VCF SV comparison does not provide that, so m1_train stays closed."
+  }
+}

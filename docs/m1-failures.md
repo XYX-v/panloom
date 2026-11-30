@@ -1,38 +1,38 @@
 # M1 误判（大肠杆菌探索）
 
-OOF 阈值 0.5。共 39 条错误（假阳性 16，假阴性 23）。下列 30 条按 |p−0.5| 分层，覆盖株、类型和 100 kb 区块。
+OOF 阈值 0.5。共 101 条错误（假阳性 56，假阴性 45）。下列 30 条按 |p−0.5| 分层，覆盖株、类型和 100 kb 区块。
 
-| strain | pos | block | kind | error | y | p | occ_mean | span |
-|---|---|---|---|---|---|---|---|---|
-| IAI39 | 4056453 | 40 | del | fn | 1 | 0.0125 | 0.0 | 172 |
-| CFT073 | 1611893 | 16 | ins | fn | 1 | 0.0667 | 3.0 | 0 |
-| CFT073 | 1357902 | 13 | del | fp | 0 | 0.9192 | 0.0 | 8851 |
-| CFT073 | 344170 | 3 | del | fn | 1 | 0.0948 | 0.0 | 835 |
-| Sakai | 4295985 | 42 | del | fp | 0 | 0.8939 | 0.0 | 450 |
-| Sakai | 2123070 | 21 | ins | fp | 0 | 0.7717 | 2.0 | 0 |
-| CFT073 | 3200966 | 32 | ins | fp | 0 | 0.7056 | 1.0 | 0 |
-| IAI39 | 3994184 | 39 | ins | fn | 1 | 0.3328 | 2.0 | 0 |
-| IAI39 | 4457203 | 44 | ins | fp | 0 | 0.6588 | 1.0 | 0 |
-| Sakai | 325475 | 3 | ins | fn | 1 | 0.3954 | 1.75 | 0 |
-| NCTC86 | 1231285 | 12 | ins | fp | 0 | 0.599 | 1.0 | 0 |
-| NCTC86 | 2167195 | 21 | del | fp | 0 | 0.5401 | 0.0 | 630 |
-| IAI39 | 2167195 | 21 | del | fp | 0 | 0.5401 | 0.0 | 630 |
-| IAI39 | 4168266 | 41 | del | fn | 1 | 0.0394 | 0.0 | 106 |
-| IAI39 | 4171757 | 41 | del | fn | 1 | 0.0394 | 0.0 | 168 |
-| IAI39 | 4012907 | 40 | del | fn | 1 | 0.0412 | 0.0 | 158 |
-| IAI39 | 522834 | 5 | del | fn | 1 | 0.0755 | 0.0 | 7303 |
-| IAI39 | 539021 | 5 | del | fn | 1 | 0.0848 | 0.0 | 86 |
-| CFT073 | 15389 | 0 | del | fn | 1 | 0.102 | 0.0 | 1349 |
-| CFT073 | 551386 | 5 | del | fn | 1 | 0.1187 | 0.0 | 70 |
-| IAI39 | 508142 | 5 | del | fn | 1 | 0.1187 | 0.0 | 76 |
-| IAI39 | 2755953 | 27 | del | fn | 1 | 0.15 | 0.0 | 22030 |
-| CFT073 | 2945864 | 29 | del | fp | 0 | 0.8364 | 0.0 | 162 |
-| IAI39 | 513890 | 5 | del | fn | 1 | 0.2933 | 0.0 | 539 |
-| Sakai | 864352 | 8 | ins | fp | 0 | 0.6824 | 2.0 | 0 |
-| CFT073 | 3994184 | 39 | ins | fn | 1 | 0.3328 | 2.0 | 0 |
-| IAI39 | 937246 | 9 | ins | fn | 1 | 0.3353 | 1.0 | 0 |
-| CFT073 | 2288915 | 22 | del | fn | 1 | 0.3559 | 0.0 | 1199 |
-| CFT073 | 2548184 | 25 | del | fn | 1 | 0.3559 | 0.0 | 1184 |
-| Sakai | 313807 | 3 | ins | fp | 0 | 0.6384 | 2.4 | 0 |
+| strain | pos | block | kind | error | y | p | occ_mean | span | reason |
+|---|---|---|---|---|---|---|---|---|---|
+| IAI39 | 4056453 | 40 | del | fn | 1 | 0.0294 | 0.0 | 172 | uncovered deletion scored below 0.5 |
+| EDL933 | 4295985 | 42 | del | fp | 0 | 0.9701 | 0.0 | 450 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| TW14359 | 4295985 | 42 | del | fp | 0 | 0.9701 | 0.0 | 450 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| ED1a | 1610667 | 16 | del | fp | 0 | 0.9661 | 0.0 | 2535 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| EDL933 | 1031620 | 10 | ins | fp | 0 | 0.9653 | 3.038 | 0 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| UTI89 | 4249332 | 42 | ins | fn | 1 | 0.0455 | 6.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| APEC O1 | 4249332 | 42 | ins | fn | 1 | 0.0455 | 6.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| CFT073 | 344170 | 3 | del | fn | 1 | 0.0458 | 0.0 | 835 | uncovered deletion scored below 0.5 |
+| E2348/69 | 4249332 | 42 | ins | fn | 1 | 0.0522 | 6.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| ED1a | 4249332 | 42 | ins | fn | 1 | 0.0522 | 6.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| SE15 | 4249332 | 42 | ins | fn | 1 | 0.0522 | 6.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| SE15 | 3556244 | 35 | del | fn | 1 | 0.057 | 0.0 | 3247 | uncovered long deletion scored below 0.5; span alone is not the label |
+| E2348/69 | 411103 | 4 | del | fn | 1 | 0.0574 | 0.0 | 102 | uncovered deletion scored below 0.5 |
+| 536 | 15389 | 0 | del | fn | 1 | 0.09 | 0.0 | 1349 | uncovered long deletion scored below 0.5; span alone is not the label |
+| UTI89 | 15389 | 0 | del | fn | 1 | 0.09 | 0.0 | 1349 | uncovered long deletion scored below 0.5; span alone is not the label |
+| APEC O1 | 15389 | 0 | del | fn | 1 | 0.09 | 0.0 | 1349 | uncovered long deletion scored below 0.5; span alone is not the label |
+| ED1a | 15389 | 0 | del | fn | 1 | 0.09 | 0.0 | 1349 | uncovered long deletion scored below 0.5; span alone is not the label |
+| Sakai | 780901 | 7 | del | fp | 0 | 0.8997 | 0.0 | 98 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| CFT073 | 780901 | 7 | del | fp | 0 | 0.8997 | 0.0 | 98 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| E2348/69 | 780901 | 7 | del | fp | 0 | 0.8997 | 0.0 | 98 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| 55989 | 253042 | 2 | ins | fn | 1 | 0.1004 | 1.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| HS | 377368 | 3 | ins | fn | 1 | 0.1368 | 2.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| IAI39 | 780901 | 7 | del | fp | 0 | 0.8051 | 0.0 | 98 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| 536 | 780901 | 7 | del | fp | 0 | 0.8051 | 0.0 | 98 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| UTI89 | 780901 | 7 | del | fp | 0 | 0.8051 | 0.0 | 98 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| APEC O1 | 780901 | 7 | del | fp | 0 | 0.8051 | 0.0 | 98 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| 536 | 2857137 | 28 | ins | fn | 1 | 0.2054 | 1.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| TW14359 | 3756624 | 37 | ins | fp | 0 | 0.7605 | 7.0 | 0 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
+| IAI39 | 937246 | 9 | ins | fn | 1 | 0.2548 | 4.0 | 0 | uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix |
+| 55989 | 3303374 | 33 | ins | fp | 0 | 0.6959 | 2.0 | 0 | type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match |
 
 完整表在 `results/models/m1_failures.json`。occupancy 不是独立队列。

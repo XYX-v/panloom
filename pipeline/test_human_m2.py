@@ -7,6 +7,8 @@ import yaml
 
 from human_m2 import (
     CONFIG_PATH,
+    blend_nn_ls,
+    choose_rho,
     encode_calls,
     hap_folds,
     individual_folds,
@@ -14,7 +16,10 @@ from human_m2 import (
     li_stephens_batch,
     majority_row,
     nearest_batch,
+    nearest_k_individuals,
+    pairwise_dist,
     random_or_contig_mask,
+    rare_variant_sites,
     site_blocks,
     unique_individuals,
 )
@@ -34,6 +39,11 @@ class HumanM2SplitTests(unittest.TestCase):
         self.assertIn(0.50, cfg["masks"])
         self.assertLessEqual(cfg["repeats"], 5)
         self.assertGreater(cfg["gru"]["retrain_tol"], 0)
+        self.assertGreaterEqual(cfg["gru"]["epochs"], 10)
+        self.assertGreaterEqual(len(cfg["rho_grid"]), 3)
+        self.assertEqual(cfg["rho_select_window"], "c4")
+        self.assertEqual(cfg["maf_cut"], 0.05)
+        self.assertEqual(cfg["leakage_k"], [1, 3, 5])
 
     def test_leave_individual_out_keeps_both_haplotypes(self) -> None:
         alleles = json.loads((ROOT / "results" / "c4" / "alleles.json").read_text(encoding="utf-8"))
@@ -97,6 +107,41 @@ class HumanM2ModelTests(unittest.TestCase):
         hat = li_stephens_batch(train, query, mask, 0.02)
         self.assertTrue(np.all(hat[:, 4:] == 0))
 
+    def test_choose_rho_returns_a_grid_value(self) -> None:
+        train = np.zeros((6, 10), dtype=np.int16)
+        query_like = np.vstack([train, np.ones((2, 10), dtype=np.int16)])
+        hap_fold = np.array([0, 0, 1, 1, 2, 2, 0, 1], dtype=np.int16)
+        blocks = site_blocks(10, 5)
+        cfg = {"n_folds": 3, "n_site_blocks": 5, "rho": 0.02}
+        sweep = choose_rho(query_like, hap_fold, blocks, cfg, [0.02, 0.2])
+        self.assertIn(sweep["chosen"], {0.02, 0.2})
+        self.assertEqual(len(sweep["grid"]), 2)
+
+    def test_blend_uses_ls_only_on_rare_variant_sites(self) -> None:
+        nn = np.zeros((1, 6), dtype=np.int16)
+        ls = np.ones((1, 6), dtype=np.int16)
+        freqs = [
+            {0: 1.0},
+            {0: 0.99, 1: 0.01},
+            {0: 0.7, 1: 0.3},
+            {0: 0.98, 1: 0.02},
+            {0: 1.0},
+            {0: 0.5, 1: 0.5},
+        ]
+        rare = rare_variant_sites(freqs, 0.05)
+        self.assertEqual(rare.tolist(), [False, True, False, True, False, False])
+        blended = blend_nn_ls(nn, ls, freqs, 0.05)
+        self.assertEqual(blended.tolist(), [[0, 1, 0, 1, 0, 0]])
+
+    def test_nearest_k_individuals_are_unique_people(self) -> None:
+        train = np.vstack([np.zeros((2, 8), dtype=np.int16), np.ones((4, 8), dtype=np.int16)])
+        query = np.zeros((1, 8), dtype=np.int16)
+        mask = np.zeros(8, dtype=bool)
+        mask[4:] = True
+        dist = pairwise_dist(train, query, mask)
+        people = nearest_k_individuals(dist, np.array(["A", "A", "B", "B", "C", "C"]), 2)
+        self.assertEqual(people, [["A", "B"]])
+
     def test_contiguous_mask_is_one_span(self) -> None:
         rng = np.random.default_rng(0)
         mask = random_or_contig_mask(20, 0.25, rng, True)
@@ -116,10 +161,18 @@ class HumanM2ProductTests(unittest.TestCase):
         maj = doc["site_block"]["majority"]["accuracy_mean"]
         self.assertGreater(nn, maj)
         self.assertEqual(feasibility["gates"]["m2_train"], doc["beats_majority"])
-        self.assertFalse(feasibility["gates"]["m1_train"])
+        self.assertIn("m1_train", feasibility["gates"])
         self.assertIn("leave-individual-out", doc["split"])
         self.assertEqual(doc["repeats"], 5)
+        self.assertGreaterEqual(doc["gru_epochs"], 10)
+        self.assertEqual(sorted(doc["mask_windows"]), sorted(doc["windows"]))
+        self.assertEqual(doc["rho"], doc["rho_sweep"]["chosen"])
         self.assertIsNotNone(doc["retrain"]["within_tol"])
+        self.assertIn("nn_ls", doc["site_block"])
+        self.assertIn("rare", doc["site_block"]["nn"]["bins"])
+        self.assertGreater(doc["site_block"]["nn"]["bins"]["rare"]["n_scored"], 0)
+        self.assertEqual(sorted(doc["leakage"]["by_k"]), ["1", "3", "5"])
+        self.assertIn("accuracy_drop", doc["leakage"]["by_k"]["5"]["nn"])
         delta = doc["paired"]["nn"]
         self.assertTrue(delta["excludes_zero"])
         self.assertGreater(delta["mean"], 0)

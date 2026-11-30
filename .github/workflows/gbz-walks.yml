@@ -1,0 +1,49 @@
+name: GBZ window walks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      PANLOOM_HPRC: ${{ runner.temp }}/hprc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch GBZ into PANLOOM_HPRC
+        run: |
+          mkdir -p "$PANLOOM_HPRC"
+          curl -L --fail --retry 5 -o "$PANLOOM_HPRC/hprc-v2.1-mc-grch38.gbz" \
+            "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz"
+          python3 -c "from pathlib import Path; import os; p=Path(os.environ['PANLOOM_HPRC'])/'hprc-v2.1-mc-grch38.gbz'; print({'bytes': p.stat().st_size})"
+      - name: Chunk five windows
+        run: |
+          docker pull quay.io/vgteam/vg:v1.64.0
+          python3 -m pip install pyyaml
+          python3 pipeline/gbz_walks.py
+      - name: Upload walk slices
+        uses: actions/upload-artifact@v4
+        with:
+          name: gbz-walks
+          path: |
+            results/human/gbz_walks.json
+            results/human/walks/
+          if-no-files-found: warn
+      - name: Commit walk slices
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/human/gbz_walks.json results/human/walks
+          if git diff --cached --quiet; then
+            echo "no walk slices to commit"
+            exit 0
+          fi
+          git commit -m "Add GBZ window walk slices from Actions."
+          git push origin HEAD:${{ github.ref_name }}

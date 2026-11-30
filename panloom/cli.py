@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -25,9 +24,9 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("build", help="print how to rebuild cuts; does not download")
     sub.add_parser("reconcile", help="re-run E. coli graph vs minimap2 linear")
-    sub.add_parser("train", help="refused while ml_feasibility gates are closed")
+    sub.add_parser("train", help="train human M1 when m1_train is open; E. coli explore otherwise")
 
-    export_p = sub.add_parser("export", help="copy results JSON for one region")
+    export_p = sub.add_parser("export", help="copy results JSON plus HTML/BED/GFA/VCF/reproduce.sh")
     export_p.add_argument("--region", required=True)
     export_p.add_argument("--out", required=True)
 
@@ -90,8 +89,11 @@ def _train() -> int:
     gates = doc.get("gates") or {}
     print(json.dumps({"gates": gates, "path": str(path)}, ensure_ascii=False, indent=2))
     if gates.get("m1_train"):
-        print("Human m1_train is open in the file, but this CLI still does not train human M1.")
-        return 2
+        from human_m1 import main as train_human_m1
+
+        print("Human m1_train is open. Training site-level M1 (wave vs HGSVC3 SNV/indel).")
+        train_human_m1()
+        return 0
     from ecoli_ml import main as train_ecoli
 
     print("Human M1 stays closed. Human M2 is pipeline/human_m2.py. Training M1/M2 on E. coli.")
@@ -100,17 +102,9 @@ def _train() -> int:
 
 
 def _export(region: str, out: Path) -> int:
-    src = ROOT / "results" / region
-    if not src.is_dir():
-        print(f"results/{region} is missing.")
-        return 2
-    out.mkdir(parents=True, exist_ok=True)
-    count = 0
-    for path in sorted(src.glob("*.json")):
-        shutil.copy2(path, out / path.name)
-        count += 1
-    print(f"Copied {count} JSON files to {out}")
-    return 0 if count else 2
+    from export_bundle import export_region
+
+    return export_region(region, out)
 
 
 if __name__ == "__main__":

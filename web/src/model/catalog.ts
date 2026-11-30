@@ -29,13 +29,26 @@ export const REGIONS: readonly Region[] = [
   { id: "kir", symbol: "KIR", chrom: "chr19", start: 54750000, end: 54840000, status: "extracted" },
 ];
 
-/** Frozen assemblies. Must match config/ecoli.yaml. */
+/** Assemblies in config/ecoli.yaml. The first five are the original demo set. */
 export const ASSEMBLIES: readonly Assembly[] = [
   { strain: "K-12 MG1655", accession: "GCF_000005845.2", status: "downloaded" },
   { strain: "Sakai", accession: "GCF_000008865.2", status: "downloaded" },
   { strain: "CFT073", accession: "GCF_000007445.1", status: "downloaded" },
   { strain: "NCTC86", accession: "GCF_002007705.1", status: "downloaded" },
   { strain: "IAI39", accession: "GCF_000026345.1", status: "downloaded" },
+  { strain: "536", accession: "GCF_000013305.1", status: "downloaded" },
+  { strain: "UTI89", accession: "GCF_000013265.1", status: "downloaded" },
+  { strain: "APEC O1", accession: "GCF_000014845.1", status: "downloaded" },
+  { strain: "E2348/69", accession: "GCF_000026545.1", status: "downloaded" },
+  { strain: "EDL933", accession: "GCF_000732965.1", status: "downloaded" },
+  { strain: "55989", accession: "GCF_000026245.1", status: "downloaded" },
+  { strain: "IAI1", accession: "GCF_000026265.1", status: "downloaded" },
+  { strain: "ED1a", accession: "GCF_000026305.1", status: "downloaded" },
+  { strain: "UMN026", accession: "GCF_000026325.1", status: "downloaded" },
+  { strain: "SE15", accession: "GCF_000010485.1", status: "downloaded" },
+  { strain: "HS", accession: "GCF_000017765.1", status: "downloaded" },
+  { strain: "BL21(DE3)", accession: "GCF_000009565.1", status: "downloaded" },
+  { strain: "TW14359", accession: "GCF_000022225.1", status: "downloaded" },
 ];
 
 /** URLs copied from the checked startup notes. Sizes are intentionally absent. */

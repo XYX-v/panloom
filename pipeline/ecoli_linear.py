@@ -12,7 +12,8 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ecoli_graph import FASTA, WORK, parse_assemblies
+from ecoli_download import fasta_name, parse_assemblies
+from ecoli_graph import FASTA, WORK
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = "quay.io/biocontainers/minimap2:2.28--h577a1d6_4"
@@ -28,7 +29,7 @@ def main() -> None:
         accession = item["accession"]
         if accession == K12:
             continue
-        name = FASTA[accession]
+        name = FASTA.get(accession) or fasta_name(item)
         paf = WORK / f"{name}.k12.paf"
         if not paf.exists():
             run_docker(

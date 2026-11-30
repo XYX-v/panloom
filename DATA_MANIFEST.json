@@ -9,7 +9,7 @@
       "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.sv.gfa.gz",
       "bytes": 841185082,
       "present": true,
-      "sha256": null
+      "sha256": "c5a3be2a218e086d7454895cccd0761a5a61c5f273b022827ac81d6d043cd22d"
     },
     {
       "id": "hprc-wave-vcf",
@@ -18,7 +18,7 @@
       "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.wave.vcf.gz",
       "bytes": 2291014302,
       "present": true,
-      "sha256": null
+      "sha256": "90fd5c86cf9a6a1a4e2805329cd4088f8b146738b3beb73c88b3ed56f61acd0d"
     },
     {
       "id": "hprc-wave-tbi",
@@ -27,7 +27,7 @@
       "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.wave.vcf.gz.tbi",
       "bytes": 2212134,
       "present": true,
-      "sha256": null
+      "sha256": "72de1dececed236bc9b0062c5c7d4622349bcda0b0c0d7e3048d54ec0dbceea8"
     },
     {
       "id": "gencode-v47",
@@ -36,6 +36,69 @@
       "url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz",
       "bytes": 58953903,
       "present": true,
+      "sha256": "df11938c66d2b39f8ebbdb5f1720919321f9cf9d58f02b019753f6a24ca3db24"
+    },
+    {
+      "id": "hgsvc3-sv-vcf",
+      "path": "E:\\生物信息学\\overnight_raw\\hgsvc3\\variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz",
+      "role": "HGSVC3 PAV SV calls on GRCh38; independent linear set for human windows",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz",
+      "bytes": 53014672,
+      "present": true,
+      "sha256": "cbdf253d1796b5cbcbaf17db072ebaa64a44204a263389522d64bc36292faac2"
+    },
+    {
+      "id": "hgsvc3-sv-tbi",
+      "path": "E:\\生物信息学\\overnight_raw\\hgsvc3\\variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+      "role": "tabix for the HGSVC3 SV VCF",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+      "bytes": 546178,
+      "present": true,
+      "sha256": "ffeddd0708a913f746e43c63d98d97087f870745bfcbda0eecc8b64b9df2f9ae"
+    },
+    {
+      "id": "hgsvc3-snv-vcf",
+      "path": "E:\\生物信息学\\overnight_raw\\hgsvc3\\variants_GRCh38_snv_snv_alt_HGSVC2024v1.0.vcf.gz",
+      "role": "HGSVC3 PAV SNV calls on GRCh38; site-level linear set",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_snv_snv_alt_HGSVC2024v1.0.vcf.gz",
+      "bytes": 527002149,
+      "present": true,
+      "sha256": "f347edfaa54324166e3c3ab2697471ca47b0737c542dae14a857a602ba131f4d"
+    },
+    {
+      "id": "hgsvc3-snv-tbi",
+      "path": "E:\\生物信息学\\overnight_raw\\hgsvc3\\variants_GRCh38_snv_snv_alt_HGSVC2024v1.0.vcf.gz.tbi",
+      "role": "tabix for the HGSVC3 SNV VCF",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_snv_snv_alt_HGSVC2024v1.0.vcf.gz.tbi",
+      "bytes": 2196145,
+      "present": true,
+      "sha256": "4ea97dc9dd1fbde8880d0de1c2f7f2a02ccf91e045f13732f4b5db2c4346d8fe"
+    },
+    {
+      "id": "hgsvc3-indel-vcf",
+      "path": "E:\\生物信息学\\overnight_raw\\hgsvc3\\variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz",
+      "role": "HGSVC3 PAV indel calls on GRCh38; site-level linear set",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz",
+      "bytes": 195425064,
+      "present": true,
+      "sha256": "8dfeba9929e7e029dadd2733441ee635f4b3cb2b7ad90ef0ad3c07960628be20"
+    },
+    {
+      "id": "hgsvc3-indel-tbi",
+      "path": "E:\\生物信息学\\overnight_raw\\hgsvc3\\variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+      "role": "tabix for the HGSVC3 indel VCF",
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+      "bytes": 1753586,
+      "present": true,
+      "sha256": "cac3242b4217587af612d3ed590d58b12e8ad747104115f41fcb661377ef97b6"
+    },
+    {
+      "id": "hprc-gbz",
+      "path": "E:\\生物信息学\\overnight_raw\\hprc\\hprc-v2.1-mc-grch38.gbz",
+      "role": "MC GRCh38 haplotype GBZ; walks only, never invented from the SV rGFA",
+      "url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz",
+      "bytes": null,
+      "present": false,
       "sha256": null
     },
     {
@@ -45,7 +108,7 @@
       "url": null,
       "bytes": 1771206,
       "present": true,
-      "sha256": null
+      "sha256": "992dd3ba5e3cb37f0f00e6d3c8903be8ed6d78811471272655cded8b75924ed7"
     },
     {
       "id": "ecoli-GCF_000008865.2",
@@ -54,7 +117,7 @@
       "url": null,
       "bytes": 2019288,
       "present": true,
-      "sha256": null
+      "sha256": "67a910820fe4d1a5c54b4eb1bdf108a3c6c6b864b4291ebdab63d4fa658d3620"
     },
     {
       "id": "ecoli-GCF_000007445.1",
@@ -63,7 +126,7 @@
       "url": null,
       "bytes": 2038902,
       "present": true,
-      "sha256": null
+      "sha256": "f1cd211e3e3cdec326ca78e152a1e3668d2361766476e848e2a2c3d7ada427b8"
     },
     {
       "id": "ecoli-GCF_002007705.1",
@@ -72,7 +135,7 @@
       "url": null,
       "bytes": 1993514,
       "present": true,
-      "sha256": null
+      "sha256": "160f269074944bfac2da0f790dd9d83487855829368573a1f889c486e6afbdf7"
     },
     {
       "id": "ecoli-GCF_000026345.1",
@@ -81,16 +144,133 @@
       "url": null,
       "bytes": 2010927,
       "present": true,
-      "sha256": null
+      "sha256": "52cd120be490de23a0a191dcda8dde0c31ad1ca6582eb6cb4e2509c94ea3d07b"
+    },
+    {
+      "id": "ecoli-GCF_000013305.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000013305.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000013305.1",
+      "url": null,
+      "bytes": 1921440,
+      "present": true,
+      "sha256": "31b9d211e689aeb4bef339ea71a8d69874b1eaf4fc75a7a18d67d562d208e150"
+    },
+    {
+      "id": "ecoli-GCF_000013265.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000013265.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000013265.1",
+      "url": null,
+      "bytes": 2023416,
+      "present": true,
+      "sha256": "66bba9a95edcf8bf9439a0345904a04fefcc6439c73ca44f8da5be52485db92b"
+    },
+    {
+      "id": "ecoli-GCF_000014845.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000014845.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000014845.1",
+      "url": null,
+      "bytes": 2150906,
+      "present": true,
+      "sha256": "3daa216273b51c4ff64b0dcb27bb30b47155ec74328461d7866bc3a15be8bbff"
+    },
+    {
+      "id": "ecoli-GCF_000026545.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000026545.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000026545.1",
+      "url": null,
+      "bytes": 2013231,
+      "present": true,
+      "sha256": "a0c5ee3cca2e43250af29ff2b57ea67150112a87e23399bb5390f13b4c0b42aa"
+    },
+    {
+      "id": "ecoli-GCF_000732965.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000732965.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000732965.1",
+      "url": null,
+      "bytes": 2203643,
+      "present": true,
+      "sha256": "b7f435fd8b2c27631e0fc4fb8798fbd212e6f5ba63120bb857546bc24440cc3c"
+    },
+    {
+      "id": "ecoli-GCF_000026245.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000026245.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000026245.1",
+      "url": null,
+      "bytes": 2017672,
+      "present": true,
+      "sha256": "7086fb3c90c36808aaf82f219ff55cacbdde66746c12859d5d72ea4d7504caaf"
+    },
+    {
+      "id": "ecoli-GCF_000026265.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000026265.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000026265.1",
+      "url": null,
+      "bytes": 1838925,
+      "present": true,
+      "sha256": "d5f906caf1ec06ec5a69699e942a804a9c1772ef44d7f6dd1be0bbd71ceb7994"
+    },
+    {
+      "id": "ecoli-GCF_000026305.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000026305.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000026305.1",
+      "url": null,
+      "bytes": 2044628,
+      "present": true,
+      "sha256": "2b2b0005b39621ddb7aa2698d847dd3a26f20f8a9e0ce2bf22eea352bfc3076e"
+    },
+    {
+      "id": "ecoli-GCF_000026325.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000026325.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000026325.1",
+      "url": null,
+      "bytes": 2091124,
+      "present": true,
+      "sha256": "9de6a48b55e3fc38ca0aa1e081b8674e26466e2ab81a45c4eae3eb67d1f9fbd8"
+    },
+    {
+      "id": "ecoli-GCF_000010485.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000010485.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000010485.1",
+      "url": null,
+      "bytes": 1890354,
+      "present": true,
+      "sha256": "9902dfacee8a5b0457b34ae28baa14c43ac98d4c712bf2de1c0ea41f4e233bfc"
+    },
+    {
+      "id": "ecoli-GCF_000017765.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000017765.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000017765.1",
+      "url": null,
+      "bytes": 1818571,
+      "present": true,
+      "sha256": "603de94cad206bc2fb7a0ef48ab0aa9ab3a5cc225231d07a99de719a71a3b73b"
+    },
+    {
+      "id": "ecoli-GCF_000009565.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000009565.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000009565.1",
+      "url": null,
+      "bytes": 1787954,
+      "present": true,
+      "sha256": "18f217be00f5dedc8c87da0e9c9806b1876b6567678a970394bb3402b45469a4"
+    },
+    {
+      "id": "ecoli-GCF_000022225.1",
+      "path": "E:\\生物信息学\\overnight_raw\\ecoli\\GCF_000022225.1\\ncbi_dataset.zip",
+      "role": "NCBI Datasets zip for GCF_000022225.1",
+      "url": null,
+      "bytes": 2198801,
+      "present": true,
+      "sha256": "2d9686e77677bcdc730e7c26e8462b95037911e8b4c9a1b2920374356e7565d5"
     },
     {
       "id": "ecoli-gfa",
       "path": "E:\\生物信息学\\overnight_raw\\ecoli\\work\\ecoli.gfa",
-      "role": "minigraph rGFA for the five assemblies",
+      "role": "minigraph rGFA for the assemblies in config/ecoli.yaml",
       "url": null,
-      "bytes": 8171135,
+      "bytes": 13213177,
       "present": true,
-      "sha256": null
+      "sha256": "7fb1ae8aa11b17d710034ff9ae4a6da05869b15f61316671c72345807c53a578"
     },
     {
       "id": "ecoli-k12-fasta",
@@ -99,7 +279,7 @@
       "url": null,
       "bytes": 4699745,
       "present": true,
-      "sha256": null
+      "sha256": "53bb6a51b6e92139ced1e38f74b7938781027c52200922ff03718c2237d23bb4"
     },
     {
       "id": "ecoli-paf-sakai",
@@ -108,7 +288,7 @@
       "url": null,
       "bytes": 778930,
       "present": true,
-      "sha256": null
+      "sha256": "af19db8176bc98c521b7d49eb5d8e26029a8b45f7725f187f1b89fbb3d00dcc3"
     },
     {
       "id": "ecoli-paf-cft073",
@@ -117,7 +297,7 @@
       "url": null,
       "bytes": 887195,
       "present": true,
-      "sha256": null
+      "sha256": "2429f869e66e2eaae8555bf9f33317206677acfae77d46e075343f54d55a9427"
     },
     {
       "id": "ecoli-paf-nctc86",
@@ -126,7 +306,7 @@
       "url": null,
       "bytes": 593692,
       "present": true,
-      "sha256": null
+      "sha256": "f1dfcc7dbbd507d11f28c3db9e159ee6d6abfeb60394a895630f3c52d21eaefc"
     },
     {
       "id": "ecoli-paf-iai39",
@@ -135,7 +315,7 @@
       "url": null,
       "bytes": 863715,
       "present": true,
-      "sha256": null
+      "sha256": "4d14c16cfb75146ce86cf9740654680daf0998a1a5a9af900a7d5214e7893fac"
     }
   ]
 }

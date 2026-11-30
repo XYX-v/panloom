@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-19T14:55:59Z",
+  "generated_at": "2026-11-20T16:31:45Z",
   "generated_by": "pipeline/ecoli_linear.py",
   "image": "quay.io/biocontainers/minimap2:2.28--h577a1d6_4",
   "minimap2": "2.28-r1209",
@@ -10,7 +10,20 @@
     "GCF_000008865.2": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\sakai.fna.k12.paf",
     "GCF_000007445.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\cft073.fna.k12.paf",
     "GCF_002007705.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\nctc86.fna.k12.paf",
-    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.k12.paf"
+    "GCF_000026345.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai39.fna.k12.paf",
+    "GCF_000013305.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\536.fna.k12.paf",
+    "GCF_000013265.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\uti89.fna.k12.paf",
+    "GCF_000014845.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\apeco1.fna.k12.paf",
+    "GCF_000026545.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\e234869.fna.k12.paf",
+    "GCF_000732965.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\edl933.fna.k12.paf",
+    "GCF_000026245.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\55989.fna.k12.paf",
+    "GCF_000026265.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\iai1.fna.k12.paf",
+    "GCF_000026305.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\ed1a.fna.k12.paf",
+    "GCF_000026325.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\umn026.fna.k12.paf",
+    "GCF_000010485.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\se15.fna.k12.paf",
+    "GCF_000017765.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\hs.fna.k12.paf",
+    "GCF_000009565.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\bl21de3.fna.k12.paf",
+    "GCF_000022225.1": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli\\work\\tw14359.fna.k12.paf"
   },
   "note": "Linear variants are minimap2 alignments of the same four assemblies onto K-12. This is not minigraph --call and not the HPRC wave VCF. Sakai plasmids may appear in the PAF and are dropped when alleles are parsed."
 }

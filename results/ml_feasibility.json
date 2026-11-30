@@ -100,47 +100,56 @@
     "regions_extracted": 5,
     "genes_on_reference": 32
   },
-  "reconcile_counts": null,
+  "reconcile_counts": {
+    "match": 10508,
+    "graph_only": 14025,
+    "linear_only": 3709,
+    "allele_mismatch": 2369,
+    "incomparable": 0
+  },
   "ecoli": {
-    "m1_events_all": 1238,
-    "m1_train": 637,
-    "m1_positive": 564,
-    "m1_negative": 73,
+    "m1_events_all": 5296,
+    "m1_train": 2335,
+    "m1_positive": 2132,
+    "m1_negative": 203,
     "m1_categories": {
-      "allele_mismatch": 489,
-      "uncovered": 564,
-      "writing_diff": 112,
-      "match": 73
+      "allele_mismatch": 2450,
+      "uncovered": 2132,
+      "writing_diff": 511,
+      "match": 203
     },
     "m1_strains": [
+      "536",
+      "55989",
+      "APEC O1",
+      "BL21(DE3)",
       "CFT073",
+      "E2348/69",
+      "ED1a",
+      "EDL933",
+      "HS",
+      "IAI1",
       "IAI39",
       "NCTC86",
-      "Sakai"
+      "SE15",
+      "Sakai",
+      "TW14359",
+      "UMN026",
+      "UTI89"
     ],
     "m1_split": "leave-100kb-block-out, five consecutive folds",
-    "m2_genes": 9260,
-    "m2_strains": 5,
+    "m2_genes": 22114,
+    "m2_strains": 18,
     "below_human_line": true
   },
   "gates": {
-    "m1_train": false,
+    "m1_train": true,
     "m2_train": true,
     "ecoli_m1_train": false,
     "ecoli_m1_explore": true,
     "ecoli_m2_train": true,
     "m2_preconditions": true
   },
-  "notes": [
-    "Human windows have a wave VCF allele matrix. Graph walks are still empty. The wave VCF is not an independent linear callset, so m1_train stays closed. m2_train is open: nn beats majority on the site-block split.",
-    "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
-    "ecoli_m1_train is false: 73 negatives and 564 positives, below the 300/300 line.",
-    "GBDT AUROC full 0.976 vs no occupancy 0.976. GCN 0.890 vs no occupancy 0.622.",
-    "GBDT type-only AUROC 0.967. Event type almost determines the uncovered label; M1 is a diagnostic of the label rule, not a blind-spot predictor.",
-    "Covered vs uncovered (negatives = match + writing_diff, n_neg=185): AUROC 0.902. Still below the 300 line; M1 stays diagnostic.",
-    "GBDT without IAI39 AUROC 0.985; IAI39 held-out AUROC 0.971.",
-    "M2 gene-block MLP 0.857 vs majority 0.816; non-core MLP 0.794. Random 20% paired delta 0.042 (95% CI 0.037\u20130.047)."
-  ],
   "wave": {
     "c4": {
       "haplotype_count": 464,
@@ -178,11 +187,149 @@
       "unmapped_site_count": 1049
     }
   },
-  "generated_by_wave": "pipeline/wave_alleles.py",
-  "generated_by_human_m2": "pipeline/human_m2.py",
   "human_m2": {
     "deployed": "nn",
     "beats_majority": true,
     "split_tests": true
-  }
+  },
+  "generated_by_wave": "pipeline/wave_alleles.py",
+  "generated_by_human_m2": "pipeline/human_m2.py",
+  "notes": [
+    "Human windows have a wave VCF allele matrix. Graph walks are still empty. Independent linear calls are HGSVC3 SV; m1_train is written by pipeline/hgsvc3.py. m2_train is open: nn beats majority on the site-block split.",
+    "Human linear callset for M1 is HGSVC3 SNV/indel at wave-site scale (task change). Shared samples 5. m1_train is open.",
+    "Human M1 site-level leave-window-out deployed type_snp AUROC 0.681635320497314 vs type_snp 0.681635320497314 (n_pos=16394, n_neg=10508). Uncovered remains undefined.",
+    "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
+    "ecoli_m1_train is false: 203 negatives and 2132 positives, below the 300/300 line.",
+    "GBDT AUROC full 0.982 vs no occupancy 0.982. GCN 0.947 vs no occupancy 0.885.",
+    "GBDT type-only AUROC 0.978. Event type almost determines the uncovered label; M1 is a diagnostic of the label rule, not a blind-spot predictor.",
+    "Covered vs uncovered (negatives = match + writing_diff, n_neg=714): AUROC 0.881. Still below the 300 line; M1 stays diagnostic.",
+    "GBDT without IAI39 AUROC 0.987; IAI39 held-out AUROC 0.979.",
+    "M2 gene-block MLP 0.954 vs majority 0.937; non-core MLP 0.948. Random 20% paired delta 0.017 (95% CI 0.016\u20130.018)."
+  ],
+  "human_m1": {
+    "n": 26902,
+    "n_pos": 16394,
+    "n_neg": 10508,
+    "deployed": "type_snp",
+    "pooled": {
+      "majority": {
+        "auroc": 0.38231477342370285,
+        "auprc": 0.5541510236065696,
+        "n": 26902,
+        "n_pos": 16394,
+        "n_neg": 10508
+      },
+      "type_snp": {
+        "auroc": 0.681635320497314,
+        "auprc": 0.738485409861253,
+        "n": 26902,
+        "n_pos": 16394,
+        "n_neg": 10508
+      },
+      "gbdt": {
+        "auroc": 0.5961777543187438,
+        "auprc": 0.7663991934394705,
+        "n": 26902,
+        "n_pos": 16394,
+        "n_neg": 10508
+      }
+    }
+  },
+  "generated_by_human_m1": "pipeline/human_m1.py",
+  "human_linear": {
+    "source": "HGSVC3 GRCh38 SNV + indel VCF",
+    "method": "PAV (HGSVC2) on GRCh38, not Minigraph-Cactus",
+    "unit": "wave_site",
+    "overlap": {
+      "wave_count": 232,
+      "linear_count": 65,
+      "direct": [
+        "HG00733",
+        "HG02818",
+        "NA19036",
+        "NA19240"
+      ],
+      "aliases": [
+        {
+          "linear": "NA24385",
+          "wave": "HG002"
+        }
+      ],
+      "shared_count": 5,
+      "wave_fraction": 0.021551724137931036,
+      "linear_fraction": 0.07692307692307693,
+      "high_overlap": false,
+      "note": "Direct name matches plus the public GIAB pair NA24385=HG002. No other aliases."
+    },
+    "windows": {
+      "c4": {
+        "linear_sites": 641,
+        "graph_sites": 970,
+        "totals": {
+          "match": 533,
+          "graph_only": 597,
+          "linear_only": 90,
+          "allele_mismatch": 18,
+          "incomparable": 0
+        }
+      },
+      "mhc-ii": {
+        "linear_sites": 9380,
+        "graph_sites": 9782,
+        "totals": {
+          "match": 5616,
+          "graph_only": 4637,
+          "linear_only": 2173,
+          "allele_mismatch": 1591,
+          "incomparable": 0
+        }
+      },
+      "amy1": {
+        "linear_sites": 425,
+        "graph_sites": 3409,
+        "totals": {
+          "match": 304,
+          "graph_only": 3175,
+          "linear_only": 60,
+          "allele_mismatch": 61,
+          "incomparable": 0
+        }
+      },
+      "lpa": {
+        "linear_sites": 2376,
+        "graph_sites": 3320,
+        "totals": {
+          "match": 1580,
+          "graph_only": 2233,
+          "linear_only": 492,
+          "allele_mismatch": 304,
+          "incomparable": 0
+        }
+      },
+      "kir": {
+        "linear_sites": 3764,
+        "graph_sites": 5664,
+        "totals": {
+          "match": 2475,
+          "graph_only": 3383,
+          "linear_only": 894,
+          "allele_mismatch": 395,
+          "incomparable": 0
+        }
+      }
+    },
+    "m1": {
+      "unit": "wave_site",
+      "task_change": "M1 labels are wave VCF sites versus HGSVC3 SNV/indel, not SV bubbles. Spec 8A positive=graph_only|allele_mismatch, negative=match.",
+      "positive": 16394,
+      "negative": 10508,
+      "uncovered": 0,
+      "uncovered_defined": false,
+      "open": true,
+      "line": 300,
+      "note": "m1_train open at site level."
+    },
+    "sv_scale_kept_in": "results/human/hgsvc3_overlap.json"
+  },
+  "generated_by_hgsvc3_snv": "pipeline/hgsvc3_snv.py"
 }

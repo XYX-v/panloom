@@ -50,11 +50,50 @@ export function callIsObserved(char: string | undefined): boolean {
   return Boolean(char && char !== "." && char !== "u");
 }
 
+export interface ReconcileRecord {
+  category: string;
+  pos?: number;
+  ref?: string;
+  alt?: string;
+  side?: string;
+  strain?: string;
+}
+
 export interface ReconcileFile {
   region_id: string;
   status: string;
-  records: { category: string }[];
+  records: ReconcileRecord[];
   reason: string;
+  totals?: Record<ReconcileCategory, number>;
+  n_records?: number;
+  records_listed?: number;
+  records_clipped?: number;
+}
+
+export interface ReconcileStrataWindow {
+  totals: Record<string, number>;
+  n_records?: number;
+  by_kind?: {
+    snp: Record<string, number>;
+    indel: Record<string, number>;
+  };
+  by_size?: Record<string, Record<string, number>>;
+  m1?: { n: number; n_pos: number; n_neg: number };
+}
+
+export interface ReconcileStrata {
+  generated_by: string;
+  unit: string;
+  note: string;
+  pooled: Record<string, number>;
+  by_window: Record<string, ReconcileStrataWindow>;
+  by_kind: {
+    snp: Record<string, number>;
+    indel: Record<string, number>;
+  };
+  by_kind_n: number;
+  by_size?: Record<string, Record<string, number>>;
+  m1?: { n: number; n_pos: number; n_neg: number };
 }
 
 /** Same rules as pipeline/alleles.py. A walk that never meets the bubble stays unknown. */

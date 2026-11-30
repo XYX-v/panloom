@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-11-20T16:06:55Z",
+  "generated_by": "pipeline/gbz_walks.py",
+  "gbz": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\hprc\\hprc-v2.1-mc-grch38.gbz",
+  "gbz_url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz",
+  "gbz_bytes": null,
+  "image": "quay.io/vgteam/vg:v1.64.0",
+  "windows": {},
+  "note": "Walks come from vg paths on the GBZ. They are not invented from the SV rGFA.",
+  "status": "not_obtained",
+  "reason": "GBZ is not on disk. Download is allowed in GitHub Actions or locally into overnight_raw/hprc."
+}

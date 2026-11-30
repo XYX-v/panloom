@@ -12,6 +12,6 @@
 
 等长替换先拆成单碱基。插入和缺失先去掉两端相同的碱基，再在参考上向左滑到不能再滑。合成例子在 `pipeline/test_reconcile.py`。
 
-人类五个窗口还没有独立的线性变异集。同一张 Minigraph-Cactus 图派生的 wave VCF 不拿来当线性结果。每个已切开窗口的 `results/<id>/reconcile.json` 里 `status` 是 `not_compared`，记录为空。界面上五类都显示 0，点一类不会列出位点。
+人类五个窗口有两套对账。SV 尺度对照 HGSVC3 插入/缺失，`match` 仍为 0，留在 `results/human/hgsvc3_overlap.json`。位点级对照 HGSVC3 SNV/indel：图侧是同一张 Minigraph-Cactus 图的 wave 位点，不是独立短读长集。完整合池在 `results/human/hgsvc3_snv.json`，分层在 `results/human/reconcile_strata.json`。各窗公开 `reconcile.json` 的 `status` 是 `compared`，条数可能截断。界面点一类会列出位点。
 
-大肠杆菌的线性侧是 minimap2 把四株染色体对照 K-12，图侧是同一株的 minigraph `--call` BED（丢掉走参考路径的行）。单碱基替换不进对账。产物在 `results/ecoli/reconcile.json`。这不是人类窗口的对账，也不打开训练关口。
+大肠杆菌的线性侧是 minimap2 把非参考株染色体对照 K-12，图侧是同一株的 minigraph `--call` BED（丢掉走参考路径的行）。单碱基替换不进对账。产物在 `results/ecoli/reconcile.json`。这不是人类窗口的对账。大肠杆菌 `ecoli_m1_train` 仍关。

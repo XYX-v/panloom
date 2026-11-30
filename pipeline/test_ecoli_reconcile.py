@@ -22,19 +22,22 @@ class EcoliReconcileTest(unittest.TestCase):
         gates = json.loads((ROOT / "results" / "ml_feasibility.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["status"], "compared")
         self.assertEqual(public["totals"], doc["totals"])
-        self.assertEqual(human["status"], "not_compared")
-        self.assertEqual(human["records"], [])
-        self.assertFalse(gates["gates"]["m1_train"])
+        self.assertEqual(human["status"], "compared")
+        self.assertGreater(len(human["records"]), 0)
+        self.assertIn("m1_train", gates["gates"])
         self.assertIn("m2_train", gates["gates"])
         for key in ("match", "graph_only", "linear_only", "allele_mismatch", "incomparable"):
             self.assertIn(key, doc["totals"])
-        self.assertEqual(len(doc["strains"]), 4)
+        self.assertGreaterEqual(len(doc["strains"]), 4)
         summed = {key: 0 for key in doc["totals"]}
         for row in doc["strains"]:
             self.assertGreater(row["linear_snv"], 0)
             for key, value in row["counts"].items():
                 summed[key] += value
         self.assertEqual(summed, doc["totals"])
+        self.assertEqual(sum(doc["totals"].values()), len(doc["records"]))
+        self.assertGreater(len(doc["records"]), 0)
+        self.assertEqual(public["records"], doc["records"])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-.PHONY: test data-ecoli data-ecoli-graph data-ecoli-linear reproduce serve manifest train
+.PHONY: test data-ecoli data-ecoli-graph data-ecoli-linear reproduce serve manifest train human-linear stage-e stage-f
 
 test:
 	npm test --prefix web
@@ -29,6 +29,14 @@ manifest:
 train:
 	D:\Anaconda\python.exe pipeline/ecoli_ml.py
 
+stage-e:
+	D:\Anaconda\python.exe pipeline/stage_e.py
+
+stage-f:
+	D:\Anaconda\python.exe pipeline/roundtrip.py
+	npm run build --prefix web
+	npm run e2e --prefix web
+
 wave-probe:
 	D:\Anaconda\python.exe pipeline/wave_vcf_probe.py
 	D:\Anaconda\python.exe pipeline/remote_probe.py
@@ -38,3 +46,6 @@ wave-alleles:
 
 human-m2:
 	D:\Anaconda\python.exe pipeline/human_m2.py
+
+human-linear:
+	D:\Anaconda\python.exe pipeline/hgsvc3.py

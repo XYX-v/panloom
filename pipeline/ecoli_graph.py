@@ -11,7 +11,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ecoli_download import parse_assemblies
+from ecoli_download import fasta_name, parse_assemblies
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = Path(r"E:\生物信息学\overnight_raw\ecoli")
@@ -29,12 +29,15 @@ FASTA = {
 def main() -> None:
     gfa = WORK / "ecoli.gfa"
     if not gfa.exists():
-        files = [f"/data/{FASTA[item['accession']]}" for item in parse_assemblies((ROOT / "config" / "ecoli.yaml").read_text(encoding="utf-8"))]
+        assemblies = parse_assemblies((ROOT / "config" / "ecoli.yaml").read_text(encoding="utf-8"))
+        files = [f"/data/{fasta_name(item)}" for item in assemblies]
         run_docker(["minigraph", "-cxggs", "-t", "4", *files], stdout_path=gfa)
     version = docker_text(["minigraph", "--version"]).strip()
     calls = {}
     gafs = {}
-    for accession, name in FASTA.items():
+    assemblies = parse_assemblies((ROOT / "config" / "ecoli.yaml").read_text(encoding="utf-8"))
+    fasta_files = {item["accession"]: fasta_name(item) for item in assemblies}
+    for accession, name in fasta_files.items():
         bed = WORK / f"{name}.call.bed"
         if not bed.exists():
             run_docker(["minigraph", "-xasm", "--call", "/data/ecoli.gfa", f"/data/{name}"], stdout_path=bed)
@@ -48,12 +51,12 @@ def main() -> None:
         "generated_by": "pipeline/ecoli_graph.py",
         "image": IMAGE,
         "minigraph": version or "0.21",
-        "command": "minigraph -cxggs -t 4 k12.fna sakai.fna cft073.fna nctc86.fna iai39.fna",
+        "command": "minigraph -cxggs -t 4 " + " ".join(fasta_files.values()),
         "align_command": "minigraph -cxasm --vc -t 4 ecoli.gfa sample.fna",
         "gfa": str(gfa),
         "calls": calls,
         "gafs": gafs,
-        "fasta_contigs": {accession: fasta_contigs(WORK / name) for accession, name in FASTA.items()},
+        "fasta_contigs": {accession: fasta_contigs(WORK / name) for accession, name in fasta_files.items()},
         "gaf_filter": {"tp": "A:P", "min_mapq": 30},
         "note": "K-12 is the minigraph reference. Occupancy walks come from GAF paths of the same five assemblies that built the graph, so core/shell/cloud is a construction result. --call BED is kept only to compare. Sakai plasmids NC_002127.1 and NC_002128.1 are not in the graph. This is not pggb and not the haplotype imputation training set.",
     }

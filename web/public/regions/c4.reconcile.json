@@ -1,7 +1,301 @@
 {
   "region_id": "c4",
-  "status": "not_compared",
-  "records": [],
-  "generated_by": "pipeline/annotate_windows.py",
-  "reason": "No independent linear callset is available. The wave VCF is derived from the same Minigraph-Cactus graph and is not used as a linear result."
+  "status": "compared",
+  "generated_by": "pipeline/hgsvc3_snv.py",
+  "graph_method": "wave VCF of hprc-v2.1-mc-grch38",
+  "linear_method": "HGSVC3 PAV SNV+indel on GRCh38",
+  "unit": "wave_site",
+  "reason": "Graph alleles are wave VCF sites from the same Minigraph-Cactus graph. Linear alleles are HGSVC3 SNV and indel calls. M1 is site-level, not bubble-level.",
+  "totals": {
+    "match": 533,
+    "graph_only": 597,
+    "linear_only": 90,
+    "allele_mismatch": 18,
+    "incomparable": 0
+  },
+  "records": [
+    {
+      "category": "match",
+      "pos": 31980027,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980113,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980140,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31980245,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31980314,
+      "ref": "G",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31980320,
+      "ref": "G",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31980378,
+      "ref": "C",
+      "alt": "A",
+      "side": "linear"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31980424,
+      "ref": "T",
+      "alt": "A",
+      "side": "linear"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31980425,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31980623,
+      "ref": "T",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31980631,
+      "ref": "T",
+      "alt": "G",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31980631,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980644,
+      "ref": "TCTC",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980671,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31980696,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31980700,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980732,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980882,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980938,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31981114,
+      "ref": "A",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31981325,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31981344,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31981348,
+      "ref": "T",
+      "alt": "C",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31981514,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31981518,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31981566,
+      "ref": "G",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31981911,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982031,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982208,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982222,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31982258,
+      "ref": "A",
+      "alt": "N:23",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982289,
+      "ref": "T",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31982292,
+      "ref": "CTGTT",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982426,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982470,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982485,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31982558,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982688,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31982855,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31982874,
+      "ref": "C",
+      "alt": "G",
+      "side": "both"
+    }
+  ],
+  "records_clipped": 1198,
+  "n_records": 1238,
+  "records_listed": 40
 }

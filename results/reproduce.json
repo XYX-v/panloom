@@ -15,12 +15,12 @@
       "title_zh": "大肠杆菌核心 / 泛基因组量级",
       "title_en": "E. coli core and pan-genome magnitude",
       "ours": {
-        "genomes": 5,
-        "core": 2806,
-        "shell": 1439,
-        "cloud": 5015,
-        "pan": 9260,
-        "method": "RefSeq gene Name on five GFFs; names are not clustered"
+        "genomes": 18,
+        "core": 2451,
+        "shell": 2184,
+        "cloud": 17479,
+        "pan": 22114,
+        "method": "RefSeq gene Name on 18 GFFs; names are not clustered"
       },
       "published": {
         "genomes": 20,
@@ -30,8 +30,8 @@
         "method": "ortholog clustering of 20 complete E. coli genomes"
       },
       "verdict": "same_order_different_method",
-      "difference_zh": "文献是 20 株直系同源聚类，本仓库是 5 株基因名。株数少、定义宽，核心会偏大、泛基因组会偏小。",
-      "difference_en": "The paper clustered orthologs in 20 genomes. This repo counts gene names in five. Fewer genomes and a looser definition make core larger and the pan-genome smaller.",
+      "difference_zh": "文献是 20 株直系同源聚类，本仓库是 18 株基因名。未聚类，核心和泛基因组都会偏大；株数仍少于文献。",
+      "difference_en": "The paper clustered orthologs in 20 genomes. This repo counts unclustered gene names in 18. Both core and pan are larger; the genome count is still below the paper.",
       "citation": {
         "label": "Touchon et al., PLoS Genetics 2009",
         "doi": "10.1371/journal.pgen.1000344",
@@ -53,11 +53,37 @@
           "Sakai",
           "CFT073",
           "NCTC86",
-          "IAI39"
+          "IAI39",
+          "536",
+          "UTI89",
+          "APEC O1",
+          "E2348/69",
+          "EDL933",
+          "55989",
+          "IAI1",
+          "ED1a",
+          "UMN026",
+          "SE15",
+          "HS",
+          "BL21(DE3)",
+          "TW14359"
         ],
         "present": [
           false,
           true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
           false,
           false,
           false
@@ -72,8 +98,8 @@
         "note": "Sakai is EHEC O157:H7 and encodes Shiga toxin; laboratory K-12 does not."
       },
       "verdict": "agrees",
-      "difference_zh": "文献写 Sakai 编码志贺毒素、K-12 没有。本仓库按基因名 stx2A 统计，五株里只有 Sakai 有。",
-      "difference_en": "The paper reports Shiga toxin in Sakai and not in K-12. The Name stx2A is present only in Sakai among these five GFFs.",
+      "difference_zh": "文献写 Sakai 编码志贺毒素、K-12 没有。本仓库按基因名 stx2A 统计，18 株里 Sakai 有、K-12 没有。",
+      "difference_en": "The paper reports Shiga toxin in Sakai and not in K-12. The Name stx2A is present in Sakai and absent in K-12 among these 18 GFFs.",
       "citation": {
         "label": "Hayashi et al., DNA Research 2001",
         "doi": "10.1093/dnares/8.1.11",

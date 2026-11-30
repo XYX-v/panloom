@@ -42,6 +42,45 @@ interface EcoliView {
   graph?: GraphCounts;
 }
 
+interface EcoliGrowth {
+  n_strains: number;
+  series: { k: number; core_mean: number; pan_mean: number }[];
+}
+
+interface EcoliFailure {
+  strain: string;
+  pos: number;
+  error: string;
+  kind: string;
+  p: number;
+  reason?: string;
+}
+
+interface M1InspectEvent {
+  strain: string;
+  pos: number;
+  kind: string;
+  p: number;
+  ci?: [number, number] | null;
+  bin_rate?: number | null;
+  features?: { name: string; value: number; importance: number }[];
+  in_repeat?: boolean;
+  repeat_name?: string | null;
+  explore?: boolean;
+  alt_ids?: string[];
+}
+
+interface M1File {
+  nodes: Record<string, number>;
+  model: string;
+  threshold: number;
+  role?: string;
+  events?: {
+    events: M1InspectEvent[];
+    by_node: Record<string, number>;
+  };
+}
+
 interface EcoliReconcile extends ReconcileFile {
   totals?: Record<string, number>;
   linear_snv_total?: number;
@@ -72,8 +111,10 @@ export function EcoliFigure() {
   const [reproduce, setReproduce] = useState<ReproduceItem[]>([]);
   const [reconcile, setReconcile] = useState<EcoliReconcile | null>(null);
   const [reconcileCat, setReconcileCat] = useState<ReconcileCategory | null>(null);
-  const [m1, setM1] = useState<{ nodes: Record<string, number>; model: string; threshold: number } | null>(null);
+  const [m1, setM1] = useState<M1File | null>(null);
   const [m2, setM2] = useState<{ examples: { name: string; observed: number[]; predicted: number[] }[] } | null>(null);
+  const [growth, setGrowth] = useState<EcoliGrowth | null>(null);
+  const [failures, setFailures] = useState<EcoliFailure[]>([]);
   const [graph, setGraph] = useState<ViewGraph | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -132,6 +173,22 @@ export function EcoliFigure() {
       .catch(() => {
         if (live) setM2(null);
       });
+    fetch("/ecoli_growth.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: EcoliGrowth | null) => {
+        if (live) setGrowth(payload);
+      })
+      .catch(() => {
+        if (live) setGrowth(null);
+      });
+    fetch("/m1_failures.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { examples?: EcoliFailure[] } | null) => {
+        if (live) setFailures(payload?.examples ?? []);
+      })
+      .catch(() => {
+        if (live) setFailures([]);
+      });
     return () => {
       live = false;
     };
@@ -181,6 +238,8 @@ export function EcoliFigure() {
     };
   }, [gene, graph, open, state.level]);
   const selectedNode = graph?.nodes.find((node) => node.id === selectedId) ?? null;
+  const selectedBubble = scene?.bubbles.find((bubble) => bubble.id === selectedId) ?? null;
+  const inspectEvent = lookupEvent(m1, selectedNode?.id, selectedBubble?.members);
 
   useEffect(() => {
     if (!graph) return;
@@ -220,6 +279,8 @@ export function EcoliFigure() {
   const fitted = windowRange ?? (graph ? { start: graph.start, end: Math.min(graph.start + WINDOW_BP - 1, graph.end) } : null);
   const view = visibleRange ?? fitted;
   const trail = crumbTrail(state.level, scene?.bubbles ?? [], open);
+  const reconcileRows = reconcileCat ? (reconcile?.records ?? []).filter((row) => row.category === reconcileCat) : [];
+  const shownReconcile = reconcileRows.slice(0, 40);
   const scaleStart = graph && view ? `${graph.reference}:${grouped(view.start)}` : null;
   const scaleEnd = view ? grouped(view.end) : null;
 
@@ -293,6 +354,11 @@ export function EcoliFigure() {
                     model: m1.model,
                   })}
                 </span>
+              ) : state.colorMode === "blind" ? (
+                <span>
+                  {" · "}
+                  {tr("modelUnscored")}
+                </span>
               ) : null}
               {graph ? (
                 <button
@@ -306,6 +372,10 @@ export function EcoliFigure() {
               ) : null}
             </p>
           ) : null}
+          {selectedBubble ? (
+            <p>{tr(selectedBubble.kind === "tip" ? "tipPick" : "bubblePick", { count: String(selectedBubble.members.length) })}</p>
+          ) : null}
+          {inspectEvent ? <InspectLines event={inspectEvent} tr={tr} /> : selectedBubble && state.colorMode === "blind" ? <p className="quiet">{tr("modelUnscored")}</p> : null}
           {state.level === "base" && selectedNode?.preview ? <p className="mono">{selectedNode.preview}</p> : null}
           {gene ? <p>{tr("ecoliGene", { name: gene.name })}</p> : <p className="quiet">{tr("ecoliPick")}</p>}
         </div>
@@ -410,6 +480,17 @@ export function EcoliFigure() {
                 tr={tr}
               />
             ) : null}
+            {growth?.series?.length ? (
+              <>
+                <p className="quiet">{tr("ecoliGrowth")}</p>
+                <GrowthChart series={growth.series} />
+                <p className="quiet">
+                  {tr("ecoliGrowthCore")} {grouped(Math.round(growth.series[growth.series.length - 1]?.core_mean ?? 0))}
+                  <span> · </span>
+                  {tr("ecoliGrowthPan")} {grouped(Math.round(growth.series[growth.series.length - 1]?.pan_mean ?? 0))}
+                </p>
+              </>
+            ) : null}
             <div className="bubble-list">
               {examples.map((item) => (
                 <button
@@ -447,7 +528,63 @@ export function EcoliFigure() {
                 {typeof reconcile.linear_snv_total === "number" ? (
                   <p className="quiet">{tr("ecoliLinearSnv", { n: grouped(reconcile.linear_snv_total) })}</p>
                 ) : null}
-                {reconcileCat ? <p className="quiet">{tr("ecoliReconcileSites")}</p> : null}
+                {reconcileCat && reconcileRows.length === 0 ? <p className="quiet">{tr("ecoliReconcileSites")}</p> : null}
+                {reconcileCat && shownReconcile.length > 0 ? (
+                  <div className="bubble-list">
+                    {shownReconcile.map((row, index) => (
+                      <button
+                        key={`${row.strain ?? ""}-${row.pos}-${row.ref}-${row.alt}-${index}`}
+                        type="button"
+                        onClick={() => {
+                          if (row.pos == null || !graph) return;
+                          setWindowRange({
+                            start: Math.max(graph.start, row.pos - FOCUS_BP),
+                            end: Math.min(graph.end, row.pos + FOCUS_BP),
+                          });
+                        }}
+                      >
+                        {row.strain ? `${row.strain} · ` : ""}
+                        {tr("jumpSite", { pos: grouped(row.pos ?? 0) })}
+                        {" · "}
+                        {tr("reconcileSite", {
+                          pos: grouped(row.pos ?? 0),
+                          ref: row.ref || "·",
+                          alt: row.alt || "·",
+                        })}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                {reconcileCat && reconcileRows.length > shownReconcile.length ? (
+                  <p className="quiet">{tr("reconcileMore", { n: grouped(reconcileRows.length - shownReconcile.length) })}</p>
+                ) : null}
+              </>
+            ) : null}
+            {failures.length ? (
+              <>
+                <p className="quiet">{tr("ecoliFailLead")}</p>
+                <div className="bubble-list">
+                  {failures.slice(0, 12).map((row, index) => (
+                    <button
+                      key={`${row.strain}-${row.pos}-${index}`}
+                      type="button"
+                      onClick={() => {
+                        if (!graph) return;
+                        setWindowRange({
+                          start: Math.max(graph.start, row.pos - FOCUS_BP),
+                          end: Math.min(graph.end, row.pos + FOCUS_BP),
+                        });
+                      }}
+                    >
+                      {tr("ecoliFailRow", {
+                        strain: row.strain,
+                        pos: grouped(row.pos),
+                        error: row.error,
+                        p: row.p.toFixed(2),
+                      })}
+                    </button>
+                  ))}
+                </div>
               </>
             ) : null}
             {m2?.examples?.length ? (
@@ -477,6 +614,50 @@ export function EcoliFigure() {
 
 function grouped(value: number) {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function lookupEvent(m1: M1File | null, nodeId?: string | null, members?: string[]) {
+  const pack = m1?.events;
+  if (!pack) return null;
+  const ids = [nodeId, ...(members ?? [])].filter((id): id is string => Boolean(id));
+  for (const id of ids) {
+    const index = pack.by_node[id];
+    if (index != null && pack.events[index]) return pack.events[index];
+  }
+  return null;
+}
+
+function InspectLines({
+  event,
+  tr,
+}: {
+  event: M1InspectEvent;
+  tr: (key: MessageKey, vars?: Record<string, string>) => string;
+}) {
+  const ci = event.ci;
+  return (
+    <>
+      <p className="quiet">{tr("modelExplore")}</p>
+      <p>
+        {tr("modelEventProb", {
+          p: event.p.toFixed(3),
+          rate: event.bin_rate == null ? "—" : event.bin_rate.toFixed(3),
+          lo: ci ? ci[0].toFixed(3) : "—",
+          hi: ci ? ci[1].toFixed(3) : "—",
+        })}
+      </p>
+      {(event.features ?? []).map((item) => (
+        <p key={item.name} className="quiet">
+          {tr("modelEventFeat", {
+            name: item.name,
+            value: String(item.value),
+            imp: item.importance.toFixed(3),
+          })}
+        </p>
+      ))}
+      {event.in_repeat && event.repeat_name ? <p className="quiet">{tr("modelEventRepeat", { name: event.repeat_name })}</p> : null}
+    </>
+  );
 }
 
 function strainPressed(gene: GeneRow | null, node: { mask?: number } | null, index: number) {
@@ -518,6 +699,23 @@ function nodeWindow(graph: ViewGraph, node: ViewNode, pad: number) {
     start: Math.max(graph.start, Math.floor(start0) + 1 - pad),
     end: Math.min(graph.end, Math.ceil(start0 + node.length) + pad),
   };
+}
+
+function GrowthChart({ series }: { series: { k: number; core_mean: number; pan_mean: number }[] }) {
+  const max = Math.max(...series.map((row) => row.pan_mean), 1);
+  const w = 220;
+  const h = 80;
+  const pad = 8;
+  const last = series[series.length - 1]?.k ?? 1;
+  const x = (k: number) => pad + ((k - 1) / Math.max(last - 1, 1)) * (w - 2 * pad);
+  const y = (value: number) => h - pad - (value / max) * (h - 2 * pad);
+  const line = (key: "core_mean" | "pan_mean") => series.map((row) => `${x(row.k)},${y(row[key])}`).join(" ");
+  return (
+    <svg className="growth-chart" viewBox={`0 0 ${w} ${h}`} role="img">
+      <polyline fill="none" stroke="#9ebbd4" strokeWidth="1.6" points={line("pan_mean")} />
+      <polyline fill="none" stroke="#e39a56" strokeWidth="1.6" points={line("core_mean")} />
+    </svg>
+  );
 }
 
 function ShareBars({

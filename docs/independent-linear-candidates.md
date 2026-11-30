@@ -1,6 +1,6 @@
 # 人类独立线性集候选（阶段 A4）
 
-体积和 HTTP 状态来自 `results/human/remote_probe.json`（HEAD，未下载正文）。样本重叠没有在本仓库交叉计数的，写“待核实”。
+体积和 HTTP 状态来自 `results/human/remote_probe.json`（HEAD）。样本重叠来自本机 wave 头与 HGSVC3 头，写在 `results/human/hgsvc3_overlap.json`。
 
 wave VCF 和 L95 VCF 来自同一张 Minigraph-Cactus 图，**不能**当独立线性集。
 
@@ -16,9 +16,9 @@ wave VCF 和 L95 VCF 来自同一张 Minigraph-Cactus 图，**不能**当独立�
 | Range | bytes |
 | 许可 | IGSR/1000 Genomes 公开 FTP。具体许可条文待读 README（README HEAD 404） |
 | 与 MC 图 | 不是 Minigraph-Cactus 分解，方法上独立 |
-| 与 HPRC 样本 | 至少 HG002 同时出现在本机 wave VCF 样本列表和 GIAB/HPRC 公开说明里。完整重叠名单待核实 |
-| 用法 | 阶段 D 在 GitHub Actions 里下载，tabix 切五个窗口，只把切片提交回仓库 |
-| 限制 | 主要是 SV，不是 SNP。和 wave 位点尺度不同，对账可能大量 incomparable |
+| 与 HPRC 样本 | 直接同名 4 个：HG00733、HG02818、NA19036、NA19240。另加公开别名 NA24385=HG002。合计 5。不是高度重叠 |
+| 用法 | 本机下载 53 MB VCF，脚本切五个窗口，仓库只存紧凑切片和对账 JSON |
+| 限制 | 主要是 SV，不是 SNP。和 wave 位点尺度不同，等长替换记为 incomparable |
 
 ### 2. GIAB HG002 NIST SV v0.6
 
@@ -56,6 +56,6 @@ wave VCF 和 L95 VCF 来自同一张 Minigraph-Cactus 图，**不能**当独立�
 
 存在方法上独立于 MC 图的候选（HGSVC3、GIAB）。因此 **A4 的停下条件未触发**。
 
-人类 M1 仍不能现在开训练关口：还没有把独立集切进窗口、还没有对账计数。阶段 D 再做。
+阶段 D 已用本机 HGSVC3 切五个窗口并对账。`m1_train` 仍关：VCF 对 VCF 没有覆盖度，不能编 uncovered；match 与 uncovered 未同时达到 300。
 
-建议阶段 D 先用 HGSVC3 SV（53 MB + tbi），在 Actions 里切窗口。GIAB 作单样本对照。IMPG PAF 暂不下。
+GIAB 仍可作单样本对照。IMPG PAF 暂不下。

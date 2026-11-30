@@ -2,7 +2,7 @@ import { COLOR_MODES, LEVELS, type ColorMode, type Level } from "../model/logic"
 import { REGIONS } from "../model/catalog";
 import type { MessageKey } from "../model/messages";
 import { IconMark, IconMoon, IconSun } from "./icons";
-import { downloadSession } from "./sessionFile";
+import { downloadSession, downloadSessionHtml } from "./sessionFile";
 import { useUi } from "./useUi";
 
 const levelKey: Record<Level, MessageKey> = {
@@ -26,10 +26,10 @@ export function TopBar() {
   const { state, vm, tr, dispatch } = useUi();
   return (
     <header className="top">
-      <span className="brand">
+      <h1 className="brand">
         <IconMark />
         {tr("product")}
-      </span>
+      </h1>
       <label className="seg">
         <span>{tr("segmentLabel")}</span>
         <select
@@ -97,7 +97,7 @@ export function TopBar() {
       >
         {tr("topMotion")}
       </button>
-      <button type="button" className="btn-quiet" aria-label={tr("cmd.locale")} onClick={() => dispatch({ type: "toggleLocale" })}>
+      <button type="button" className="btn-quiet" aria-label={`${tr("langToggle")} · ${tr("cmd.locale")}`} onClick={() => dispatch({ type: "toggleLocale" })}>
         {tr("langToggle")}
       </button>
       <button
@@ -125,6 +125,7 @@ export function TopBar() {
           <div role="menu" className="menu">
             <button type="button" role="menuitem" onClick={() => dispatch({ type: "markSaved" })}>{tr("menuSave")}</button>
             <button type="button" role="menuitem" onClick={() => downloadSession(state)}>{tr("menuExport")}</button>
+            <button type="button" role="menuitem" onClick={() => downloadSessionHtml(state)}>{tr("exportHtml")}</button>
             <button type="button" role="menuitem" onClick={() => document.getElementById("session-file")?.click()}>{tr("importButton")}</button>
             <button type="button" role="menuitem" onClick={() => dispatch({ type: "openHelp" })}>{tr("menuHelp")}</button>
             <button type="button" role="menuitem" onClick={() => dispatch({ type: "openAbout" })}>{tr("menuAbout")}</button>

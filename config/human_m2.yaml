@@ -4,11 +4,15 @@ n_site_blocks: 5
 masks: [0.05, 0.20, 0.50]
 repeats: 5
 rho: 0.02
+rho_grid: [0.002, 0.008, 0.02, 0.05, 0.10]
+rho_select_window: c4
+maf_cut: 0.05
+leakage_k: [1, 3, 5]
 gru:
   embedding: 16
   hidden: 32
-  epochs: 3
-  batch: 16
+  epochs: 12
+  batch: 32
   lr: 0.01
   retrain_tol: 0.02
 windows:
@@ -22,3 +26,7 @@ notes:
   - Missing stays unknown. This is not an independent linear callset.
   - Split is leave-individual-out; both haplotypes of one person stay in the same fold.
   - Site blocks are consecutive along the window.
+  - rho is chosen on C4 site-block hold-out among rho_grid, then locked for all windows.
+  - Mask protocols run on every listed window. Leakage and GRU retrain stay on C4.
+  - nn_ls uses Li–Stephens on rare-variant sites (0 < MAF < maf_cut) and nearest neighbor elsewhere.
+  - Leakage drops the nearest 1, 3, and 5 individuals from the C4 reference panel.

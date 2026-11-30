@@ -1,8 +1,10 @@
-"""Download the five frozen E. coli assemblies from NCBI Datasets.
+"""Download E. coli complete assemblies from NCBI Datasets.
 
 The URL is the Datasets v2 genome download keyed only by the accession in
 config/ecoli.yaml. This is genome FASTA and GFF, not reads. Files land in
-overnight_raw/ecoli, not in the product git tree.
+overnight_raw/ecoli, not in the product git tree. The original five stay
+first in the yaml; extra public assemblies are appended to try for more
+match sites. Do not claim 300 negatives until the script writes that number.
 """
 
 from __future__ import annotations
@@ -16,8 +18,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config" / "ecoli.yaml"
 RAW = Path(r"E:\生物信息学\overnight_raw\ecoli")
+WORK = RAW / "work"
 API = "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{accession}/download?include_annotation_type=GENOME_FASTA&include_annotation_type=GENOME_GFF"
 UA = "PanLoom/0.1 (research teaching; local course project)"
+KNOWN_FASTA = {
+    "GCF_000005845.2": "k12.fna",
+    "GCF_000008865.2": "sakai.fna",
+    "GCF_000007445.1": "cft073.fna",
+    "GCF_002007705.1": "nctc86.fna",
+    "GCF_000026345.1": "iai39.fna",
+}
 
 
 def main() -> None:
@@ -25,6 +35,7 @@ def main() -> None:
     RAW.mkdir(parents=True, exist_ok=True)
     written = []
     for item in assemblies:
+        print(json.dumps({"event": "assembly", "accession": item["accession"], "strain": item["strain"]}), flush=True)
         record = fetch_one(item)
         written.append(record)
         mark_downloaded(item["accession"])
@@ -42,6 +53,7 @@ def fetch_one(item: dict) -> dict:
         with urllib.request.urlopen(request, timeout=120) as response:
             zip_path.write_bytes(response.read())
     fasta, gff = extract_zip(zip_path, dest)
+    staged = stage_work_fasta(item, fasta)
     return {
         "strain": item["strain"],
         "accession": accession,
@@ -49,6 +61,7 @@ def fetch_one(item: dict) -> dict:
         "zip_sha256": sha256(zip_path),
         "fasta": str(fasta),
         "gff": str(gff),
+        "work_fasta": str(staged),
     }
 
 
@@ -83,9 +96,25 @@ def parse_assemblies(text: str) -> list[dict]:
             current[key.strip()] = value.strip()
     if current:
         found.append(current)
-    if len(found) != 5:
-        raise SystemExit(f"expected 5 assemblies, got {len(found)}")
+    if len(found) < 5:
+        raise SystemExit(f"expected at least 5 assemblies, got {len(found)}")
     return found
+
+
+def fasta_name(item: dict) -> str:
+    accession = item["accession"]
+    if accession in KNOWN_FASTA:
+        return KNOWN_FASTA[accession]
+    slug = "".join(ch.lower() if ch.isalnum() else "" for ch in item.get("strain") or accession)
+    return f"{slug or accession.replace('.', '')}.fna"
+
+
+def stage_work_fasta(item: dict, fasta: Path) -> Path:
+    WORK.mkdir(parents=True, exist_ok=True)
+    dest = WORK / fasta_name(item)
+    if not dest.exists() or dest.stat().st_size != fasta.stat().st_size:
+        dest.write_bytes(fasta.read_bytes())
+    return dest
 
 
 def mark_downloaded(accession: str) -> None:

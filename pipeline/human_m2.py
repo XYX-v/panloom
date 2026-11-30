@@ -2,7 +2,7 @@
 
 Split is leave-individual-out plus consecutive site-block hold-out.
 Missing alleles stay unknown. The wave VCF is not an independent linear
-callset and not a haplotype walk. Human m1_train stays closed.
+callset and not a haplotype walk. Human m1_train is owned by the site-level SNV script.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ MISSING = -1
 PAD = 0
 MASK_TOKEN = 1
 ALLELE_SHIFT = 2
-METHODS = ("majority", "nn", "li_stephens", "gru")
+METHODS = ("majority", "nn", "li_stephens", "nn_ls", "gru")
 BINS = ("rare", "mid", "common")
 
 
@@ -256,7 +256,9 @@ def train_gru(train: np.ndarray, maj: np.ndarray, vocab: int, cfg: dict, seed: i
     epochs = int(gru_cfg["epochs"])
     n = train.shape[0]
     model.train()
-    for _ in range(epochs):
+    for epoch in range(epochs):
+        if epoch == 0 or epoch + 1 == epochs or (epoch + 1) % 8 == 0:
+            print(json.dumps({"event": "gru_epoch", "epoch": epoch + 1, "epochs": epochs, "n": n}), flush=True)
         order = rng.permutation(n)
         for start in range(0, n, batch):
             idx = order[start : start + batch]
@@ -311,6 +313,59 @@ def bin_name(freq: float) -> str:
     return "common"
 
 
+def site_maf(freq: dict[int, float]) -> float:
+    if not freq:
+        return 0.0
+    return 1.0 - max(freq.values())
+
+
+def rare_variant_sites(freqs: list[dict[int, float]], maf_cut: float) -> np.ndarray:
+    """True where 0 < MAF < maf_cut. Fixed sites and common polymorphisms are false."""
+    flags = np.zeros(len(freqs), dtype=bool)
+    for j, freq in enumerate(freqs):
+        maf = site_maf(freq)
+        flags[j] = 0.0 < maf < maf_cut
+    return flags
+
+
+def blend_nn_ls(nn: np.ndarray, ls: np.ndarray, freqs: list[dict[int, float]], maf_cut: float) -> np.ndarray:
+    out = nn.copy()
+    rare = rare_variant_sites(freqs, maf_cut)
+    if np.any(rare):
+        out[:, rare] = ls[:, rare]
+    return out
+
+
+def pairwise_dist(train: np.ndarray, query: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    vis = np.where(~mask)[0]
+    if vis.size == 0 or train.shape[0] == 0:
+        return np.full((query.shape[0], max(train.shape[0], 1)), 10**9, dtype=np.int32)
+    t = train[:, vis]
+    q = query[:, vis]
+    mismatch = q[:, None, :] != t[None, :, :]
+    valid = (q >= 0)[:, None, :] & (t >= 0)[None, :, :]
+    dist = (mismatch & valid).sum(axis=2)
+    n_valid = valid.sum(axis=2)
+    return np.where(n_valid > 0, dist, 10**9)
+
+
+def nearest_k_individuals(dist: np.ndarray, train_ind: np.ndarray, k: int) -> list[list[str]]:
+    picked: list[list[str]] = []
+    for row in range(dist.shape[0]):
+        names: list[str] = []
+        seen: set[str] = set()
+        for idx in np.argsort(dist[row], kind="mergesort"):
+            person = str(train_ind[int(idx)])
+            if person in seen:
+                continue
+            seen.add(person)
+            names.append(person)
+            if len(names) >= k:
+                break
+        picked.append(names)
+    return picked
+
+
 def score_sites(truth: np.ndarray, hat: np.ndarray, freqs: list[dict[int, float]], mask: np.ndarray) -> dict:
     pick = mask & (truth >= 0)
     if not np.any(pick):
@@ -360,12 +415,16 @@ def summarize_method(rows: list[dict], rng: np.random.Generator) -> dict:
     return payload
 
 
-def predict_methods(train: np.ndarray, query: np.ndarray, mask: np.ndarray, rho: float, gru_model: AlleleGRU | None) -> dict[str, np.ndarray]:
+def predict_methods(train: np.ndarray, query: np.ndarray, mask: np.ndarray, rho: float, gru_model: AlleleGRU | None, maf_cut: float = 0.05) -> dict[str, np.ndarray]:
     maj = majority_row(train)
+    freqs = allele_frequency(train)
+    nn = fill_with_majority(nearest_batch(train, query, mask), maj)
+    ls = fill_with_majority(li_stephens_batch(train, query, mask, rho), maj)
     out = {
         "majority": np.repeat(maj[None, :], query.shape[0], axis=0),
-        "nn": fill_with_majority(nearest_batch(train, query, mask), maj),
-        "li_stephens": fill_with_majority(li_stephens_batch(train, query, mask, rho), maj),
+        "nn": nn,
+        "li_stephens": ls,
+        "nn_ls": blend_nn_ls(nn, ls, freqs, maf_cut),
     }
     if gru_model is not None:
         out["gru"] = fill_with_majority(predict_gru(gru_model, query, maj, mask), maj)
@@ -376,6 +435,39 @@ def fold_indices(hap_fold: np.ndarray, fold: int) -> tuple[np.ndarray, np.ndarra
     test = np.where(hap_fold == fold)[0]
     train = np.where(hap_fold != fold)[0]
     return train, test
+
+
+def choose_rho(mat: np.ndarray, hap_fold: np.ndarray, blocks: np.ndarray, cfg: dict, grid: list) -> dict:
+    """Pick Li–Stephens rho on one window's site-block split. No GRU."""
+    n_folds = int(cfg["n_folds"])
+    rows = []
+    best_rho = float(cfg["rho"])
+    best_mean = -1.0
+    for rho in grid:
+        accs: list[float] = []
+        value = float(rho)
+        for fold in range(n_folds):
+            train_i, test_i = fold_indices(hap_fold, fold)
+            train = mat[train_i]
+            query = mat[test_i]
+            maj = majority_row(train)
+            freqs = allele_frequency(train)
+            for block in range(int(cfg["n_site_blocks"])):
+                mask = blocks == block
+                if not np.any(mask):
+                    continue
+                hat = fill_with_majority(li_stephens_batch(train, query, mask, value), maj)
+                for row_i, truth in enumerate(query):
+                    acc = score_sites(truth, hat[row_i], freqs, mask)["accuracy"]
+                    if acc is not None:
+                        accs.append(float(acc))
+        mean = float(np.mean(accs)) if accs else None
+        rows.append({"rho": value, "accuracy_mean": mean, "n": len(accs)})
+        print(json.dumps({"event": "rho", "rho": value, "accuracy_mean": mean, "n": len(accs)}), flush=True)
+        if mean is not None and mean > best_mean:
+            best_mean = mean
+            best_rho = value
+    return {"grid": rows, "chosen": best_rho, "accuracy_mean": None if best_mean < 0 else best_mean}
 
 
 def run_site_block(mat: np.ndarray, hap_fold: np.ndarray, blocks: np.ndarray, cfg: dict, seed: int, with_gru: bool) -> tuple[dict[str, list], dict[str, np.ndarray], list[AlleleGRU | None]]:
@@ -396,7 +488,7 @@ def run_site_block(mat: np.ndarray, hap_fold: np.ndarray, blocks: np.ndarray, cf
             mask = blocks == block
             if not np.any(mask):
                 continue
-            preds = predict_methods(train, query, mask, rho, gru_model)
+            preds = predict_methods(train, query, mask, rho, gru_model, float(cfg.get("maf_cut", 0.05)))
             freqs = allele_frequency(train)
             for name, hat in preds.items():
                 for row_i, truth in enumerate(query):
@@ -422,7 +514,7 @@ def run_masks(mat: np.ndarray, hap_fold: np.ndarray, cfg: dict, seed: int, gru_m
             gru_model = gru_models[fold] if gru_models else None
             for repeat in range(repeats):
                 mask = random_or_contig_mask(mat.shape[1], float(frac), rng, contiguous)
-                preds = predict_methods(train, query, mask, rho, gru_model)
+                preds = predict_methods(train, query, mask, rho, gru_model, float(cfg.get("maf_cut", 0.05)))
                 freqs = allele_frequency(train)
                 for name, hat in preds.items():
                     for row_i, truth in enumerate(query):
@@ -432,46 +524,55 @@ def run_masks(mat: np.ndarray, hap_fold: np.ndarray, cfg: dict, seed: int, gru_m
 
 
 def run_leakage(mat: np.ndarray, haplotypes: list[str], hap_fold: np.ndarray, blocks: np.ndarray, cfg: dict, gru_models: list[AlleleGRU | None]) -> dict:
-    rho = float(cfg["rho"])
+    """Drop the nearest k individuals; score majority and NN only. GRU is not retrained."""
+    ks = [int(item) for item in (cfg.get("leakage_k") or [1, 3, 5])]
     inds = np.array([individual_of(name) for name in haplotypes])
-    bucket_full: dict[str, list] = defaultdict(list)
-    bucket_drop: dict[str, list] = defaultdict(list)
+    buckets: dict[int, dict[str, dict[str, list]]] = {
+        k: {"full": defaultdict(list), "drop": defaultdict(list)} for k in ks
+    }
     for fold in range(int(cfg["n_folds"])):
         train_i, test_i = fold_indices(hap_fold, fold)
         train = mat[train_i]
         query = mat[test_i]
         train_ind = inds[train_i]
-        gru_model = gru_models[fold] if gru_models else None
         for block in range(int(cfg["n_site_blocks"])):
             mask = blocks == block
             if not np.any(mask):
                 continue
-            nn_idx = nearest_indices(train, query, mask)
+            dist = pairwise_dist(train, query, mask)
             freqs = allele_frequency(train)
-            full = predict_methods(train, query, mask, rho, gru_model)
-            for name, hat in full.items():
-                for row_i, truth in enumerate(query):
-                    bucket_full[name].append(score_sites(truth, hat[row_i], freqs, mask))
+            maj = np.repeat(majority_row(train)[None, :], query.shape[0], axis=0)
+            nn = fill_with_majority(nearest_batch(train, query, mask), maj[0])
             for row_i, truth in enumerate(query):
-                drop_ind = train_ind[int(nn_idx[row_i])]
-                keep = np.where(train_ind != drop_ind)[0]
-                reduced = train[keep]
-                preds = predict_methods(reduced, truth[None, :], mask, rho, gru_model)
-                freqs_r = allele_frequency(reduced)
-                for name, hat in preds.items():
-                    bucket_drop[name].append(score_sites(truth, hat[0], freqs_r, mask))
+                buckets[ks[0]]["full"]["majority"].append(score_sites(truth, maj[row_i], freqs, mask))
+                buckets[ks[0]]["full"]["nn"].append(score_sites(truth, nn[row_i], freqs, mask))
+            for k in ks:
+                dropped = nearest_k_individuals(dist, train_ind, k)
+                for row_i, truth in enumerate(query):
+                    drop_set = set(dropped[row_i])
+                    keep = np.array([person not in drop_set for person in train_ind])
+                    if not np.any(keep):
+                        keep = np.ones(train.shape[0], dtype=bool)
+                    reduced = train[keep]
+                    maj_r = majority_row(reduced)
+                    hat_nn = fill_with_majority(nearest_batch(reduced, truth[None, :], mask), maj_r)[0]
+                    freqs_r = allele_frequency(reduced)
+                    buckets[k]["drop"]["majority"].append(score_sites(truth, np.repeat(maj_r[None, :], 1, axis=0)[0], freqs_r, mask))
+                    buckets[k]["drop"]["nn"].append(score_sites(truth, hat_nn, freqs_r, mask))
     rng = np.random.default_rng(int(cfg["seed"]) + 31)
-    report = {}
-    for name in METHODS:
-        if name not in bucket_full:
-            continue
-        full = summarize_method(bucket_full[name], rng)
-        dropped = summarize_method(bucket_drop[name], rng)
-        delta = None
-        if full["mean"] is not None and dropped["mean"] is not None:
-            delta = full["mean"] - dropped["mean"]
-        report[name] = {"full_panel": full, "drop_nearest_individual": dropped, "accuracy_drop": delta}
-    return report
+    full_nn = summarize_method(buckets[ks[0]]["full"]["nn"], rng)
+    full_maj = summarize_method(buckets[ks[0]]["full"]["majority"], rng)
+    by_k = {}
+    for k in ks:
+        row = {}
+        for name, full in (("nn", full_nn), ("majority", full_maj)):
+            dropped = summarize_method(buckets[k]["drop"][name], rng)
+            delta = None
+            if full["mean"] is not None and dropped["mean"] is not None:
+                delta = full["mean"] - dropped["mean"]
+            row[name] = {"full_panel": full, "drop_nearest_k": dropped, "accuracy_drop": delta, "k": k}
+        by_k[str(k)] = row
+    return {"window": "c4", "by_k": by_k, "note": "Nearest k individuals by Hamming distance on unmasked sites. Both haplotypes of a dropped person leave the panel."}
 
 
 def retrain_delta(mat: np.ndarray, hap_fold: np.ndarray, blocks: np.ndarray, cfg: dict) -> dict:
@@ -609,13 +710,19 @@ def dump_json(path: Path, payload: dict) -> None:
 def update_feasibility(beats: bool, deployed: str, note: str) -> dict:
     path = ROOT / "results" / "ml_feasibility.json"
     data = json.loads(path.read_text(encoding="utf-8"))
-    data["gates"]["m1_train"] = False
+    if "human_linear" not in data and "generated_by_hgsvc3_snv" not in data:
+        data["gates"]["m1_train"] = False
     data["gates"]["m2_train"] = bool(beats)
     data["generated_by_human_m2"] = "pipeline/human_m2.py"
     data["human_m2"] = {"deployed": deployed, "beats_majority": beats, "split_tests": True}
+    linear = data.get("human_linear")
     wave_note = (
         "Human windows have a wave VCF allele matrix. Graph walks are still empty. "
-        "The wave VCF is not an independent linear callset, so m1_train stays closed. "
+        + (
+            "Independent linear calls are HGSVC3 SV; m1_train is written by pipeline/hgsvc3.py. "
+            if linear
+            else "The wave VCF is not an independent linear callset, so m1_train stays closed. "
+        )
         + note
     )
     notes = [
@@ -644,32 +751,18 @@ def patch_models(feasibility: dict, compact: dict, imputed_cells: int) -> None:
 
 
 def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
-    ecoli = """# Model card: M2
-
-## 大肠杆菌基因有无补全
-
-人类窗口此前单倍型走法为空，细菌矩阵仍保留为诊断。
-
-## 数据
-- 9260 个基因名 × 5 株，来自 `results/ecoli/pangenome.json`。
-- 主划分：按基因在参考上的顺序分成五段，整段留出，再 leave-strain-out。
-- 随机/连续遮蔽 30 次只作对照，不单独当作独立验证。
-
-## 模型
-- B0 其余株众数。B1 最近一株。B2 Li–Stephens。探索：MLP。
-
-## 指标
-- 基因块留出：MLP 准确率 0.857，众数 0.816。
-- 非 core：MLP 0.794（95% 区间 0.747–0.843）。
-- 随机 20% 配对差 0.042（0.037–0.047）。shell 0.047，cloud 0.063。
-
-## 不适用
-五株太少。基因块留出才是独立验证；150 次同矩阵重复会把区间收得过窄。
-"""
+    path = ROOT / "docs" / "model-card-m2.md"
+    existing = path.read_text(encoding="utf-8") if path.is_file() else ""
+    marker = "## 人类等位补全"
+    if marker in existing:
+        existing = existing.split(marker)[0].rstrip() + "\n\n"
+    elif existing.strip():
+        existing = existing.rstrip() + "\n\n"
+    else:
+        existing = "# Model card: M2\n\n大肠杆菌基因补全由 `pipeline/ecoli_ml.py` 写入。不要用手改 5 株旧数。\n\n"
     site = compact.get("site_block") or {}
     paired = compact.get("paired") or {}
     lines = [
-        ecoli,
         "## 人类等位补全（wave VCF）",
         "",
         "等位来自同一张 Minigraph-Cactus 图的 wave VCF，不是独立线性集，也不是图走法。",
@@ -699,26 +792,39 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
         ci_text = f"（{ci[0]:.4f}–{ci[1]:.4f}）" if ci else ""
         lines.append(f"- {name} − majority: {mean_text}{ci_text}。{flag}。")
     lines += ["", "### 去掉最近邻个体"]
-    for name, row in (leakage or {}).items():
-        drop = row.get("accuracy_drop")
-        drop_text = "未取得" if drop is None else f"{drop:.4f}"
-        lines.append(f"- {name}: 全参考板减去去近邻后，准确率下降 {drop_text}。")
+    by_k = (leakage or {}).get("by_k") if isinstance(leakage, dict) else None
+    if by_k:
+        for k in sorted(by_k, key=lambda item: int(item)):
+            nn = (by_k[k] or {}).get("nn") or {}
+            drop = nn.get("accuracy_drop")
+            drop_text = "未取得" if drop is None else f"{drop:.4f}"
+            lines.append(f"- 去掉最近 {k} 个个体后 NN 准确率下降 {drop_text}。")
+        lines.append("- 按可见位点 Hamming 距离取最近个体；被去掉的人两条单倍型都离开参考板。不重训 GRU。")
+    else:
+        for name, row in (leakage or {}).items():
+            if not isinstance(row, dict) or "accuracy_drop" not in row:
+                continue
+            drop = row.get("accuracy_drop")
+            drop_text = "未取得" if drop is None else f"{drop:.4f}"
+            lines.append(f"- {name}: 全参考板减去去近邻后，准确率下降 {drop_text}。")
     lines += [
         "",
         "### 固定种子重训",
         f"- 两次 GRU 准确率 {retrain.get('accuracy')}，绝对差 {retrain.get('abs_delta')}，容差 {retrain.get('tol')}，通过={retrain.get('within_tol')}。",
         "",
         "### 遮蔽",
-        "- C4 窗口，配置 repeats=5。随机 5/20/50% 与连续 20%。数字在 results/models/human_m2.json 的 masks。",
+        f"- 窗口 {', '.join(compact.get('mask_windows') or compact.get('windows') or [])}，repeats={compact.get('repeats')}。随机 5/20/50% 与连续 20%。",
+        f"- Li–Stephens rho={compact.get('rho')}，在 {compact.get('rho_select_window') or 'C4'} 位点块留出上从 rho_grid 选出。",
+        "- 数字在 results/models/human_m2.json 的 masks。",
         "",
         "### 限制",
         "- 矩阵与图同源，不能当成独立队列。",
-        "- GRU 低于位点块众数时不部署。",
-        "- 近邻对照只从参考板去掉该个体，不重训 GRU 权重。",
-        "- 人类 m1_train 仍关：没有独立线性集。",
+        "- GRU 低于位点块众数时不部署。nn_ls 是稀有变异位点用 Li–Stephens、其余用最近邻。",
+        "- 近邻对照从参考板去掉最近 1/3/5 个个体，不重训 GRU 权重。",
+        "- 人类 m1_train 由位点级 SNV/indel 对账脚本写。覆盖度仍未定义。",
         "",
     ]
-    (ROOT / "docs" / "model-card-m2.md").write_text("\n".join(lines), encoding="utf-8")
+    path.write_text(existing + "\n".join(lines), encoding="utf-8")
 
 
 def parse_windows(argv: list[str], cfg: dict) -> list[str]:
@@ -728,19 +834,129 @@ def parse_windows(argv: list[str], cfg: dict) -> list[str]:
     return list(cfg["windows"])
 
 
+def has_flag(argv: list[str], name: str) -> bool:
+    return name in argv
+
+
+def flag_value(argv: list[str], name: str) -> str | None:
+    if name not in argv:
+        return None
+    idx = argv.index(name)
+    if idx + 1 >= len(argv) or str(argv[idx + 1]).startswith("-"):
+        return ""
+    return str(argv[idx + 1])
+
+
+def load_previous() -> dict | None:
+    path = ROOT / "results" / "models" / "human_m2.json"
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def merge_previous(compact: dict, previous: dict | None, skip_gru: bool, skip_masks: bool) -> dict:
+    if not previous:
+        return compact
+    if skip_gru:
+        if "gru" in (previous.get("site_block") or {}):
+            compact.setdefault("site_block", {})["gru"] = previous["site_block"]["gru"]
+        if "gru" in (previous.get("paired") or {}):
+            compact.setdefault("paired", {})["gru"] = previous["paired"]["gru"]
+        if previous.get("retrain"):
+            compact["retrain"] = previous["retrain"]
+        if previous.get("gru_epochs") is not None:
+            compact["gru_epochs"] = previous["gru_epochs"]
+    if skip_masks and previous.get("masks"):
+        compact["masks"] = previous["masks"]
+        compact["mask_windows"] = previous.get("mask_windows") or compact.get("mask_windows")
+        compact["repeats"] = previous.get("repeats", compact.get("repeats"))
+    return compact
+
+
+def select_rho(cfg: dict, windows: list[str], all_windows: bool = False) -> dict:
+    grid = cfg.get("rho_grid") or [cfg["rho"]]
+    if all_windows:
+        pooled: dict[float, list[float]] = {float(value): [] for value in grid}
+        per_window = []
+        print(json.dumps({"event": "rho_sweep", "window": "all", "grid": list(grid)}), flush=True)
+        for select_id in windows:
+            doc = load_window(select_id)
+            mat = encode_calls(doc["calls"])
+            haplotypes = doc["haplotypes"]
+            people = unique_individuals(haplotypes)
+            folds = individual_folds(people, int(cfg["n_folds"]), int(cfg["seed"]))
+            hap_fold = hap_folds(haplotypes, folds)
+            blocks = site_blocks(mat.shape[1], int(cfg["n_site_blocks"]))
+            sweep = choose_rho(mat, hap_fold, blocks, cfg, list(grid))
+            sweep["window"] = select_id
+            per_window.append(sweep)
+            for row in sweep.get("grid") or []:
+                mean = row.get("accuracy_mean")
+                if mean is not None:
+                    pooled[float(row["rho"])].append(float(mean))
+        rows = []
+        best_rho = float(cfg["rho"])
+        best_mean = -1.0
+        for rho, accs in pooled.items():
+            mean = float(np.mean(accs)) if accs else None
+            rows.append({"rho": rho, "accuracy_mean": mean, "n": len(accs)})
+            if mean is not None and mean > best_mean:
+                best_mean = mean
+                best_rho = rho
+        return {"grid": rows, "chosen": best_rho, "accuracy_mean": None if best_mean < 0 else best_mean, "window": "all", "per_window": per_window}
+    select_id = cfg.get("rho_select_window") or (windows[0] if windows else None)
+    if not select_id or select_id not in windows:
+        return {"grid": [{"rho": float(cfg["rho"]), "accuracy_mean": None, "n": 0}], "chosen": float(cfg["rho"]), "window": select_id}
+    print(json.dumps({"event": "rho_sweep", "window": select_id, "grid": list(grid)}), flush=True)
+    doc = load_window(select_id)
+    mat = encode_calls(doc["calls"])
+    haplotypes = doc["haplotypes"]
+    people = unique_individuals(haplotypes)
+    folds = individual_folds(people, int(cfg["n_folds"]), int(cfg["seed"]))
+    hap_fold = hap_folds(haplotypes, folds)
+    blocks = site_blocks(mat.shape[1], int(cfg["n_site_blocks"]))
+    sweep = choose_rho(mat, hap_fold, blocks, cfg, list(grid))
+    sweep["window"] = select_id
+    return sweep
+
+
 def main() -> None:
+    torch.set_num_threads(2)
     cfg = load_config()
-    windows = parse_windows(sys.argv[1:], cfg)
+    argv = sys.argv[1:]
+    windows = parse_windows(argv, cfg)
+    skip_gru = has_flag(argv, "--skip-gru")
+    skip_masks = has_flag(argv, "--skip-masks")
+    skip_rho = has_flag(argv, "--skip-rho")
+    keep_previous = has_flag(argv, "--keep-previous")
+    rho_all = has_flag(argv, "--rho-all")
+    gru_epochs = flag_value(argv, "--gru-epochs")
+    if gru_epochs:
+        cfg.setdefault("gru", {})["epochs"] = int(gru_epochs)
+    previous = load_previous() if keep_previous else None
     seed = int(cfg["seed"])
     rng = np.random.default_rng(seed)
+    rho_file = ROOT / "results" / "models" / "human_m2_rho.json"
+    if skip_rho and rho_file.is_file():
+        rho_sweep = json.loads(rho_file.read_text(encoding="utf-8"))
+        cfg["rho"] = float(rho_sweep.get("chosen") or cfg["rho"])
+    elif skip_rho and previous and previous.get("rho_sweep"):
+        rho_sweep = previous["rho_sweep"]
+        cfg["rho"] = float(previous.get("rho") or rho_sweep.get("chosen") or cfg["rho"])
+    else:
+        rho_sweep = select_rho(cfg, windows, all_windows=rho_all)
+        cfg["rho"] = float(rho_sweep["chosen"])
+        dump_json(rho_file, rho_sweep)
+    print(json.dumps({"event": "rho_chosen", "rho": cfg["rho"], "window": rho_sweep.get("window"), "skip_gru": skip_gru, "skip_masks": skip_masks}), flush=True)
     per_window = {}
     pooled: dict[str, list] = defaultdict(list)
     mask_pool: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
+    mask_windows: list[str] = []
     previews: list[tuple[dict, dict, np.ndarray]] = []
     retrain = None
     leakage_compact = {}
     for region_id in windows:
-        print(json.dumps({"event": "window", "id": region_id}), flush=True)
+        print(json.dumps({"event": "window", "id": region_id, "rho": cfg["rho"]}), flush=True)
         doc = load_window(region_id)
         mat = encode_calls(doc["calls"])
         haplotypes = doc["haplotypes"]
@@ -748,14 +964,17 @@ def main() -> None:
         folds = individual_folds(individuals, int(cfg["n_folds"]), seed)
         hap_fold = hap_folds(haplotypes, folds)
         blocks = site_blocks(mat.shape[1], int(cfg["n_site_blocks"]))
-        bucket, oof, gru_models = run_site_block(mat, hap_fold, blocks, cfg, seed, with_gru=True)
-        if region_id == windows[0]:
+        bucket, oof, gru_models = run_site_block(mat, hap_fold, blocks, cfg, seed, with_gru=not skip_gru)
+        if not skip_masks:
             masks = run_masks(mat, hap_fold, cfg, seed, gru_models)
-            leakage_compact = run_leakage(mat, haplotypes, hap_fold, blocks, cfg, gru_models)
-            retrain = retrain_delta(mat, hap_fold, blocks, cfg)
+            mask_windows.append(region_id)
             for label, methods in masks.items():
                 for name, rows in methods.items():
                     mask_pool[label][name].extend(rows)
+        if region_id == windows[0]:
+            leakage_compact = run_leakage(mat, haplotypes, hap_fold, blocks, cfg, gru_models)
+            if not skip_gru:
+                retrain = retrain_delta(mat, hap_fold, blocks, cfg)
         window_sum = {name: summarize_method(rows, rng) for name, rows in bucket.items()}
         window_paired = paired_against_majority(bucket, rng)
         per_window[region_id] = {"site_block": window_sum, "paired": window_paired}
@@ -767,6 +986,16 @@ def main() -> None:
             mask_mat[test_i] = True
         previews.append((doc, oof, mask_mat))
         print(json.dumps({"event": "window_done", "id": region_id, "majority": window_sum.get("majority", {}).get("mean"), "gru": window_sum.get("gru", {}).get("mean")}), flush=True)
+        dump_json(
+            ROOT / "results" / "models" / "human_m2_partial.json",
+            {
+                "generated_by": "pipeline/human_m2.py",
+                "rho": float(cfg["rho"]),
+                "gru_epochs": int(cfg["gru"]["epochs"]),
+                "done": list(per_window.keys()),
+                "per_window": per_window,
+            },
+        )
 
     site_block = {name: summarize_method(rows, rng) for name, rows in pooled.items()}
     paired = paired_against_majority(pooled, rng)
@@ -792,26 +1021,43 @@ def main() -> None:
         "windows": windows,
         "seed": seed,
         "repeats": int(cfg["repeats"]),
+        "rho": float(cfg["rho"]),
+        "rho_select_window": rho_sweep.get("window"),
+        "rho_sweep": rho_sweep,
+        "gru_epochs": int(cfg["gru"]["epochs"]),
         "site_block": site_block,
         "paired": paired,
         "masks": mask_summary,
+        "mask_windows": mask_windows,
         "leakage": leakage_compact,
         "retrain": retrain,
         "deployed": deployed,
         "beats_majority": beats,
+        "maf_cut": float(cfg.get("maf_cut", 0.05)),
         "note": (
             f"Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. "
-            f"Deployed {deployed}. beats_majority={beats}. m1_train stays closed."
+            f"rho={cfg['rho']} chosen on {rho_sweep.get('window')}. nn_ls uses Li–Stephens on rare-variant sites. "
+            f"Deployed {deployed}. beats_majority={beats}."
         ),
     }
-    dump_json(ROOT / "results" / "models" / "human_m2.json", {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "per_window": per_window, **compact})
+    compact["per_window"] = per_window
+    compact = merge_previous(compact, previous, skip_gru, skip_masks)
+    deployed, beats = pick_deployed(compact.get("paired") or {})
+    compact["deployed"] = deployed
+    compact["beats_majority"] = beats
+    compact["note"] = (
+        f"Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. "
+        f"rho={cfg['rho']} chosen on {rho_sweep.get('window')}. nn_ls uses Li–Stephens on rare-variant sites. "
+        f"Deployed {deployed}. beats_majority={beats}."
+    )
+    dump_json(ROOT / "results" / "models" / "human_m2.json", {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **compact})
     note = (
         f"m2_train is {'open' if beats else 'closed'}: {deployed} "
         f"{'beats' if beats else 'does not beat'} majority on the site-block split."
     )
     feasibility = update_feasibility(beats, deployed, note)
     patch_models(feasibility, compact, imputed_cells)
-    write_model_card(compact, leakage_compact, retrain or {})
+    write_model_card(compact, compact.get("leakage") or {}, compact.get("retrain") or {})
     print(json.dumps({"deployed": deployed, "beats_majority": beats, "imputed_cells": imputed_cells, "retrain": retrain}, indent=2), flush=True)
 
 

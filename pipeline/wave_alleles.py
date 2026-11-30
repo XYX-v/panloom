@@ -133,14 +133,20 @@ def update_feasibility(stats: dict) -> None:
     ind_ok = all(item["individual_count"] >= M2_INDIVIDUAL_LINE for item in stats.values())
     site_ok = all(item["site_count"] > 0 for item in stats.values())
     data["wave"] = stats
-    data["gates"]["m1_train"] = False
+    if "human_linear" not in data:
+        data["gates"]["m1_train"] = False
     data["gates"]["m2_preconditions"] = bool(hap_ok and ind_ok and site_ok)
     data["generated_by_wave"] = "pipeline/wave_alleles.py"
     notes = data.get("notes") or []
+    has_linear = "human_linear" in data
     wave_note = (
         "Human windows have a wave VCF allele matrix. Graph walks are still empty. "
-        "The wave VCF is not an independent linear callset, so m1_train stays closed. "
-        "m2_train is written by pipeline/human_m2.py after the split tests."
+        + (
+            "Independent linear calls are HGSVC3 SV; m1_train is written by pipeline/hgsvc3.py. "
+            if has_linear
+            else "The wave VCF is not an independent linear callset, so m1_train stays closed. "
+        )
+        + "m2_train is written by pipeline/human_m2.py after the split tests."
     )
     data["notes"] = [wave_note] + [item for item in notes if "wave VCF allele matrix" not in item]
     for region_id, item in stats.items():

@@ -36,6 +36,7 @@ describe("catalog matches the frozen config", () => {
   it("keeps the five E. coli accessions", () => {
     const parsed = parseAssembliesYaml(readFileSync(join(root, "config/ecoli.yaml"), "utf8"));
     expect(parsed).toEqual(ASSEMBLIES);
+    expect(parsed.length).toBeGreaterThanOrEqual(5);
     expect(ASSEMBLIES.every((item) => item.status === "downloaded")).toBe(true);
   });
 

@@ -2,6 +2,11 @@ import { useEffect, useRef } from "react";
 import type { Glyph } from "../model/zoom";
 import type { ViewGraph } from "./regionGraph";
 
+type PerfWindow = Window & {
+  __panloomDraws?: number[];
+  __panloomFirstPaint?: number;
+};
+
 const BACKBONE = "#9ebbd4";
 const ALT = "#e39a56";
 const EDGE = "rgba(183, 192, 200, 0.45)";
@@ -17,6 +22,7 @@ export function GraphCanvas({
   fillDepth = false,
   onView,
   risk = null,
+  tints = null,
 }: {
   graph: ViewGraph;
   selected: string | null;
@@ -27,6 +33,7 @@ export function GraphCanvas({
   fillDepth?: boolean;
   onView?: (range: { start: number; end: number }) => void;
   risk?: Record<string, number> | null;
+  tints?: Record<string, string> | null;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef({ panX: 24, panY: 0, scaleX: 1, scaleY: 16 });
@@ -36,12 +43,14 @@ export function GraphCanvas({
   const highlightRef = useRef(highlight);
   const onViewRef = useRef(onView);
   const riskRef = useRef(risk);
+  const tintsRef = useRef(tints);
   graphRef.current = graph;
   selectedRef.current = selected;
   glyphsRef.current = glyphs;
   highlightRef.current = highlight;
   onViewRef.current = onView;
   riskRef.current = risk;
+  tintsRef.current = tints;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,6 +104,7 @@ export function GraphCanvas({
     };
 
     const draw = () => {
+      const started = performance.now();
       const ratio = window.devicePixelRatio || 1;
       const width = parent.clientWidth;
       const height = parent.clientHeight;
@@ -125,6 +135,7 @@ export function GraphCanvas({
       ctx.stroke();
       paintNodes(ctx, current.nodes, view, selectedRef.current, highlightRef.current, width, height, riskRef.current);
       paintGlyphs(ctx, glyphsRef.current, view, selectedRef.current, width, height);
+      markPaint(canvas, started);
     };
 
     const hit = (clientX: number, clientY: number) => {
@@ -209,6 +220,7 @@ export function GraphCanvas({
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
     if (!canvas || !parent) return;
+    const started = performance.now();
     const ratio = window.devicePixelRatio || 1;
     const width = parent.clientWidth;
     const height = parent.clientHeight;
@@ -232,11 +244,30 @@ export function GraphCanvas({
       ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
     }
     ctx.stroke();
-    paintNodes(ctx, graph.nodes, view, selected, highlight, width, height, risk);
+    paintNodes(ctx, graph.nodes, view, selected, highlight, width, height, risk, tints);
     paintGlyphs(ctx, glyphs, view, selected, width, height);
-  }, [selected, graph, glyphs, highlight, risk]);
+    markPaint(canvas, started);
+  }, [selected, graph, glyphs, highlight, risk, tints]);
 
-  return <canvas ref={canvasRef} className="graph-canvas" role="img" aria-label={graph.reference} />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="graph-canvas"
+      role="img"
+      aria-label={graph.reference}
+      data-surface="graph"
+      data-ready="0"
+    />
+  );
+}
+
+function markPaint(canvas: HTMLCanvasElement, started: number) {
+  const elapsed = performance.now() - started;
+  const perf = window as PerfWindow;
+  if (!perf.__panloomDraws) perf.__panloomDraws = [];
+  perf.__panloomDraws.push(elapsed);
+  if (perf.__panloomFirstPaint == null) perf.__panloomFirstPaint = performance.now();
+  canvas.dataset.ready = "1";
 }
 
 function paintNodes(
@@ -248,6 +279,7 @@ function paintNodes(
   width: number,
   height: number,
   risk: Record<string, number> | null,
+  tints?: Record<string, string> | null,
 ) {
   for (const node of nodes) {
     const box = rectOf(node, view);
@@ -255,7 +287,7 @@ function paintNodes(
     const dim = highlight != null && !highlight.has(node.id);
     ctx.globalAlpha = dim ? 0.18 : 1;
     const score = risk?.[node.id];
-    ctx.fillStyle = score == null ? fillOf(node) : riskFill(score);
+    ctx.fillStyle = score != null ? riskFill(score) : tints?.[node.id] ?? fillOf(node);
     ctx.fillRect(box.x, box.y, box.w, box.h);
     if (score != null && score >= 0.5) {
       hatch(ctx, box);

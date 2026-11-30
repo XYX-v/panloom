@@ -1,0 +1,69 @@
+import { expect, test } from "@playwright/test";
+import { expectNoWalks, openC4 } from "./helpers";
+
+test.describe("F4 linkage rows", () => {
+  test.beforeEach(async ({ page }) => {
+    await openC4(page);
+  });
+
+  test("图上选气泡", async ({ page }) => {
+    await page.locator('[data-surface="locus-tab"][data-tab="bubbles"]').click();
+    const bubble = page.locator("[data-surface=bubble]").first();
+    await expect(bubble).toBeVisible();
+    await bubble.click();
+    await expect(bubble).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-surface="track"][aria-pressed="true"]').first()).toBeVisible();
+    await expect(page.locator('[data-surface="matrix"][aria-pressed="true"]').first()).toBeVisible();
+  });
+
+  test("矩阵选单倍型", async ({ page }) => {
+    await page.locator('[data-surface="locus-tab"][data-tab="matrix"]').click();
+    const hap = page.locator("[data-surface=matrix-hap]").first();
+    await expect(hap).toBeVisible();
+    await hap.click();
+    await expect(hap).toHaveAttribute("aria-pressed", "true");
+    await page.locator('[data-surface="locus-tab"][data-tab="compare"]').click();
+    await expect(page.locator("[data-surface=compare-add]")).toBeEnabled();
+    await expectNoWalks(page);
+  });
+
+  test("轨道点位置", async ({ page }) => {
+    const track = page.locator("[data-surface=track]").first();
+    const node = await track.getAttribute("data-node");
+    expect(node).toBeTruthy();
+    await track.click();
+    await expect(track).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(`[data-surface="matrix"][data-node="${node}"]`)).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".lead-copy")).toContainText(node!);
+  });
+
+  test("表过滤", async ({ page }) => {
+    await page.locator('[data-surface="locus-tab"][data-tab="bubbles"]').click();
+    const filter = page.locator("[data-surface=bubble-filter]");
+    await filter.fill("zzz-not-a-gene");
+    await expect(page.locator('[data-surface="bubble"][data-dim="true"]').first()).toBeVisible();
+    await expect(page.locator('[data-surface="bubble"][data-dim="false"]')).toHaveCount(0);
+    await filter.fill("C4A");
+    await expect(page.locator('[data-surface="bubble"][data-dim="false"]').first()).toBeVisible();
+  });
+
+  test("切换参考路径", async ({ page }) => {
+    await expectNoWalks(page);
+    await expect(page.locator("[data-surface=no-walks]")).toContainText("0");
+  });
+
+  test("展开/折叠嵌套气泡", async ({ page }) => {
+    await page.getByRole("button", { name: "链" }).click();
+    await page.locator("[data-surface=bubble]").first().click();
+    await expect(page.locator('[data-surface="crumbs"] [data-crumb^="b:"]')).toHaveCount(1);
+    await page.locator("[data-surface=collapse]").click();
+    await expect(page.locator('[data-surface="crumbs"] [data-crumb^="b:"]')).toHaveCount(0);
+  });
+
+  test("对账类别点选", async ({ page }) => {
+    await page.locator('[data-surface="locus-tab"][data-tab="reconcile"]').click();
+    await page.locator('[data-surface="reconcile"][data-category="graph_only"]').click();
+    await expect(page.locator("[data-surface=reconcile-site]").first()).toBeVisible();
+    await expect(page.locator("[data-surface=eval-match-zero]")).toBeVisible();
+  });
+});

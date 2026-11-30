@@ -7,8 +7,11 @@ not listed.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = Path(r"E:\生物信息学\overnight_raw")
@@ -38,20 +41,65 @@ FILES = [
         "role": "GENCODE v47 genes mapped onto the five windows",
         "url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz",
     },
+    {
+        "id": "hgsvc3-sv-vcf",
+        "path": RAW / "hgsvc3" / "variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz",
+        "role": "HGSVC3 PAV SV calls on GRCh38; independent linear set for human windows",
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz",
+    },
+    {
+        "id": "hgsvc3-sv-tbi",
+        "path": RAW / "hgsvc3" / "variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+        "role": "tabix for the HGSVC3 SV VCF",
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+    },
 ]
 
-ECOLI = [
-    "GCF_000005845.2",
-    "GCF_000008865.2",
-    "GCF_000007445.1",
-    "GCF_002007705.1",
-    "GCF_000026345.1",
+def ecoli_accessions() -> list[str]:
+    doc = yaml.safe_load((ROOT / "config" / "ecoli.yaml").read_text(encoding="utf-8"))
+    return [str(item["accession"]) for item in doc.get("assemblies") or [] if item.get("accession")]
+
+
+HGSVC3_SNV = [
+    {
+        "id": "hgsvc3-snv-vcf",
+        "path": RAW / "hgsvc3" / "variants_GRCh38_snv_snv_alt_HGSVC2024v1.0.vcf.gz",
+        "role": "HGSVC3 PAV SNV calls on GRCh38; site-level linear set",
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_snv_snv_alt_HGSVC2024v1.0.vcf.gz",
+    },
+    {
+        "id": "hgsvc3-snv-tbi",
+        "path": RAW / "hgsvc3" / "variants_GRCh38_snv_snv_alt_HGSVC2024v1.0.vcf.gz.tbi",
+        "role": "tabix for the HGSVC3 SNV VCF",
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_snv_snv_alt_HGSVC2024v1.0.vcf.gz.tbi",
+    },
+    {
+        "id": "hgsvc3-indel-vcf",
+        "path": RAW / "hgsvc3" / "variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz",
+        "role": "HGSVC3 PAV indel calls on GRCh38; site-level linear set",
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz",
+    },
+    {
+        "id": "hgsvc3-indel-tbi",
+        "path": RAW / "hgsvc3" / "variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+        "role": "tabix for the HGSVC3 indel VCF",
+        "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_indel_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
+    },
 ]
 
 
 def main() -> None:
     files = [_stat(item) for item in FILES]
-    for accession in ECOLI:
+    files.extend(_stat(item) for item in HGSVC3_SNV)
+    files.append(
+        _optional(
+            RAW / "hprc" / "hprc-v2.1-mc-grch38.gbz",
+            "hprc-gbz",
+            "MC GRCh38 haplotype GBZ; walks only, never invented from the SV rGFA",
+            "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz",
+        )
+    )
+    for accession in ecoli_accessions():
         files.append(
             _optional(
                 RAW / "ecoli" / accession / "ncbi_dataset.zip",
@@ -59,7 +107,7 @@ def main() -> None:
                 f"NCBI Datasets zip for {accession}",
             )
         )
-    files.append(_optional(RAW / "ecoli" / "work" / "ecoli.gfa", "ecoli-gfa", "minigraph rGFA for the five assemblies"))
+    files.append(_optional(RAW / "ecoli" / "work" / "ecoli.gfa", "ecoli-gfa", "minigraph rGFA for the assemblies in config/ecoli.yaml"))
     files.append(_optional(RAW / "ecoli" / "work" / "k12.fna", "ecoli-k12-fasta", "K-12 chromosome used as the linear reference"))
     for name, ident in (
         ("sakai.fna.k12.paf", "ecoli-paf-sakai"),
@@ -85,20 +133,33 @@ def _stat(item: dict) -> dict:
         "url": item.get("url"),
         "bytes": path.stat().st_size if path.is_file() else None,
         "present": path.is_file(),
-        "sha256": None,
+        "sha256": _sha256(path) if path.is_file() else None,
     }
 
 
-def _optional(path: Path, ident: str, role: str) -> dict:
+def _optional(path: Path, ident: str, role: str, url: str | None = None) -> dict:
     return {
         "id": ident,
         "path": str(path),
         "role": role,
-        "url": None,
+        "url": url,
         "bytes": path.stat().st_size if path.is_file() else None,
         "present": path.is_file(),
-        "sha256": None,
+        "sha256": _sha256(path) if path.is_file() else None,
     }
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        while True:
+            chunk = handle.read(8 << 20)
+            if not chunk:
+                break
+            digest.update(chunk)
+    hexdigest = digest.hexdigest()
+    print(json.dumps({"event": "sha256", "name": path.name, "sha256": hexdigest}), flush=True)
+    return hexdigest
 
 
 if __name__ == "__main__":

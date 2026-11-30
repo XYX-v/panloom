@@ -14,8 +14,8 @@ D:\Anaconda\python.exe pipeline/reproduce.py
 
 | 项 | 本仓库 | 文献 | 差异 |
 |---|---|---|---|
-| 大肠杆菌核心 / 泛基因组 | 5 株，基因名核心与泛基因组见 `results/ecoli/pangenome.json` | Touchon 等 2009：20 株直系同源，核心 1976，泛 17838。DOI `10.1371/journal.pgen.1000344` | 方法不同。株数少、用基因名，核心会偏大、泛基因组会偏小。 |
-| stx2A | 五株里只有 Sakai 的 GFF 有基因名 stx2A | Hayashi 等 2001：Sakai 编码志贺毒素，实验室 K-12 没有。DOI `10.1093/dnares/8.1.11` | 一致。 |
+| 大肠杆菌核心 / 泛基因组 | 18 株，基因名核心与泛基因组见 `results/ecoli/pangenome.json` | Touchon 等 2009：20 株直系同源，核心 1976，泛 17838。DOI `10.1371/journal.pgen.1000344` | 方法不同。未聚类，核心和泛基因组都会偏大。株数仍少于文献。 |
+| stx2A | 18 株里 Sakai 的 GFF 有基因名 stx2A，K-12 没有 | Hayashi 等 2001：Sakai 编码志贺毒素，实验室 K-12 没有。DOI `10.1093/dnares/8.1.11` | 一致。 |
 | C4 / RCCX | GENCODE 切片含 STK19、C4A、CYP21A1P、TNXA、STK19B、C4B、CYP21A2、TNXB；切出的图有嵌套气泡 | Yang 等 1999 定义 RCCX 模块；Bánlaki 等 2021 给出双模块顺序。DOI `10.1074/jbc.274.17.12147`、`10.3389/fendo.2021.709758` | 参考基因内容一致。没有走法，不算单倍型拷贝数，也不对照人群模块频率。 |
 
 图：

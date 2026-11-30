@@ -23,6 +23,9 @@ export function ReproduceList({
             <h3>{title}</h3>
             <p>{oursLine(item, tr)}</p>
             <p>{publishedLine(item, tr)}</p>
+            {figureOf(item.id) ? (
+              <img className="repro-figure" src={figureOf(item.id)} alt={title} />
+            ) : null}
             <p className="quiet">{difference}</p>
             <p className="quiet">
               {citationsOf(item).map((cite, index) => (
@@ -79,4 +82,11 @@ function publishedLine(item: ReproduceItem, tr: (key: MessageKey, vars?: Record<
 
 function grouped(value: number) {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function figureOf(id: string) {
+  if (id === "ecoli-core") return "/reproduce/ecoli-core.svg";
+  if (id === "stx2a") return "/reproduce/stx2a.svg";
+  if (id === "c4-rccx") return "/reproduce/c4-rccx.svg";
+  return "";
 }

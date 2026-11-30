@@ -7,7 +7,7 @@ import { ecoliModelsOpen, trainingClosed, type ModelCard } from "./models";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
-describe("model product keeps human gates closed", () => {
+describe("model product copies feasibility gates", () => {
   it("copies feasibility gates and only reports E. coli metrics that exist on disk", () => {
     const disk = JSON.parse(readFileSync(join(root, "results/models.json"), "utf8")) as ModelCard;
     const publicFile = JSON.parse(readFileSync(join(root, "web/public/models.json"), "utf8")) as ModelCard;
@@ -20,7 +20,7 @@ describe("model product keeps human gates closed", () => {
     };
     expect(publicFile).toEqual(disk);
     expect(disk.gates).toEqual(feasibility.gates);
-    expect(disk.gates.m1_train).toBe(false);
+    expect(disk.gates.m1_train).toBe(feasibility.gates.m1_train);
     expect(disk.gates.m2_train).toBe(feasibility.gates.m2_train);
     expect(trainingClosed(disk)).toBe(!disk.gates.m1_train && !disk.gates.m2_train);
     expect(ecoliModelsOpen(disk)).toBe(true);

@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { REGIONS } from "./catalog";
-import { REFERENCE, UNKNOWN, callMatrix, callWalk, categoryCounts } from "./alleles";
+import { REFERENCE, UNKNOWN, callMatrix, callWalk } from "./alleles";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -89,25 +89,52 @@ describe("haplotype alleles stay unknown without a walk", () => {
     }
   });
 
-  it("keeps reconcile categories empty until an independent linear callset exists", () => {
+  it("keeps human reconcile lockstep with HGSVC3 and sums five categories to the record count", () => {
     for (const region of REGIONS.filter((item) => item.status === "extracted")) {
       const disk = JSON.parse(readFileSync(join(root, "results", region.id, "reconcile.json"), "utf8")) as {
         status: string;
         records: { category: string }[];
         reason: string;
+        totals: Record<string, number>;
+        linear_method: string;
+        n_records?: number;
+        records_listed?: number;
+        records_clipped?: number;
       };
-      const publicFile = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.reconcile.json`), "utf8"));
-      expect(publicFile).toEqual(disk);
-      expect(disk.status).toBe("not_compared");
-      expect(disk.records).toEqual([]);
+      const publicFile = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.reconcile.json`), "utf8")) as typeof disk;
+      const linear = JSON.parse(readFileSync(join(root, "results", region.id, "linear.json"), "utf8")) as {
+        site_count: number;
+        sites: { alt?: string; ref?: string }[];
+      };
+      const totalN = Object.values(disk.totals).reduce((sum, value) => sum + value, 0);
+      expect(publicFile.totals).toEqual(disk.totals);
+      expect(publicFile.status).toBe(disk.status);
+      expect(publicFile.linear_method).toBe(disk.linear_method);
+      expect(disk.status).toBe("compared");
+      expect(disk.linear_method.includes("HGSVC3")).toBe(true);
       expect(disk.reason.includes("wave")).toBe(true);
-      expect(categoryCounts(disk.records)).toEqual({
-        match: 0,
-        graph_only: 0,
-        linear_only: 0,
-        allele_mismatch: 0,
-        incomparable: 0,
-      });
+      expect(linear.site_count).toBeGreaterThan(0);
+      expect(linear.sites.some((site) => Boolean(site.ref && site.alt))).toBe(true);
+      expect(totalN).toBe(disk.n_records ?? totalN);
+      expect(disk.records.length + (disk.records_clipped ?? 0)).toBe(totalN);
+      expect(disk.records.length).toBeGreaterThan(0);
+      expect(disk.records.every((row) => row.category in disk.totals)).toBe(true);
+      expect((disk.records_listed ?? disk.records.length) + (disk.records_clipped ?? 0)).toBe(totalN);
+      expect(publicFile.n_records).toBe(disk.n_records);
     }
+  });
+
+  it("keeps complete strata in lockstep between results and public", () => {
+    const disk = JSON.parse(readFileSync(join(root, "results/human/reconcile_strata.json"), "utf8")) as {
+      pooled: Record<string, number>;
+      by_kind_n: number;
+      m1: { n: number; n_pos: number; n_neg: number };
+    };
+    const publicFile = JSON.parse(readFileSync(join(root, "web/public/reconcile_strata.json"), "utf8")) as typeof disk;
+    const snv = JSON.parse(readFileSync(join(root, "results/human/hgsvc3_snv.json"), "utf8")) as { pooled: Record<string, number> };
+    expect(publicFile).toEqual(disk);
+    expect(disk.pooled).toEqual(snv.pooled);
+    expect(disk.m1.n_pos + disk.m1.n_neg).toBe(disk.m1.n);
+    expect(disk.by_kind_n).toBe(disk.m1.n);
   });
 });

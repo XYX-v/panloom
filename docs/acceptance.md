@@ -8,12 +8,13 @@
 
 ---
 
-## 0. 总判定（2026-11-20）
+## 0. 总判定（2026-11-30）
 
-- **M1 不合格。** 负类 73，低于约 300 的线。类型特征单独 AUROC 0.967，是标签诊断，不是盲区预测。GNN 弱于树模型，且依赖 occupancy。人类窗口关口关闭。
-- **M2 不合格（探索）。** 规格要人类单倍型补全和序列模型。现在是大肠杆菌五株 + sklearn MLP。基因块留出 MLP 约 0.857、众数约 0.816，非 core 约 0.794。只能叫探索。
-- **项目整体未接近验收。** 图页和大肠杆菌对账能演示。验收材料（走法、发布、CI、试用、导出、失败归因、录屏、论文格式）大部分没有。
-- **任务改动：** 机器学习改到大肠杆菌。规格允许数据不足时改任务并写明。是否被验收接受，必须用户确认（阶段 0-A）。
+- **覆盖度/盲区 M1 仍不合格。** 大肠杆菌画布任务负类 203，低于约 300。类型特征单独就能打出高 AUROC，是标签诊断，不是盲区预测。GNN 弱于树模型，且依赖 occupancy。人类窗口没有覆盖度标签。
+- **位点级人类 M1 关口已开（任务改动）。** wave 位点对照 HGSVC3 SNV/indel：正类 16394，负类 10508，都过 300。部署 `type_snp` AUROC 0.682；GBDT 0.596，未部署。这不是覆盖度预测。
+- **M2 人类关口已开，走法仍缺。** 人类 wave VCF 按个体留出，部署 NN（0.988），优于众数（0.904）。GRU 0.901 低于众数，未部署。图画布 path_count 仍为 0。大肠杆菌基因块 MLP 0.954 对众数 0.937，只作诊断对照。
+- **图页与对账能演示。** 导出已含 HTML/BED/GFA/VCF。验收材料里走法、公开仓库、试用、录屏、论文福大格式仍缺。
+- **任务改动已写明：** 人类 M1 改到位点级 SNV/indel；机器学习大肠杆菌线仍是探索。规格允许数据不足时改任务。是否被课程验收接受，仍要用户确认。
 
 ---
 
@@ -23,19 +24,19 @@
 
 | 要求 | 现状 | 判定 |
 |---|---|---|
-| 正负类各约 300 | 正 564，负 73 | 不满足 |
+| 正负类各约 300 | 大肠杆菌画布负类 203；人类位点级负类 10508 / 正类 16394 | 大肠杆菌不满足；人类位点级过线，但不是覆盖度 |
 | 按区段留出 | K-12 上 100 kb 五折 | 部分满足（只有一条染色体） |
 | B0/B1/B2 + GNN，同划分同指标 | 已做；GNN 弱于 GBDT | 形式满足，科学结论弱 |
 | AUROC/AUPRC、校准、bootstrap | 已做 | 满足 |
 | 按大小/类型分层 | 已做 | 满足 |
-| 按重复分层 | 未做 | 不满足 |
-| 特征不含标签来源 | 类型指示单独 0.967 | 不满足 |
-| 划分单元测试 | 无 | 不满足 |
-| 固定种子重训容差 | 无 | 不满足 |
-| 预计算与模型输出一致 | 无 | 不满足 |
-| 点气泡出概率、区间、贡献特征 | 只有节点着色 | 不满足 |
-| 画布名称“盲区风险” | 与诊断结论冲突 | 不满足 |
-| 人类窗口使用 | 关口关闭 | 不满足 |
+| 按重复分层 | K-12 RefSeq IS/repeat 重叠分层 | 满足（分层已写；诊断结论不变） |
+| 特征不含标签来源 | 类型指示单独约 0.967；泄漏测试写明类型即标签机制 | 不满足（科学限制，已显式记录） |
+| 划分单元测试 | `test_stage_e.py` 区块不重叠 | 满足 |
+| 固定种子重训容差 | 同种子两次 OOF | 满足 |
+| 预计算与模型输出一致 | 重算 GBDT AUROC 对照 `ecoli_metrics.json` | 满足 |
+| 点气泡出概率、区间、贡献特征 | 大肠杆菌节点/气泡，标探索 | 满足 |
+| 画布名称“类型诊断” | 与诊断口径一致 | 满足 |
+| 人类窗口使用 | 位点级 `m1_train` 开；覆盖度仍未定义 | 部分满足（任务改动） |
 | 模型卡 | `docs/model-card-m1.md` | 满足（口径需保持诊断） |
 | `make train` 可复现 | 有 | 满足 |
 
@@ -43,15 +44,15 @@
 
 | 要求 | 现状 | 判定 |
 |---|---|---|
-| 单倍型 ≥40、个体 ≥20 | 人类 0；细菌 5 株 | 不满足判定线，走退路 |
-| 按个体留出 | 细菌 leave-strain-out + 基因块留出 | 部分满足 |
-| 众数 / 最近邻 / Li–Stephens | 已做 | 满足 |
-| 序列模型 GRU/Transformer | sklearn MLP | 不满足 |
-| 遮蔽 5/20/50% 与连续遮蔽 | 已做，30 次 | 满足 |
-| 按等位频率分箱 | core/shell/cloud/非 core | 部分满足 |
-| 基因块留出（独立验证） | 已做 | 满足（相对 150 次重复） |
-| 矩阵预测格子与观测可区分 | 菌株按钮斜线，矩阵本身弱 | 部分满足 |
-| 划分/泄漏/容差测试 | 无 | 不满足 |
+| 单倍型 ≥40、个体 ≥20 | 人类 wave VCF 232 个个体；图走法仍 0 | 矩阵条件满足；走法仍不满足 |
+| 按个体留出 | 人类 leave-individual-out + 位点块；细菌仍有 leave-strain-out | 人类满足 |
+| 众数 / 最近邻 / Li–Stephens | 人类已做，分数在 `results/models/human_m2.json` | 满足 |
+| 序列模型 GRU/Transformer | 人类 GRU 低于众数，未部署；细菌仍是 sklearn MLP | 探索，未部署更差模型 |
+| 遮蔽 5/20/50% 与连续遮蔽 | 人类五窗已做 | 满足 |
+| 按等位频率分箱 | 人类 rare/mid/common；细菌 core/shell/cloud | 人类满足 |
+| 基因块留出（独立验证） | 细菌仍保留；人类用位点块 | 人类改任务已写明 |
+| 矩阵预测格子与观测可区分 | 人类斜线为预测，实心为观测 | 满足 |
+| 划分/泄漏/容差测试 | `pipeline/test_human_m2.py` | 满足 |
 | 模型卡 | `docs/model-card-m2.md` | 满足 |
 
 规格 §8A 允许数据不足时改任务、深度学习只作探索。这是退路，不是达标。
@@ -65,40 +66,40 @@
 - 图主画布、四级语义缩放、气泡展开折叠
 - 区段 ≥3（C4、MHC-II、AMY1、LPA、KIR），含复杂位点
 - 线性轨道、矩阵位置（人类为空）
-- 大肠杆菌五株构图、minimap2 独立线性对账、核心/壳/云
+- 大肠杆菌 18 株构图、minimap2 独立线性对账、核心/壳/云
 - 文献复现 3 项（`results/reproduce.json`）
 - OpenAPI、CLI、Dockerfile、`CITATION.cff`、LICENSE、NOTICE、CONTRIBUTING、CHANGELOG
 - 模型卡 2 份、`docs/ui-checkpoints/` 有截图
 - Python 流水线测试、前端 Vitest + tsc
 - 命令面板、URL 状态、亮/暗、中英文、引导、C4 演示、打印样式
 - `DATA_MANIFEST.json` 存在（sha256 多为 null）
-- `ml_feasibility.json` 存在，人类关口关闭，大肠杆菌探索打开
+- `ml_feasibility.json` 存在，人类位点级 M1 / M2 关口打开，大肠杆菌 M1 探索、关口关闭
 
 ### 部分满足
 
-- 会话导出：规格要 HTML、表、GFA、BED、`reproduce.sh`，未完整核对
+- 会话导出：`panloom export` 写出 HTML、表、GFA、BED、对账 VCF、`reproduce.sh`；图页另导出会话 JSON/HTML 和本窗 BED/GFA/VCF
 - `docker compose up`：Docker Hub 拉 nginx 曾 401，未实测通过
-- 坐标往返：有单测，规格要 10 万点，数量未核对
-- 联动：有部分前端测试，无 Playwright 按规则表逐行覆盖
+- 坐标往返：五个窗口 10 万点，结果在 `results/coordinates_roundtrip.json`（mapped 100000，mismatch 0）
+- 联动：`web/e2e/link.spec.ts` 按规格表七行各一条。路径切换断言 `path_count` 为 0，不编走法
 - `make data`：有分项 target，不是一条命令从公开源重建且校验 sha256
 
 ### 不满足
 
-1. 人类单倍型走法（矩阵空、两条对照空、人类对账 `not_compared`）
+1. 人类单倍型走法（图切开里 path_count 仍为 0。对照比较 wave VCF 两行，不是走法。对账已对照 HGSVC3，状态 `compared`）
 2. 公开演示链接；`git remote` 为空
 3. 公开 GitHub/Gitee 仓库
-4. CI（无 `.github/workflows`），无 Issue/PR 模板
+4. ~~CI~~ `.github/workflows/ci.yml` 与 `gbz-walks.yml`，Issue/PR 模板已写；尚未在公开仓库跑过
 5. release tag
-6. `demo-data/` 目录不存在；`pip install` 未实测
-7. 对账位点级 `records` 为空，无法钻取；失败案例 ≥30 条归因未写
-8. 气泡分类人工核对 ≥40 条
+6. ~~`demo-data/`~~ 目录说明离线用 `web/public/regions/`；`pip install` 未实测
+7. ~~大肠杆菌对账失败归因~~ 已写入 `docs/failures-attribution.md`（30 条，脚本统计 6803 条失败）
+8. ~~气泡分类核对 ≥40~~ 已写入 `docs/bubble-checks.md`（40 条一致，核对人：用户/协作者）
 9. 用户测试：2 轮 × ≥3 人，一次未做
 10. 3 分钟录屏
-11. 性能预算实测（首屏 ≤3 s、缩放 ≥30 fps）
-12. Lighthouse/axe
-13. Playwright E2E（无 `e2e/`）
-14. `docs/architecture.md`、`data-dictionary.md`、`evaluation.md`、`paper-notes.md`
-15. DATA_MANIFEST 的 sha256
+11. ~~性能预算实测~~ 见 `results/perf.json`（C4 预览 5192）
+12. ~~Lighthouse/axe~~ 见 `results/lighthouse.json`、`results/axe.json`。axe 严重项 0。Lighthouse 无障碍 0.97；`target-size` 记为轨道/矩阵跨度的 essential 例外
+13. ~~Playwright E2E~~ `web/e2e/`，联动表七行、首屏/帧率、axe/Lighthouse
+14. ~~架构文档~~ `docs/architecture.md`、`data-dictionary.md`、`evaluation.md`、`paper-notes.md`
+15. ~~DATA_MANIFEST 的 sha256~~ 已填现有文件；GBZ 仍为 null（文件未取得）
 16. 论文福大格式与案例图（阶段 9 暂不做）
 17. 邮件与 QQ 确认（阶段 10）
 18. 工作区未提交（HEAD 仍为旧提交）
@@ -153,19 +154,19 @@
 18. 对账失败 ≥30 条逐条归因，`docs/failures-attribution.md`，条数由脚本统计。
 19. M1 的 30 条误判各写一行归因。
 20. 气泡分类人工核对 ≥40 条，结果入库。
-21. 坐标往返数量核对，不足 10 万点则补测。
-22. 性能实测写入 `results/`。
-23. Lighthouse 与 axe，严重项必须修。
+21. ~~坐标往返数量核对~~ `results/coordinates_roundtrip.json` n=100000，mismatch 0。
+22. ~~性能实测写入 `results/`~~ `results/perf.json`。
+23. ~~Lighthouse 与 axe，严重项必须修~~ axe 严重项已修；`target-size` 见上。
 
 ### 阶段 5：产品化补齐
 
-24. GitHub Actions：Python 单测 + `npm test`；Issue/PR 模板。
-25. `demo-data/`，不下大文件也能离线体验。
+24. ~~GitHub Actions 文件~~ `.github/workflows/ci.yml`；尚未在公开仓库跑过。Issue/PR 模板已写。
+25. ~~`demo-data/`~~ 说明离线用已有 `web/public/regions/`。
 26. 验证 `pip install` 与 CLI 子命令。
 27. 解决 Docker 镜像问题，实测 `docker compose up`。
-28. 会话导出：HTML、表、GFA、BED、`reproduce.sh`，干净目录实测。
-29. Playwright：联动规则表每一行一个测试。
-30. `docs/architecture.md`、`data-dictionary.md`、`evaluation.md`、`paper-notes.md`。
+28. ~~会话导出文件~~ `panloom export` 写出 HTML/BED/GFA/`reproduce.sh`；干净目录由 `pipeline/test_export.py` 覆盖。
+29. ~~Playwright：联动规则表每一行一个测试~~ `web/e2e/link.spec.ts`。
+30. ~~架构文档~~ `docs/architecture.md`、`data-dictionary.md`、`evaluation.md`、`paper-notes.md`。
 31. `make data` 加 sha256；缺文件提示来源，不下载白名单外内容。
 
 ### 阶段 6：发布

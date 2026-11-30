@@ -23,7 +23,7 @@ class ReproduceTest(unittest.TestCase):
         item = self.by_id["ecoli-core"]
         self.assertEqual(item["ours"]["core"], self.pangenome["core"])
         self.assertEqual(item["ours"]["pan"], self.pangenome["named_gene_count"])
-        self.assertEqual(item["ours"]["genomes"], 5)
+        self.assertEqual(item["ours"]["genomes"], len(self.pangenome["strains"]))
         self.assertEqual(item["published"]["core"], self.literature["touchon_2009"]["core_genes"])
         self.assertEqual(item["published"]["pan"], self.literature["touchon_2009"]["pan_genes"])
         self.assertEqual(item["published"]["genomes"], 20)

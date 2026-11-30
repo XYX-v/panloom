@@ -1,7 +1,2821 @@
 {
   "region_id": "c4",
-  "status": "not_compared",
-  "records": [],
-  "generated_by": "pipeline/annotate_windows.py",
-  "reason": "No independent linear callset is available. The wave VCF is derived from the same Minigraph-Cactus graph and is not used as a linear result."
+  "status": "compared",
+  "generated_by": "pipeline/hgsvc3_snv.py",
+  "graph_method": "wave VCF of hprc-v2.1-mc-grch38",
+  "linear_method": "HGSVC3 PAV SNV+indel on GRCh38",
+  "unit": "wave_site",
+  "reason": "Graph alleles are wave VCF sites from the same Minigraph-Cactus graph. Linear alleles are HGSVC3 SNV and indel calls. M1 is site-level, not bubble-level.",
+  "totals": {
+    "match": 533,
+    "graph_only": 597,
+    "linear_only": 90,
+    "allele_mismatch": 18,
+    "incomparable": 0
+  },
+  "records": [
+    {
+      "category": "match",
+      "pos": 31980027,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980113,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980140,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31980245,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31980314,
+      "ref": "G",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31980320,
+      "ref": "G",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31980378,
+      "ref": "C",
+      "alt": "A",
+      "side": "linear"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31980424,
+      "ref": "T",
+      "alt": "A",
+      "side": "linear"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31980425,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31980623,
+      "ref": "T",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31980631,
+      "ref": "T",
+      "alt": "G",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31980631,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980644,
+      "ref": "TCTC",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980671,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31980696,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31980700,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980732,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980882,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31980938,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31981114,
+      "ref": "A",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31981325,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31981344,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31981348,
+      "ref": "T",
+      "alt": "C",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31981514,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31981518,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31981566,
+      "ref": "G",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31981911,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982031,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982208,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982222,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31982258,
+      "ref": "A",
+      "alt": "N:23",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982289,
+      "ref": "T",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31982292,
+      "ref": "CTGTT",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982426,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982470,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982485,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31982558,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982688,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31982855,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31982874,
+      "ref": "C",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31982888,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31982891,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982917,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982927,
+      "ref": "T",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31982945,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983049,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983074,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983095,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31983125,
+      "ref": "C",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983253,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31983488,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983533,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983536,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983644,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983677,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31983963,
+      "ref": "C",
+      "alt": "G",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31983971,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984192,
+      "ref": "T",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984380,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31984403,
+      "ref": "C",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31984432,
+      "ref": "AC",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32859",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32859",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "N:32740",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31984478,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984614,
+      "ref": "C",
+      "alt": "N:32859",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984614,
+      "ref": "C",
+      "alt": "N:32859",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31984665,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31984671,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 31984683,
+      "ref": "N:6368",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984684,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31984711,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984712,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31984838,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31984858,
+      "ref": "A",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31985029,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31985080,
+      "ref": "G",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31985180,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31985203,
+      "ref": "A",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31985249,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 31985253,
+      "ref": "CT",
+      "alt": "CTT",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31985253,
+      "ref": "CT",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31985253,
+      "ref": "CT",
+      "alt": "N:32740",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31985253,
+      "ref": "CT",
+      "alt": "N:32742",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31985253,
+      "ref": "CT",
+      "alt": "N:32742",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31985253,
+      "ref": "CT",
+      "alt": "GT",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31985271,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31985395,
+      "ref": "C",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31985429,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31985480,
+      "ref": "G",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31985488,
+      "ref": "G",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31985649,
+      "ref": "A",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31986331,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31986357,
+      "ref": "T",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31986396,
+      "ref": "T",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31986496,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31986500,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31986511,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31986659,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31986678,
+      "ref": "A",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31986737,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31986737,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31986782,
+      "ref": "G",
+      "alt": "A",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31986812,
+      "ref": "CT",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31986813,
+      "ref": "T",
+      "alt": "N:32737",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31986874,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31987110,
+      "ref": "G",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31987134,
+      "ref": "T",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31987163,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31987232,
+      "ref": "C",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31987248,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31987275,
+      "ref": "T",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31987409,
+      "ref": "C",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31987440,
+      "ref": "G",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31987495,
+      "ref": "T",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31987541,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31987614,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31987720,
+      "ref": "G",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31987720,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31987742,
+      "ref": "T",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31987792,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31987841,
+      "ref": "C",
+      "alt": "N:32741",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31987841,
+      "ref": "C",
+      "alt": "N:32741",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31987841,
+      "ref": "C",
+      "alt": "CT",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31987873,
+      "ref": "CT",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31987935,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31987940,
+      "ref": "T",
+      "alt": "C",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988104,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988144,
+      "ref": "T",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31988170,
+      "ref": "C",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988183,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31988248,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31988418,
+      "ref": "T",
+      "alt": "C",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "N:32738",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "N:32692",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "N:32736",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "N:32736",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "N:32738",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "N:32692",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "N:32736",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "N:32736",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31988696,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31989310,
+      "ref": "T",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31989410,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31989498,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31989530,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31989541,
+      "ref": "G",
+      "alt": "GT",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31989584,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31989699,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31989745,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31989848,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31989901,
+      "ref": "A",
+      "alt": "G",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31989904,
+      "ref": "T",
+      "alt": "N:32739",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31989904,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31989909,
+      "ref": "A",
+      "alt": "G",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31990151,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31990379,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31990515,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31990629,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31990685,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31990696,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31990760,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31990808,
+      "ref": "T",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31990810,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31990940,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991051,
+      "ref": "C",
+      "alt": "N:26370",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991051,
+      "ref": "C",
+      "alt": "N:26371",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991051,
+      "ref": "C",
+      "alt": "N:26371",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991051,
+      "ref": "C",
+      "alt": "N:26371",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991051,
+      "ref": "C",
+      "alt": "N:26372",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991051,
+      "ref": "C",
+      "alt": "N:26372",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991065,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991066,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991075,
+      "ref": "T",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991125,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991326,
+      "ref": "G",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31991523,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31991593,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31991598,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31991819,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31991835,
+      "ref": "C",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31991875,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991890,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991899,
+      "ref": "T",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991912,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31991937,
+      "ref": "C",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31991984,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31992168,
+      "ref": "A",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31992219,
+      "ref": "C",
+      "alt": "G",
+      "side": "linear"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31992223,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31992266,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31992365,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31992374,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31992474,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31992484,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31992515,
+      "ref": "A",
+      "alt": "C",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31992709,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31992736,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31992785,
+      "ref": "C",
+      "alt": "CTT",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31992875,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31992936,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31993071,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31993133,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31993213,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31993242,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31993369,
+      "ref": "G",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31993444,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31993493,
+      "ref": "C",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31993519,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31993530,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31993699,
+      "ref": "AC",
+      "alt": "A",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31993842,
+      "ref": "GC",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31993889,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31993975,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31994020,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994046,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994117,
+      "ref": "G",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31994140,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994200,
+      "ref": "G",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31994208,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994235,
+      "ref": "T",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994267,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31994274,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994304,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994364,
+      "ref": "T",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31994397,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994556,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994623,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31994624,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31994746,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31994805,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31994893,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31994931,
+      "ref": "AC",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31994960,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31995127,
+      "ref": "A",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31995245,
+      "ref": "G",
+      "alt": "A",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995249,
+      "ref": "T",
+      "alt": "N:26372",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995249,
+      "ref": "T",
+      "alt": "N:26372",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995249,
+      "ref": "T",
+      "alt": "N:26372",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995249,
+      "ref": "T",
+      "alt": "N:26372",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31995249,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995251,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31995309,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31995341,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995461,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995475,
+      "ref": "G",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31995570,
+      "ref": "G",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995663,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31995782,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31995899,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31996003,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31996009,
+      "ref": "C",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31996082,
+      "ref": "C",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31996083,
+      "ref": "C",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31996083,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31996086,
+      "ref": "G",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31996094,
+      "ref": "T",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31996097,
+      "ref": "G",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31996099,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31996342,
+      "ref": "C",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31996363,
+      "ref": "C",
+      "alt": "G",
+      "side": "linear"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31996417,
+      "ref": "G",
+      "alt": "A",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31996421,
+      "ref": "T",
+      "alt": "C",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31996451,
+      "ref": "A",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31996512,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31996539,
+      "ref": "G",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31996544,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 31996553,
+      "ref": "TC",
+      "alt": "GG",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31996554,
+      "ref": "C",
+      "alt": "G",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31996614,
+      "ref": "C",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31996617,
+      "ref": "TC",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 31996618,
+      "ref": "N:32738",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 31996618,
+      "ref": "N:32738",
+      "alt": "N:59108",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31996641,
+      "ref": "G",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31996807,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31996844,
+      "ref": "G",
+      "alt": "GCT",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31996887,
+      "ref": "G",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31997008,
+      "ref": "T",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31997021,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31997086,
+      "ref": "C",
+      "alt": "G",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31997346,
+      "ref": "G",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31997395,
+      "ref": "C",
+      "alt": "A",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31997465,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31997536,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31997606,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "match",
+      "pos": 31997639,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31998051,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31998635,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31998723,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31998774,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31998955,
+      "ref": "A",
+      "alt": "G",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31999010,
+      "ref": "G",
+      "alt": "C",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31999042,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "allele_mismatch",
+      "pos": 31999222,
+      "ref": "G",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "match",
+      "pos": 31999298,
+      "ref": "C",
+      "alt": "T",
+      "side": "both"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31999372,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31999510,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31999529,
+      "ref": "G",
+      "alt": "A",
+      "side": "graph"
+    },
+    {
+      "category": "graph_only",
+      "pos": 31999594,
+      "ref": "C",
+      "alt": "T",
+      "side": "graph"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31999603,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    },
+    {
+      "category": "match",
+      "pos": 31999817,
+      "ref": "T",
+      "alt": "C",
+      "side": "both"
+    },
+    {
+      "category": "linear_only",
+      "pos": 31999940,
+      "ref": "C",
+      "alt": "T",
+      "side": "linear"
+    }
+  ],
+  "records_clipped": 838,
+  "n_records": 1238,
+  "records_listed": 400
 }

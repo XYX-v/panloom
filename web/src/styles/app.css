@@ -8,7 +8,7 @@ body {
   background: var(--bg);
 }
 button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
+button { cursor: pointer; min-width: 24px; min-height: 24px; }
 button:disabled, select:disabled, input:disabled { cursor: not-allowed; color: var(--muted); }
 :focus-visible { outline: 2px solid var(--weft); outline-offset: 2px; }
 ::selection { background: var(--weft-soft); color: var(--ink); }
@@ -50,6 +50,12 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; color: v
   background: var(--bg);
   overflow: hidden;
 }
+.app > main {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
 
 .top {
   display: flex;
@@ -68,6 +74,8 @@ button:disabled, select:disabled, input:disabled { cursor: not-allowed; color: v
   border: 0;
   background: transparent;
   padding: 0 4px 0 0;
+  margin: 0;
+  font-size: inherit;
   font-weight: 650;
   letter-spacing: 0.01em;
 }
@@ -571,6 +579,7 @@ kbd { font-family: var(--mono); font-size: 12px; }
   padding: 1px 6px;
 }
 .quiet { color: var(--muted); max-width: 78ch; }
+.figure .quiet { color: var(--canvas-muted); }
 .crumbs {
   display: flex;
   flex-wrap: wrap;
@@ -672,6 +681,7 @@ kbd { font-family: var(--mono); font-size: 12px; }
   border: 0;
   padding: 0;
   min-width: 2px;
+  min-height: 0;
   background: var(--warp);
   opacity: 0.85;
 }
@@ -700,7 +710,7 @@ kbd { font-family: var(--mono); font-size: 12px; }
 .mini-map-track,
 .ecoli-window-track {
   position: relative;
-  height: 10px;
+  height: 24px;
   padding: 0;
   border: 0;
   background: rgba(232, 228, 218, 0.16);
@@ -743,11 +753,13 @@ kbd { font-family: var(--mono); font-size: 12px; }
   padding: 0;
   background: #9ebbd4;
   min-width: 2px;
+  min-height: 0;
 }
 .track-bar button[aria-pressed="true"],
 .matrix-row button[aria-pressed="true"] { background: var(--weft-canvas); }
 .matrix-row { display: flex; gap: 2px; height: 18px; margin-top: 2px; align-items: center; }
-.matrix-row button { border: 0; padding: 0; min-width: 4px; height: 16px; background: #9ebbd4; }
+.matrix-row button { border: 0; padding: 0; min-width: 4px; min-height: 0; height: 16px; background: #9ebbd4; }
+.matrix-row .matrix-hap { min-width: 24px; min-height: 24px; height: auto; }
 .allele-grid { max-height: 280px; overflow: auto; margin: 0 0 8px; }
 .matrix-hap {
   flex: 0 0 88px;
@@ -756,7 +768,13 @@ kbd { font-family: var(--mono); font-size: 12px; }
   white-space: nowrap;
   font-size: 11px;
   color: var(--canvas-ink);
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
 }
+.matrix-hap[aria-pressed="true"] { color: var(--weft-canvas); }
+.matrix-row[data-pressed="true"] { outline: 1px solid var(--weft-canvas); }
 .matrix-row button[data-observed="true"] { background: #6f9e7a; }
 .matrix-row button[data-call="."] { background: rgba(232, 228, 218, 0.28); }
 .matrix-row button[data-call="u"] { background: transparent; outline: 1px dashed rgba(232, 228, 218, 0.4); }
@@ -811,6 +829,28 @@ kbd { font-family: var(--mono); font-size: 12px; }
 }
 .locus-copy { padding: 8px 16px 12px; }
 .allele-head { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 8px; }
+.allele-col { display: flex; flex-direction: column; gap: 3px; min-width: 4.5rem; }
+.freq-bar, .count-bar .ecoli-track { display: flex; height: 8px; width: 100%; overflow: hidden; }
+.freq-bar > i, .count-bar .ecoli-track > i { display: block; height: 100%; }
+.count-bar { margin: 0 0 10px; }
+.count-bar .ecoli-track { height: 12px; }
+.two-by-two { margin: 0 0 10px; }
+.two-by-two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; }
+.two-by-two-grid > div {
+  border: 1.5px solid rgba(232, 228, 218, 0.35);
+  padding: 6px 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.growth-chart, .calib-plot {
+  display: block;
+  width: min(280px, 100%);
+  height: auto;
+  margin: 0 0 8px;
+}
+.repro-figure { width: min(420px, 100%); height: auto; margin: 6px 0; background: #f6f3eb; }
 .allele-head button {
   border: 1px solid rgba(232, 228, 218, 0.28);
   background: transparent;
@@ -828,7 +868,48 @@ kbd { font-family: var(--mono); font-size: 12px; }
 }
 .model-threshold input { width: 160px; }
 .locus-copy p { margin: 0 0 6px; }
+.bubble-filter-wrap { display: block; margin-bottom: 8px; }
+.bubble-filter {
+  width: min(280px, 100%);
+  background: transparent;
+  border: 1px solid rgba(232, 228, 218, 0.35);
+  color: var(--canvas-ink);
+  padding: 4px 8px;
+  border-radius: var(--radius);
+}
+.bubble-table-wrap { max-height: 240px; overflow: auto; margin: 0 0 8px; }
+.bubble-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.bubble-table th, .bubble-table td { text-align: left; padding: 2px 6px; border-bottom: 1px solid rgba(232, 228, 218, 0.2); }
+.count-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 0 0 10px; }
+.count-table caption { caption-side: top; text-align: left; color: var(--canvas-muted); font-size: 11px; padding: 2px 6px 4px; }
+.count-table th, .count-table td { text-align: left; padding: 3px 6px; border-bottom: 1px solid rgba(232, 228, 218, 0.2); }
+.count-table td.mono, .score-row .mono { font-variant-numeric: tabular-nums; }
+.score-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) 3.5rem minmax(4rem, 2fr);
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+.score-bar {
+  display: block;
+  height: 7px;
+  background: rgba(232, 228, 218, 0.18);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.score-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--weft-canvas, #e39a56);
+  border-radius: 99px;
+}
+.bubble-table tr[data-dim="true"] { opacity: 0.28; }
+.cluster-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 12px 8px 0; font-size: 12px; }
 .bubble-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.bubble-list button[data-dim="true"],
+.allele-head button[data-dim="true"] { opacity: 0.28; }
 .bubble-list button {
   border: 1.5px solid var(--weft-canvas);
   background: transparent;

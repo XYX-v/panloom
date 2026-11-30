@@ -1,0 +1,144 @@
+{
+  "generated_by": "pipeline/reconcile_strata.py",
+  "note": "Size bins use max(ref_len, alt_len) on M1 rows. linear_only is not included. Agreement = match / (match + graph_only + allele_mismatch).",
+  "bins": [
+    "1",
+    "2-10",
+    "11-50",
+    ">50"
+  ],
+  "pooled": {
+    "1": {
+      "match": 9809,
+      "comparable": 19157,
+      "agreement": 0.5120321553479146
+    },
+    "2-10": {
+      "match": 646,
+      "comparable": 4860,
+      "agreement": 0.13292181069958847
+    },
+    "11-50": {
+      "match": 53,
+      "comparable": 791,
+      "agreement": 0.06700379266750948
+    },
+    ">50": {
+      "match": 0,
+      "comparable": 2094,
+      "agreement": 0.0
+    }
+  },
+  "by_window": {
+    "c4": {
+      "1": {
+        "match": 498,
+        "comparable": 893,
+        "agreement": 0.5576707726763718
+      },
+      "2-10": {
+        "match": 33,
+        "comparable": 75,
+        "agreement": 0.44
+      },
+      "11-50": {
+        "match": 2,
+        "comparable": 2,
+        "agreement": 1.0
+      },
+      ">50": {
+        "match": 0,
+        "comparable": 178,
+        "agreement": 0.0
+      }
+    },
+    "mhc-ii": {
+      "1": {
+        "match": 5220,
+        "comparable": 7878,
+        "agreement": 0.6626047220106626
+      },
+      "2-10": {
+        "match": 370,
+        "comparable": 2663,
+        "agreement": 0.13894104393541118
+      },
+      "11-50": {
+        "match": 26,
+        "comparable": 345,
+        "agreement": 0.07536231884057971
+      },
+      ">50": {
+        "match": 0,
+        "comparable": 958,
+        "agreement": 0.0
+      }
+    },
+    "amy1": {
+      "1": {
+        "match": 276,
+        "comparable": 2577,
+        "agreement": 0.10710128055878929
+      },
+      "2-10": {
+        "match": 24,
+        "comparable": 616,
+        "agreement": 0.03896103896103896
+      },
+      "11-50": {
+        "match": 4,
+        "comparable": 157,
+        "agreement": 0.025477707006369428
+      },
+      ">50": {
+        "match": 0,
+        "comparable": 190,
+        "agreement": 0.0
+      }
+    },
+    "lpa": {
+      "1": {
+        "match": 1451,
+        "comparable": 2877,
+        "agreement": 0.5043448036148767
+      },
+      "2-10": {
+        "match": 120,
+        "comparable": 546,
+        "agreement": 0.21978021978021978
+      },
+      "11-50": {
+        "match": 9,
+        "comparable": 225,
+        "agreement": 0.04
+      },
+      ">50": {
+        "match": 0,
+        "comparable": 469,
+        "agreement": 0.0
+      }
+    },
+    "kir": {
+      "1": {
+        "match": 2364,
+        "comparable": 4932,
+        "agreement": 0.4793187347931874
+      },
+      "2-10": {
+        "match": 99,
+        "comparable": 960,
+        "agreement": 0.103125
+      },
+      "11-50": {
+        "match": 12,
+        "comparable": 62,
+        "agreement": 0.1935483870967742
+      },
+      ">50": {
+        "match": 0,
+        "comparable": 299,
+        "agreement": 0.0
+      }
+    }
+  }
+}
