@@ -9,6 +9,10 @@ description = "Pangenome figure page: window cuts, E. coli occupancy, and reconc
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+dependencies = [
+  "PyYAML",
+  "numpy",
+]
 
 [project.scripts]
 panloom = "panloom.cli:main"
