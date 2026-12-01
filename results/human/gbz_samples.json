@@ -1,0 +1,33 @@
+{
+  "status": "compared",
+  "n": 231,
+  "preview": [
+    "HG00097",
+    "HG00099",
+    "HG00126",
+    "HG00128",
+    "HG00133",
+    "HG00140",
+    "HG00146",
+    "HG002",
+    "HG00232",
+    "HG00235",
+    "HG00253",
+    "HG00280",
+    "HG00290",
+    "HG00320",
+    "HG00321",
+    "HG00323",
+    "HG00329",
+    "HG00344",
+    "HG00350",
+    "HG00408",
+    "HG00423",
+    "HG00438",
+    "HG005",
+    "HG00544"
+  ],
+  "source": "vg gbwt -S -L -Z",
+  "note": "These names are GBWT samples stored in the GBZ. They are not a mapping from window thread_i walks.",
+  "code": 0
+}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T10:41:44Z",
+  "generated_at": "2026-12-01T11:26:06Z",
   "generated_by": "pipeline/gbz_walks.py",
   "gbz": "/home/runner/work/_temp/hprc/hprc-v2.1-mc-grch38.gbz",
   "gbz_url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz",
@@ -24,10 +24,6 @@
       ],
       "slice": "results/human/walks/c4.paths.json",
       "reference_path": "GRCh38#0#chr6",
-      "bed": {
-        "start0": 31979999,
-        "end0": 32050000
-      },
       "thread_count": 384,
       "haplotype_sum": 464,
       "occupancy": {
@@ -41,25 +37,13 @@
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
       },
-      "chunk_code": 0,
-      "convert_code": 0,
-      "chunk_stderr": "",
-      "meminfo": {
-        "MemTotal": "16366632 kB",
-        "MemAvailable": "15302312 kB",
-        "SwapTotal": "8388604 kB",
-        "SwapFree": "8176800 kB"
-      },
-      "annotate_files": [
-        "win_0_GRCh38#0#chr6_31979817_32050267.annotate.txt"
-      ],
-      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "sample_map": {
         "status": "not_obtained",
         "n": 0,
         "preview": [],
         "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
       },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "haplotype_trace": {
         "status": "compared",
         "haplotype_sum": 464,
@@ -86,10 +70,6 @@
       ],
       "slice": "results/human/walks/mhc-ii.paths.json",
       "reference_path": "GRCh38#0#chr6",
-      "bed": {
-        "start0": 32509999,
-        "end0": 32600000
-      },
       "thread_count": 66,
       "haplotype_sum": 76,
       "occupancy": {
@@ -103,25 +83,13 @@
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
       },
-      "chunk_code": 0,
-      "convert_code": 0,
-      "chunk_stderr": "",
-      "meminfo": {
-        "MemTotal": "16366632 kB",
-        "MemAvailable": "15344568 kB",
-        "SwapTotal": "8388604 kB",
-        "SwapFree": "8160684 kB"
-      },
-      "annotate_files": [
-        "win_0_GRCh38#0#chr6_32509484_32600005.annotate.txt"
-      ],
-      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "sample_map": {
         "status": "not_obtained",
         "n": 0,
         "preview": [],
         "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
       },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "haplotype_trace": {
         "status": "incomplete",
         "haplotype_sum": 76,
@@ -148,10 +116,6 @@
       ],
       "slice": "results/human/walks/amy1.paths.json",
       "reference_path": "GRCh38#0#chr1",
-      "bed": {
-        "start0": 103689999,
-        "end0": 103780000
-      },
       "thread_count": 531,
       "haplotype_sum": 535,
       "occupancy": {
@@ -165,25 +129,13 @@
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
       },
-      "chunk_code": 0,
-      "convert_code": 0,
-      "chunk_stderr": "",
-      "meminfo": {
-        "MemTotal": "16366632 kB",
-        "MemAvailable": "15425824 kB",
-        "SwapTotal": "8388604 kB",
-        "SwapFree": "8138420 kB"
-      },
-      "annotate_files": [
-        "win_0_GRCh38#0#chr1_103689982_103780164.annotate.txt"
-      ],
-      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "sample_map": {
         "status": "not_obtained",
         "n": 0,
         "preview": [],
         "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
       },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "haplotype_trace": {
         "status": "compared",
         "haplotype_sum": 535,
@@ -210,10 +162,6 @@
       ],
       "slice": "results/human/walks/lpa.paths.json",
       "reference_path": "GRCh38#0#chr6",
-      "bed": {
-        "start0": 160524999,
-        "end0": 160655000
-      },
       "thread_count": 458,
       "haplotype_sum": 464,
       "occupancy": {
@@ -227,25 +175,13 @@
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
       },
-      "chunk_code": 0,
-      "convert_code": 0,
-      "chunk_stderr": "",
-      "meminfo": {
-        "MemTotal": "16366632 kB",
-        "MemAvailable": "15177300 kB",
-        "SwapTotal": "8388604 kB",
-        "SwapFree": "8142132 kB"
-      },
-      "annotate_files": [
-        "win_0_GRCh38#0#chr6_160524988_160655200.annotate.txt"
-      ],
-      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "sample_map": {
         "status": "not_obtained",
         "n": 0,
         "preview": [],
         "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
       },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "haplotype_trace": {
         "status": "compared",
         "haplotype_sum": 464,
@@ -272,10 +208,6 @@
       ],
       "slice": "results/human/walks/kir.paths.json",
       "reference_path": "GRCh38#0#chr19",
-      "bed": {
-        "start0": 54749999,
-        "end0": 54840000
-      },
       "thread_count": 442,
       "haplotype_sum": 463,
       "occupancy": {
@@ -289,25 +221,13 @@
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
       },
-      "chunk_code": 0,
-      "convert_code": 0,
-      "chunk_stderr": "",
-      "meminfo": {
-        "MemTotal": "16366632 kB",
-        "MemAvailable": "15412072 kB",
-        "SwapTotal": "8388604 kB",
-        "SwapFree": "8132544 kB"
-      },
-      "annotate_files": [
-        "win_0_GRCh38#0#chr19_54749975_54840001.annotate.txt"
-      ],
-      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "sample_map": {
         "status": "not_obtained",
         "n": 0,
         "preview": [],
         "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
       },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
       "haplotype_trace": {
         "status": "compared",
         "haplotype_sum": 463,
@@ -320,6 +240,39 @@
   "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
   "vg": "vg version v1.64.0 \"Vibbiana\"",
   "vg_code": 0,
+  "gbz_samples": {
+    "status": "compared",
+    "n": 231,
+    "preview": [
+      "HG00097",
+      "HG00099",
+      "HG00126",
+      "HG00128",
+      "HG00133",
+      "HG00140",
+      "HG00146",
+      "HG002",
+      "HG00232",
+      "HG00235",
+      "HG00253",
+      "HG00280",
+      "HG00290",
+      "HG00320",
+      "HG00321",
+      "HG00323",
+      "HG00329",
+      "HG00344",
+      "HG00350",
+      "HG00408",
+      "HG00423",
+      "HG00438",
+      "HG005",
+      "HG00544"
+    ],
+    "source": "vg gbwt -S -L -Z",
+    "note": "These names are GBWT samples stored in the GBZ. They are not a mapping from window thread_i walks.",
+    "code": 0
+  },
   "probe": {
     "reference_paths": [
       "GRCh38#0#chr1",
@@ -372,9 +325,5 @@
     "n": 0,
     "preview": [],
     "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
-  },
-  "gbz_samples": {
-    "status": "not_obtained",
-    "n": 0
   }
 }

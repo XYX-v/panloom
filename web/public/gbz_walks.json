@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T11:23:21Z",
+  "generated_at": "2026-12-01T11:27:35Z",
   "generated_by": "pipeline/gbz_walks.py",
   "status": "compared",
   "sv_path_count": 0,
@@ -11,8 +11,37 @@
     "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
   },
   "gbz_samples": {
-    "status": "not_obtained",
-    "n": 0
+    "status": "compared",
+    "n": 231,
+    "preview": [
+      "HG00097",
+      "HG00099",
+      "HG00126",
+      "HG00128",
+      "HG00133",
+      "HG00140",
+      "HG00146",
+      "HG002",
+      "HG00232",
+      "HG00235",
+      "HG00253",
+      "HG00280",
+      "HG00290",
+      "HG00320",
+      "HG00321",
+      "HG00323",
+      "HG00329",
+      "HG00344",
+      "HG00350",
+      "HG00408",
+      "HG00423",
+      "HG00438",
+      "HG005",
+      "HG00544"
+    ],
+    "source": "vg gbwt -S -L -Z",
+    "note": "These names are GBWT samples stored in the GBZ. They are not a mapping from window thread_i walks.",
+    "code": 0
   },
   "windows": {
     "amy1": {
