@@ -17,6 +17,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Add swap so vg chunk -T can load haplotypes
+        run: |
+          free -h
+          df -h
+          sudo swapoff -a || true
+          sudo rm -f /swapfile
+          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
+          df -h
       - name: Fetch GBZ into PANLOOM_HPRC
         run: |
           echo "PANLOOM_HPRC=$RUNNER_TEMP/hprc" >> "$GITHUB_ENV"

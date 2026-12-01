@@ -33,6 +33,7 @@ class GbzWalksTest(unittest.TestCase):
         self.assertIn("Commit walk slices", workflow)
         self.assertIn("git pull --rebase", workflow)
         self.assertIn("fetch-depth: 0", workflow)
+        self.assertIn("swapon", workflow)
         self.assertNotIn("overnight_raw/hprc/walks", workflow)
 
     def test_annotate_txt_is_the_walk_source(self) -> None:

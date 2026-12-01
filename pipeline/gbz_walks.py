@@ -29,6 +29,19 @@ def walks_report() -> Path:
     return ROOT / "results" / "human" / "gbz_walks.json"
 
 
+def meminfo() -> dict:
+    path = Path("/proc/meminfo")
+    if not path.is_file():
+        return {}
+    wanted = {"MemTotal", "MemAvailable", "SwapTotal", "SwapFree"}
+    found: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        key, _, rest = line.partition(":")
+        if key in wanted:
+            found[key] = rest.strip()
+    return found
+
+
 def bed_interval(start_1based: int, end_1based: int) -> tuple[int, int]:
     """Public windows are 1-based inclusive. vg BED is 0-based end-exclusive."""
     return start_1based - 1, end_1based
@@ -240,12 +253,14 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
             "-c",
             "0",
             "-t",
-            "4",
+            "1",
             "-b",
             f"/data/chunks/{region['id']}/win",
         ],
         container=container,
     )
+    if result["code"] == 137 and not result["stderr"]:
+        result["stderr"] = "exit 137 SIGKILL (typically the runner OOM-killed vg chunk -T)"
     annotate_files = sorted(work.glob("*.annotate.txt"))
     paths: list[str] = []
     for annot in annotate_files:
@@ -291,6 +306,7 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
         "bed": {"start0": start0, "end0": end0},
         "chunk_code": result["code"],
         "chunk_stderr": result["stderr"][-2000:] if result["stderr"] else "",
+        "meminfo": meminfo(),
         "annotate_files": [path.name for path in annotate_files],
         "note": "path_count is haplotype names from vg chunk -T annotate.txt. Zero means not obtained, not an invented empty walk set.",
     }
