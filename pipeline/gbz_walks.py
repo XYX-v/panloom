@@ -29,6 +29,11 @@ THREAD_NOTE = (
     "CHM13 [start-end] names are subgraph fragments, not haplotypes. "
     "Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
 )
+SAMPLE_NOTE = (
+    "vg chunk -T collapses identical local GBWT walks to thread_i. "
+    "Sample IDs are not in annotate.txt and are not invented from frequencies."
+)
+REF_SAMPLES = {"GRCh38", "CHM13"}
 
 
 def walks_report() -> Path:
@@ -87,6 +92,112 @@ def annotate_rows(text: str) -> list[dict]:
 
 def paths_from_annotate(text: str) -> list[str]:
     return [row["name"] for row in annotate_rows(text)]
+
+
+def sample_id_from_path(name: str) -> str | None:
+    """HPRC sample#hap#contig names only. thread_i, GRCh38, and CHM13 fragments are not samples."""
+    if classify_path(name) != "other":
+        return None
+    sample = name.split("#", 1)[0].strip()
+    if not sample or sample in REF_SAMPLES:
+        return None
+    return sample
+
+
+def sample_map_from_paths(names: list[str]) -> dict:
+    samples = sorted({sample for name in names if (sample := sample_id_from_path(name))})
+    if samples:
+        return {"status": "compared", "n": len(samples), "preview": samples[:24], "note": SAMPLE_NOTE}
+    return {"status": "not_obtained", "n": 0, "preview": [], "reason": SAMPLE_NOTE}
+
+
+def parse_path_metadata(text: str) -> dict:
+    """Parse `vg paths --metadata` TSV. thread_i and NO_SAMPLE_NAME never become sample IDs."""
+    names: list[str] = []
+    samples: list[str] = []
+    seen: set[str] = set()
+    header: list[str] | None = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("#"):
+            header = stripped.lstrip("#").split("\t")
+            continue
+        parts = stripped.split("\t")
+        name = parts[0].strip()
+        if name:
+            names.append(name)
+        sample = None
+        if header and "SAMPLE" in header:
+            idx = header.index("SAMPLE")
+            if len(parts) > idx:
+                sample = parts[idx].strip()
+        if not sample:
+            sample = sample_id_from_path(name)
+        if sample and sample not in REF_SAMPLES and sample != "NO_SAMPLE_NAME" and not sample.startswith("thread_") and sample not in seen:
+            seen.add(sample)
+            samples.append(sample)
+    if samples:
+        return {"status": "compared", "n": len(samples), "preview": samples[:24], "source": "vg paths --metadata", "note": SAMPLE_NOTE}
+    mapping = sample_map_from_paths(names)
+    mapping["source"] = "vg paths --metadata"
+    return mapping
+
+
+def samples_from_gbwt_list(text: str) -> dict:
+    """Parse `vg gbwt -S -L -Z` one-sample-per-line output. thread_i is not a sample."""
+    samples: list[str] = []
+    seen: set[str] = set()
+    for line in text.splitlines():
+        sample = line.strip()
+        if not sample or sample.startswith("#") or sample in REF_SAMPLES or sample.startswith("thread_"):
+            continue
+        if sample in seen:
+            continue
+        seen.add(sample)
+        samples.append(sample)
+    if samples:
+        return {
+            "status": "compared",
+            "n": len(samples),
+            "preview": samples[:24],
+            "source": "vg gbwt -S -L -Z",
+            "note": "These names are GBWT samples stored in the GBZ. They are not a mapping from window thread_i walks.",
+        }
+    return {"status": "not_obtained", "n": 0, "preview": [], "source": "vg gbwt -S -L -Z", "reason": "vg gbwt listed no sample names."}
+
+
+def gbz_samples_report() -> Path:
+    return ROOT / "results" / "human" / "gbz_samples.json"
+
+
+def probe_gbz_samples(container: str | None) -> dict:
+    result = docker_run(["vg", "gbwt", "-S", "-L", "-Z", GBZ_IN_CONTAINER], container=container)
+    mapping = samples_from_gbwt_list(result["stdout"])
+    mapping["code"] = result["code"]
+    if result["stderr"]:
+        mapping["stderr"] = result["stderr"][-1000:]
+    if mapping["status"] != "compared":
+        mapping["reason"] = mapping.get("reason") or (result["stderr"][-500:] if result["stderr"] else f"vg gbwt exit {result['code']}")
+    return mapping
+
+
+def haplotype_trace(haplotype_sum: int | None, cohort_max: int | None) -> dict:
+    """Compare this window's GBWT frequency sum to the highest sum in the same extract.
+
+    cohort_max is not a published sample count and is not hardcoded.
+    """
+    if not haplotype_sum or not cohort_max:
+        return {"status": "not_obtained", "haplotype_sum": haplotype_sum, "cohort_max": cohort_max, "ratio": None}
+    ratio = haplotype_sum / cohort_max
+    return {
+        "status": "incomplete" if ratio < 0.5 else "compared",
+        "haplotype_sum": haplotype_sum,
+        "cohort_max": cohort_max,
+        "ratio": round(ratio, 3),
+        "note": "cohort_max is the highest haplotype_sum among the five GBZ windows in this extract, not a published sample count.",
+    }
 
 
 def summarize_paths(names: list[str], frequencies: dict[str, int] | None = None) -> dict:
@@ -175,11 +286,12 @@ def occupancy_classes(counts: dict[str, int], n_hap: int) -> dict:
     }
 
 
-def compact_window(stored: dict) -> dict:
+def compact_window(stored: dict, cohort_max: int | None = None) -> dict:
     names = list(stored.get("paths") or [])
     frequencies = stored.get("frequencies") or {}
     summary = summarize_paths(names, frequencies if frequencies else None)
     occupancy = stored.get("occupancy") or {"status": "not_obtained", "n_nodes": 0, "n_haplotypes": None, "core": 0, "shell": 0, "cloud": 0, "unassigned": 0, "graph": "gbz-window"}
+    haplotype_sum = summary["haplotype_sum"] if summary["haplotype_sum"] is not None else stored.get("haplotype_sum")
     return {
         "region_id": stored.get("region_id"),
         "chrom": stored.get("chrom"),
@@ -190,8 +302,10 @@ def compact_window(stored: dict) -> dict:
         "thread_count": summary["thread_count"],
         "fragment_count": summary["fragment_count"],
         "reference_count": summary["reference_count"],
-        "haplotype_sum": summary["haplotype_sum"] if summary["haplotype_sum"] is not None else stored.get("haplotype_sum"),
+        "haplotype_sum": haplotype_sum,
         "occupancy": occupancy,
+        "sample_map": sample_map_from_paths(names),
+        "haplotype_trace": haplotype_trace(haplotype_sum, cohort_max),
         "note": THREAD_NOTE,
     }
 
@@ -201,16 +315,27 @@ def publish_from_disk(report: dict | None = None) -> dict:
     public_regions = PUBLIC / "regions"
     public_regions.mkdir(parents=True, exist_ok=True)
     windows = {}
+    stored_by_id: dict[str, dict] = {}
     for dest in sorted(WALKS.glob("*.paths.json")):
         stored = json.loads(dest.read_text(encoding="utf-8"))
         compact = compact_window(stored)
-        windows[compact["region_id"]] = compact
+        region_id = compact["region_id"]
+        windows[region_id] = compact
+        stored_by_id[region_id] = stored
+    cohort_max = max((row.get("haplotype_sum") or 0) for row in windows.values()) or None
+    for region_id, compact in windows.items():
+        compact = compact_window(stored_by_id[region_id], cohort_max)
+        windows[region_id] = compact
         (public_regions / f"{compact['region_id']}.gbz.json").write_text(json.dumps(compact, indent=2) + "\n", encoding="utf-8")
+    union_names = [name for stored in stored_by_id.values() for name in (stored.get("paths") or [])]
     payload = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "generated_by": "pipeline/gbz_walks.py",
         "status": "compared" if any(row.get("thread_count") for row in windows.values()) else "not_obtained",
         "sv_path_count": 0,
+        "cohort_max": cohort_max,
+        "sample_map": sample_map_from_paths(union_names),
+        "gbz_samples": (report or {}).get("gbz_samples") or (json.loads(gbz_samples_report().read_text(encoding="utf-8")) if gbz_samples_report().is_file() else {"status": "not_obtained", "n": 0}),
         "windows": windows,
         "note": THREAD_NOTE,
     }
@@ -219,6 +344,23 @@ def publish_from_disk(report: dict | None = None) -> dict:
         payload["vg"] = report.get("vg")
         payload["probe"] = report.get("probe")
     (PUBLIC / "gbz_walks.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    report_path = walks_report()
+    if report_path.is_file():
+        try:
+            existing = json.loads(report_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            existing = {}
+        if isinstance(existing, dict):
+            existing["cohort_max"] = payload["cohort_max"]
+            existing["sample_map"] = payload["sample_map"]
+            if payload.get("gbz_samples"):
+                existing["gbz_samples"] = payload["gbz_samples"]
+            for key, compact in windows.items():
+                row = (existing.get("windows") or {}).get(key)
+                if isinstance(row, dict):
+                    row["sample_map"] = compact["sample_map"]
+                    row["haplotype_trace"] = compact["haplotype_trace"]
+            report_path.write_text(json.dumps(existing, indent=2) + "\n", encoding="utf-8")
     return payload
 
 
@@ -334,6 +476,8 @@ def main() -> None:
             print(json.dumps({"status": payload["status"], "reason": payload["reason"]}, indent=2))
             return
         listed = list_reference_paths(container)
+        payload["gbz_samples"] = probe_gbz_samples(container)
+        gbz_samples_report().write_text(json.dumps(payload["gbz_samples"], indent=2) + "\n", encoding="utf-8")
         payload["probe"] = {
             "reference_paths": listed[:40],
             "reference_path_count": len(listed),
@@ -351,11 +495,16 @@ def main() -> None:
                 {
                     "status": payload["status"],
                     "reference_path_count": len(listed),
+                    "gbz_samples": {
+                        "status": payload.get("gbz_samples", {}).get("status"),
+                        "n": payload.get("gbz_samples", {}).get("n"),
+                    },
                     "windows": {
                         key: {
                             "path_count": row.get("path_count"),
                             "thread_count": published["windows"].get(key, {}).get("thread_count"),
                             "occupancy": published["windows"].get(key, {}).get("occupancy", {}).get("status"),
+                            "sample_map": published["windows"].get(key, {}).get("sample_map", {}).get("status"),
                         }
                         for key, row in payload["windows"].items()
                     },
@@ -407,6 +556,7 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
             "thread_count": summary["thread_count"],
             "haplotype_sum": summary["haplotype_sum"],
             "occupancy": stored.get("occupancy"),
+            "sample_map": stored.get("sample_map") or sample_map_from_paths(cached),
             "note": THREAD_NOTE,
         }
     work = RAW / "chunks" / region["id"]
@@ -452,6 +602,7 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
     frequencies = {row["name"]: row["frequency"] for row in unique_rows if row["frequency"] is not None}
     summary = summarize_paths(paths, frequencies)
     occupancy = {"status": "not_obtained", "n_nodes": 0, "n_haplotypes": summary["haplotype_sum"], "core": 0, "shell": 0, "cloud": 0, "unassigned": 0, "graph": "gbz-window"}
+    window_samples = sample_map_from_paths(paths)
     convert_code = None
     vg_files = sorted(work.glob("*.vg"))
     gfa_path = work / "win.gfa"
@@ -467,6 +618,13 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
         convert_code = convert["code"]
         if convert_code == 137 and not convert["stderr"]:
             convert["stderr"] = "exit 137 SIGKILL (typically the runner OOM-killed vg convert)"
+        meta = docker_run(
+            ["vg", "paths", "--metadata", "-x", f"/data/chunks/{region['id']}/{vg_files[0].name}"],
+            container=container,
+        )
+        parsed = parse_path_metadata(meta["stdout"])
+        if parsed.get("n"):
+            window_samples = parsed
         if convert_code == 0 and gfa_path.is_file() and gfa_path.stat().st_size > 0:
             with gfa_path.open(encoding="utf-8", errors="replace") as handle:
                 counts, _n_nodes = occupancy_from_gfa_lines(handle, frequencies)
@@ -490,6 +648,7 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
                 "fragment_count": summary["fragment_count"],
                 "haplotype_sum": summary["haplotype_sum"],
                 "occupancy": occupancy,
+                "sample_map": window_samples,
                 "note": THREAD_NOTE,
             },
             indent=2,
@@ -513,6 +672,7 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
         "thread_count": summary["thread_count"],
         "haplotype_sum": summary["haplotype_sum"],
         "occupancy": occupancy,
+        "sample_map": window_samples,
         "chunk_code": result["code"],
         "convert_code": convert_code,
         "chunk_stderr": result["stderr"][-2000:] if result["stderr"] else "",

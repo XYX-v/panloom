@@ -139,6 +139,16 @@ describe("haplotype alleles stay unknown without a walk", () => {
   });
 
   it("keeps SV path_count at 0 and reports GBZ threads from the walk slices", () => {
+    const summary = JSON.parse(readFileSync(join(root, "web/public/gbz_walks.json"), "utf8")) as {
+      sv_path_count: number;
+      cohort_max: number;
+      sample_map: { status: string; n: number };
+      windows: Record<string, { haplotype_sum: number; occupancy: { status: string; graph: string }; sample_map: { status: string }; haplotype_trace: { status: string; cohort_max: number } }>;
+    };
+    expect(summary.sv_path_count).toBe(0);
+    expect(summary.sample_map.status).toBe("not_obtained");
+    expect(summary.sample_map.n).toBe(0);
+    expect(summary.cohort_max).toBeGreaterThan(0);
     for (const region of REGIONS.filter((item) => item.status === "extracted")) {
       const disk = JSON.parse(readFileSync(join(root, "results/human/walks", `${region.id}.paths.json`), "utf8")) as {
         paths: string[];
@@ -148,7 +158,10 @@ describe("haplotype alleles stay unknown without a walk", () => {
         sv_path_count: number;
         thread_count: number;
         fragment_count: number;
-        occupancy: { status: string };
+        haplotype_sum: number;
+        occupancy: { status: string; graph: string; core: number; shell: number; cloud: number; unassigned: number };
+        sample_map: { status: string; n: number };
+        haplotype_trace: { status: string; haplotype_sum: number; cohort_max: number };
       };
       const view = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.json`), "utf8")) as {
         path_count: number;
@@ -161,6 +174,20 @@ describe("haplotype alleles stay unknown without a walk", () => {
       expect(publicFile.fragment_count).toBe(fragments);
       expect(publicFile.thread_count).toBeGreaterThan(0);
       expect(disk.path_count).toBe(disk.paths.length);
+      expect(disk.paths.some((name) => name.startsWith("thread_"))).toBe(true);
+      expect(disk.paths.some((name) => /^HG\d|^NA\d/.test(name))).toBe(false);
+      expect(publicFile.occupancy.status).toBe("compared");
+      expect(publicFile.occupancy.graph).toBe("gbz-window");
+      expect(publicFile.occupancy.core + publicFile.occupancy.shell + publicFile.occupancy.cloud + publicFile.occupancy.unassigned).toBeGreaterThan(0);
+      expect(publicFile.sample_map.status).toBe("not_obtained");
+      expect(publicFile.sample_map.n).toBe(0);
+      expect(publicFile.haplotype_trace.cohort_max).toBe(summary.cohort_max);
+      expect(publicFile.haplotype_sum).toBe(summary.windows[region.id].haplotype_sum);
+      if (publicFile.haplotype_sum < summary.cohort_max / 2) {
+        expect(publicFile.haplotype_trace.status).toBe("incomplete");
+      } else {
+        expect(publicFile.haplotype_trace.status).toBe("compared");
+      }
     }
   });
 });

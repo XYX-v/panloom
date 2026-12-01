@@ -35,6 +35,7 @@ class GbzWalksTest(unittest.TestCase):
         self.assertIn("fetch-depth: 0", workflow)
         self.assertIn("swapon", workflow)
         self.assertIn("web/public/regions/*.gbz.json", workflow)
+        self.assertIn("results/human/gbz_samples.json", workflow)
         self.assertNotIn("overnight_raw/hprc/walks", workflow)
 
     def test_annotate_txt_is_the_walk_source(self) -> None:
@@ -75,6 +76,35 @@ class GbzWalksTest(unittest.TestCase):
         self.assertEqual(classes["unassigned"], 1)
         self.assertEqual(classes["graph"], "gbz-window")
 
+    def test_sample_ids_are_not_invented_from_threads(self) -> None:
+        self.assertIsNone(gbz_walks.sample_id_from_path("thread_12"))
+        self.assertIsNone(gbz_walks.sample_id_from_path("GRCh38#0#chr6"))
+        self.assertIsNone(gbz_walks.sample_id_from_path("CHM13#0#chr6[1-8]"))
+        self.assertEqual(gbz_walks.sample_id_from_path("HG00438#1#chr6#0"), "HG00438")
+        missing = gbz_walks.sample_map_from_paths(["thread_0", "thread_1", "GRCh38#0#chr6"])
+        self.assertEqual(missing["status"], "not_obtained")
+        self.assertEqual(missing["n"], 0)
+        found = gbz_walks.sample_map_from_paths(["HG00438#1#chr6#0", "NA18989#2#chr1", "thread_0"])
+        self.assertEqual(found["status"], "compared")
+        self.assertEqual(found["n"], 2)
+        meta = gbz_walks.parse_path_metadata("#NAME\tSENSE\tSAMPLE\nthread_0\tGENERIC\tNO_SAMPLE_NAME\nHG00438#1#chr6#0\tHAPLOTYPE\tHG00438\n")
+        self.assertEqual(meta["n"], 1)
+        self.assertEqual(meta["preview"], ["HG00438"])
+        roster = gbz_walks.samples_from_gbwt_list("GRCh38\nHG00438\nHG00621\nthread_0\nHG00438\n")
+        self.assertEqual(roster["status"], "compared")
+        self.assertEqual(roster["n"], 2)
+        self.assertEqual(roster["preview"], ["HG00438", "HG00621"])
+        self.assertEqual(gbz_walks.samples_from_gbwt_list(""), {"status": "not_obtained", "n": 0, "preview": [], "source": "vg gbwt -S -L -Z", "reason": "vg gbwt listed no sample names."})
+
+    def test_haplotype_trace_marks_incomplete_below_half_of_cohort_max(self) -> None:
+        complete = gbz_walks.haplotype_trace(535, 535)
+        self.assertEqual(complete["status"], "compared")
+        incomplete = gbz_walks.haplotype_trace(76, 535)
+        self.assertEqual(incomplete["status"], "incomplete")
+        self.assertEqual(incomplete["cohort_max"], 535)
+        missing = gbz_walks.haplotype_trace(None, None)
+        self.assertEqual(missing["status"], "not_obtained")
+
     def test_missing_gbz_keeps_an_existing_compared_report(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             raw = Path(tmp) / "hprc"
@@ -96,6 +126,8 @@ class GbzWalksTest(unittest.TestCase):
         self.assertEqual(compact["thread_count"], 1)
         self.assertEqual(compact["sv_path_count"], 0)
         self.assertEqual(compact["occupancy"]["status"], "not_obtained")
+        self.assertEqual(compact["sample_map"]["status"], "not_obtained")
+        self.assertEqual(compact["haplotype_trace"]["status"], "not_obtained")
 
 
 if __name__ == "__main__":

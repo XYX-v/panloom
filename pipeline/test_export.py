@@ -32,6 +32,12 @@ class ExportBundleTest(unittest.TestCase):
             reconcile = json.loads((ROOT / "results" / "c4" / "reconcile.json").read_text(encoding="utf-8"))
             self.assertIn(f"n_records {reconcile['n_records']}", html)
             self.assertIn("Totals are complete", html)
+            walks = json.loads((ROOT / "results" / "human" / "walks" / "c4.paths.json").read_text(encoding="utf-8"))
+            occupancy = walks.get("occupancy") or {}
+            self.assertIn(f"gbz_threads {walks['thread_count']}", html)
+            self.assertIn(f"gbz_occupancy {occupancy.get('status')}", html)
+            self.assertIn("not occupancy of the SV rGFA", html)
+            self.assertIn(f"<td>core</td><td>{int(occupancy.get('core') or 0)}</td>", html)
 
 
 if __name__ == "__main__":

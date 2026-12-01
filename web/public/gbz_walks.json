@@ -1,8 +1,19 @@
 {
-  "generated_at": "2026-12-01T10:53:13Z",
+  "generated_at": "2026-12-01T11:23:21Z",
   "generated_by": "pipeline/gbz_walks.py",
   "status": "compared",
   "sv_path_count": 0,
+  "cohort_max": 535,
+  "sample_map": {
+    "status": "not_obtained",
+    "n": 0,
+    "preview": [],
+    "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
+  },
+  "gbz_samples": {
+    "status": "not_obtained",
+    "n": 0
+  },
   "windows": {
     "amy1": {
       "region_id": "amy1",
@@ -25,6 +36,19 @@
         "unassigned": 0,
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
+      },
+      "sample_map": {
+        "status": "not_obtained",
+        "n": 0,
+        "preview": [],
+        "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
+      },
+      "haplotype_trace": {
+        "status": "compared",
+        "haplotype_sum": 535,
+        "cohort_max": 535,
+        "ratio": 1.0,
+        "note": "cohort_max is the highest haplotype_sum among the five GBZ windows in this extract, not a published sample count."
       },
       "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
     },
@@ -50,6 +74,19 @@
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
       },
+      "sample_map": {
+        "status": "not_obtained",
+        "n": 0,
+        "preview": [],
+        "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
+      },
+      "haplotype_trace": {
+        "status": "compared",
+        "haplotype_sum": 464,
+        "cohort_max": 535,
+        "ratio": 0.867,
+        "note": "cohort_max is the highest haplotype_sum among the five GBZ windows in this extract, not a published sample count."
+      },
       "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
     },
     "kir": {
@@ -73,6 +110,19 @@
         "unassigned": 0,
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
+      },
+      "sample_map": {
+        "status": "not_obtained",
+        "n": 0,
+        "preview": [],
+        "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
+      },
+      "haplotype_trace": {
+        "status": "compared",
+        "haplotype_sum": 463,
+        "cohort_max": 535,
+        "ratio": 0.865,
+        "note": "cohort_max is the highest haplotype_sum among the five GBZ windows in this extract, not a published sample count."
       },
       "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
     },
@@ -98,6 +148,19 @@
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
       },
+      "sample_map": {
+        "status": "not_obtained",
+        "n": 0,
+        "preview": [],
+        "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
+      },
+      "haplotype_trace": {
+        "status": "compared",
+        "haplotype_sum": 464,
+        "cohort_max": 535,
+        "ratio": 0.867,
+        "note": "cohort_max is the highest haplotype_sum among the five GBZ windows in this extract, not a published sample count."
+      },
       "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
     },
     "mhc-ii": {
@@ -121,6 +184,19 @@
         "unassigned": 0,
         "graph": "gbz-window",
         "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
+      },
+      "sample_map": {
+        "status": "not_obtained",
+        "n": 0,
+        "preview": [],
+        "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
+      },
+      "haplotype_trace": {
+        "status": "incomplete",
+        "haplotype_sum": 76,
+        "cohort_max": 535,
+        "ratio": 0.142,
+        "note": "cohort_max is the highest haplotype_sum among the five GBZ windows in this extract, not a published sample count."
       },
       "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
     }

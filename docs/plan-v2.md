@@ -12,7 +12,7 @@
 | 本机 wave VCF | 允许读，用作人类单倍型矩阵来源。仍禁止当独立线性集。 |
 | 远程体积检查 | 允许 HEAD 查 `.gbz.db`、PAF 等，不下载内容。 |
 | 大文件下载 | 允许在 GitHub Actions 里下，只把切片提交回仓库。本机不存大文件。 |
-| 公开仓库 | GitHub 账号 [XYX-v](https://github.com/XYX-v)。仓库尚未建立，阶段 H 再建。 |
+| 公开仓库 | GitHub 账号 [XYX-v](https://github.com/XYX-v)。仓库 [panloom](https://github.com/XYX-v/panloom) 已建立。GitHub Pages 还没有。 |
 | 同学试用 | 先不给名单和时间。项目做好后再做试用。 |
 | 论文 | 最后做。福大模板、学号、姓名、课程名称先不给。 |
 
@@ -205,3 +205,4 @@ A → B → C → D → E → F → G → H → I → J
 | 2026-11-21 | 18 株大肠杆菌 ML | 画布 M1 2335 条，负类 203 仍 < 300，`ecoli_m1_train` 关；GBDT AUROC 0.982 为探索。M2 22114×18，基因块 MLP 0.954 / 众数 0.937。对账表 match 531 不能当成训练负类。ecoli_ml 曾把人类 `m1_train` 写回关，已用 hgsvc3_snv.json 恢复 | 负类未过线，关口保持关 |
 | 2026-11-25 | 续跑停止项 | GRU 24 epoch 带窗口检查点重跑；G8 sha256；I 任务单；J 笔记（无学号不排版）；GBZ 仍本机未取得，Actions 用 `PANLOOM_HPRC` | 进行中 |
 | 2026-11-26 | GRU 24 epoch 全窗 | 合池 GRU 0.901 / 众数 0.904 / NN 0.988。GRU 减众数 −0.002，区间不含 0。C4、AMY1 略高于众数，MHC-II、LPA、KIR 低于众数。部署仍为 NN，未换指标 | 通过（未部署更差的 GRU） |
+| 2026-12-01 | GBZ 占用 | Actions 切出五窗 thread 走法与 GBZ 节点占用；`sample_map` 为 not_obtained；MHC-II 追迹低于五窗最高值一半，标 incomplete。图页占用栏不涂 SV rGFA。覆盖度仍未定义 | 通过（未发明走法，未把占用涂到 SV 图） |

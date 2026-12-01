@@ -53,14 +53,19 @@ def write_csv(bubbles: list[dict], dest: Path) -> None:
     dest.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
-def write_html(region: str, graph: dict, reconcile: dict, dest: Path) -> None:
+def write_html(region: str, graph: dict, reconcile: dict, dest: Path, gbz: dict | None = None) -> None:
     totals = reconcile.get("totals") or {}
     path_count = graph.get("path_count")
     if path_count is None:
         path_count = len(graph.get("paths") or [])
+    occupancy = (gbz or {}).get("occupancy") or {}
     rows = "".join(
         f"<tr><td>{key}</td><td>{int(totals.get(key) or 0)}</td></tr>"
         for key in ("match", "graph_only", "linear_only", "allele_mismatch", "incomparable")
+    )
+    occ_rows = "".join(
+        f"<tr><td>{key}</td><td>{int(occupancy.get(key) or 0)}</td></tr>"
+        for key in ("core", "shell", "cloud", "unassigned")
     )
     dest.write_text(
         "<!doctype html><meta charset='utf-8'><title>PanLoom "
@@ -77,9 +82,15 @@ def write_html(region: str, graph: dict, reconcile: dict, dest: Path) -> None:
         + str(int(reconcile.get("n_records") or sum(int(totals.get(key) or 0) for key in ("match", "graph_only", "linear_only", "allele_mismatch", "incomparable"))))
         + ", records_listed "
         + str(int(reconcile.get("records_listed") or len(reconcile.get("records") or [])))
+        + ", gbz_threads "
+        + str(int((gbz or {}).get("thread_count") or 0))
+        + ", gbz_occupancy "
+        + str(occupancy.get("status") or "not_obtained")
         + "</p><table><thead><tr><th>category</th><th>n</th></tr></thead><tbody>"
         + rows
-        + "</tbody></table><p>Numbers copied from results/. Totals are complete; listed records may be clipped. Walks are omitted when path_count is 0. reconcile.vcf is listed site records from the same file, not haplotype walks.</p>\n",
+        + "</tbody></table><h2>GBZ occupancy</h2><table><thead><tr><th>class</th><th>n</th></tr></thead><tbody>"
+        + occ_rows
+        + "</tbody></table><p>Numbers copied from results/. Totals are complete; listed records may be clipped. Walks are omitted when path_count is 0. GBZ occupancy is on GBZ node ids and is not occupancy of the SV rGFA. Coverage is undefined. reconcile.vcf is listed site records from the same file, not haplotype walks.</p>\n",
         encoding="utf-8",
     )
 
@@ -133,7 +144,9 @@ def export_region(region: str, out: Path) -> int:
     if bubbles:
         write_bed(bubbles, str(chrom), out / "bubbles.bed")
         write_csv(bubbles, out / "bubbles.csv")
-    write_html(region, graph, reconcile, out / "report.html")
+    walks = ROOT / "results" / "human" / "walks" / f"{region}.paths.json"
+    gbz = json.loads(walks.read_text(encoding="utf-8")) if walks.is_file() else {}
+    write_html(region, graph, reconcile, out / "report.html", gbz)
     records = reconcile.get("records") or []
     if records:
         write_vcf(str(chrom), records, out / "reconcile.vcf")

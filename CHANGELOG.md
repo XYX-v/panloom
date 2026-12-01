@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- 图页增加占用栏：GBZ 窗口核心/壳/云/未访问条形，不涂到 SV rGFA。
+- `thread_i` 对不上样本名，写成 `sample_map: not_obtained`。追迹低于五窗最高值一半的窗口标 `incomplete`。
+- 导出 HTML 带上 GBZ 占用表。数字仍来自 `results/`。
+
 ## 0.1.2
 
 - 文档与 `results/` 对齐：人类位点级 M1 关口打开，部署 `type_snp`；等位补全部署 `nn`；大肠杆菌 18 株。

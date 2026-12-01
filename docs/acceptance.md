@@ -85,10 +85,10 @@
 
 ### 不满足
 
-1. 人类单倍型走法（图切开里 path_count 仍为 0。对照比较 wave VCF 两行，不是走法。对账已对照 HGSVC3，状态 `compared`）
-2. 公开演示链接；`git remote` 为空
-3. 公开 GitHub/Gitee 仓库
-4. ~~CI~~ `.github/workflows/ci.yml` 与 `gbz-walks.yml`，Issue/PR 模板已写；尚未在公开仓库跑过
+1. 按样本着色的人类走法（SV rGFA `path_count` 仍为 0。GBZ 窗口有 `thread_i` 局部走法，`sample_map` 为 `not_obtained`。对照比较 wave VCF 两行，不是走法。对账已对照 HGSVC3，状态 `compared`）
+2. 公开演示链接；GitHub Pages 未开
+3. ~~公开 GitHub 仓库~~ https://github.com/XYX-v/panloom
+4. ~~CI~~ `.github/workflows/ci.yml` 与 `gbz-walks.yml` 已在该仓库跑过
 5. release tag
 6. ~~`demo-data/`~~ 目录说明离线用 `web/public/regions/`；`pip install` 未实测
 7. ~~大肠杆菌对账失败归因~~ 已写入 `docs/failures-attribution.md`（30 条，脚本统计 6803 条失败）

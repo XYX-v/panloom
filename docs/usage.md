@@ -71,13 +71,13 @@ docker compose up --build
 
 ## 五个界面案例
 
-1. **切开的图。** 顶栏选 C4。织床上是 SV rGFA 切片。`path_count` 为 0，没有单倍型走法。
+1. **切开的图。** 顶栏选 C4。织床上是 SV rGFA 切片。`path_count` 为 0，没有单倍型走法。占用栏是 GBZ 窗口子图的节点计数，不涂在这张图上。
 2. **气泡表。** 打开气泡栏。表可以按基因名或起点过滤，未匹配的行和图上节点变淡。可导出 CSV，或导出本窗 BED/GFA/HTML。
 3. **矩阵与对照。** 矩阵行是 wave VCF 单倍型。勾选按等位聚类排序。点一行再点对照栏的加入，比较的是两行等位，不是图上的走法。
 4. **对账五类。** 对账栏列出 match / graph_only / linear_only / allele_mismatch / incomparable。位点级 SNV/indel 对账已经打开人类 `m1_train`。覆盖度仍未定义。某一窗 match 为 0 时，那句话只说明这一窗，不是覆盖度。
 5. **导出会话。** 顶栏会话菜单导出 JSON 或 HTML。完整区段包用 `panloom export --region c4 --out out\c4`。
 
-GBZ 走法：在 GitHub 上手动运行 `GBZ window walks`。`PANLOOM_HPRC` 是 Actions 里的目录环境变量，不是仓库 Secret，也不把 5.49 GB 的 GBZ 存进 git。抽不到就保持 `path_count` 0，不编路径。本机若已有该文件，仍可设置 `PANLOOM_HPRC` 后运行 `pipeline/gbz_walks.py`。
+GBZ 走法：在 GitHub 上手动运行 `GBZ window walks`。`PANLOOM_HPRC` 是 Actions 里的目录环境变量，不是仓库 Secret，也不把 5.49 GB 的 GBZ 存进 git。抽到的是 `thread_i` 局部走法，不是样本名单。占用数字在 `results/human/gbz_walks.json` 和 `web/public/regions/<id>.gbz.json`。SV rGFA 的 `path_count` 仍为 0。本机若已有该文件，仍可设置 `PANLOOM_HPRC` 后运行 `pipeline/gbz_walks.py`。
 
 ## 不要做的事
 

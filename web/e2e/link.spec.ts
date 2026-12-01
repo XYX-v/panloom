@@ -60,6 +60,15 @@ test.describe("F4 linkage rows", () => {
     await expect(page.locator('[data-surface="crumbs"] [data-crumb^="b:"]')).toHaveCount(0);
   });
 
+  test("GBZ 占用栏不涂到 SV 图上", async ({ page }) => {
+    await expectNoWalks(page);
+    await page.locator('[data-surface="locus-tab"][data-tab="occupancy"]').click();
+    await expect(page.locator("[data-surface=occupancy-bar]")).toBeVisible();
+    await expect(page.locator("[data-surface=gbz-occupancy-panel]")).toBeVisible();
+    await expect(page.locator("[data-surface=gbz-samples-missing], [data-surface=gbz-samples-roster], [data-surface=gbz-samples]").first()).toBeVisible();
+    await expect(page.locator("[data-surface=no-walks]")).toHaveAttribute("data-path-count", "0");
+  });
+
   test("对账类别点选", async ({ page }) => {
     await page.locator('[data-surface="locus-tab"][data-tab="reconcile"]').click();
     await page.locator('[data-surface="reconcile"][data-category="graph_only"]').click();

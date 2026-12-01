@@ -32,7 +32,7 @@ const zoomKey: Record<Level, MessageKey> = {
   base: "zoom.base",
 };
 
-type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "literature" | "reconcile" | "models";
+type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "occupancy" | "literature" | "reconcile" | "models";
 
 type GbzWindow = {
   region_id?: string;
@@ -46,7 +46,17 @@ type GbzWindow = {
     shell?: number;
     cloud?: number;
     unassigned?: number;
+    n_nodes?: number;
     n_haplotypes?: number | null;
+  };
+  sample_map?: {
+    status?: string;
+    n?: number;
+  };
+  haplotype_trace?: {
+    status?: string;
+    haplotype_sum?: number | null;
+    cohort_max?: number | null;
   };
 };
 
@@ -55,6 +65,7 @@ const locusTabKey: Record<LocusTab, MessageKey> = {
   matrix: "tab.matrix",
   compare: "tab.compare",
   genes: "tab.genes",
+  occupancy: "tab.occupancy",
   literature: "tab.literature",
   reconcile: "tab.reconcile",
   models: "tab.models",
@@ -102,6 +113,7 @@ export function Figure() {
   const [strata, setStrata] = useState<ReconcileStrata | null>(null);
   const [reproduce, setReproduce] = useState<ReproduceItem[]>([]);
   const [gbz, setGbz] = useState<GbzWindow | null>(null);
+  const [gbzRoster, setGbzRoster] = useState<{ status?: string; n?: number } | null>(null);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
   const [visibleRange, setVisibleRange] = useState<{ start: number; end: number } | null>(null);
   const onSelect = useCallback((id: string | null) => {
@@ -183,7 +195,7 @@ export function Figure() {
     return () => {
       cancel = true;
     };
-  }, [region]);
+  }, [region?.id]);
   useEffect(() => {
     let cancel = false;
     fetch("/models.json")
@@ -209,6 +221,14 @@ export function Figure() {
       })
       .catch(() => {
         if (!cancel) setStrata(null);
+      });
+    fetch("/gbz_walks.json")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { gbz_samples?: { status?: string; n?: number } } | null) => {
+        if (!cancel) setGbzRoster(payload?.gbz_samples ?? null);
+      })
+      .catch(() => {
+        if (!cancel) setGbzRoster(null);
       });
     return () => {
       cancel = true;
@@ -646,7 +666,7 @@ export function Figure() {
                         downloadText(`${graph.region_id}.subgraph.gfa`, subgraphGfa(graph));
                         downloadText(
                           `${graph.region_id}.report.html`,
-                          `<!doctype html><meta charset="utf-8"><title>PanLoom ${graph.region_id}</title><h1>PanLoom ${graph.region_id}</h1><p>Research and teaching only.</p><p>nodes ${graph.node_count}, edges ${graph.edge_count}, path_count ${graph.path_count}, n_records ${reconcile?.n_records ?? sumCounts(reconcileCounts)}, records_listed ${reconcile?.records_listed ?? reconcile?.records.length ?? 0}</p><table><thead><tr><th>category</th><th>n</th></tr></thead><tbody>${RECONCILE_CATEGORIES.map((key) => `<tr><td>${key}</td><td>${reconcileCounts[key]}</td></tr>`).join("")}</tbody></table><p>Totals are complete. Listed records may be clipped.</p>`,
+                          `<!doctype html><meta charset="utf-8"><title>PanLoom ${graph.region_id}</title><h1>PanLoom ${graph.region_id}</h1><p>Research and teaching only.</p><p>nodes ${graph.node_count}, edges ${graph.edge_count}, path_count ${graph.path_count}, n_records ${reconcile?.n_records ?? sumCounts(reconcileCounts)}, records_listed ${reconcile?.records_listed ?? reconcile?.records.length ?? 0}, gbz_threads ${gbz?.thread_count ?? 0}, gbz_occupancy ${gbz?.occupancy?.status ?? "not_obtained"}</p><table><thead><tr><th>category</th><th>n</th></tr></thead><tbody>${RECONCILE_CATEGORIES.map((key) => `<tr><td>${key}</td><td>${reconcileCounts[key]}</td></tr>`).join("")}</tbody></table><p>Totals are complete. Listed records may be clipped. GBZ occupancy is on a different graph than this SV rGFA.</p>`,
                         );
                         if (reconcile?.records?.length) {
                           downloadText(`${graph.region_id}.reconcile.vcf`, reconcileVcf(graph.reference, reconcile.records));
@@ -840,6 +860,64 @@ export function Figure() {
                   {activeGene ? <p>{tr("genePick", { symbol: activeGene.symbol, start: grouped(activeGene.start), end: grouped(activeGene.end) })}</p> : null}
                   <p className="quiet">{tr("geneCopiesUnknown")}</p>
                   <p className="quiet">{tr("geneCaveat")}</p>
+                </>
+              ) : null}
+              {panel === "occupancy" ? (
+                <>
+                  <p>{tr("gbzOccupancyLead")}</p>
+                  {gbz?.occupancy?.status === "compared" ? (
+                    <>
+                      <OccupancyBar
+                        counts={{
+                          core: gbz.occupancy.core ?? 0,
+                          shell: gbz.occupancy.shell ?? 0,
+                          cloud: gbz.occupancy.cloud ?? 0,
+                          unassigned: gbz.occupancy.unassigned ?? 0,
+                        }}
+                        labels={{
+                          core: tr("occCore"),
+                          shell: tr("occShell"),
+                          cloud: tr("occCloud"),
+                          unassigned: tr("occUnassigned"),
+                        }}
+                        caption={tr("gbzOccupancyBar")}
+                      />
+                      <p data-surface="gbz-occupancy-panel">
+                        {tr("gbzOccupancy", {
+                          core: String(gbz.occupancy.core ?? 0),
+                          shell: String(gbz.occupancy.shell ?? 0),
+                          cloud: String(gbz.occupancy.cloud ?? 0),
+                          unassigned: String(gbz.occupancy.unassigned ?? 0),
+                          haplotypes: String(gbz.occupancy.n_haplotypes ?? gbz.haplotype_sum ?? 0),
+                        })}
+                      </p>
+                    </>
+                  ) : (
+                    <p data-surface="gbz-occupancy-missing">{tr("gbzOccupancyMissing")}</p>
+                  )}
+                  {gbz?.haplotype_trace?.status === "incomplete" ? (
+                    <p data-surface="gbz-trace-incomplete">
+                      {tr("gbzTraceIncomplete", {
+                        sum: grouped(gbz.haplotype_trace.haplotype_sum ?? 0),
+                        cohort: grouped(gbz.haplotype_trace.cohort_max ?? 0),
+                      })}
+                    </p>
+                  ) : gbz?.haplotype_trace?.haplotype_sum ? (
+                    <p data-surface="gbz-trace">
+                      {tr("gbzTraceCompared", {
+                        sum: grouped(gbz.haplotype_trace.haplotype_sum ?? gbz.haplotype_sum ?? 0),
+                        cohort: grouped(gbz.haplotype_trace.cohort_max ?? 0),
+                      })}
+                    </p>
+                  ) : null}
+                  {gbz?.sample_map?.status === "compared" ? (
+                    <p data-surface="gbz-samples">{tr("gbzSamplesFound", { n: grouped(gbz.sample_map.n ?? 0) })}</p>
+                  ) : gbzRoster?.status === "compared" ? (
+                    <p data-surface="gbz-samples-roster">{tr("gbzSamplesRoster", { n: grouped(gbzRoster.n ?? 0) })}</p>
+                  ) : (
+                    <p data-surface="gbz-samples-missing">{tr("gbzSamplesMissing")}</p>
+                  )}
+                  <p className="quiet">{tr("noWalks", { count: String(graph?.path_count ?? 0) })}</p>
                 </>
               ) : null}
               {panel === "literature" ? <ReproduceList items={reproduce} regionId={region?.id ?? null} /> : null}
@@ -1172,6 +1250,44 @@ function windowTotals(strata: ReconcileStrata, regionId: string | undefined): Re
 
 function sumCounts(counts: Record<ReconcileCategory, number>) {
   return RECONCILE_CATEGORIES.reduce((sum, key) => sum + (counts[key] ?? 0), 0);
+}
+
+const OCCUPANCY_KEYS = ["core", "shell", "cloud", "unassigned"] as const;
+const OCCUPANCY_TINTS: Record<(typeof OCCUPANCY_KEYS)[number], string> = {
+  core: "#1e3a5f",
+  shell: "#e39a56",
+  cloud: "#f3e2d2",
+  unassigned: "#6e6e6e",
+};
+
+function OccupancyBar({
+  counts,
+  labels,
+  caption,
+}: {
+  counts: Record<(typeof OCCUPANCY_KEYS)[number], number>;
+  labels: Record<(typeof OCCUPANCY_KEYS)[number], string>;
+  caption: string;
+}) {
+  const total = Math.max(1, OCCUPANCY_KEYS.reduce((sum, key) => sum + (counts[key] ?? 0), 0));
+  return (
+    <div className="count-bar occupancy-bar" data-surface="occupancy-bar" aria-label={caption}>
+      <p className="quiet">{caption}</p>
+      <div className="ecoli-track">
+        {OCCUPANCY_KEYS.map((key) => (
+          <i key={key} className={`ecoli-${key}`} style={{ width: `${((counts[key] ?? 0) / total) * 100}%`, background: OCCUPANCY_TINTS[key] }} />
+        ))}
+      </div>
+      <p>
+        {OCCUPANCY_KEYS.map((key, index) => (
+          <span key={key}>
+            {index > 0 ? " · " : null}
+            {labels[key]} {grouped(counts[key] ?? 0)}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
 }
 
 function CountBar({ counts, caption }: { counts: Record<ReconcileCategory, number>; caption?: string }) {

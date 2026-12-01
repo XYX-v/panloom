@@ -834,6 +834,7 @@ kbd { font-family: var(--mono); font-size: 12px; }
 .freq-bar > i, .count-bar .ecoli-track > i { display: block; height: 100%; }
 .count-bar { margin: 0 0 10px; }
 .count-bar .ecoli-track { height: 12px; }
+.occupancy-bar .ecoli-cloud { background: #f3e2d2; box-shadow: none; }
 .two-by-two { margin: 0 0 10px; }
 .two-by-two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px; }
 .two-by-two-grid > div {
