@@ -1,12 +1,234 @@
 {
-  "generated_at": "2026-11-20T16:06:55Z",
+  "generated_at": "2026-12-01T10:17:50Z",
   "generated_by": "pipeline/gbz_walks.py",
-  "gbz": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\hprc\\hprc-v2.1-mc-grch38.gbz",
+  "gbz": "/home/runner/work/_temp/hprc/hprc-v2.1-mc-grch38.gbz",
   "gbz_url": "https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.gbz",
-  "gbz_bytes": null,
+  "gbz_bytes": 5492627216,
   "image": "quay.io/vgteam/vg:v1.64.0",
-  "windows": {},
-  "note": "Walks come from vg paths on the GBZ. They are not invented from the SV rGFA.",
-  "status": "not_obtained",
-  "reason": "GBZ is not on disk. Download is allowed in GitHub Actions or locally into overnight_raw/hprc."
+  "windows": {
+    "c4": {
+      "region_id": "c4",
+      "chrom": "chr6",
+      "start": 31980000,
+      "end": 32050000,
+      "path_count": 434,
+      "preview": [
+        "CHM13#0#chr6[31833023-31837608]",
+        "CHM13#0#chr6[31837609-31837683]",
+        "CHM13#0#chr6[31837684-31837931]",
+        "CHM13#0#chr6[31870669-31873663]",
+        "CHM13#0#chr6[31873664-31874639]",
+        "CHM13#0#chr6[31874640-31879185]",
+        "CHM13#0#chr6[31879186-31879312]",
+        "CHM13#0#chr6[31879313-31880151]"
+      ],
+      "slice": "results/human/walks/c4.paths.json",
+      "reference_path": "GRCh38#0#chr6",
+      "bed": {
+        "start0": 31979999,
+        "end0": 32050000
+      },
+      "chunk_code": 0,
+      "chunk_stderr": "",
+      "meminfo": {
+        "MemTotal": "16366632 kB",
+        "MemAvailable": "15421856 kB",
+        "SwapTotal": "8388604 kB",
+        "SwapFree": "8163804 kB"
+      },
+      "annotate_files": [
+        "win_0_GRCh38#0#chr6_31979817_32050267.annotate.txt"
+      ],
+      "note": "path_count is haplotype names from vg chunk -T annotate.txt. Zero means not obtained, not an invented empty walk set."
+    },
+    "mhc-ii": {
+      "region_id": "mhc-ii",
+      "chrom": "chr6",
+      "start": 32510000,
+      "end": 32600000,
+      "path_count": 4516,
+      "preview": [
+        "CHM13#0#chr6[32339888-32339898]",
+        "CHM13#0#chr6[32339899-32339928]",
+        "CHM13#0#chr6[32339929-32339947]",
+        "CHM13#0#chr6[32339948-32339954]",
+        "CHM13#0#chr6[32339955-32339961]",
+        "CHM13#0#chr6[32339962-32339994]",
+        "CHM13#0#chr6[32339995-32340014]",
+        "CHM13#0#chr6[32340015-32340019]"
+      ],
+      "slice": "results/human/walks/mhc-ii.paths.json",
+      "reference_path": "GRCh38#0#chr6",
+      "bed": {
+        "start0": 32509999,
+        "end0": 32600000
+      },
+      "chunk_code": 0,
+      "chunk_stderr": "",
+      "meminfo": {
+        "MemTotal": "16366632 kB",
+        "MemAvailable": "15262484 kB",
+        "SwapTotal": "8388604 kB",
+        "SwapFree": "8181308 kB"
+      },
+      "annotate_files": [
+        "win_0_GRCh38#0#chr6_32509484_32600005.annotate.txt"
+      ],
+      "note": "path_count is haplotype names from vg chunk -T annotate.txt. Zero means not obtained, not an invented empty walk set."
+    },
+    "amy1": {
+      "region_id": "amy1",
+      "chrom": "chr1",
+      "start": 103690000,
+      "end": 103780000,
+      "path_count": 624,
+      "preview": [
+        "CHM13#0#chr1[103538848-103545515]",
+        "CHM13#0#chr1[103545516-103545931]",
+        "CHM13#0#chr1[103545932-103547027]",
+        "CHM13#0#chr1[103547028-103547520]",
+        "CHM13#0#chr1[103547521-103547807]",
+        "CHM13#0#chr1[103547808-103549132]",
+        "CHM13#0#chr1[103549133-103549461]",
+        "CHM13#0#chr1[103549462-103549889]"
+      ],
+      "slice": "results/human/walks/amy1.paths.json",
+      "reference_path": "GRCh38#0#chr1",
+      "bed": {
+        "start0": 103689999,
+        "end0": 103780000
+      },
+      "chunk_code": 0,
+      "chunk_stderr": "",
+      "meminfo": {
+        "MemTotal": "16366632 kB",
+        "MemAvailable": "15434808 kB",
+        "SwapTotal": "8388604 kB",
+        "SwapFree": "8153912 kB"
+      },
+      "annotate_files": [
+        "win_0_GRCh38#0#chr1_103689982_103780164.annotate.txt"
+      ],
+      "note": "path_count is haplotype names from vg chunk -T annotate.txt. Zero means not obtained, not an invented empty walk set."
+    },
+    "lpa": {
+      "region_id": "lpa",
+      "chrom": "chr6",
+      "start": 160525000,
+      "end": 160655000,
+      "path_count": 896,
+      "preview": [
+        "CHM13#0#chr6[161776672-161777100]",
+        "CHM13#0#chr6[161777101-161777519]",
+        "CHM13#0#chr6[161777525-161778805]",
+        "CHM13#0#chr6[161778806-161779060]",
+        "CHM13#0#chr6[161779061-161781771]",
+        "CHM13#0#chr6[161781772-161783495]",
+        "CHM13#0#chr6[161783496-161783692]",
+        "CHM13#0#chr6[161783693-161785162]"
+      ],
+      "slice": "results/human/walks/lpa.paths.json",
+      "reference_path": "GRCh38#0#chr6",
+      "bed": {
+        "start0": 160524999,
+        "end0": 160655000
+      },
+      "chunk_code": 0,
+      "chunk_stderr": "",
+      "meminfo": {
+        "MemTotal": "16366632 kB",
+        "MemAvailable": "15462652 kB",
+        "SwapTotal": "8388604 kB",
+        "SwapFree": "8126260 kB"
+      },
+      "annotate_files": [
+        "win_0_GRCh38#0#chr6_160524988_160655200.annotate.txt"
+      ],
+      "note": "path_count is haplotype names from vg chunk -T annotate.txt. Zero means not obtained, not an invented empty walk set."
+    },
+    "kir": {
+      "region_id": "kir",
+      "chrom": "chr19",
+      "start": 54750000,
+      "end": 54840000,
+      "path_count": 760,
+      "preview": [
+        "CHM13#0#chr19[57875525-57875585]",
+        "CHM13#0#chr19[57875586-57875618]",
+        "CHM13#0#chr19[57875619-57875628]",
+        "CHM13#0#chr19[57875629-57875648]",
+        "CHM13#0#chr19[57875649-57875650]",
+        "CHM13#0#chr19[57875651-57875670]",
+        "CHM13#0#chr19[57875671-57875692]",
+        "CHM13#0#chr19[57875693-57875698]"
+      ],
+      "slice": "results/human/walks/kir.paths.json",
+      "reference_path": "GRCh38#0#chr19",
+      "bed": {
+        "start0": 54749999,
+        "end0": 54840000
+      },
+      "chunk_code": 0,
+      "chunk_stderr": "",
+      "meminfo": {
+        "MemTotal": "16366632 kB",
+        "MemAvailable": "15477024 kB",
+        "SwapTotal": "8388604 kB",
+        "SwapFree": "8130456 kB"
+      },
+      "annotate_files": [
+        "win_0_GRCh38#0#chr19_54749975_54840001.annotate.txt"
+      ],
+      "note": "path_count is haplotype names from vg chunk -T annotate.txt. Zero means not obtained, not an invented empty walk set."
+    }
+  },
+  "note": "Walks come from vg chunk -T annotate.txt on the GBZ. They are not invented from the SV rGFA.",
+  "vg": "vg version v1.64.0 \"Vibbiana\"",
+  "vg_code": 0,
+  "probe": {
+    "reference_paths": [
+      "GRCh38#0#chr1",
+      "GRCh38#0#chr10",
+      "GRCh38#0#chr11",
+      "GRCh38#0#chr12",
+      "GRCh38#0#chr13",
+      "GRCh38#0#chr14",
+      "GRCh38#0#chr15",
+      "GRCh38#0#chr16",
+      "GRCh38#0#chr17",
+      "GRCh38#0#chr18",
+      "GRCh38#0#chr19",
+      "GRCh38#0#chr2",
+      "GRCh38#0#chr20",
+      "GRCh38#0#chr21",
+      "GRCh38#0#chr22",
+      "GRCh38#0#chr3",
+      "GRCh38#0#chr4",
+      "GRCh38#0#chr5",
+      "GRCh38#0#chr6",
+      "GRCh38#0#chr7",
+      "GRCh38#0#chr8",
+      "GRCh38#0#chr9",
+      "GRCh38#0#chrEBV",
+      "GRCh38#0#chrM",
+      "GRCh38#0#chr11_KI270721v1_random",
+      "GRCh38#0#chr14_GL000009v2_random",
+      "GRCh38#0#chr14_GL000194v1_random",
+      "GRCh38#0#chr14_GL000225v1_random",
+      "GRCh38#0#chr14_KI270722v1_random",
+      "GRCh38#0#chr14_KI270723v1_random",
+      "GRCh38#0#chr14_KI270724v1_random",
+      "GRCh38#0#chr14_KI270725v1_random",
+      "GRCh38#0#chr14_KI270726v1_random",
+      "GRCh38#0#chr15_KI270727v1_random",
+      "GRCh38#0#chr16_KI270728v1_random",
+      "GRCh38#0#chr17_GL000205v2_random",
+      "GRCh38#0#chr17_KI270729v1_random",
+      "GRCh38#0#chr17_KI270730v1_random",
+      "GRCh38#0#chr1_KI270706v1_random",
+      "GRCh38#0#chr1_KI270707v1_random"
+    ],
+    "reference_path_count": 195
+  },
+  "status": "compared"
 }
