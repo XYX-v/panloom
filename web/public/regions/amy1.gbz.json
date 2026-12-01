@@ -8,16 +8,17 @@
   "thread_count": 531,
   "fragment_count": 92,
   "reference_count": 1,
-  "haplotype_sum": null,
+  "haplotype_sum": 535,
   "occupancy": {
-    "status": "not_obtained",
-    "n_nodes": 0,
-    "n_haplotypes": null,
-    "core": 0,
-    "shell": 0,
-    "cloud": 0,
+    "status": "compared",
+    "n_nodes": 7585,
+    "n_haplotypes": 535,
+    "core": 2632,
+    "shell": 4948,
+    "cloud": 5,
     "unassigned": 0,
-    "graph": "gbz-window"
+    "graph": "gbz-window",
+    "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
   },
   "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
 }
