@@ -31,7 +31,23 @@ class GbzWalksTest(unittest.TestCase):
         workflow = (ROOT / ".github" / "workflows" / "gbz-walks.yml").read_text(encoding="utf-8")
         self.assertIn("PANLOOM_HPRC=$RUNNER_TEMP/hprc", workflow)
         self.assertIn("Commit walk slices", workflow)
+        self.assertIn("git pull --rebase", workflow)
+        self.assertIn("fetch-depth: 0", workflow)
         self.assertNotIn("overnight_raw/hprc/walks", workflow)
+
+    def test_annotate_txt_is_the_walk_source(self) -> None:
+        names = gbz_walks.paths_from_annotate("# header\nHG00438#1#chr6#0\t12\nGRCh38#0#chr6\t1\nGRCh38#0#chr6\t1\n")
+        self.assertEqual(names, ["HG00438#1#chr6#0", "GRCh38#0#chr6"])
+        self.assertEqual(gbz_walks.paths_from_annotate(""), [])
+
+    def test_bed_is_zero_based_half_open(self) -> None:
+        self.assertEqual(gbz_walks.bed_interval(31980000, 32050000), (31979999, 32050000))
+
+    def test_pick_grch38_path(self) -> None:
+        listed = ["GRCh38#0#chr1", "GRCh38#0#chr6", "CHM13#0#chr6"]
+        self.assertEqual(gbz_walks.pick_reference_path("chr6", listed), "GRCh38#0#chr6")
+        self.assertEqual(gbz_walks.pick_reference_path("chr6", []), "GRCh38#0#chr6")
+        self.assertEqual(gbz_walks.pick_reference_path("chr19", ["GRCh38.chr19"]), "GRCh38.chr19")
 
 
 if __name__ == "__main__":

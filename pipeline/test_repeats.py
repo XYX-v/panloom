@@ -1,6 +1,6 @@
 import unittest
 
-from repeats import REPEAT_TYPES, _overlaps, event_repeat, load_k12_repeats
+from repeats import GFF, REPEAT_TYPES, _overlaps, event_repeat, load_k12_repeats
 
 
 class RepeatOverlapTest(unittest.TestCase):
@@ -15,6 +15,7 @@ class RepeatOverlapTest(unittest.TestCase):
         self.assertFalse(_overlaps(0, 10, 10, 20))
         self.assertTrue(_overlaps(10, 11, 10, 20))
 
+    @unittest.skipUnless(GFF.is_file(), "K-12 GFF lives in local overnight_raw")
     def test_k12_gff_has_mobile_elements(self) -> None:
         repeats = load_k12_repeats()
         self.assertGreater(len(repeats), 10)
