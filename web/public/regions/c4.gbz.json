@@ -1,0 +1,23 @@
+{
+  "region_id": "c4",
+  "chrom": "chr6",
+  "start": 31980000,
+  "end": 32050000,
+  "sv_path_count": 0,
+  "path_count": 434,
+  "thread_count": 384,
+  "fragment_count": 49,
+  "reference_count": 1,
+  "haplotype_sum": null,
+  "occupancy": {
+    "status": "not_obtained",
+    "n_nodes": 0,
+    "n_haplotypes": null,
+    "core": 0,
+    "shell": 0,
+    "cloud": 0,
+    "unassigned": 0,
+    "graph": "gbz-window"
+  },
+  "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
+}

@@ -137,4 +137,30 @@ describe("haplotype alleles stay unknown without a walk", () => {
     expect(disk.m1.n_pos + disk.m1.n_neg).toBe(disk.m1.n);
     expect(disk.by_kind_n).toBe(disk.m1.n);
   });
+
+  it("keeps SV path_count at 0 and reports GBZ threads from the walk slices", () => {
+    for (const region of REGIONS.filter((item) => item.status === "extracted")) {
+      const disk = JSON.parse(readFileSync(join(root, "results/human/walks", `${region.id}.paths.json`), "utf8")) as {
+        paths: string[];
+        path_count: number;
+      };
+      const publicFile = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.gbz.json`), "utf8")) as {
+        sv_path_count: number;
+        thread_count: number;
+        fragment_count: number;
+        occupancy: { status: string };
+      };
+      const view = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.json`), "utf8")) as {
+        path_count: number;
+      };
+      const threads = disk.paths.filter((name) => name.startsWith("thread_")).length;
+      const fragments = disk.paths.filter((name) => name.includes("[") && !name.startsWith("GRCh38") && !name.startsWith("thread_")).length;
+      expect(view.path_count).toBe(0);
+      expect(publicFile.sv_path_count).toBe(0);
+      expect(publicFile.thread_count).toBe(threads);
+      expect(publicFile.fragment_count).toBe(fragments);
+      expect(publicFile.thread_count).toBeGreaterThan(0);
+      expect(disk.path_count).toBe(disk.paths.length);
+    }
+  });
 });

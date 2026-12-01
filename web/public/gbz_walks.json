@@ -1,0 +1,124 @@
+{
+  "generated_at": "2026-12-01T10:37:36Z",
+  "generated_by": "pipeline/gbz_walks.py",
+  "status": "compared",
+  "sv_path_count": 0,
+  "windows": {
+    "amy1": {
+      "region_id": "amy1",
+      "chrom": "chr1",
+      "start": 103690000,
+      "end": 103780000,
+      "sv_path_count": 0,
+      "path_count": 624,
+      "thread_count": 531,
+      "fragment_count": 92,
+      "reference_count": 1,
+      "haplotype_sum": null,
+      "occupancy": {
+        "status": "not_obtained",
+        "n_nodes": 0,
+        "n_haplotypes": null,
+        "core": 0,
+        "shell": 0,
+        "cloud": 0,
+        "unassigned": 0,
+        "graph": "gbz-window"
+      },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
+    },
+    "c4": {
+      "region_id": "c4",
+      "chrom": "chr6",
+      "start": 31980000,
+      "end": 32050000,
+      "sv_path_count": 0,
+      "path_count": 434,
+      "thread_count": 384,
+      "fragment_count": 49,
+      "reference_count": 1,
+      "haplotype_sum": null,
+      "occupancy": {
+        "status": "not_obtained",
+        "n_nodes": 0,
+        "n_haplotypes": null,
+        "core": 0,
+        "shell": 0,
+        "cloud": 0,
+        "unassigned": 0,
+        "graph": "gbz-window"
+      },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
+    },
+    "kir": {
+      "region_id": "kir",
+      "chrom": "chr19",
+      "start": 54750000,
+      "end": 54840000,
+      "sv_path_count": 0,
+      "path_count": 760,
+      "thread_count": 442,
+      "fragment_count": 317,
+      "reference_count": 1,
+      "haplotype_sum": null,
+      "occupancy": {
+        "status": "not_obtained",
+        "n_nodes": 0,
+        "n_haplotypes": null,
+        "core": 0,
+        "shell": 0,
+        "cloud": 0,
+        "unassigned": 0,
+        "graph": "gbz-window"
+      },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
+    },
+    "lpa": {
+      "region_id": "lpa",
+      "chrom": "chr6",
+      "start": 160525000,
+      "end": 160655000,
+      "sv_path_count": 0,
+      "path_count": 896,
+      "thread_count": 458,
+      "fragment_count": 437,
+      "reference_count": 1,
+      "haplotype_sum": null,
+      "occupancy": {
+        "status": "not_obtained",
+        "n_nodes": 0,
+        "n_haplotypes": null,
+        "core": 0,
+        "shell": 0,
+        "cloud": 0,
+        "unassigned": 0,
+        "graph": "gbz-window"
+      },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
+    },
+    "mhc-ii": {
+      "region_id": "mhc-ii",
+      "chrom": "chr6",
+      "start": 32510000,
+      "end": 32600000,
+      "sv_path_count": 0,
+      "path_count": 4516,
+      "thread_count": 66,
+      "fragment_count": 4449,
+      "reference_count": 1,
+      "haplotype_sum": null,
+      "occupancy": {
+        "status": "not_obtained",
+        "n_nodes": 0,
+        "n_haplotypes": null,
+        "core": 0,
+        "shell": 0,
+        "cloud": 0,
+        "unassigned": 0,
+        "graph": "gbz-window"
+      },
+      "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
+    }
+  },
+  "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
+}

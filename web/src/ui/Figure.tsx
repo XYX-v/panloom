@@ -34,6 +34,22 @@ const zoomKey: Record<Level, MessageKey> = {
 
 type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "literature" | "reconcile" | "models";
 
+type GbzWindow = {
+  region_id?: string;
+  sv_path_count?: number;
+  thread_count?: number;
+  fragment_count?: number;
+  haplotype_sum?: number | null;
+  occupancy?: {
+    status?: string;
+    core?: number;
+    shell?: number;
+    cloud?: number;
+    unassigned?: number;
+    n_haplotypes?: number | null;
+  };
+};
+
 const locusTabKey: Record<LocusTab, MessageKey> = {
   bubbles: "tab.bubbles",
   matrix: "tab.matrix",
@@ -85,6 +101,7 @@ export function Figure() {
   const [models, setModels] = useState<ModelCard | null>(null);
   const [strata, setStrata] = useState<ReconcileStrata | null>(null);
   const [reproduce, setReproduce] = useState<ReproduceItem[]>([]);
+  const [gbz, setGbz] = useState<GbzWindow | null>(null);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
   const [visibleRange, setVisibleRange] = useState<{ start: number; end: number } | null>(null);
   const onSelect = useCallback((id: string | null) => {
@@ -104,6 +121,7 @@ export function Figure() {
     setVisibleRange(null);
     setPanel("bubbles");
     setReconcileCat(null);
+    setGbz(null);
   }, [region?.id]);
   const onView = useCallback((range: { start: number; end: number }) => {
     setVisibleRange((current) =>
@@ -117,6 +135,7 @@ export function Figure() {
       setAlleles(null);
       setHumanM2(null);
       setReconcile(null);
+      setGbz(null);
       return;
     }
     let cancel = false;
@@ -152,6 +171,14 @@ export function Figure() {
       })
       .catch(() => {
         if (!cancel) setReconcile(null);
+      });
+    fetch(`/regions/${id}.gbz.json`)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: GbzWindow | null) => {
+        if (!cancel) setGbz(payload);
+      })
+      .catch(() => {
+        if (!cancel) setGbz(null);
       });
     return () => {
       cancel = true;
@@ -488,6 +515,26 @@ export function Figure() {
               <>
                 <p>{tr("refRow")}</p>
                 <p data-surface="no-walks" data-path-count={graph.path_count}>{tr("noWalks", { count: String(graph.path_count) })}</p>
+                {gbz && (gbz.thread_count ?? 0) > 0 ? (
+                  <p data-surface="gbz-walks" data-thread-count={gbz.thread_count}>
+                    {tr("gbzWalks", { threads: String(gbz.thread_count ?? 0), fragments: String(gbz.fragment_count ?? 0) })}
+                  </p>
+                ) : (
+                  <p data-surface="gbz-walks-missing">{tr("gbzWalksMissing")}</p>
+                )}
+                {gbz?.occupancy?.status === "compared" ? (
+                  <p data-surface="gbz-occupancy">
+                    {tr("gbzOccupancy", {
+                      core: String(gbz.occupancy.core ?? 0),
+                      shell: String(gbz.occupancy.shell ?? 0),
+                      cloud: String(gbz.occupancy.cloud ?? 0),
+                      unassigned: String(gbz.occupancy.unassigned ?? 0),
+                      haplotypes: String(gbz.occupancy.n_haplotypes ?? gbz.haplotype_sum ?? 0),
+                    })}
+                  </p>
+                ) : (
+                  <p data-surface="gbz-occupancy-missing">{tr("gbzOccupancyMissing")}</p>
+                )}
                 <BackboneRow graph={graph} pressed={pressed} onSelect={onSelect} />
               </>
             ) : (

@@ -57,7 +57,7 @@ jobs:
             echo "walks not obtained; artifact only"
             exit 0
           }
-          git add results/human/gbz_walks.json results/human/walks
+          git add results/human/gbz_walks.json results/human/walks web/public/gbz_walks.json web/public/regions/*.gbz.json
           if git diff --cached --quiet; then
             echo "no walk slices to commit"
             exit 0
