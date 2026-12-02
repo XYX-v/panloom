@@ -382,13 +382,25 @@ def pick_reference_path(chrom: str, listed: list[str]) -> str:
     return exact
 
 
-def docker_run(args: list[str], *, container: str | None = None) -> dict:
+def docker_run(args: list[str], *, container: str | None = None, timeout: int | None = None) -> dict:
     if container:
         command = ["docker", "exec", container, *args]
     else:
         command = ["docker", "run", "--rm", "-v", f"{RAW}:/data", IMAGE, *args]
     try:
-        completed = subprocess.run(command, capture_output=True, text=True, check=False)
+        completed = subprocess.run(command, capture_output=True, text=True, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired as exc:
+        stdout = exc.stdout or ""
+        stderr = exc.stderr or ""
+        if isinstance(stdout, bytes):
+            stdout = stdout.decode("utf-8", "replace")
+        if isinstance(stderr, bytes):
+            stderr = stderr.decode("utf-8", "replace")
+        return {
+            "code": None,
+            "stdout": stdout,
+            "stderr": ((stderr or "") + f"\ntimeout after {timeout}s")[-4000:],
+        }
     except OSError as exc:
         return {"code": None, "stdout": "", "stderr": str(exc)}
     return {

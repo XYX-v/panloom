@@ -30,6 +30,26 @@ METHODS = (
         "command": "vg gbwt -S -L -Z graph.gbz",
         "note": "Cohort roster only. Does not map window thread_i onto those samples.",
     },
+    {
+        "id": "paths_list_metadata",
+        "command": "vg paths -x graph.gbz --metadata --haplotype-paths",
+        "note": "Haplotype metadata TSV. vg 1.64 treats --list and --metadata as two output formats, so they are not combined. Window filter is chrom in NAME/LOCUS.",
+    },
+    {
+        "id": "gbwt_path_names",
+        "command": "vg gbwt -Z graph.gbz -T",
+        "note": "vg gbwt --path-names. --list-names only lists contig/sample names with -C or -S.",
+    },
+    {
+        "id": "chunk_gbwt_name",
+        "command": "vg chunk -x graph.gbz -e region.bed -c 0 --gbwt-name FILE",
+        "note": "On vg 1.64 --gbwt-name is an input GBWT for -T, not an output of path names. Without -T, haplotype names are read from the chunk .vg.",
+    },
+    {
+        "id": "find_paths_by",
+        "command": "vg find -x graph.gbz -n NODE; vg paths --extract-gaf --haplotype-paths",
+        "note": "vg find has no --paths-by. Window node from vg find -p, then vg paths on that subgraph.",
+    },
 )
 
 
