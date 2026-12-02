@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-12-02T16:36:16Z",
+  "generated_by": "pipeline/gbz_walk_extract.py",
+  "window": "c4",
+  "chrom": "chr6",
+  "start": 31980000,
+  "end": 32050000,
+  "panloom_hprc": "/home/runner/work/_temp/hprc",
+  "methods": {
+    "chunk_t": {
+      "id": "chunk_t",
+      "status": "obtained",
+      "thread_count": 384,
+      "sample_names": [],
+      "note": "Writes thread_i plus frequencies to .annotate.txt. Does not recover sample IDs.",
+      "code": 0,
+      "path_count": 434,
+      "haplotype_sum": 464
+    },
+    "chunk_paths": {
+      "id": "chunk_paths",
+      "status": "not_obtained",
+      "thread_count": null,
+      "sample_names": [],
+      "note": "Metadata TSV SAMPLE column. Empty SAMPLE stays not_obtained.",
+      "code": 0,
+      "metadata_code": 0,
+      "error": "vg paths --metadata SAMPLE column empty"
+    },
+    "gbwt_samples": {
+      "id": "gbwt_samples",
+      "status": "obtained",
+      "thread_count": null,
+      "sample_names": [
+        "HG00097",
+        "HG00099",
+        "HG00126",
+        "HG00128",
+        "HG00133",
+        "HG00140",
+        "HG00146",
+        "HG002",
+        "HG00232",
+        "HG00235",
+        "HG00253",
+        "HG00280",
+        "HG00290",
+        "HG00320",
+        "HG00321",
+        "HG00323",
+        "HG00329",
+        "HG00344",
+        "HG00350",
+        "HG00408",
+        "HG00423",
+        "HG00438",
+        "HG005",
+        "HG00544"
+      ],
+      "note": "Cohort roster only. Does not map window thread_i onto those samples.",
+      "code": 0,
+      "n_samples": 231,
+      "sample_source": "vg gbwt -S -L -Z"
+    }
+  },
+  "note": "Sample names are recorded only when a vg command printed them. thread_i is not a sample. PANLOOM_HPRC is an env path, not a Secret.",
+  "gbz_bytes": 5492627216,
+  "status": "obtained"
+}
