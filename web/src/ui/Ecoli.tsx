@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { publicUrl } from "../model/asset";
 import type { Level } from "../model/logic";
 import type { MessageKey } from "../model/messages";
 import { crumbTrail, findBubbles, sceneFor } from "../model/zoom";
@@ -86,6 +87,23 @@ interface EcoliReconcile extends ReconcileFile {
   linear_snv_total?: number;
 }
 
+interface CoverageCard {
+  n_pos?: number;
+  n_neg?: number;
+  pooled?: {
+    majority?: { auroc?: number };
+    repeat?: { auroc?: number };
+    gbdt?: { auroc?: number };
+  };
+  ecoli_coverage_train?: boolean;
+}
+
+interface MashCard {
+  mash_non_core?: number;
+  mlp_non_core?: number;
+  majority_non_core?: number;
+}
+
 const catKey: Record<ReconcileCategory, MessageKey> = {
   match: "cat.match",
   graph_only: "cat.graph_only",
@@ -115,6 +133,8 @@ export function EcoliFigure() {
   const [m2, setM2] = useState<{ examples: { name: string; observed: number[]; predicted: number[] }[] } | null>(null);
   const [growth, setGrowth] = useState<EcoliGrowth | null>(null);
   const [failures, setFailures] = useState<EcoliFailure[]>([]);
+  const [coverage, setCoverage] = useState<CoverageCard | null>(null);
+  const [mash, setMash] = useState<MashCard | null>(null);
   const [graph, setGraph] = useState<ViewGraph | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -130,7 +150,7 @@ export function EcoliFigure() {
 
   useEffect(() => {
     let live = true;
-    fetch("/regions/ecoli.json")
+    fetch(publicUrl("/regions/ecoli.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: EcoliView | null) => {
         if (!live) return;
@@ -141,7 +161,7 @@ export function EcoliFigure() {
       .catch(() => {
         if (live) setData(null);
       });
-    fetch("/regions/reproduce.json")
+    fetch(publicUrl("/regions/reproduce.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: ReproduceFile | null) => {
         if (live) setReproduce(payload?.items ?? []);
@@ -149,7 +169,7 @@ export function EcoliFigure() {
       .catch(() => {
         if (live) setReproduce([]);
       });
-    fetch("/regions/ecoli.reconcile.json")
+    fetch(publicUrl("/regions/ecoli.reconcile.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: EcoliReconcile | null) => {
         if (live) setReconcile(payload);
@@ -157,7 +177,7 @@ export function EcoliFigure() {
       .catch(() => {
         if (live) setReconcile(null);
       });
-    fetch("/regions/ecoli.m1.json")
+    fetch(publicUrl("/regions/ecoli.m1.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload) => {
         if (live) setM1(payload);
@@ -165,7 +185,7 @@ export function EcoliFigure() {
       .catch(() => {
         if (live) setM1(null);
       });
-    fetch("/regions/ecoli.m2.json")
+    fetch(publicUrl("/regions/ecoli.m2.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload) => {
         if (live) setM2(payload);
@@ -173,7 +193,7 @@ export function EcoliFigure() {
       .catch(() => {
         if (live) setM2(null);
       });
-    fetch("/ecoli_growth.json")
+    fetch(publicUrl("/ecoli_growth.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: EcoliGrowth | null) => {
         if (live) setGrowth(payload);
@@ -181,13 +201,29 @@ export function EcoliFigure() {
       .catch(() => {
         if (live) setGrowth(null);
       });
-    fetch("/m1_failures.json")
+    fetch(publicUrl("/m1_failures.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: { examples?: EcoliFailure[] } | null) => {
         if (live) setFailures(payload?.examples ?? []);
       })
       .catch(() => {
         if (live) setFailures([]);
+      });
+    fetch(publicUrl("/ecoli_coverage.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: CoverageCard | null) => {
+        if (live) setCoverage(payload);
+      })
+      .catch(() => {
+        if (live) setCoverage(null);
+      });
+    fetch(publicUrl("/ecoli_mash.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: MashCard | null) => {
+        if (live) setMash(payload);
+      })
+      .catch(() => {
+        if (live) setMash(null);
       });
     return () => {
       live = false;
@@ -196,7 +232,7 @@ export function EcoliFigure() {
 
   useEffect(() => {
     let live = true;
-    fetch("/regions/ecoli.graph.json")
+    fetch(publicUrl("/regions/ecoli.graph.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: ViewGraph | null) => {
         if (live) setGraph(payload);
@@ -506,6 +542,26 @@ export function EcoliFigure() {
               ))}
             </div>
             <p className="quiet">{tr("ecoliMethod")}</p>
+            {coverage?.pooled ? (
+              <p className="quiet" data-surface="ecoli-coverage">
+                {tr("modelEcoliCoverage", {
+                  gbdt: fmtScore(coverage.pooled.gbdt?.auroc),
+                  repeat: fmtScore(coverage.pooled.repeat?.auroc),
+                  maj: fmtScore(coverage.pooled.majority?.auroc),
+                  pos: grouped(coverage.n_pos ?? 0),
+                  neg: grouped(coverage.n_neg ?? 0),
+                })}
+              </p>
+            ) : null}
+            {mash?.mash_non_core != null ? (
+              <p className="quiet" data-surface="ecoli-mash">
+                {tr("modelEcoliMash", {
+                  mash: fmtScore(mash.mash_non_core),
+                  mlp: fmtScore(mash.mlp_non_core),
+                  maj: fmtScore(mash.majority_non_core),
+                })}
+              </p>
+            ) : null}
             {reconcile ? (
               <>
                 <p>{tr("ecoliReconcileStatus", { status: reconcile.status })}</p>
@@ -614,6 +670,10 @@ export function EcoliFigure() {
 
 function grouped(value: number) {
   return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function fmtScore(value: number | null | undefined) {
+  return value == null || Number.isNaN(value) ? "—" : value.toFixed(3);
 }
 
 function lookupEvent(m1: M1File | null, nodeId?: string | null, members?: string[]) {

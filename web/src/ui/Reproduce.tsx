@@ -1,3 +1,4 @@
+import { publicUrl } from "../model/asset";
 import { citationsOf, type ReproduceItem } from "../model/reproduce";
 import type { MessageKey } from "../model/messages";
 import { useUi } from "./useUi";
@@ -85,8 +86,8 @@ function grouped(value: number) {
 }
 
 function figureOf(id: string) {
-  if (id === "ecoli-core") return "/reproduce/ecoli-core.svg";
-  if (id === "stx2a") return "/reproduce/stx2a.svg";
-  if (id === "c4-rccx") return "/reproduce/c4-rccx.svg";
+  if (id === "ecoli-core") return publicUrl("/reproduce/ecoli-core.svg");
+  if (id === "stx2a") return publicUrl("/reproduce/stx2a.svg");
+  if (id === "c4-rccx") return publicUrl("/reproduce/c4-rccx.svg");
   return "";
 }

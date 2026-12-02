@@ -1,0 +1,104 @@
+{
+  "generated_by": "pipeline/giab_highconf.py",
+  "status": "compared",
+  "note": "GIAB HG002 GRCh38 v4.2.1 high-confidence BED, 0-based half-open. Public windows are 1-based inclusive. In-BED graph_only|allele_mismatch is a coverage candidate; outside the BED is incomparable for coverage. This is not occupancy and not a walk.",
+  "source": {
+    "id": "giab-hg002-highconf-bed",
+    "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+    "bytes": 11494021,
+    "present": true
+  },
+  "windows": {
+    "c4": {
+      "chrom": "chr6",
+      "start": 31980000,
+      "end": 32050000,
+      "window_bp": 70001,
+      "overlap_bp": 69489,
+      "fraction": 0.9926858187740175,
+      "n_intervals": 13
+    },
+    "mhc-ii": {
+      "chrom": "chr6",
+      "start": 32510000,
+      "end": 32600000,
+      "window_bp": 90001,
+      "overlap_bp": 1169,
+      "fraction": 0.012988744569504784,
+      "n_intervals": 1
+    },
+    "amy1": {
+      "chrom": "chr1",
+      "start": 103690000,
+      "end": 103780000,
+      "window_bp": 90001,
+      "overlap_bp": 33372,
+      "fraction": 0.3707958800457773,
+      "n_intervals": 27
+    },
+    "lpa": {
+      "chrom": "chr6",
+      "start": 160525000,
+      "end": 160655000,
+      "window_bp": 130001,
+      "overlap_bp": 82218,
+      "fraction": 0.6324412889131622,
+      "n_intervals": 15
+    },
+    "kir": {
+      "chrom": "chr19",
+      "start": 54750000,
+      "end": 54840000,
+      "window_bp": 90001,
+      "overlap_bp": 0,
+      "fraction": 0.0,
+      "n_intervals": 0
+    }
+  },
+  "m1": {
+    "status": "labeled",
+    "n": 26902,
+    "n_in": 4159,
+    "n_out": 22743,
+    "n_pos_in": 2881,
+    "n_neg_in": 1278,
+    "coverage_m1_train": false,
+    "by_window": {
+      "c4": {
+        "n": 1148,
+        "n_in": 1127,
+        "n_out": 21,
+        "n_pos_in": 602,
+        "n_neg_in": 525
+      },
+      "mhc-ii": {
+        "n": 11844,
+        "n_in": 75,
+        "n_out": 11769,
+        "n_pos_in": 13,
+        "n_neg_in": 62
+      },
+      "amy1": {
+        "n": 3540,
+        "n_in": 1840,
+        "n_out": 1700,
+        "n_pos_in": 1736,
+        "n_neg_in": 104
+      },
+      "lpa": {
+        "n": 4117,
+        "n_in": 1117,
+        "n_out": 3000,
+        "n_pos_in": 530,
+        "n_neg_in": 587
+      },
+      "kir": {
+        "n": 6253,
+        "n_in": 0,
+        "n_out": 6253,
+        "n_pos_in": 0,
+        "n_neg_in": 0
+      }
+    }
+  }
+}

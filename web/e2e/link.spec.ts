@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { expectNoWalks, openC4 } from "./helpers";
+import fs from "node:fs";
+import path from "node:path";
+import { expectNoWalks, openC4, REPO_ROOT } from "./helpers";
 
 test.describe("F4 linkage rows", () => {
   test.beforeEach(async ({ page }) => {
@@ -66,13 +68,36 @@ test.describe("F4 linkage rows", () => {
     await expect(page.locator("[data-surface=occupancy-bar]")).toBeVisible();
     await expect(page.locator("[data-surface=gbz-occupancy-panel]")).toBeVisible();
     await expect(page.locator("[data-surface=gbz-samples-missing], [data-surface=gbz-samples-roster], [data-surface=gbz-samples]").first()).toBeVisible();
+    await expect(page.locator("[data-surface=giab-highconf]")).toContainText("69,489");
     await expect(page.locator("[data-surface=no-walks]")).toHaveAttribute("data-path-count", "0");
+  });
+
+  test("频率着色是 wave 等位不是走法", async ({ page }) => {
+    await page.locator("#color-mode").selectOption("frequency");
+    await expect(page.locator(".legend")).toContainText("wave");
+    await expectNoWalks(page);
   });
 
   test("对账类别点选", async ({ page }) => {
     await page.locator('[data-surface="locus-tab"][data-tab="reconcile"]').click();
     await page.locator('[data-surface="reconcile"][data-category="graph_only"]').click();
     await expect(page.locator("[data-surface=reconcile-site]").first()).toBeVisible();
-    await expect(page.locator("[data-surface=eval-match-zero]")).toBeVisible();
+    await expect(page.locator("[data-surface=eval-rates]")).toBeVisible();
+    await expect(page.locator("[data-surface=eval-match-zero]")).toHaveCount(0);
+  });
+
+  test("模型栏写出覆盖度 Mash 和注意力分数", async ({ page }) => {
+    const attention = JSON.parse(
+      fs.readFileSync(path.join(REPO_ROOT, "web/public/human_m2_attention.json"), "utf8"),
+    ) as { attention: number };
+    await page.locator('[data-surface="locus-tab"][data-tab="models"]').click();
+    await expect(page.locator("[data-surface=human-attention]")).toContainText(attention.attention.toFixed(3));
+    await expect(page.locator("[data-surface=ecoli-coverage]")).toContainText("0.920");
+    await expect(page.locator("[data-surface=ecoli-mash]")).toContainText("0.883");
+    const hybridPath = path.join(REPO_ROOT, "web/public/human_m2_hybrid.json");
+    if (fs.existsSync(hybridPath)) {
+      const hybrid = JSON.parse(fs.readFileSync(hybridPath, "utf8")) as { hybrid: number };
+      await expect(page.locator("[data-surface=human-m2-hybrid]")).toContainText(hybrid.hybrid.toFixed(3));
+    }
   });
 });

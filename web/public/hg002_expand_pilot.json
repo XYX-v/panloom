@@ -1,0 +1,22 @@
+{
+  "generated_by": "pipeline/human_m1_hg002_expand.py",
+  "stop": false,
+  "reason": null,
+  "pilot_bp": 5000000,
+  "pilot_mb": 5.0,
+  "n": 4127,
+  "n_pos": 69,
+  "n_neg": 4058,
+  "pos_per_mb": 13.8,
+  "extrapolated_pos_60mb": 828.0,
+  "max_expand_bp": 60000000,
+  "gate": "continue",
+  "note": "Pilot uses GIAB high-confidence unique-sequence tiles listed in config/hg002_expand.yaml. Wave coverage is the local tabix index, not the header contig list alone. HG002 GIAB self-recall is not population coverage.",
+  "regions": [
+    "chr2_56",
+    "chr1_49",
+    "chr6_98",
+    "chr18_38",
+    "chr4_104"
+  ]
+}

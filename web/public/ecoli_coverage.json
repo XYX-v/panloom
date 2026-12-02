@@ -1,0 +1,35 @@
+{
+  "generated_by": "pipeline/ecoli_coverage.py",
+  "status": "compared",
+  "bin_bp": 1000,
+  "n": 78914,
+  "n_pos": 9468,
+  "n_neg": 69446,
+  "n_strains": 17,
+  "pooled": {
+    "majority": {
+      "auroc": 0.2554782529525331,
+      "auprc": 0.07651073282151921,
+      "n": 78914,
+      "n_pos": 9468,
+      "n_neg": 69446
+    },
+    "repeat": {
+      "auroc": 0.5400450269457691,
+      "auprc": 0.15818375607431007,
+      "n": 78914,
+      "n_pos": 9468,
+      "n_neg": 69446
+    },
+    "gbdt": {
+      "auroc": 0.9196003598872998,
+      "auprc": 0.6503698226085805,
+      "n": 78914,
+      "n_pos": 9468,
+      "n_neg": 69446
+    }
+  },
+  "ecoli_coverage_train": true,
+  "ecoli_m1_train": false,
+  "note": "Interval coverage is a different task from --call match vs uncovered. GBDT deploys only if it beats both the repeat indicator and majority. The figure keeps the event-level type diagnostic. Occupancy is from the construction cohort."
+}

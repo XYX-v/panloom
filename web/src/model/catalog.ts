@@ -70,6 +70,22 @@ export const SOURCES: readonly Source[] = [
     id: "ncbi-ecoli",
     url: "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/",
   },
+  {
+    id: "giab-hg002-bed",
+    url: "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+  },
+  {
+    id: "giab-hg002-vcf",
+    url: "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+  },
+  {
+    id: "hgsvc3",
+    url: "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/",
+  },
+  {
+    id: "ucsc-rest",
+    url: "https://api.genome.ucsc.edu",
+  },
 ];
 
 export function parseRegionsYaml(text: string): Region[] {

@@ -257,6 +257,7 @@ export function GraphCanvas({
       aria-label={graph.reference}
       data-surface="graph"
       data-ready="0"
+      data-graph="sv"
     />
   );
 }

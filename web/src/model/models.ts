@@ -18,6 +18,7 @@ export interface ImputeMetric {
   accuracy_mean: number;
   accuracy_std?: number;
   repeats?: number;
+  mean?: number;
 }
 
 export interface PairedDelta {
@@ -37,6 +38,9 @@ export interface ModelCard {
     ecoli_m1_train?: boolean;
     ecoli_m1_explore?: boolean;
     ecoli_m2_train?: boolean;
+    ecoli_coverage_train?: boolean;
+    coverage_m1_train?: boolean;
+    hg002_m1_train?: boolean;
     m2_preconditions?: boolean;
   };
   scores: string | null;
@@ -70,6 +74,71 @@ export interface ModelCard {
       pooled?: Record<string, BinaryMetric>;
       note?: string;
     };
+    human_m1_hg002?: {
+      hg002_m1_train?: boolean;
+      deployed?: string | null;
+      n?: number;
+      n_pos?: number;
+      n_neg?: number;
+      gbdt?: number | null;
+      type_snp?: number | null;
+      delta?: number | null;
+      lo?: number | null;
+      hi?: number | null;
+      ablation_no_density?: number | null;
+      ablation_type_only?: number | null;
+      ablation_collapses_to_type_only?: boolean;
+      gate?: string;
+      note?: string;
+    };
+    human_m1_hg002_clean?: {
+      hg002_m1_train?: boolean;
+      deployed?: string | null;
+      n?: number;
+      n_pos?: number;
+      n_neg?: number;
+      ad?: number | null;
+      gbdt?: number | null;
+      type_snp?: number | null;
+      delta?: number | null;
+      lo?: number | null;
+      hi?: number | null;
+      d_only?: number | null;
+      a_only?: number | null;
+      d_vs_a?: number | null;
+      d_vs_a_lo?: number | null;
+      d_vs_a_hi?: number | null;
+      gate?: string;
+      note?: string;
+    };
+    human_m1_hg002_v2?: {
+      hg002_m1_train?: boolean;
+      deployed?: string | null;
+      deployed_indel?: string | null;
+      deployed_snv?: string | null;
+      n?: number;
+      n_pos?: number;
+      n_neg?: number;
+      ad?: number | null;
+      type_snp?: number | null;
+      best_baseline?: string | null;
+      best_baseline_auroc?: number | null;
+      delta?: number | null;
+      lo?: number | null;
+      hi?: number | null;
+      indel_gbdt?: number | null;
+      snv_gbdt?: number | null;
+      gate?: string;
+      note?: string;
+    };
+    ecoli_coverage?: {
+      n?: number;
+      n_pos?: number;
+      n_neg?: number;
+      pooled?: Record<string, BinaryMetric>;
+      ecoli_coverage_train?: boolean;
+      note?: string;
+    };
     human_m2?: {
       source?: string;
       split?: string;
@@ -78,8 +147,10 @@ export interface ModelCard {
       site_block?: Record<string, ImputeMetric & { ci?: [number, number] | null; bins?: Record<string, PairedDelta & { n_scored?: number }> }>;
       paired?: Record<string, PairedDelta>;
       leakage?: {
-        by_k?: Record<string, { nn?: { accuracy_drop?: number | null } }>;
+        by_k?: Record<string, { nn?: { accuracy_drop?: number | null }; attention?: { accuracy_drop?: number | null } }>;
       };
+      attention_tau?: number;
+      attention_masks?: Record<string, Record<string, ImputeMetric & { ci?: [number, number] | null }>>;
       retrain?: { abs_delta?: number | null; tol?: number; within_tol?: boolean | null };
       note?: string;
     };

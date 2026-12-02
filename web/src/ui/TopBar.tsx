@@ -68,6 +68,7 @@ export function TopBar() {
       <label className="seg">
         <span>{tr("colorLabel")}</span>
         <select
+          id="color-mode"
           value={state.colorMode}
           onChange={(event) => dispatch({ type: "setColorMode", mode: event.target.value as ColorMode })}
         >

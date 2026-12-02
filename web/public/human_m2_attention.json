@@ -1,0 +1,19 @@
+{
+  "generated_by": "pipeline/human_m2_attention.py",
+  "split": "leave-individual-out plus consecutive site blocks",
+  "tau": 0.002,
+  "attention": 0.9903398125289299,
+  "nn": 0.9876381043083449,
+  "majority": 0.9036595497187742,
+  "beats_nn_and_majority": true,
+  "deployed_on_figure": "attention",
+  "paired_vs_nn": {
+    "mean": 0.0027017082205851315,
+    "ci": [
+      0.0021792422649281654,
+      0.0033147798556003626
+    ]
+  },
+  "tau_grid_note": "first grid 0.5-10 degenerate (collapsed to majority, 0.933); regrid 0.0005-0.01",
+  "note": "Attention is a softmax over other haplotypes by visible-site Hamming fraction distance. Tau is chosen by nested inner-individual CV on C4 train folds only. It replaces NN only if it beats both NN and majority and the paired CI vs NN is positive. GRU is not retrained."
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { publicUrl } from "../model/asset";
 
 export interface ViewNode {
   id: string;
@@ -41,7 +42,7 @@ export function useRegionGraph(regionId: string | null) {
     }
     let live = true;
     setPhase("loading");
-    fetch(`/regions/${regionId}.json`)
+    fetch(publicUrl(`/regions/${regionId}.json`))
       .then((response) => {
         if (response.status === 404) return null;
         if (!response.ok) throw new Error(String(response.status));

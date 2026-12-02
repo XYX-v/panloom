@@ -1,0 +1,12 @@
+{
+  "generated_by": "pipeline/ecoli_mash.py",
+  "status": "compared",
+  "n_sketched": 18,
+  "mash_accuracy": 0.8955865062856109,
+  "mash_non_core": 0.8825713268575497,
+  "mlp_non_core": 0.9476341584415742,
+  "majority_non_core": 0.9305774522933654,
+  "beats_mlp_and_majority_non_core": false,
+  "deployed_on_figure": "mlp",
+  "note": "Mash distance is from whole FASTA sketches, not from the gene matrix. The figure keeps gene-block MLP unless Mash beats both MLP and majority on non-core genes."
+}

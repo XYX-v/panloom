@@ -1,0 +1,54 @@
+{
+  "generated_by": "pipeline/human_m2_hybrid.py",
+  "split": "leave-individual-out plus consecutive site blocks",
+  "tau": 0.002,
+  "threshold": 0.005,
+  "rare_method": "nn",
+  "hybrid": 0.9901359655552154,
+  "attention": 0.9903398125289299,
+  "nn": 0.9876381043083449,
+  "majority": 0.9036595497187742,
+  "bins": {
+    "rare": {
+      "hybrid": 0.46110182427042934,
+      "attention": 0.4480354307841013,
+      "nn": 0.5413887390294545,
+      "majority": 4.928499789306634e-07,
+      "n_scored": 52023
+    },
+    "mid": {
+      "hybrid": 0.8064894800369473,
+      "attention": 0.8064894800369473,
+      "nn": 0.808880348637076,
+      "majority": 0.0026416839864013995,
+      "n_scored": 267838
+    },
+    "common": {
+      "hybrid": 0.9941556951638103,
+      "attention": 0.9944163419147517,
+      "nn": 0.9919966938514924,
+      "majority": 0.9288514171852332,
+      "n_scored": 9421961
+    }
+  },
+  "paired_vs_attention": {
+    "mean": -0.000203846973714354,
+    "ci": [
+      -0.00028833379070452637,
+      -0.0001232122664188432
+    ],
+    "excludes_zero": true
+  },
+  "paired_vs_nn": {
+    "mean": 0.002497861246870778,
+    "ci": [
+      0.002043932734015199,
+      0.002999411902250961
+    ],
+    "excludes_zero": true
+  },
+  "beats_attention_and_nn": false,
+  "no_bin_loss": false,
+  "deployed_on_figure": "attention",
+  "note": "Hybrid uses haplotype attention on sites whose train-fold alt-allele frequency is at or above the locked threshold, and nearest neighbor on rarer sites. The threshold is chosen by nested inner-individual CV on C4 train folds only. It replaces attention only if pooled accuracy beats attention and NN, both paired CIs exclude 0 on the positive side, and no rare/mid/common bin loses to either method. Li\u2013Stephens was not retuned here; nn_ls already failed to beat NN."
+}

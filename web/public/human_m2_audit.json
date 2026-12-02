@@ -1,0 +1,51 @@
+{
+  "generated_by": "pipeline/human_m2_audit.py",
+  "tau_locked": 0.002,
+  "n_flagged_pairs": 408,
+  "n_split_across_folds": 327,
+  "constrained_attention": 0.9893143364679823,
+  "constrained_nn": 0.9863328813791183,
+  "constrained_beats": true,
+  "rare_attention": {
+    "mean": 0.4480354307841013,
+    "n_scored": 52023
+  },
+  "rare_nn": {
+    "mean": 0.5413887390294545,
+    "n_scored": 52023
+  },
+  "mean_conf": 0.9943334329364677,
+  "conf_accuracy": 0.9922068992843434,
+  "conf_n": 9741822,
+  "conf_thr_0_9_acc": 0.9964304427560912,
+  "conf_thr_0_9_n": 9588304,
+  "original_deploy_still_valid": true,
+  "previews": [
+    {
+      "region_id": "c4",
+      "method": "attention",
+      "imputed_cells": 450080
+    },
+    {
+      "region_id": "mhc-ii",
+      "method": "attention",
+      "imputed_cells": 4538848
+    },
+    {
+      "region_id": "amy1",
+      "method": "attention",
+      "imputed_cells": 1581776
+    },
+    {
+      "region_id": "lpa",
+      "method": "attention",
+      "imputed_cells": 1540480
+    },
+    {
+      "region_id": "kir",
+      "method": "attention",
+      "imputed_cells": 2628096
+    }
+  ],
+  "note": "Original leave-individual-out split still satisfies the deploy rule in human_m2_attention.json."
+}

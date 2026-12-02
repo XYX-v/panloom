@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { REGIONS } from "./catalog";
-import { REFERENCE, UNKNOWN, callMatrix, callWalk } from "./alleles";
+import { REFERENCE, UNKNOWN, callMatrix, callWalk, columnAltShare, waveFreqColor, waveFreqTints } from "./alleles";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -189,5 +189,53 @@ describe("haplotype alleles stay unknown without a walk", () => {
         expect(publicFile.haplotype_trace.status).toBe("compared");
       }
     }
+  });
+
+  it("paints wave bubble alt share, not occupancy", () => {
+    expect(columnAltShare(["000", "0x0", "..."], 1)).toEqual({ n: 2, alt: 1, share: 0.5 });
+    expect(columnAltShare(["...", "uuu"], 0)).toBeNull();
+    expect(waveFreqColor(0)).toBe("rgb(30, 58, 95)");
+    expect(waveFreqColor(1)).toBe("rgb(227, 154, 86)");
+    const tints = waveFreqTints(
+      [
+        { id: "b:a", members: ["n1", "n2"] },
+        { id: "b:b", members: ["n3"] },
+      ],
+      { bubble_ids: ["b:a", "b:b"], bubble_calls: ["0x", "0x", "0x"] },
+    );
+    expect(tints?.n1).toBe(waveFreqColor(0));
+    expect(tints?.n2).toBe(waveFreqColor(0));
+    expect(tints?.n3).toBe(waveFreqColor(1));
+    expect(waveFreqTints([{ id: "b:a", members: ["n1"] }], { bubble_ids: [], bubble_calls: [] })).toBeNull();
+  });
+
+  it("keeps GIAB high-conf public counts in lockstep when compared", () => {
+    let disk: {
+      status: string;
+      windows: Record<string, { overlap_bp: number; window_bp: number }>;
+      m1?: { n_in?: number; n_out?: number; coverage_m1_train?: boolean };
+    };
+    let publicFile: typeof disk;
+    try {
+      disk = JSON.parse(readFileSync(join(root, "results/human/giab_highconf.json"), "utf8"));
+      publicFile = JSON.parse(readFileSync(join(root, "web/public/giab_highconf.json"), "utf8"));
+    } catch {
+      return;
+    }
+    expect(publicFile.status).toBe(disk.status);
+    if (disk.status !== "compared") return;
+    for (const region of REGIONS.filter((item) => item.status === "extracted")) {
+      expect(publicFile.windows[region.id].overlap_bp).toBe(disk.windows[region.id].overlap_bp);
+      expect(publicFile.windows[region.id].window_bp).toBe(disk.windows[region.id].window_bp);
+    }
+    expect(publicFile.m1?.n_in).toBe(disk.m1?.n_in);
+    expect(publicFile.m1?.coverage_m1_train).toBe(disk.m1?.coverage_m1_train);
+    const models = JSON.parse(readFileSync(join(root, "results/models.json"), "utf8")) as {
+      gates?: { coverage_m1_train?: boolean };
+    };
+    const features = JSON.parse(readFileSync(join(root, "results/models/human_m1_features.json"), "utf8")) as {
+      coverage_m1_train?: boolean;
+    };
+    expect(models.gates?.coverage_m1_train).toBe(Boolean(features.coverage_m1_train));
   });
 });

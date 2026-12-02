@@ -44,6 +44,7 @@ export interface HumanM2View {
   bubble_predicted: string[];
   bubble_observed?: string[];
   masked_bubble?: string[];
+  bubble_confidence?: number[][];
 }
 
 export function callIsObserved(char: string | undefined): boolean {
@@ -126,4 +127,52 @@ export function categoryCounts(records: readonly { category: string }[]): Record
     if (record.category in counts) counts[record.category as ReconcileCategory] += 1;
   }
   return counts;
+}
+
+const FREQ_REF = { r: 30, g: 58, b: 95 };
+const FREQ_ALT = { r: 227, g: 154, b: 86 };
+
+/** Share of non-reference wave alleles in one bubble column. Dots and u are skipped. */
+export function columnAltShare(calls: readonly string[], col: number): { n: number; alt: number; share: number } | null {
+  let n = 0;
+  let alt = 0;
+  for (const row of calls) {
+    const code = row[col];
+    if (!code || code === "." || code === "u") continue;
+    n += 1;
+    if (code !== "0") alt += 1;
+  }
+  if (!n) return null;
+  return { n, alt, share: alt / n };
+}
+
+export function waveFreqColor(share: number): string {
+  const t = Math.max(0, Math.min(1, share));
+  const r = Math.round(FREQ_REF.r + (FREQ_ALT.r - FREQ_REF.r) * t);
+  const g = Math.round(FREQ_REF.g + (FREQ_ALT.g - FREQ_REF.g) * t);
+  const b = Math.round(FREQ_REF.b + (FREQ_ALT.b - FREQ_REF.b) * t);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+/** Paint SV bubble members by wave bubble-call alt share. Not occupancy. Not GBZ. */
+export function waveFreqTints(
+  bubbles: readonly { id: string; members: readonly string[] }[],
+  alleles: { bubble_ids?: readonly string[]; bubble_calls?: readonly string[] } | null,
+): Record<string, string> | null {
+  const ids = alleles?.bubble_ids ?? [];
+  const calls = alleles?.bubble_calls ?? [];
+  if (!ids.length || !calls.length) return null;
+  const colOf = new Map(ids.map((id, index) => [id, index]));
+  const map: Record<string, string> = {};
+  let painted = 0;
+  for (const bubble of bubbles) {
+    const col = colOf.get(bubble.id);
+    if (col == null) continue;
+    const share = columnAltShare(calls, col);
+    if (!share) continue;
+    const color = waveFreqColor(share.share);
+    for (const id of bubble.members) map[id] = color;
+    painted += 1;
+  }
+  return painted ? map : null;
 }

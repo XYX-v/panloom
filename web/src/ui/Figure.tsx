@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { publicUrl } from "../model/asset";
 import { backboneColumns } from "../model/link";
-import { RECONCILE_CATEGORIES, callIsObserved, categoryCounts, type AlleleMatrix, type HumanM2View, type ReconcileCategory, type ReconcileFile, type ReconcileStrata } from "../model/alleles";
+import { RECONCILE_CATEGORIES, callIsObserved, categoryCounts, waveFreqTints, type AlleleMatrix, type HumanM2View, type ReconcileCategory, type ReconcileFile, type ReconcileStrata } from "../model/alleles";
 import { type ColorMode, type Level } from "../model/logic";
 import type { MessageKey } from "../model/messages";
 import type { ModelCard } from "../model/models";
@@ -34,6 +35,155 @@ const zoomKey: Record<Level, MessageKey> = {
 
 type LocusTab = "bubbles" | "matrix" | "compare" | "genes" | "occupancy" | "literature" | "reconcile" | "models";
 
+type AttentionCard = {
+  tau?: number;
+  attention?: number;
+  nn?: number;
+  majority?: number;
+  beats_nn_and_majority?: boolean;
+  deployed_on_figure?: string;
+};
+
+type HybridCard = {
+  tau?: number;
+  threshold?: number;
+  hybrid?: number | null;
+  attention?: number | null;
+  nn?: number | null;
+  majority?: number | null;
+  bins?: Record<string, { hybrid?: number | null; attention?: number | null; nn?: number | null; n_scored?: number | null }>;
+  paired_vs_attention?: { mean?: number | null; ci?: [number, number] | null };
+  paired_vs_nn?: { mean?: number | null; ci?: [number, number] | null };
+  beats_attention_and_nn?: boolean;
+  no_bin_loss?: boolean;
+  deployed_on_figure?: string;
+};
+
+type AttentionMaskCard = {
+  tau?: number;
+  repeats?: number;
+  masks?: Record<string, { majority?: number | null; nn?: number | null; attention?: number | null }>;
+  leakage?: Record<string, { nn_drop?: number | null; attention_drop?: number | null }>;
+};
+
+type MashCard = {
+  mash_non_core?: number;
+  mlp_non_core?: number;
+  majority_non_core?: number;
+  beats_mlp_and_majority_non_core?: boolean;
+  deployed_on_figure?: string;
+};
+
+type MatchedCard = {
+  coverage_m1_train?: boolean;
+  deployed?: string;
+  cut?: string;
+  n?: number;
+  n_pos?: number;
+  n_neg?: number;
+  gbdt?: number | null;
+  type_snp?: number | null;
+  delta?: number | null;
+  lo?: number | null;
+  hi?: number | null;
+  in_bed_n_pos?: number;
+  in_bed_n_neg?: number;
+  weighted_minus_freq?: number | null;
+  weighted_type_snp?: number | null;
+  gate?: string;
+};
+
+type Hg002Card = {
+  hg002_m1_train?: boolean;
+  deployed?: string | null;
+  n?: number;
+  n_pos?: number;
+  n_neg?: number;
+  ad?: number | null;
+  gbdt?: number | null;
+  type_snp?: number | null;
+  delta?: number | null;
+  lo?: number | null;
+  hi?: number | null;
+  d_only?: number | null;
+  a_only?: number | null;
+  d_vs_a?: number | null;
+  d_vs_a_lo?: number | null;
+  d_vs_a_hi?: number | null;
+  ablation_no_density?: number | null;
+  ablation_type_only?: number | null;
+  ablation_collapses_to_type_only?: boolean;
+  gate?: string;
+};
+
+type Hg002V2Card = {
+  hg002_m1_train?: boolean;
+  deployed?: string | null;
+  deployed_indel?: string | null;
+  deployed_snv?: string | null;
+  n?: number;
+  n_pos?: number;
+  n_neg?: number;
+  ad?: number | null;
+  type_snp?: number | null;
+  best_baseline?: string | null;
+  best_baseline_auroc?: number | null;
+  delta?: number | null;
+  lo?: number | null;
+  hi?: number | null;
+  indel_n?: number;
+  indel_n_pos?: number;
+  indel_n_neg?: number;
+  indel_gbdt?: number | null;
+  indel_best_baseline?: string | null;
+  indel_best_baseline_auroc?: number | null;
+  snv_n?: number;
+  snv_n_pos?: number;
+  snv_n_neg?: number;
+  snv_gbdt?: number | null;
+  snv_best_baseline?: string | null;
+  snv_best_baseline_auroc?: number | null;
+  gate?: string;
+};
+
+type M2AuditCard = {
+  n_flagged_pairs?: number;
+  n_split_across_folds?: number;
+  constrained_attention?: number | null;
+  constrained_nn?: number | null;
+  rare_attention?: { mean?: number | null; n_scored?: number | null };
+  rare_nn?: { mean?: number | null; n_scored?: number | null };
+  mean_conf?: number | null;
+  conf_accuracy?: number | null;
+  conf_n?: number | null;
+  conf_thr_0_9_acc?: number | null;
+  conf_thr_0_9_n?: number | null;
+  original_deploy_still_valid?: boolean;
+};
+
+type Hg002ExpandCard = {
+  stop?: boolean;
+  pilot_mb?: number;
+  n_pos?: number;
+  n_neg?: number;
+  pos_per_mb?: number;
+  extrapolated_pos_60mb?: number;
+  gate?: string;
+};
+
+type WithinTypeCard = {
+  ecoli_m1_train?: boolean;
+  signal_survives?: boolean;
+  ins?: number | null;
+  del?: number | null;
+  sub?: number | null;
+  ins_type_only?: number | null;
+  del_type_only?: number | null;
+  sub_type_only?: number | null;
+  nontype?: number | null;
+  majority?: number | null;
+};
+
 type GbzWindow = {
   region_id?: string;
   sv_path_count?: number;
@@ -57,6 +207,24 @@ type GbzWindow = {
     status?: string;
     haplotype_sum?: number | null;
     cohort_max?: number | null;
+  };
+};
+
+type GiabM1Counts = {
+  n?: number;
+  n_in?: number;
+  n_out?: number;
+  n_pos_in?: number;
+  n_neg_in?: number;
+};
+
+type GiabHighconf = {
+  status?: string;
+  windows?: Record<string, { overlap_bp?: number; window_bp?: number; fraction?: number; n_intervals?: number }>;
+  m1?: GiabM1Counts & {
+    status?: string;
+    coverage_m1_train?: boolean;
+    by_window?: Record<string, GiabM1Counts>;
   };
 };
 
@@ -114,6 +282,17 @@ export function Figure() {
   const [reproduce, setReproduce] = useState<ReproduceItem[]>([]);
   const [gbz, setGbz] = useState<GbzWindow | null>(null);
   const [gbzRoster, setGbzRoster] = useState<{ status?: string; n?: number } | null>(null);
+  const [giab, setGiab] = useState<GiabHighconf | null>(null);
+  const [attention, setAttention] = useState<AttentionCard | null>(null);
+  const [hybrid, setHybrid] = useState<HybridCard | null>(null);
+  const [attentionMasks, setAttentionMasks] = useState<AttentionMaskCard | null>(null);
+  const [mash, setMash] = useState<MashCard | null>(null);
+  const [matched, setMatched] = useState<MatchedCard | null>(null);
+  const [withinType, setWithinType] = useState<WithinTypeCard | null>(null);
+  const [hg002, setHg002] = useState<Hg002Card | null>(null);
+  const [hg002V2, setHg002V2] = useState<Hg002V2Card | null>(null);
+  const [hg002Expand, setHg002Expand] = useState<Hg002ExpandCard | null>(null);
+  const [m2Audit, setM2Audit] = useState<M2AuditCard | null>(null);
   const [windowRange, setWindowRange] = useState<{ start: number; end: number } | null>(null);
   const [visibleRange, setVisibleRange] = useState<{ start: number; end: number } | null>(null);
   const onSelect = useCallback((id: string | null) => {
@@ -152,7 +331,7 @@ export function Figure() {
     }
     let cancel = false;
     const id = region.id;
-    fetch(`/regions/${id}.genes.json`)
+    fetch(publicUrl(`/regions/${id}.genes.json`))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: { genes?: ReferenceGene[] } | null) => {
         if (!cancel) setGenes(payload?.genes ?? null);
@@ -160,7 +339,7 @@ export function Figure() {
       .catch(() => {
         if (!cancel) setGenes(null);
       });
-    fetch(`/regions/${id}.alleles.json`)
+    fetch(publicUrl(`/regions/${id}.alleles.json`))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: AlleleMatrix | null) => {
         if (!cancel) setAlleles(payload);
@@ -168,7 +347,7 @@ export function Figure() {
       .catch(() => {
         if (!cancel) setAlleles(null);
       });
-    fetch(`/regions/${id}.m2.json`)
+    fetch(publicUrl(`/regions/${id}.m2.json`))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: HumanM2View | null) => {
         if (!cancel) setHumanM2(payload);
@@ -176,7 +355,7 @@ export function Figure() {
       .catch(() => {
         if (!cancel) setHumanM2(null);
       });
-    fetch(`/regions/${id}.reconcile.json`)
+    fetch(publicUrl(`/regions/${id}.reconcile.json`))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: ReconcileFile | null) => {
         if (!cancel) setReconcile(payload);
@@ -184,7 +363,7 @@ export function Figure() {
       .catch(() => {
         if (!cancel) setReconcile(null);
       });
-    fetch(`/regions/${id}.gbz.json`)
+    fetch(publicUrl(`/regions/${id}.gbz.json`))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: GbzWindow | null) => {
         if (!cancel) setGbz(payload);
@@ -198,7 +377,7 @@ export function Figure() {
   }, [region?.id]);
   useEffect(() => {
     let cancel = false;
-    fetch("/models.json")
+    fetch(publicUrl("/models.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: ModelCard | null) => {
         if (!cancel) setModels(payload);
@@ -206,7 +385,87 @@ export function Figure() {
       .catch(() => {
         if (!cancel) setModels(null);
       });
-    fetch("/regions/reproduce.json")
+    fetch(publicUrl("/human_m2_attention.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: AttentionCard | null) => {
+        if (!cancel) setAttention(payload);
+      })
+      .catch(() => {
+        if (!cancel) setAttention(null);
+      });
+    fetch(publicUrl("/human_m2_hybrid.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: HybridCard | null) => {
+        if (!cancel) setHybrid(payload);
+      })
+      .catch(() => {
+        if (!cancel) setHybrid(null);
+      });
+    fetch(publicUrl("/human_m2_attention_masks.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: AttentionMaskCard | null) => {
+        if (!cancel) setAttentionMasks(payload);
+      })
+      .catch(() => {
+        if (!cancel) setAttentionMasks(null);
+      });
+    fetch(publicUrl("/ecoli_mash.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: MashCard | null) => {
+        if (!cancel) setMash(payload);
+      })
+      .catch(() => {
+        if (!cancel) setMash(null);
+      });
+    fetch(publicUrl("/human_m1_matched.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: MatchedCard | null) => {
+        if (!cancel) setMatched(payload);
+      })
+      .catch(() => {
+        if (!cancel) setMatched(null);
+      });
+    fetch(publicUrl("/ecoli_m1_within_type.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: WithinTypeCard | null) => {
+        if (!cancel) setWithinType(payload);
+      })
+      .catch(() => {
+        if (!cancel) setWithinType(null);
+      });
+    fetch(publicUrl("/human_m1_hg002_clean.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: Hg002Card | null) => {
+        if (!cancel) setHg002(payload);
+      })
+      .catch(() => {
+        if (!cancel) setHg002(null);
+      });
+    fetch(publicUrl("/human_m1_hg002_v2.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: Hg002V2Card | null) => {
+        if (!cancel) setHg002V2(payload);
+      })
+      .catch(() => {
+        if (!cancel) setHg002V2(null);
+      });
+    fetch(publicUrl("/human_m2_audit.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: M2AuditCard | null) => {
+        if (!cancel) setM2Audit(payload);
+      })
+      .catch(() => {
+        if (!cancel) setM2Audit(null);
+      });
+    fetch(publicUrl("/hg002_expand_pilot.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: Hg002ExpandCard | null) => {
+        if (!cancel) setHg002Expand(payload);
+      })
+      .catch(() => {
+        if (!cancel) setHg002Expand(null);
+      });
+    fetch(publicUrl("/regions/reproduce.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: ReproduceFile | null) => {
         if (!cancel) setReproduce(payload?.items ?? []);
@@ -214,7 +473,7 @@ export function Figure() {
       .catch(() => {
         if (!cancel) setReproduce([]);
       });
-    fetch("/reconcile_strata.json")
+    fetch(publicUrl("/reconcile_strata.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: ReconcileStrata | null) => {
         if (!cancel) setStrata(payload);
@@ -222,13 +481,21 @@ export function Figure() {
       .catch(() => {
         if (!cancel) setStrata(null);
       });
-    fetch("/gbz_walks.json")
+    fetch(publicUrl("/gbz_walks.json"))
       .then((response) => (response.ok ? response.json() : null))
       .then((payload: { gbz_samples?: { status?: string; n?: number } } | null) => {
         if (!cancel) setGbzRoster(payload?.gbz_samples ?? null);
       })
       .catch(() => {
         if (!cancel) setGbzRoster(null);
+      });
+    fetch(publicUrl("/giab_highconf.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: GiabHighconf | null) => {
+        if (!cancel) setGiab(payload);
+      })
+      .catch(() => {
+        if (!cancel) setGiab(null);
       });
     return () => {
       cancel = true;
@@ -307,11 +574,12 @@ export function Figure() {
   }, [filterHighlight, state.colorMode, activeGene, selectedBubble]);
   const colorTints = useMemo(() => {
     if (!scene) return null;
+    if (state.colorMode === "frequency" && alleles) return waveFreqTints(scene.bubbles, alleles);
     if (state.colorMode === "bubble") return bubbleTints(scene.bubbles);
     if (state.colorMode === "gene" && genes) return geneTints(genes);
     if (state.colorMode === "reconcile" && reconcile) return reconcileTints(scene.bubbles, reconcile.records);
     return null;
-  }, [scene, state.colorMode, genes, reconcile]);
+  }, [scene, state.colorMode, genes, reconcile, alleles]);
   const onCrumb = (crumb: Crumb) => {
     if (crumb.kind === "region") {
       dispatch({ type: "setLevel", level: "overview" });
@@ -499,11 +767,20 @@ export function Figure() {
               <p>{phase === "loading" ? tr("loadingBody") : tr("graphEmptyBody")}</p>
             </div>
           )}
-          <aside className="legend" aria-label={tr("colorLabel")}>
+          <aside className="legend" aria-label={tr("legendLabel")}>
             {showGraph ? (
               <>
-                <span><i className="swatch swatch-observed" />{tr("legendBackbone")}</span>
-                <span><i className="swatch swatch-alt" />{tr("legendAlt")}</span>
+                {state.colorMode === "frequency" && alleles ? (
+                  <>
+                    <span><i className="swatch swatch-observed" />{tr("legendWaveRef")}</span>
+                    <span><i className="swatch swatch-alt" />{tr("legendWaveAlt")}</span>
+                  </>
+                ) : (
+                  <>
+                    <span><i className="swatch swatch-observed" />{tr("legendBackbone")}</span>
+                    <span><i className="swatch swatch-alt" />{tr("legendAlt")}</span>
+                  </>
+                )}
                 {scene && scene.glyphs.length > 0 ? <span><i className="swatch swatch-bubble" />{tr("legendBubble")}</span> : null}
                 {state.colorMode === "blind" || state.colorMode === "impute" ? (
                   <>
@@ -666,7 +943,7 @@ export function Figure() {
                         downloadText(`${graph.region_id}.subgraph.gfa`, subgraphGfa(graph));
                         downloadText(
                           `${graph.region_id}.report.html`,
-                          `<!doctype html><meta charset="utf-8"><title>PanLoom ${graph.region_id}</title><h1>PanLoom ${graph.region_id}</h1><p>Research and teaching only.</p><p>nodes ${graph.node_count}, edges ${graph.edge_count}, path_count ${graph.path_count}, n_records ${reconcile?.n_records ?? sumCounts(reconcileCounts)}, records_listed ${reconcile?.records_listed ?? reconcile?.records.length ?? 0}, gbz_threads ${gbz?.thread_count ?? 0}, gbz_occupancy ${gbz?.occupancy?.status ?? "not_obtained"}</p><table><thead><tr><th>category</th><th>n</th></tr></thead><tbody>${RECONCILE_CATEGORIES.map((key) => `<tr><td>${key}</td><td>${reconcileCounts[key]}</td></tr>`).join("")}</tbody></table><p>Totals are complete. Listed records may be clipped. GBZ occupancy is on a different graph than this SV rGFA.</p>`,
+                          `<!doctype html><meta charset="utf-8"><title>PanLoom ${graph.region_id}</title><h1>PanLoom ${graph.region_id}</h1><p>Research and teaching only.</p><p>nodes ${graph.node_count}, edges ${graph.edge_count}, path_count ${graph.path_count}, n_records ${reconcile?.n_records ?? sumCounts(reconcileCounts)}, records_listed ${reconcile?.records_listed ?? reconcile?.records.length ?? 0}, gbz_threads ${gbz?.thread_count ?? 0}, gbz_occupancy ${gbz?.occupancy?.status ?? "not_obtained"}, giab_highconf ${giab?.status ?? "not_obtained"}</p><table><thead><tr><th>category</th><th>n</th></tr></thead><tbody>${RECONCILE_CATEGORIES.map((key) => `<tr><td>${key}</td><td>${reconcileCounts[key]}</td></tr>`).join("")}</tbody></table><p>Totals are complete. Listed records may be clipped. GBZ occupancy is on a different graph than this SV rGFA. Wave frequency coloring is not occupancy.</p>`,
                         );
                         if (reconcile?.records?.length) {
                           downloadText(`${graph.region_id}.reconcile.vcf`, reconcileVcf(graph.reference, reconcile.records));
@@ -738,10 +1015,12 @@ export function Figure() {
                             const col = alleles.bubble_ids?.indexOf(bubble.id) ?? -1;
                             const observedCode = col >= 0 ? alleles.bubble_calls?.[row]?.[col] ?? "." : "u";
                             const predictedCode = col >= 0 ? humanM2?.bubble_predicted[row]?.[col] : undefined;
-                            const showPredicted = state.colorMode === "impute" && Boolean(predictedCode);
+                            const masked = col >= 0 ? humanM2?.masked_bubble?.[row]?.[col] === "1" : false;
+                            const showPredicted = state.colorMode === "impute" && masked && Boolean(predictedCode);
                             const code = showPredicted && predictedCode ? predictedCode : observedCode;
                             const observed = callIsObserved(observedCode);
-                            const label = code === "u" ? tr("matrixCellUnmapped") : showPredicted ? tr("matrixCellPredicted", { allele: code }) : observed ? tr("matrixCellObserved", { allele: code }) : tr("matrixCellUnknown");
+                            const conf = col >= 0 ? humanM2?.bubble_confidence?.[row]?.[col] : undefined;
+                            const label = code === "u" ? tr("matrixCellUnmapped") : showPredicted ? (conf != null ? tr("matrixCellPredictedConf", { allele: code, conf: fmtScore(conf) }) : tr("matrixCellPredicted", { allele: code })) : observed ? tr("matrixCellObserved", { allele: code }) : tr("matrixCellUnknown");
                             return (
                               <button
                                 key={`${name}-${bubble.id}`}
@@ -751,6 +1030,7 @@ export function Figure() {
                                 data-call={code}
                                 data-observed={observed ? "true" : "false"}
                                 data-predicted={showPredicted ? "true" : "false"}
+                                data-confidence={showPredicted && conf != null ? String(conf) : undefined}
                                 aria-label={`${name} ${label}`}
                                 aria-pressed={selectedId === bubble.id}
                                 onClick={() => onSelect(bubble.id)}
@@ -917,6 +1197,20 @@ export function Figure() {
                   ) : (
                     <p data-surface="gbz-samples-missing">{tr("gbzSamplesMissing")}</p>
                   )}
+                  {giab?.status === "compared" && region && giab.windows?.[region.id] ? (
+                    <p data-surface="giab-highconf">
+                      {tr("giabHighconf", {
+                        overlap: grouped(giab.windows[region.id].overlap_bp ?? 0),
+                        window: grouped(giab.windows[region.id].window_bp ?? 0),
+                        inBed: grouped((giab.m1?.by_window?.[region.id] ?? giab.m1)?.n_in ?? 0),
+                        outBed: grouped((giab.m1?.by_window?.[region.id] ?? giab.m1)?.n_out ?? 0),
+                        pos: grouped((giab.m1?.by_window?.[region.id] ?? giab.m1)?.n_pos_in ?? 0),
+                        neg: grouped((giab.m1?.by_window?.[region.id] ?? giab.m1)?.n_neg_in ?? 0),
+                      })}
+                    </p>
+                  ) : (
+                    <p data-surface="giab-highconf-missing">{tr("giabHighconfMissing")}</p>
+                  )}
                   <p className="quiet">{tr("noWalks", { count: String(graph?.path_count ?? 0) })}</p>
                 </>
               ) : null}
@@ -1018,7 +1312,10 @@ export function Figure() {
                 <>
                   <p>{models?.gates.m1_train ? tr("modelM1GateOpen") : tr("modelM1Gate")}</p>
                   <p>{models?.gates.m2_train ? tr("modelM2GateOpen") : tr("modelM2Gate")}</p>
+                  <p>{models?.gates.ecoli_coverage_train ? tr("modelCoverageGate") : tr("modelCoverageGateClosed")}</p>
+                  <p>{models?.gates.coverage_m1_train ? tr("modelHumanCoverageOpen") : tr("modelHumanCoverageClosed")}</p>
                   <p className="quiet">{tr("modelGatesNote")}</p>
+                  <p className="quiet">{tr("modelHumanM1Freq")}</p>
                   <p data-surface="eval-rates">
                     {tr("evalRates", {
                       match: grouped(reconcileCounts.match),
@@ -1030,6 +1327,97 @@ export function Figure() {
                   </p>
                   <TwoByTwo counts={strata ? windowTotals(strata, undefined) : reconcileCounts} tr={tr} />
                   {reconcileCounts.match === 0 ? <p className="quiet">{tr("evalMatchZero")}</p> : null}
+                  {matched?.gbdt != null || matched?.n_pos != null ? (
+                    <p className="quiet" data-surface="human-m1-matched">
+                      {tr("modelHumanM1Matched", {
+                        cut: matched.cut ?? "0.05",
+                        gbdt: fmtScore(matched.gbdt),
+                        base: fmtScore(matched.type_snp),
+                        delta: fmtScore(matched.delta),
+                        lo: fmtScore(matched.lo),
+                        hi: fmtScore(matched.hi),
+                        pos: grouped(matched.n_pos ?? 0),
+                        neg: grouped(matched.n_neg ?? 0),
+                        bedPos: grouped(matched.in_bed_n_pos ?? 0),
+                        bedNeg: grouped(matched.in_bed_n_neg ?? 0),
+                        wModel: fmtScore(matched.weighted_minus_freq),
+                        wBase: fmtScore(matched.weighted_type_snp),
+                        gate: matched.gate ?? "closed",
+                      })}
+                    </p>
+                  ) : null}
+                  {hg002?.n != null || hg002?.n_pos != null ? (
+                    <>
+                      <p className="quiet" data-surface="human-m1-hg002">
+                        {tr("modelHumanHg002M1", {
+                          ad: fmtScore(hg002.ad ?? hg002.gbdt),
+                          base: fmtScore(hg002.type_snp),
+                          delta: fmtScore(hg002.delta),
+                          lo: fmtScore(hg002.lo),
+                          hi: fmtScore(hg002.hi),
+                          dOnly: fmtScore(hg002.d_only),
+                          aOnly: fmtScore(hg002.a_only),
+                          dDelta: fmtScore(hg002.d_vs_a),
+                          dLo: fmtScore(hg002.d_vs_a_lo),
+                          dHi: fmtScore(hg002.d_vs_a_hi),
+                          pos: grouped(hg002.n_pos ?? 0),
+                          neg: grouped(hg002.n_neg ?? 0),
+                          gate: hg002.gate ?? "closed",
+                        })}
+                      </p>
+                      {hg002Expand?.pilot_mb != null ? (
+                        <p className="quiet" data-surface="human-m1-hg002-expand">
+                          {tr("modelHumanHg002Expand", {
+                            pilotMb: String(hg002Expand.pilot_mb),
+                            pos: grouped(hg002Expand.n_pos ?? 0),
+                            neg: grouped(hg002Expand.n_neg ?? 0),
+                            perMb: String(hg002Expand.pos_per_mb ?? ""),
+                            extrap: String(hg002Expand.extrapolated_pos_60mb ?? ""),
+                            status: hg002Expand.stop ? tr("modelHumanHg002ExpandStop") : tr("modelHumanHg002ExpandContinue"),
+                          })}
+                        </p>
+                      ) : null}
+                      <p className="quiet">{tr("modelHumanHg002Caveat")}</p>
+                    </>
+                  ) : null}
+                  {hg002V2?.n != null || hg002V2?.n_pos != null ? (
+                    <>
+                      <p className="quiet" data-surface="human-m1-hg002-v2">
+                        {tr("modelHumanHg002V2", {
+                          ad: fmtScore(hg002V2.ad),
+                          baseName: hg002V2.best_baseline ?? "type_snp",
+                          base: fmtScore(hg002V2.best_baseline_auroc),
+                          delta: fmtScore(hg002V2.delta),
+                          lo: fmtScore(hg002V2.lo),
+                          hi: fmtScore(hg002V2.hi),
+                          pos: grouped(hg002V2.n_pos ?? 0),
+                          neg: grouped(hg002V2.n_neg ?? 0),
+                          gate: hg002V2.gate ?? "closed",
+                          deployed: hg002V2.deployed ?? "type_snp",
+                        })}
+                      </p>
+                      <p className="quiet" data-surface="human-m1-hg002-indel">
+                        {tr("modelHumanHg002Indel", {
+                          auc: fmtScore(hg002V2.indel_gbdt),
+                          baseName: hg002V2.indel_best_baseline ?? "—",
+                          base: fmtScore(hg002V2.indel_best_baseline_auroc),
+                          pos: grouped(hg002V2.indel_n_pos ?? 0),
+                          neg: grouped(hg002V2.indel_n_neg ?? 0),
+                          deployed: hg002V2.deployed_indel ?? "none",
+                        })}
+                      </p>
+                      <p className="quiet" data-surface="human-m1-hg002-snv">
+                        {tr("modelHumanHg002Snv", {
+                          auc: fmtScore(hg002V2.snv_gbdt),
+                          baseName: hg002V2.snv_best_baseline ?? "—",
+                          base: fmtScore(hg002V2.snv_best_baseline_auroc),
+                          pos: grouped(hg002V2.snv_n_pos ?? 0),
+                          neg: grouped(hg002V2.snv_n_neg ?? 0),
+                          deployed: hg002V2.deployed_snv ?? "none",
+                        })}
+                      </p>
+                    </>
+                  ) : null}
                   {models?.metrics?.human_m1?.pooled ? (
                     <>
                       <p className="quiet">
@@ -1048,7 +1436,7 @@ export function Figure() {
                   {models?.metrics?.human_m2?.site_block ? (
                     <>
                       <p className="quiet">{tr("modelHumanLead", { method: models.metrics.human_m2.deployed ?? "nn" })}</p>
-                      {(["majority", "nn", "li_stephens", "nn_ls", "gru"] as const).map((name) => {
+                      {(["majority", "nn", "li_stephens", "nn_ls", "gru", "attention", "hybrid"] as const).map((name) => {
                         const row = models.metrics?.human_m2?.site_block?.[name];
                         if (!row || row.accuracy_mean == null) return null;
                         return (
@@ -1111,11 +1499,132 @@ export function Figure() {
                           </p>
                         );
                       })}
+                      {["1", "3", "5"].map((k) => {
+                        const drop =
+                          attentionMasks?.leakage?.[k]?.attention_drop ??
+                          models.metrics?.human_m2?.leakage?.by_k?.[k]?.attention?.accuracy_drop;
+                        if (drop == null) return null;
+                        return (
+                          <p key={`att-${k}`} className="quiet" data-surface="human-attention-leak">
+                            {tr("modelHumanLeakAtt", { k, drop: fmtScore(drop) })}
+                          </p>
+                        );
+                      })}
+                      {attention?.attention != null ? (
+                        <p className="quiet" data-surface="human-attention">
+                          {tr(attention.beats_nn_and_majority ? "modelAttentionDeployed" : "modelAttentionHeld", {
+                            acc: fmtScore(attention.attention),
+                            nn: fmtScore(attention.nn),
+                            maj: fmtScore(attention.majority),
+                            tau: String(attention.tau ?? "—"),
+                          })}
+                        </p>
+                      ) : null}
+                      {hybrid?.hybrid != null ? (
+                        <>
+                          <p className="quiet" data-surface="human-m2-hybrid">
+                            {tr("modelHumanM2Hybrid", {
+                              hybrid: fmtScore(hybrid.hybrid),
+                              att: fmtScore(hybrid.attention),
+                              nn: fmtScore(hybrid.nn),
+                              maj: fmtScore(hybrid.majority),
+                              thr: String(hybrid.threshold ?? "—"),
+                              dAtt: fmtScore(hybrid.paired_vs_attention?.mean),
+                              dAttLo: fmtScore(hybrid.paired_vs_attention?.ci?.[0]),
+                              dAttHi: fmtScore(hybrid.paired_vs_attention?.ci?.[1]),
+                              dNn: fmtScore(hybrid.paired_vs_nn?.mean),
+                              dNnLo: fmtScore(hybrid.paired_vs_nn?.ci?.[0]),
+                              dNnHi: fmtScore(hybrid.paired_vs_nn?.ci?.[1]),
+                              decision: tr(
+                                hybrid.deployed_on_figure === "hybrid"
+                                  ? "modelHumanM2HybridDeployed"
+                                  : "modelHumanM2HybridHeld",
+                              ),
+                            })}
+                          </p>
+                          {(["rare", "mid", "common"] as const).map((bin) => {
+                            const row = hybrid.bins?.[bin];
+                            if (!row || row.hybrid == null) return null;
+                            return (
+                              <p key={bin} className="quiet" data-surface="human-m2-hybrid-bin" data-bin={bin}>
+                                {tr("modelHumanM2HybridBin", {
+                                  bin,
+                                  hybrid: fmtScore(row.hybrid),
+                                  att: fmtScore(row.attention),
+                                  nn: fmtScore(row.nn),
+                                  n: grouped(row.n_scored ?? 0),
+                                })}
+                              </p>
+                            );
+                          })}
+                        </>
+                      ) : null}
+                      {m2Audit?.rare_attention?.mean != null ? (
+                        <p className="quiet" data-surface="human-m2-rare">
+                          {tr("modelHumanM2RareBin", {
+                            window: "pooled",
+                            att: fmtScore(m2Audit.rare_attention.mean),
+                            nn: fmtScore(m2Audit.rare_nn?.mean),
+                            maj: fmtScore(models.metrics?.human_m2?.site_block?.majority?.bins?.rare?.mean),
+                            n: grouped(m2Audit.rare_attention.n_scored ?? 0),
+                          })}
+                        </p>
+                      ) : null}
+                      {m2Audit?.mean_conf != null ? (
+                        <p className="quiet" data-surface="human-m2-conf">
+                          {tr("modelHumanM2Conf", {
+                            conf: fmtScore(m2Audit.mean_conf),
+                            acc: fmtScore(m2Audit.conf_accuracy),
+                            thr: "0.9",
+                            thrAcc: fmtScore(m2Audit.conf_thr_0_9_acc),
+                            n: grouped(m2Audit.conf_thr_0_9_n ?? m2Audit.conf_n ?? 0),
+                          })}
+                        </p>
+                      ) : null}
+                      {m2Audit?.n_flagged_pairs != null ? (
+                        <p className="quiet" data-surface="human-m2-related">
+                          {tr("modelHumanM2Related", {
+                            pairs: grouped(m2Audit.n_flagged_pairs),
+                            split: grouped(m2Audit.n_split_across_folds ?? 0),
+                            att: fmtScore(m2Audit.constrained_attention),
+                            nn: fmtScore(m2Audit.constrained_nn),
+                          })}
+                        </p>
+                      ) : null}
+                      {(["random:0.05", "random:0.20", "random:0.50", "contiguous:0.20"] as const).map((mask) => {
+                        const row = attentionMasks?.masks?.[mask];
+                        if (!row || row.attention == null) return null;
+                        return (
+                          <p key={mask} className="quiet" data-surface="human-attention-mask" data-mask={mask}>
+                            {tr("modelHumanAttMask", {
+                              mask,
+                              att: fmtScore(row.attention),
+                              nn: fmtScore(row.nn),
+                              maj: fmtScore(row.majority),
+                            })}
+                          </p>
+                        );
+                      })}
                     </>
                   ) : null}
                   {models?.metrics?.m1 ? (
                     <>
                       <p className="quiet">{tr("modelEcoliLead")}</p>
+                      {withinType ? (
+                        <p className="quiet" data-surface="ecoli-within-type">
+                          {tr("modelEcoliWithinType", {
+                            ins: fmtScore(withinType.ins),
+                            del: fmtScore(withinType.del),
+                            sub: fmtScore(withinType.sub),
+                            typeIns: fmtScore(withinType.ins_type_only),
+                            typeDel: fmtScore(withinType.del_type_only),
+                            typeSub: fmtScore(withinType.sub_type_only),
+                            nontype: fmtScore(withinType.nontype),
+                            maj: fmtScore(withinType.majority),
+                            note: tr(withinType.signal_survives ? "modelEcoliWithinYes" : "modelEcoliWithinNo"),
+                          })}
+                        </p>
+                      ) : null}
                       {typeof models.metrics.m1_audit_auroc?.type_only === "number" ? (
                         <p className="quiet">
                           {tr("modelEcoliType", { auc: fmtScore(models.metrics.m1_audit_auroc.type_only) })}
@@ -1162,6 +1671,30 @@ export function Figure() {
                           <ScoreRow label="mlp" value={models.metrics.m2_gene_block.mlp.accuracy_mean} />
                           <ScoreRow label="majority" value={models.metrics.m2_gene_block.majority?.accuracy_mean} />
                         </>
+                      ) : null}
+                      {models.metrics.ecoli_coverage?.pooled ? (
+                        <>
+                          <p className="quiet" data-surface="ecoli-coverage">
+                            {tr("modelEcoliCoverage", {
+                              gbdt: fmtScore(models.metrics.ecoli_coverage.pooled.gbdt?.auroc),
+                              repeat: fmtScore(models.metrics.ecoli_coverage.pooled.repeat?.auroc),
+                              maj: fmtScore(models.metrics.ecoli_coverage.pooled.majority?.auroc),
+                              pos: grouped(models.metrics.ecoli_coverage.n_pos ?? 0),
+                              neg: grouped(models.metrics.ecoli_coverage.n_neg ?? 0),
+                            })}
+                          </p>
+                          <ScoreRow label="coverage-gbdt" value={models.metrics.ecoli_coverage.pooled.gbdt?.auroc} />
+                          <ScoreRow label="coverage-repeat" value={models.metrics.ecoli_coverage.pooled.repeat?.auroc} />
+                        </>
+                      ) : null}
+                      {mash?.mash_non_core != null ? (
+                        <p className="quiet" data-surface="ecoli-mash">
+                          {tr("modelEcoliMash", {
+                            mash: fmtScore(mash.mash_non_core),
+                            mlp: fmtScore(mash.mlp_non_core),
+                            maj: fmtScore(mash.majority_non_core),
+                          })}
+                        </p>
                       ) : null}
                       {models.metrics.m2_paired?.["random:0.2"]?.accuracy ? (
                         <p className="quiet">

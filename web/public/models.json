@@ -1,5 +1,5 @@
 {
-  "generated_by": "pipeline/ecoli_ml.py; pipeline/human_m2.py",
+  "generated_by": "pipeline/ecoli_ml.py; pipeline/human_m2.py; pipeline/human_m2_attention.py; pipeline/human_m2_attention_masks.py; pipeline/human_m2_hybrid.py",
   "source": "results/ml_feasibility.json",
   "scope": "ecoli",
   "gates": {
@@ -8,7 +8,10 @@
     "ecoli_m1_train": false,
     "ecoli_m1_explore": true,
     "ecoli_m2_train": true,
-    "m2_preconditions": true
+    "m2_preconditions": true,
+    "ecoli_coverage_train": true,
+    "coverage_m1_train": false,
+    "hg002_m1_train": true
   },
   "scores": "results/ecoli/m1_scores.json",
   "metrics": {
@@ -5076,6 +5079,7 @@
       }
     },
     "human_m2": {
+      "generated_at": "2026-11-25T20:15:39Z",
       "source": "wave VCF of the same Minigraph-Cactus graph",
       "split": "leave-individual-out plus consecutive site blocks",
       "windows": [
@@ -5509,6 +5513,96 @@
               "n_scored": 9421961
             }
           }
+        },
+        "attention": {
+          "mean": 0.9903398125289299,
+          "std": 0.032878385770390345,
+          "ci": [
+            0.989809856303459,
+            0.9910256808928779
+          ],
+          "n": 11049,
+          "accuracy_mean": 0.9903398125289299,
+          "accuracy_std": 0.032878385770390345,
+          "repeats": 11049,
+          "n_scored": 9741822,
+          "bins": {
+            "rare": {
+              "mean": 0.4480354307841013,
+              "std": 0.45635403416026055,
+              "ci": [
+                0.4396529553988393,
+                0.4592406519586118
+              ],
+              "n": 7895,
+              "n_scored": 52023
+            },
+            "mid": {
+              "mean": 0.8064894800369473,
+              "std": 0.35189588206258765,
+              "ci": [
+                0.8000277963434643,
+                0.8123322383404881
+              ],
+              "n": 9063,
+              "n_scored": 267838
+            },
+            "common": {
+              "mean": 0.9944163419147517,
+              "std": 0.02114665417529637,
+              "ci": [
+                0.9940562502515179,
+                0.9947935047495454
+              ],
+              "n": 11049,
+              "n_scored": 9421961
+            }
+          }
+        },
+        "hybrid": {
+          "mean": 0.9901359655552154,
+          "std": 0.03296367737769148,
+          "ci": [
+            0.9896179081712586,
+            0.9907028836939635
+          ],
+          "n": 11049,
+          "accuracy_mean": 0.9901359655552154,
+          "accuracy_std": 0.03296367737769148,
+          "repeats": 11049,
+          "n_scored": 9741822,
+          "bins": {
+            "rare": {
+              "mean": 0.46110182427042934,
+              "std": 0.4557991874754581,
+              "ci": [
+                0.4516520085261564,
+                0.47128883796482796
+              ],
+              "n": 7895,
+              "n_scored": 52023
+            },
+            "mid": {
+              "mean": 0.8064894800369473,
+              "std": 0.35189588206258765,
+              "ci": [
+                0.7995936116789086,
+                0.8129709817640592
+              ],
+              "n": 9063,
+              "n_scored": 267838
+            },
+            "common": {
+              "mean": 0.9941556951638103,
+              "std": 0.021445204844631468,
+              "ci": [
+                0.993795754730861,
+                0.9945418141134751
+              ],
+              "n": 11049,
+              "n_scored": 9421961
+            }
+          }
         }
       },
       "paired": {
@@ -5548,6 +5642,56 @@
           "ci": [
             -0.003012977925372763,
             -0.0015090218586259322
+          ],
+          "n": 11049,
+          "excludes_zero": true
+        },
+        "attention": {
+          "mean": 0.0866802628101558,
+          "std": 0.11171872728441762,
+          "ci": [
+            0.08450207590012529,
+            0.0887174882829634
+          ],
+          "n": 11049,
+          "excludes_zero": true
+        },
+        "attention_vs_nn": {
+          "mean": 0.0027017082205851315,
+          "std": 0.031146775740115117,
+          "ci": [
+            0.0021792422649281654,
+            0.0033147798556003626
+          ],
+          "n": 11049,
+          "excludes_zero": true
+        },
+        "hybrid": {
+          "mean": 0.08647641583644146,
+          "std": 0.11177164918428721,
+          "ci": [
+            0.08490872766950527,
+            0.08857190169279171
+          ],
+          "n": 11049,
+          "excludes_zero": true
+        },
+        "hybrid_vs_attention": {
+          "mean": -0.000203846973714354,
+          "std": 0.004455236645937872,
+          "ci": [
+            -0.00028833379070452637,
+            -0.0001232122664188432
+          ],
+          "n": 11049,
+          "excludes_zero": true
+        },
+        "hybrid_vs_nn": {
+          "mean": 0.002497861246870778,
+          "std": 0.030378263327681444,
+          "ci": [
+            0.002043932734015199,
+            0.002999411902250961
           ],
           "n": 11049,
           "excludes_zero": true
@@ -6481,6 +6625,100 @@
               },
               "accuracy_drop": 0.00021375609538876184,
               "k": 1
+            },
+            "attention": {
+              "full_panel": {
+                "mean": 0.9908815512268766,
+                "std": 0.023553308498833036,
+                "ci": [
+                  0.9898271893069343,
+                  0.991831198272046
+                ],
+                "n": 2315,
+                "accuracy_mean": 0.9908815512268766,
+                "accuracy_std": 0.023553308498833036,
+                "repeats": 2315,
+                "n_scored": 449088,
+                "bins": {
+                  "rare": {
+                    "mean": 0.6765245068437875,
+                    "std": 0.4373636281232938,
+                    "ci": [
+                      0.6515665626603585,
+                      0.6987264445173612
+                    ],
+                    "n": 1327,
+                    "n_scored": 3758
+                  },
+                  "mid": {
+                    "mean": 0.9246524145614081,
+                    "std": 0.22755381531538654,
+                    "ci": [
+                      0.9158129444163973,
+                      0.9336695972285506
+                    ],
+                    "n": 1868,
+                    "n_scored": 7461
+                  },
+                  "common": {
+                    "mean": 0.9943736274813678,
+                    "std": 0.014273108955044857,
+                    "ci": [
+                      0.9937726282572291,
+                      0.9950080412907505
+                    ],
+                    "n": 2315,
+                    "n_scored": 437869
+                  }
+                }
+              },
+              "drop_nearest_k": {
+                "mean": 0.9879155238864477,
+                "std": 0.02632797307452047,
+                "ci": [
+                  0.9867720992341446,
+                  0.9889030801044277
+                ],
+                "n": 2315,
+                "accuracy_mean": 0.9879155238864477,
+                "accuracy_std": 0.02632797307452047,
+                "repeats": 2315,
+                "n_scored": 449088,
+                "bins": {
+                  "rare": {
+                    "mean": 0.6003116321837855,
+                    "std": 0.45913702578637144,
+                    "ci": [
+                      0.575642098959556,
+                      0.6214972745953105
+                    ],
+                    "n": 1340,
+                    "n_scored": 3817
+                  },
+                  "mid": {
+                    "mean": 0.8993100142136028,
+                    "std": 0.2640518959495456,
+                    "ci": [
+                      0.8883352655795076,
+                      0.9102545478312082
+                    ],
+                    "n": 1867,
+                    "n_scored": 7470
+                  },
+                  "common": {
+                    "mean": 0.9923577403292261,
+                    "std": 0.016503903418377236,
+                    "ci": [
+                      0.9915552438733759,
+                      0.9930126707782286
+                    ],
+                    "n": 2315,
+                    "n_scored": 437801
+                  }
+                }
+              },
+              "accuracy_drop": 0.002966027340428945,
+              "k": 1
             }
           },
           "3": {
@@ -6670,6 +6908,100 @@
                 }
               },
               "accuracy_drop": 0.0008127184876757232,
+              "k": 3
+            },
+            "attention": {
+              "full_panel": {
+                "mean": 0.9908815512268766,
+                "std": 0.023553308498833036,
+                "ci": [
+                  0.9898271893069343,
+                  0.991831198272046
+                ],
+                "n": 2315,
+                "accuracy_mean": 0.9908815512268766,
+                "accuracy_std": 0.023553308498833036,
+                "repeats": 2315,
+                "n_scored": 449088,
+                "bins": {
+                  "rare": {
+                    "mean": 0.6765245068437875,
+                    "std": 0.4373636281232938,
+                    "ci": [
+                      0.6515665626603585,
+                      0.6987264445173612
+                    ],
+                    "n": 1327,
+                    "n_scored": 3758
+                  },
+                  "mid": {
+                    "mean": 0.9246524145614081,
+                    "std": 0.22755381531538654,
+                    "ci": [
+                      0.9158129444163973,
+                      0.9336695972285506
+                    ],
+                    "n": 1868,
+                    "n_scored": 7461
+                  },
+                  "common": {
+                    "mean": 0.9943736274813678,
+                    "std": 0.014273108955044857,
+                    "ci": [
+                      0.9937726282572291,
+                      0.9950080412907505
+                    ],
+                    "n": 2315,
+                    "n_scored": 437869
+                  }
+                }
+              },
+              "drop_nearest_k": {
+                "mean": 0.9830746774593805,
+                "std": 0.028755114162742113,
+                "ci": [
+                  0.981789349528711,
+                  0.9841738983940952
+                ],
+                "n": 2315,
+                "accuracy_mean": 0.9830746774593805,
+                "accuracy_std": 0.028755114162742113,
+                "repeats": 2315,
+                "n_scored": 449088,
+                "bins": {
+                  "rare": {
+                    "mean": 0.4862672428487478,
+                    "std": 0.4606419669052632,
+                    "ci": [
+                      0.46243654386452815,
+                      0.5128886013828333
+                    ],
+                    "n": 1374,
+                    "n_scored": 3962
+                  },
+                  "mid": {
+                    "mean": 0.8606039328559435,
+                    "std": 0.2971889346912795,
+                    "ci": [
+                      0.8462094276739051,
+                      0.872708175686393
+                    ],
+                    "n": 1865,
+                    "n_scored": 7681
+                  },
+                  "common": {
+                    "mean": 0.9889525468013998,
+                    "std": 0.01907436040917655,
+                    "ci": [
+                      0.9880822586179123,
+                      0.9898536637978246
+                    ],
+                    "n": 2315,
+                    "n_scored": 437445
+                  }
+                }
+              },
+              "accuracy_drop": 0.007806873767496114,
               "k": 3
             }
           },
@@ -6861,6 +7193,100 @@
               },
               "accuracy_drop": 0.0012847631983256003,
               "k": 5
+            },
+            "attention": {
+              "full_panel": {
+                "mean": 0.9908815512268766,
+                "std": 0.023553308498833036,
+                "ci": [
+                  0.9898271893069343,
+                  0.991831198272046
+                ],
+                "n": 2315,
+                "accuracy_mean": 0.9908815512268766,
+                "accuracy_std": 0.023553308498833036,
+                "repeats": 2315,
+                "n_scored": 449088,
+                "bins": {
+                  "rare": {
+                    "mean": 0.6765245068437875,
+                    "std": 0.4373636281232938,
+                    "ci": [
+                      0.6515665626603585,
+                      0.6987264445173612
+                    ],
+                    "n": 1327,
+                    "n_scored": 3758
+                  },
+                  "mid": {
+                    "mean": 0.9246524145614081,
+                    "std": 0.22755381531538654,
+                    "ci": [
+                      0.9158129444163973,
+                      0.9336695972285506
+                    ],
+                    "n": 1868,
+                    "n_scored": 7461
+                  },
+                  "common": {
+                    "mean": 0.9943736274813678,
+                    "std": 0.014273108955044857,
+                    "ci": [
+                      0.9937726282572291,
+                      0.9950080412907505
+                    ],
+                    "n": 2315,
+                    "n_scored": 437869
+                  }
+                }
+              },
+              "drop_nearest_k": {
+                "mean": 0.9772186626330511,
+                "std": 0.035720975799945195,
+                "ci": [
+                  0.9756759641377079,
+                  0.9785240163533566
+                ],
+                "n": 2315,
+                "accuracy_mean": 0.9772186626330511,
+                "accuracy_std": 0.035720975799945195,
+                "repeats": 2315,
+                "n_scored": 449088,
+                "bins": {
+                  "rare": {
+                    "mean": 0.3578593180489711,
+                    "std": 0.4402992637936364,
+                    "ci": [
+                      0.33466378187485535,
+                      0.380822999657239
+                    ],
+                    "n": 1411,
+                    "n_scored": 4079
+                  },
+                  "mid": {
+                    "mean": 0.7950330493878881,
+                    "std": 0.3505083493081756,
+                    "ci": [
+                      0.7802396691570078,
+                      0.8103470273006563
+                    ],
+                    "n": 1860,
+                    "n_scored": 8005
+                  },
+                  "common": {
+                    "mean": 0.985423694636691,
+                    "std": 0.022855704472290912,
+                    "ci": [
+                      0.9845128507192101,
+                      0.9863621239297591
+                    ],
+                    "n": 2315,
+                    "n_scored": 437004
+                  }
+                }
+              },
+              "accuracy_drop": 0.013662888593825473,
+              "k": 5
             }
           }
         },
@@ -6876,10 +7302,10 @@
         "tol": 0.02,
         "within_tol": true
       },
-      "deployed": "nn",
+      "deployed": "attention",
       "beats_majority": true,
       "maf_cut": 0.05,
-      "note": "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. rho=0.05 chosen on all. nn_ls uses Li\u2013Stephens on rare-variant sites. Deployed nn. beats_majority=True.",
+      "note": "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. rho=0.05 chosen on all. nn_ls uses Li\u2013Stephens on rare-variant sites. Deployed attention (tau=0.002). beats_majority=True. Attention scores come from pipeline/human_m2_attention.py.",
       "per_window": {
         "c4": {
           "site_block": {
@@ -8236,7 +8662,573 @@
             }
           }
         }
-      }
+      },
+      "attention_tau": 0.002,
+      "tau_grid_note": "first grid 0.5-10 degenerate (collapsed to majority, 0.933); regrid 0.0005-0.01",
+      "attention_source": "results/models/human_m2_attention.json",
+      "attention_masks": {
+        "random:0.05": {
+          "majority": {
+            "mean": 0.9047042227932147,
+            "std": 0.09932284463615312,
+            "ci": [
+              0.9029543811784974,
+              0.9064088472007834
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.9047042227932147,
+            "accuracy_std": 0.09932284463615312,
+            "repeats": 11575,
+            "n_scored": 2434951,
+            "bins": {
+              "rare": {
+                "mean": 0.0,
+                "std": 0.0,
+                "ci": [
+                  0.0,
+                  0.0
+                ],
+                "n": 4779,
+                "n_scored": 12943
+              },
+              "mid": {
+                "mean": 0.0029916298749080206,
+                "std": 0.04627777327055552,
+                "ci": [
+                  0.0019728430831493747,
+                  0.0040150731236203085
+                ],
+                "n": 7248,
+                "n_scored": 67396
+              },
+              "common": {
+                "mean": 0.9298825777614594,
+                "std": 0.08640920285687305,
+                "ci": [
+                  0.9284495806827334,
+                  0.9311212347014565
+                ],
+                "n": 11575,
+                "n_scored": 2354612
+              }
+            }
+          },
+          "nn": {
+            "mean": 0.9908201192088648,
+            "std": 0.02401136238994134,
+            "ci": [
+              0.990395337143412,
+              0.9912809544825899
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.9908201192088648,
+            "accuracy_std": 0.02401136238994134,
+            "repeats": 11575,
+            "n_scored": 2434951,
+            "bins": {
+              "rare": {
+                "mean": 0.6346699095365074,
+                "std": 0.45608211875245913,
+                "ci": [
+                  0.623620626479725,
+                  0.6459983191031968
+                ],
+                "n": 4779,
+                "n_scored": 12943
+              },
+              "mid": {
+                "mean": 0.8691293012778897,
+                "std": 0.3120760873928317,
+                "ci": [
+                  0.8618949299059208,
+                  0.8758802843292887
+                ],
+                "n": 7248,
+                "n_scored": 67396
+              },
+              "common": {
+                "mean": 0.9944528569450239,
+                "std": 0.014712712742118692,
+                "ci": [
+                  0.9941800405459343,
+                  0.9947034123795692
+                ],
+                "n": 11575,
+                "n_scored": 2354612
+              }
+            }
+          },
+          "attention": {
+            "mean": 0.994765829956576,
+            "std": 0.016669961857017492,
+            "ci": [
+              0.9944280742324053,
+              0.995049873219589
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.994765829956576,
+            "accuracy_std": 0.016669961857017492,
+            "repeats": 11575,
+            "n_scored": 2434951,
+            "bins": {
+              "rare": {
+                "mean": 0.6068137304342882,
+                "std": 0.4619800922055278,
+                "ci": [
+                  0.5932690225629285,
+                  0.6205531928826188
+                ],
+                "n": 4779,
+                "n_scored": 12943
+              },
+              "mid": {
+                "mean": 0.9096653523180438,
+                "std": 0.26030646527458606,
+                "ci": [
+                  0.9038703401256105,
+                  0.9158461441017444
+                ],
+                "n": 7248,
+                "n_scored": 67396
+              },
+              "common": {
+                "mean": 0.9976275651731772,
+                "std": 0.0074791333808500275,
+                "ci": [
+                  0.9974993433132312,
+                  0.9977436750763244
+                ],
+                "n": 11575,
+                "n_scored": 2354612
+              }
+            }
+          }
+        },
+        "random:0.20": {
+          "majority": {
+            "mean": 0.9042426420908278,
+            "std": 0.09784425290913074,
+            "ci": [
+              0.9025912384933139,
+              0.905826011802768
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.9042426420908278,
+            "accuracy_std": 0.09784425290913074,
+            "repeats": 11575,
+            "n_scored": 9735694,
+            "bins": {
+              "rare": {
+                "mean": 1.696849423450604e-06,
+                "std": 0.00011273597197031471,
+                "ci": [
+                  0.0,
+                  5.078314430875622e-06
+                ],
+                "n": 8829,
+                "n_scored": 52149
+              },
+              "mid": {
+                "mean": 0.0007639453292712102,
+                "std": 0.01983079856301248,
+                "ci": [
+                  0.0003969283757685794,
+                  0.0011769423809048526
+                ],
+                "n": 10019,
+                "n_scored": 266409
+              },
+              "common": {
+                "mean": 0.9292562445808187,
+                "std": 0.08443473366163343,
+                "ci": [
+                  0.9276849538546681,
+                  0.9308310454595932
+                ],
+                "n": 11575,
+                "n_scored": 9417136
+              }
+            }
+          },
+          "nn": {
+            "mean": 0.9908687737965035,
+            "std": 0.02283426800404348,
+            "ci": [
+              0.990432802238158,
+              0.9912980500862979
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.9908687737965035,
+            "accuracy_std": 0.02283426800404348,
+            "repeats": 11575,
+            "n_scored": 9735694,
+            "bins": {
+              "rare": {
+                "mean": 0.5843097222858751,
+                "std": 0.4366653511005974,
+                "ci": [
+                  0.575246445008825,
+                  0.5931491138772246
+                ],
+                "n": 8829,
+                "n_scored": 52149
+              },
+              "mid": {
+                "mean": 0.8431507725628753,
+                "std": 0.30994660975489396,
+                "ci": [
+                  0.8372648365235452,
+                  0.849665747599136
+                ],
+                "n": 10019,
+                "n_scored": 266409
+              },
+              "common": {
+                "mean": 0.9944283982706053,
+                "std": 0.013606940610556995,
+                "ci": [
+                  0.99418059497196,
+                  0.9946873398429837
+                ],
+                "n": 11575,
+                "n_scored": 9417136
+              }
+            }
+          },
+          "attention": {
+            "mean": 0.9947384948639866,
+            "std": 0.01576927156670678,
+            "ci": [
+              0.9944715731925227,
+              0.9950028567627375
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.9947384948639866,
+            "accuracy_std": 0.01576927156670678,
+            "repeats": 11575,
+            "n_scored": 9735694,
+            "bins": {
+              "rare": {
+                "mean": 0.5117242065654245,
+                "std": 0.44559025144902464,
+                "ci": [
+                  0.5034806321548336,
+                  0.5207504331525022
+                ],
+                "n": 8829,
+                "n_scored": 52149
+              },
+              "mid": {
+                "mean": 0.8755793763879237,
+                "std": 0.2759166103341642,
+                "ci": [
+                  0.8709470956315487,
+                  0.8809253636188431
+                ],
+                "n": 10019,
+                "n_scored": 266409
+              },
+              "common": {
+                "mean": 0.9976192890278279,
+                "std": 0.0062596883856520106,
+                "ci": [
+                  0.9975084774512257,
+                  0.9977194459901072
+                ],
+                "n": 11575,
+                "n_scored": 9417136
+              }
+            }
+          }
+        },
+        "random:0.50": {
+          "majority": {
+            "mean": 0.9048829990485061,
+            "std": 0.09746863988262058,
+            "ci": [
+              0.9031831247974756,
+              0.9063596496004251
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.9048829990485061,
+            "accuracy_std": 0.09746863988262058,
+            "repeats": 11575,
+            "n_scored": 24346819,
+            "bins": {
+              "rare": {
+                "mean": 8.225942019904115e-07,
+                "std": 4.932836823563068e-05,
+                "ci": [
+                  0.0,
+                  2.190401844643469e-06
+                ],
+                "n": 10790,
+                "n_scored": 129331
+              },
+              "mid": {
+                "mean": 0.0024358654493057534,
+                "std": 0.02751421328019657,
+                "ci": [
+                  0.00194417979953053,
+                  0.003008587242810524
+                ],
+                "n": 11157,
+                "n_scored": 668755
+              },
+              "common": {
+                "mean": 0.9298501756995176,
+                "std": 0.08441571405373663,
+                "ci": [
+                  0.9285068389051667,
+                  0.9316009942586103
+                ],
+                "n": 11575,
+                "n_scored": 23548733
+              }
+            }
+          },
+          "nn": {
+            "mean": 0.990652948015533,
+            "std": 0.022787750201948242,
+            "ci": [
+              0.9902072127414964,
+              0.9910569672111914
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.990652948015533,
+            "accuracy_std": 0.022787750201948242,
+            "repeats": 11575,
+            "n_scored": 24346819,
+            "bins": {
+              "rare": {
+                "mean": 0.5534668594127765,
+                "std": 0.4132262659907022,
+                "ci": [
+                  0.545670775886659,
+                  0.5610475027670734
+                ],
+                "n": 10790,
+                "n_scored": 129331
+              },
+              "mid": {
+                "mean": 0.8316541423435143,
+                "std": 0.2940451465017143,
+                "ci": [
+                  0.8258090887836647,
+                  0.8371989129431219
+                ],
+                "n": 11157,
+                "n_scored": 668755
+              },
+              "common": {
+                "mean": 0.9942499809092619,
+                "std": 0.01348840368176854,
+                "ci": [
+                  0.9939820010607238,
+                  0.9945096616540621
+                ],
+                "n": 11575,
+                "n_scored": 23548733
+              }
+            }
+          },
+          "attention": {
+            "mean": 0.9946161233080503,
+            "std": 0.015679885715466215,
+            "ci": [
+              0.9943558146750631,
+              0.9948761185459019
+            ],
+            "n": 11575,
+            "accuracy_mean": 0.9946161233080503,
+            "accuracy_std": 0.015679885715466215,
+            "repeats": 11575,
+            "n_scored": 24346819,
+            "bins": {
+              "rare": {
+                "mean": 0.473321153308648,
+                "std": 0.42448295929390883,
+                "ci": [
+                  0.46432271287202886,
+                  0.48131252217764264
+                ],
+                "n": 10790,
+                "n_scored": 129331
+              },
+              "mid": {
+                "mean": 0.8615885428257923,
+                "std": 0.2626773874753601,
+                "ci": [
+                  0.8559320835718365,
+                  0.8671942748658245
+                ],
+                "n": 11157,
+                "n_scored": 668755
+              },
+              "common": {
+                "mean": 0.9975170534667839,
+                "std": 0.006057448296605982,
+                "ci": [
+                  0.9973908891995327,
+                  0.9976298907912087
+                ],
+                "n": 11575,
+                "n_scored": 23548733
+              }
+            }
+          }
+        },
+        "contiguous:0.20": {
+          "majority": {
+            "mean": 0.9045008484234144,
+            "std": 0.11149971760836948,
+            "ci": [
+              0.9025261329662729,
+              0.9065235250300032
+            ],
+            "n": 11086,
+            "accuracy_mean": 0.9045008484234144,
+            "accuracy_std": 0.11149971760836948,
+            "repeats": 11086,
+            "n_scored": 9775830,
+            "bins": {
+              "rare": {
+                "mean": 4.97950931915169e-07,
+                "std": 4.3595596979650316e-05,
+                "ci": [
+                  0.0,
+                  1.5063015690433894e-06
+                ],
+                "n": 7665,
+                "n_scored": 54799
+              },
+              "mid": {
+                "mean": 0.0020012552377599306,
+                "std": 0.03181645579220619,
+                "ci": [
+                  0.0014532351962864502,
+                  0.0027556979887418307
+                ],
+                "n": 9040,
+                "n_scored": 279342
+              },
+              "common": {
+                "mean": 0.929930977753311,
+                "std": 0.09421113939490769,
+                "ci": [
+                  0.9279751683610263,
+                  0.9315744180045382
+                ],
+                "n": 11086,
+                "n_scored": 9441689
+              }
+            }
+          },
+          "nn": {
+            "mean": 0.9881901884873002,
+            "std": 0.03967828667637941,
+            "ci": [
+              0.9875503400047339,
+              0.988819012440102
+            ],
+            "n": 11086,
+            "accuracy_mean": 0.9881901884873002,
+            "accuracy_std": 0.03967828667637941,
+            "repeats": 11086,
+            "n_scored": 9775830,
+            "bins": {
+              "rare": {
+                "mean": 0.545135032893398,
+                "std": 0.4555998858966176,
+                "ci": [
+                  0.5362239656366041,
+                  0.5552213263381888
+                ],
+                "n": 7665,
+                "n_scored": 54799
+              },
+              "mid": {
+                "mean": 0.8104771555218598,
+                "std": 0.3550362101975495,
+                "ci": [
+                  0.8024071303455843,
+                  0.8175612097213906
+                ],
+                "n": 9040,
+                "n_scored": 279342
+              },
+              "common": {
+                "mean": 0.9921295924854732,
+                "std": 0.028599810849399505,
+                "ci": [
+                  0.9915126234213684,
+                  0.9926261439316392
+                ],
+                "n": 11086,
+                "n_scored": 9441689
+              }
+            }
+          },
+          "attention": {
+            "mean": 0.9917902296175711,
+            "std": 0.03032801116791746,
+            "ci": [
+              0.9912560200929168,
+              0.9922884956699086
+            ],
+            "n": 11086,
+            "accuracy_mean": 0.9917902296175711,
+            "accuracy_std": 0.03032801116791746,
+            "repeats": 11086,
+            "n_scored": 9775830,
+            "bins": {
+              "rare": {
+                "mean": 0.46097755803131546,
+                "std": 0.4577539842387269,
+                "ci": [
+                  0.4517968684062321,
+                  0.470333916235063
+                ],
+                "n": 7665,
+                "n_scored": 54799
+              },
+              "mid": {
+                "mean": 0.8172747616884055,
+                "std": 0.3476622075115929,
+                "ci": [
+                  0.811373862521298,
+                  0.8242860464160585
+                ],
+                "n": 9040,
+                "n_scored": 279342
+              },
+              "common": {
+                "mean": 0.9953046820041378,
+                "std": 0.01893305101927175,
+                "ci": [
+                  0.9949324193318041,
+                  0.9956400036021479
+                ],
+                "n": 11086,
+                "n_scored": 9441689
+              }
+            }
+          }
+        }
+      },
+      "attention_mask_windows": [
+        "c4",
+        "mhc-ii",
+        "amy1",
+        "lpa",
+        "kir"
+      ],
+      "attention_mask_repeats": 5,
+      "hybrid_threshold": 0.005,
+      "hybrid_rare_method": "nn",
+      "hybrid_source": "results/models/human_m2_hybrid.json",
+      "hybrid_beats_attention_and_nn": false,
+      "hybrid_no_bin_loss": false
     },
     "human_m1": {
       "deployed": "type_snp",
@@ -8266,15 +9258,157 @@
           "n_neg": 10508
         }
       },
-      "note": "Type_snp predicts non-SNP as positive. GBDT is deployed only if it beats that baseline. Occupancy is not used. This is not a coverage label."
+      "note": "Graph-side deploy requires the model without wave_af/n_alleles/missing_rate to beat type_snp with a paired AUROC CI excluding 0. That test failed, so type_snp remains deployed. Occupancy is not used. This is not a coverage label."
+    },
+    "ecoli_coverage": {
+      "n": 78914,
+      "n_pos": 9468,
+      "n_neg": 69446,
+      "pooled": {
+        "majority": {
+          "auroc": 0.2554782529525331,
+          "auprc": 0.07651073282151921,
+          "n": 78914,
+          "n_pos": 9468,
+          "n_neg": 69446
+        },
+        "repeat": {
+          "auroc": 0.5400450269457691,
+          "auprc": 0.15818375607431007,
+          "n": 78914,
+          "n_pos": 9468,
+          "n_neg": 69446
+        },
+        "gbdt": {
+          "auroc": 0.9196003598872998,
+          "auprc": 0.6503698226085805,
+          "n": 78914,
+          "n_pos": 9468,
+          "n_neg": 69446
+        }
+      },
+      "ecoli_coverage_train": true,
+      "note": "Interval coverage is a different task from --call match vs uncovered. GBDT deploys only if it beats both the repeat indicator and majority. The figure keeps the event-level type diagnostic. Occupancy is from the construction cohort."
+    },
+    "human_m1_hg002": {
+      "generated_by": "pipeline/human_m1_hg002_expand.py",
+      "status": "compared",
+      "hg002_m1_train": false,
+      "coverage_m1_train": false,
+      "deployed": "type_snp",
+      "split": "leave-chromosome-out",
+      "n": 23667,
+      "n_pos": 459,
+      "n_neg": 23208,
+      "gbdt": 0.8971246767886364,
+      "logit": 0.8891444164321671,
+      "type_snp": 0.5540858966820096,
+      "delta": 0.34202946721961,
+      "lo": 0.30845178680718266,
+      "hi": 0.3713257637300807,
+      "snv_n": 19990,
+      "snv_gbdt": 0.88621962087993,
+      "snv_type_snp": 0.5,
+      "indel_n": 3677,
+      "indel_gbdt": 0.8149400243651017,
+      "indel_type_snp": 0.5,
+      "ablation_no_density": 0.5010456258415887,
+      "ablation_type_only": 0.47820749963013287,
+      "ablation_collapses_to_type_only": true,
+      "n_train_chroms": 9,
+      "gate": "closed",
+      "note": "GIAB HG002 small-variant truth versus wave HG002 haplotypes, in-BED only. Wave VCF is from the same Minigraph-Cactus graph; GIAB truth is independent of the graph. HG002 may be in the HPRC release used to build the graph, so this is self-recall on a training-member sample, not generalization and not population coverage. Features exclude wave_af/n_alleles/missing_rate, bubble columns outside the five windows, and the label source. Split is leave-chromosome-out."
+    },
+    "human_m1_hg002_clean": {
+      "generated_by": "pipeline/human_m1_hg002_expand.py",
+      "status": "compared",
+      "hg002_m1_train": true,
+      "coverage_m1_train": false,
+      "deployed": "gbdt",
+      "split": "leave-chromosome-out",
+      "n": 23667,
+      "n_pos": 459,
+      "n_neg": 23208,
+      "ad": 0.6231674676075187,
+      "gbdt": 0.6231674676075187,
+      "logit": 0.5926702740922483,
+      "type_snp": 0.5540858966820096,
+      "delta": 0.06902044985708747,
+      "lo": 0.04156221979318192,
+      "hi": 0.09907565678987415,
+      "d_only": 0.6161192444345311,
+      "a_only": 0.47820749963013287,
+      "d_vs_a": 0.13929135505051168,
+      "d_vs_a_lo": 0.10462609985765947,
+      "d_vs_a_hi": 0.16929029786784386,
+      "abd": 0.9164399117876114,
+      "abc_oracle": 0.8994915921863019,
+      "snv_n": 19990,
+      "snv_gbdt": 0.5458818326703634,
+      "indel_n": 3677,
+      "indel_gbdt": 0.8325461531252927,
+      "importance_A": 0.17512580929324031,
+      "importance_D": 0.8248741740360855,
+      "gate": "open",
+      "note": "GIAB HG002 small-variant truth versus wave HG002 haplotypes, in-BED only. Feature groups: A=type/length; B=truth-position density (label-source adjacent, reported separately); C=wave_density_500 (oracle/label-adjacent, report only, never used for the gate); D=reference-sequence context and UCSC annotation overlap, independent of wave outcome and truth positions. The gate uses A+D only. Wave VCF is from the same Minigraph-Cactus graph; GIAB truth is independent of the graph. HG002 may be in the HPRC release used to build the graph, so this is self-recall on a training-member sample, not generalization and not population coverage."
+    },
+    "human_m1_hg002_v2": {
+      "generated_by": "pipeline/human_m1_hg002_v2.py",
+      "status": "compared",
+      "hg002_m1_train": true,
+      "coverage_m1_train": false,
+      "deployed": "gbdt",
+      "deployed_indel": "indel_gbdt",
+      "deployed_snv": null,
+      "split": "leave-chromosome-out",
+      "n": 61716,
+      "n_pos": 1075,
+      "n_neg": 60641,
+      "tile_bp_total": 60470005,
+      "n_tiles": 65,
+      "ad": 0.6474005345220806,
+      "type_snp": 0.5664625475971242,
+      "d_logit": 0.6353285117176459,
+      "repeat_rule": 0.5667580265558301,
+      "homopolymer_rule": 0.5496915088916356,
+      "indel_length_rule": 0.5717707146481217,
+      "best_baseline": "d_logit",
+      "best_baseline_auroc": 0.6353285117176459,
+      "delta": 0.012322369537027452,
+      "lo": 0.00016739717246798402,
+      "hi": 0.0258834127469507,
+      "indel_n": 9392,
+      "indel_n_pos": 304,
+      "indel_n_neg": 9088,
+      "indel_gbdt": 0.8336428676913453,
+      "indel_best_baseline": "d_logit",
+      "indel_best_baseline_auroc": 0.7994946705314121,
+      "indel_delta": 0.033775369950576756,
+      "indel_lo": 0.016673491047241487,
+      "indel_hi": 0.0554558143433799,
+      "snv_n": 52324,
+      "snv_n_pos": 771,
+      "snv_n_neg": 51553,
+      "snv_gbdt": 0.5682345014938475,
+      "snv_best_baseline": "repeat_rule",
+      "snv_best_baseline_auroc": 0.5610997011298585,
+      "snv_delta": 0.00802377512140746,
+      "brier": 0.016381266952255013,
+      "perm_A": 0.011265448818310037,
+      "perm_D": 0.15864527986403273,
+      "gate": "open",
+      "note": "GIAB HG002 small-variant truth versus wave HG002 haplotypes, in-BED only. v2 uses A+D with richer UCSC annotation (rmsk family, simpleRepeat period/copies, low-complexity, segdup identity, sequence-window GC). No wave_density and no cohort-frequency features. This is self-recall on a possible graph-training member, not population coverage."
     }
   },
   "threshold": 0.5,
   "blind_spot_count": 2143,
   "imputed_cells": 10739280,
   "notes": [
-    "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. rho=0.05 chosen on all. nn_ls uses Li\u2013Stephens on rare-variant sites. Deployed nn. beats_majority=True.",
+    "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. rho=0.05 chosen on all. nn_ls uses Li\u2013Stephens on rare-variant sites. Deployed attention (tau=0.002). beats_majority=True. Attention scores come from pipeline/human_m2_attention.py.",
+    "hg002_m1_train opened: HG002 v2 A+D vs strongest baseline n_pos=1075 n_neg=60641 deployed=gbdt indel=indel_gbdt snv=None. Self-recall, not population coverage. coverage_m1_train untouched.",
+    "coverage_m1_train closed: reduced model without wave_af,n_alleles,missing_rate did not beat type_snp on in-BED, or 300/300 failed, or graph-side deploy was rejected as a cohort-size artifact.",
     "Human M1 site-level leave-window-out deployed type_snp AUROC 0.681635320497314 vs type_snp 0.681635320497314 (n_pos=16394, n_neg=10508). Uncovered remains undefined.",
+    "E. coli interval coverage leave-block-out n_pos=9468 n_neg=69446; GBDT AUROC 0.9196003598872998 vs repeat 0.5400450269457691; ecoli_coverage_train=True. Event-level ecoli_m1_train stays closed.",
     "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
     "ecoli_m1_train is false: 203 negatives and 2132 positives, below the 300/300 line.",
     "GBDT AUROC full 0.982 vs no occupancy 0.982. GCN 0.947 vs no occupancy 0.885.",
