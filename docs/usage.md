@@ -1,5 +1,7 @@
 # 用法
 
+公开页：https://xyx-v.github.io/panloom/
+
 研究与教学用途。不用于临床决策。
 
 界面是一张图，不是工作台。人类窗口仍没有单倍型走法。人类位点级 `m1_train` 打开时，`panloom train` 拟合 `type_snp`。大肠杆菌 `ecoli_m1_train` 仍关。区间覆盖关口 `ecoli_coverage_train` 打开时，数字来自 `results/models/ecoli_coverage.json`，图页着色仍是类型诊断。
@@ -88,7 +90,7 @@ gh run watch
 gh run download
 ```
 
-`gbz-walks.yml` 先在 C4 上跑 `chunk_t` / `chunk_paths` / `gbwt_samples`，写出 `results/human/walks/c4.methods.json`；`window=all` 再切五个窗口。上传的只是小 JSON，任何输出超过 20 MB 会失败。`ecoli-ext.yml` 用 NCBI Datasets v2 拉已有 18 株加 `results/ecoli_ext/extra_accessions.json` 的 22 株，minigraph 编 40 株图，写出 `results/ecoli_ext/graph40_summary.json`，不覆盖 `results/ecoli/`。本任务没有执行上述 `gh` 命令。
+`gbz-walks.yml` 先在 C4 上跑 `chunk_t` / `chunk_paths` / `gbwt_samples`，写出 `results/human/walks/c4.methods.json`；`window=all` 再切五个窗口。上传的只是小 JSON，任何输出超过 20 MB 会失败。`ecoli-ext.yml` 用 NCBI Datasets v2 拉已有 18 株加 `results/ecoli_ext/extra_accessions.json` 的 22 株，minigraph 编 40 株图，写出 `results/ecoli_ext/graph40_summary.json`，不覆盖 `results/ecoli/`。2026-12-03 已跑 `gbz-walks.yml -f window=c4`；C4 方法状态在 `results/human/walks/c4.methods.json`。`ecoli-ext.yml` 三次未写出 `graph40_summary.json`，最后一次错误是 `ModuleNotFoundError: No module named 'sklearn'`，事件级 n_neg 未取得。
 
 GBZ 走法：`PANLOOM_HPRC` 是 Actions 里的目录环境变量，不是仓库 Secret，也不把整份 GBZ 存进 git。抽到的是 `thread_i` 局部走法，不是样本名单。占用数字在 `results/human/gbz_walks.json` 和 `web/public/regions/<id>.gbz.json`。SV rGFA 的 `path_count` 仍为 0。本机若已有该文件，仍可设置 `PANLOOM_HPRC` 后运行 `pipeline/gbz_walks.py`。
 

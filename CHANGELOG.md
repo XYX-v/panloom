@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+- 公开页 https://xyx-v.github.io/panloom/ 。`curl` 首页与 `/regions/c4.json` 均为 HTTP 200。
+- C4 GBZ 三种走法写入 `results/human/walks/c4.methods.json`：`chunk_t` obtained（thread_count 384，path_count 434），`chunk_paths` not_obtained（`vg paths --metadata SAMPLE column empty`），`gbwt_samples` obtained（n_samples 231）。窗口 status obtained。GBZ 5492627216 字节，只在 Actions runner 上下。
+- 40 株大肠杆菌图未取得：`ecoli-ext.yml` 三次失败，最后一次 `ModuleNotFoundError: No module named 'sklearn'`。未写出 `results/ecoli_ext/graph40_summary.json`，事件级 n_neg 未取得。18 株 `results/ecoli/` 未改。
+- GitHub Actions CI（python + web `e2e/link.spec.ts`）在 `1c76930` 上通过。Pages 工作流 `VITE_BASE=/panloom/`。
+
 ## 0.1.12
 
 - 人类 M2 稀有位点混合：训练折 alt-allele 频率阈值由 C4 内层交叉验证锁定 0.005（网格 0.005/0.01/0.02/0.05），稀有用最近邻、其余用注意力。合池 hybrid 0.99014 / attention 0.99034 / nn 0.98764 / majority 0.90366。配对 hybrid−attention −0.00020（−0.00029–−0.00012）不含 0；hybrid−nn 0.00250（0.00204–0.00300）不含 0。稀有箱 hybrid 0.461 / attention 0.448 / nn 0.541（n=52023）。未同时超过注意力和最近邻且各箱不掉点，仍部署 `attention`。数字见 `results/models/human_m2_hybrid.json`，由脚本写入，未手改 `models.json` / `ml_feasibility.json`。

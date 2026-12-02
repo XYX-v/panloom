@@ -53,3 +53,7 @@ NCBI Datasets v2 列出 RefSeq 完整基因组后核实 organism/level，新加 
 - `then minigraph -xasm --call /data/ecoli40.gfa /data/<strain>.fna for each assembly`
 - `then reuse pipeline/ecoli_ml.py label_m1_events on the 40-strain call BEDs; do not overwrite results/ecoli/`
 登录号见 `results/ecoli_ext/extra_accessions.json`。计数见 `results/ecoli_ext/probe.json`。
+
+## Actions 40 株图
+
+2026-12-03 `gh workflow run ecoli-ext.yml` 三次均未写出 `results/ecoli_ext/graph40_summary.json`。最后一次 https://github.com/XYX-v/panloom/actions/runs/46928788777 在 `python3 pipeline/ecoli_ext.py --graph40` 失败：`ModuleNotFoundError: No module named 'sklearn'`（`pipeline/ecoli_coverage.py` 顶层导入）。事件级 n_neg / match / uncovered 未取得。18 株 `results/ecoli/` 未改。本机已有的 1 kb 箱计数仍只在 `results/ecoli_ext/probe.json`。

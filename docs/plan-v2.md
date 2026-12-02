@@ -12,7 +12,7 @@
 | 本机 wave VCF | 允许读，用作人类单倍型矩阵来源。仍禁止当独立线性集。 |
 | 远程体积检查 | 允许 HEAD 查 `.gbz.db`、PAF 等，不下载内容。 |
 | 大文件下载 | GBZ 与其它大文件可以在 GitHub Actions runner 上下载，本机不存。小于约 50 MB 且 HEAD 已核实的文件允许下到 `overnight_raw/`，仓库只存切片。 |
-| 公开仓库 | GitHub 账号 [XYX-v](https://github.com/XYX-v)。仓库 [panloom](https://github.com/XYX-v/panloom) 已建立。GitHub Pages 还没有。 |
+| 公开仓库 | GitHub 账号 [XYX-v](https://github.com/XYX-v)。仓库 [panloom](https://github.com/XYX-v/panloom) 已建立。GitHub Pages：https://xyx-v.github.io/panloom/ 。 |
 | 同学试用 | 先不给名单和时间。项目做好后再做试用。 |
 | 论文 | 最后做。福大模板、学号、姓名、课程名称先不给。 |
 
@@ -244,6 +244,9 @@ A → B → C → D → E → F → G → H → I → J
 | 2026-12-02 | T1 稀有位点混合 | 训练折 alt-AF 阈值 C4 内层交叉验证选定 0.005。合池 hybrid 0.99014 / attention 0.99034 / nn 0.98764 / majority 0.90366。配对 hybrid−attention −0.00020（−0.00029–−0.00012）不含 0；hybrid−nn 0.00250（0.00204–0.00300）不含 0。稀有箱 0.461 / 0.448 / 0.541（n=52023）。未超过注意力、稀有箱仍低于 NN，未部署。数字 `human_m2_hybrid.json` | 通过（负结果已记录，仍部署注意力） |
 | 2026-12-02 | T2 Actions 大文件 | 红线 6：GBZ 与 40 株大肠杆菌可在 Actions runner 上下。`gbz-walks.yml` 增加 window=c4\|all、三种走法、20 MB 体积守卫、`PANLOOM_HPRC` 环境路径不是 Secret。新建 `ecoli-ext.yml` 写 `graph40_summary.json`，不覆盖 18 株结果。本机未跑 `gh workflow run`。YAML safe_load 通过；actionlint 因 Docker 引擎未开跳过 | 脚本与 YAML 已写，远程未触发 |
 | 2026-12-02 | T3 复验 | pipeline 170、web 51、Playwright `e2e/link.spec.ts` 10 通过。CHANGELOG 0.1.12 | 通过 |
+| 2026-12-03 | H2 Pages | `pages.yml` 用 `VITE_BASE=/panloom/` 构建。curl https://xyx-v.github.io/panloom/ 与 `/regions/c4.json` 均为 200。README 含 M0 | 通过 |
+| 2026-12-03 | GBZ C4 走法 | `gbz-walks.yml -f window=c4`。首次 size guard 把空列表写成 `raise None`。修好后 https://github.com/XYX-v/panloom/actions/runs/46926713602 成功。`c4.methods.json`：chunk_t obtained、chunk_paths not_obtained、gbwt_samples obtained | 通过（chunk_paths 如实未取得） |
+| 2026-12-03 | ecoli-ext | 三次失败。1) minimap2 标签 `he4a0461_4` 不存在 2) 无 numpy 3) 无 sklearn。未写出 graph40_summary.json，事件级 n_neg 未取得。18 株未改 | 未取得 |
 
 ## 7. 补强步骤（2026-12-01）
 
