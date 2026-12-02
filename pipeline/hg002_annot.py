@@ -13,7 +13,10 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-import certifi
+try:
+    import certifi
+except ImportError:
+    certifi = None
 import yaml
 
 import human_m1_hg002 as base
@@ -105,8 +108,14 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def ssl_backend() -> str:
+    return "certifi" if certifi is not None else "stdlib"
+
+
 def ssl_context():
-    return ssl.create_default_context(cafile=certifi.where())
+    if certifi is not None:
+        return ssl.create_default_context(cafile=certifi.where())
+    return ssl.create_default_context()
 
 
 def ucsc0(start_1: int, end_1: int) -> tuple[int, int]:
@@ -521,7 +530,7 @@ def fetch_all(probe_tile: dict | None = None) -> tuple[dict[str, dict], dict]:
             "status": "not_obtained",
             "source": "UCSC REST",
             "base": UCSC_BASE,
-            "ssl": "certifi",
+            "ssl": ssl_backend(),
             "cache_dir": str(ANNOT_DIR),
             "probe_tile": probe,
             "n_tiles": 0,
@@ -546,7 +555,7 @@ def fetch_all(probe_tile: dict | None = None) -> tuple[dict[str, dict], dict]:
         "status": "fetched" if ok_all else "partial",
         "source": "UCSC REST",
         "base": UCSC_BASE,
-        "ssl": "certifi",
+        "ssl": ssl_backend(),
         "cache_dir": str(ANNOT_DIR),
         "seq_pad_bp": SEQ_PAD,
         "tracks": list(TRACKS),

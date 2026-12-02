@@ -117,10 +117,9 @@ class Hg002LabelTests(unittest.TestCase):
         payload = json.loads(path.read_text(encoding="utf-8"))
         public = json.loads((ROOT / "web" / "public" / "human_m1_hg002.json").read_text(encoding="utf-8"))
         feasibility = json.loads((ROOT / "results" / "ml_feasibility.json").read_text(encoding="utf-8"))
-        labels_path = ROOT / "results" / "human" / "hg002_truth_labels_expanded.json"
-        if not labels_path.is_file():
-            labels_path = ROOT / "results" / "human" / "hg002_truth_labels.json"
-        labels = json.loads(labels_path.read_text(encoding="utf-8"))
+        labels_expanded = ROOT / "results" / "human" / "hg002_truth_labels_expanded.json"
+        labels_five = ROOT / "results" / "human" / "hg002_truth_labels.json"
+        generated = str(payload.get("generated_by") or "")
         self.assertEqual(public["hg002_m1_train"], payload["hg002_m1_train"])
         self.assertFalse(payload.get("coverage_m1_train"))
         clean_path = ROOT / "results" / "models" / "human_m1_hg002_clean.json"
@@ -130,8 +129,23 @@ class Hg002LabelTests(unittest.TestCase):
             self.assertFalse(clean.get("coverage_m1_train"))
         else:
             self.assertEqual(bool(feasibility["gates"].get("hg002_m1_train")), bool(payload["hg002_m1_train"]))
-        self.assertEqual(labels.get("n_pos"), payload.get("n_pos"))
-        self.assertEqual(labels.get("n_neg"), payload.get("n_neg"))
+        if "expand" in generated:
+            if labels_expanded.is_file():
+                labels = json.loads(labels_expanded.read_text(encoding="utf-8"))
+                self.assertEqual(labels.get("n_pos"), payload.get("n_pos"))
+                self.assertEqual(labels.get("n_neg"), payload.get("n_neg"))
+            else:
+                five = json.loads(labels_five.read_text(encoding="utf-8"))
+                self.assertIsNotNone(payload.get("n_pos"))
+                self.assertNotEqual(
+                    payload.get("n_pos"),
+                    five.get("n_pos"),
+                    "expand JSON must not be checked against five-window labels; expanded labels are gitignored",
+                )
+        else:
+            labels = json.loads(labels_five.read_text(encoding="utf-8"))
+            self.assertEqual(labels.get("n_pos"), payload.get("n_pos"))
+            self.assertEqual(labels.get("n_neg"), payload.get("n_neg"))
         for name in human_m1_hg002.FREQ_BANNED:
             self.assertNotIn(name, payload.get("features") or [])
         if payload.get("hg002_m1_train"):
