@@ -108,6 +108,8 @@ def parse_thread_samples(text: str, chrom: str | None = None, require_chrom: boo
             parsed = gbz_walks.sample_id_from_path(thread)
             if parsed and "#" in thread:
                 sample = parsed
+        if sample in gbz_walks.REF_SAMPLES:
+            sample = None
         if not sample:
             continue
         key = f"{thread}\t{sample}"

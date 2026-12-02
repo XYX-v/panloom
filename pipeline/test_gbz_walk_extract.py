@@ -76,6 +76,13 @@ class GbzWalkExtractTests(unittest.TestCase):
         self.assertEqual(window["preview"][0]["thread"], "thread_0")
         skipped = gbz_walk_extract.parse_thread_samples("#NAME\tSAMPLE\nthread_0\tHG00438\n", "chr6")
         self.assertEqual(skipped["n_mapped"], 0)
+        refs = gbz_walk_extract.parse_thread_samples(
+            "#NAME\tSAMPLE\nCHM13#0#chr6[1-2]\tCHM13\nGRCh38#0#chr6[1-2]\tGRCh38\nHG00438#1#chr6#0\tHG00438\n",
+            "chr6",
+            require_chrom=False,
+        )
+        self.assertEqual(refs["sample_names"], ["HG00438"])
+        self.assertEqual(refs["n_mapped"], 1)
 
 
 if __name__ == "__main__":
