@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T16:36:16Z",
+  "generated_at": "2026-12-02T17:03:26Z",
   "generated_by": "pipeline/gbz_walk_extract.py",
   "window": "c4",
   "chrom": "chr6",
@@ -61,9 +61,174 @@
       "code": 0,
       "n_samples": 231,
       "sample_source": "vg gbwt -S -L -Z"
+    },
+    "paths_list_metadata": {
+      "id": "paths_list_metadata",
+      "status": "obtained",
+      "thread_count": null,
+      "sample_names": [
+        "HG002"
+      ],
+      "note": "Haplotype metadata TSV. vg 1.64 treats --list and --metadata as two output formats, so they are not combined. Window filter is chrom in NAME/LOCUS.",
+      "command": "vg paths -x /data/hprc-v2.1-mc-grch38.gbz --metadata --haplotype-paths",
+      "note_list": "vg paths --help treats --list and --metadata as separate output formats; ran --metadata only",
+      "code": 0,
+      "sample_source": "vg paths --metadata --haplotype-paths",
+      "window_scope": "contig",
+      "n_mapped": 4,
+      "n_samples": 1,
+      "thread_sample_preview": [
+        {
+          "thread": "HG002#1#chr6#65184",
+          "sample": "HG002"
+        },
+        {
+          "thread": "HG002#1#chr6#63774138",
+          "sample": "HG002"
+        },
+        {
+          "thread": "HG002#2#chr6#64464",
+          "sample": "HG002"
+        },
+        {
+          "thread": "HG002#2#chr6#64160560",
+          "sample": "HG002"
+        }
+      ]
+    },
+    "gbwt_path_names": {
+      "id": "gbwt_path_names",
+      "status": "obtained",
+      "thread_count": null,
+      "sample_names": [
+        "HG002"
+      ],
+      "note": "vg gbwt --path-names. --list-names only lists contig/sample names with -C or -S.",
+      "command": "vg gbwt -T -Z /data/hprc-v2.1-mc-grch38.gbz",
+      "code": 0,
+      "sample_source": "vg gbwt -T -Z",
+      "window_scope": "contig",
+      "n_mapped": 4,
+      "n_samples": 1,
+      "thread_sample_preview": [
+        {
+          "thread": "HG002#1#chr6#65184",
+          "sample": "HG002"
+        },
+        {
+          "thread": "HG002#1#chr6#63774138",
+          "sample": "HG002"
+        },
+        {
+          "thread": "HG002#2#chr6#64464",
+          "sample": "HG002"
+        },
+        {
+          "thread": "HG002#2#chr6#64160560",
+          "sample": "HG002"
+        }
+      ]
+    },
+    "chunk_gbwt_name": {
+      "id": "chunk_gbwt_name",
+      "status": "not_obtained",
+      "thread_count": null,
+      "sample_names": [],
+      "note": "On vg 1.64 --gbwt-name is an input GBWT for -T, not an output of path names. Without -T, haplotype names are read from the chunk .vg.",
+      "gbwt_name_role": "vg chunk --help: --gbwt-name FILE is an input GBWT for -T, not an output of path names",
+      "command": "vg paths --metadata -x /data/chunks/c4_paths/win_0_GRCh38#0#chr6_31979817_32050267.vg --haplotype-paths",
+      "code": 0,
+      "sample_source": "vg chunk without -T; vg paths --metadata --haplotype-paths",
+      "window_scope": "window",
+      "n_mapped": 0,
+      "n_samples": 0,
+      "thread_sample_preview": [],
+      "error": "vg chunk without -T; vg paths --metadata --haplotype-paths printed no thread-to-sample names"
+    },
+    "find_paths_by": {
+      "id": "find_paths_by",
+      "status": "obtained",
+      "thread_count": null,
+      "sample_names": [
+        "CHM13",
+        "GRCh38"
+      ],
+      "note": "vg find has no --paths-by. Window node from vg find -p, then vg paths on that subgraph.",
+      "find_paths_by": "vg find --help has no --paths-by; using -p subgraph then vg paths",
+      "find_command": "vg find -x /data/hprc-v2.1-mc-grch38.gbz -p GRCh38#0#chr6:31979999-32050000",
+      "find_code": 0,
+      "metadata_code": 0,
+      "gaf_code": 0,
+      "node": "163285711",
+      "node_find_code": 0,
+      "sample_source": "vg find -n 163285711; vg paths --metadata",
+      "window_scope": "window",
+      "n_mapped": 2,
+      "n_samples": 2,
+      "thread_sample_preview": [
+        {
+          "thread": "CHM13#0#chr6[31899401-31899402]",
+          "sample": "CHM13"
+        },
+        {
+          "thread": "GRCh38#0#chr6[32046197-32046198]",
+          "sample": "GRCh38"
+        }
+      ]
     }
   },
   "note": "Sample names are recorded only when a vg command printed them. thread_i is not a sample. PANLOOM_HPRC is an env path, not a Secret.",
   "gbz_bytes": 5492627216,
+  "vg": {
+    "version": "vg version v1.64.0 \"Vibbiana\"",
+    "flags": {
+      "paths": [
+        "--list",
+        "--metadata",
+        "--haplotype-paths",
+        "--extract-gam",
+        "--extract-gaf",
+        "--paths-by",
+        "-L",
+        "-M",
+        "-H",
+        "-X",
+        "-A",
+        "-Q"
+      ],
+      "gbwt": [
+        "--list-names",
+        "--path-names",
+        "--samples",
+        "--contigs",
+        "-L",
+        "-T",
+        "-S",
+        "-C",
+        "-Z",
+        "-x",
+        "-M"
+      ],
+      "chunk": [
+        "--gbwt-name",
+        "--trace",
+        "-T",
+        "-G",
+        "-e",
+        "-x"
+      ],
+      "find": [
+        "--node",
+        "--path",
+        "--list-paths",
+        "--paths-named",
+        "-n",
+        "-p",
+        "-I",
+        "-Q",
+        "-P"
+      ]
+    }
+  },
   "status": "obtained"
 }
