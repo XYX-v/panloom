@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- C4 窗口样本名探查（vg v1.64.0，https://github.com/XYX-v/panloom/actions/runs/46932622924）：`paths_list_metadata` 与 `gbwt_path_names` 从工具输出读到 4 条 HG002#hap#chr6 路径（n_mapped 4，n_samples 1），contig 范围，不是 384 条 thread_i 的映射。`chunk_gbwt_name` not_obtained（`--gbwt-name` 是 `-T` 的输入 GBWT）。`find_paths_by` not_obtained（`vg find` 没有 `--paths-by`）。数字见 `results/human/walks/c4.methods.json`。界面样本句未改。
+- 40 株大肠杆菌图：`ecoli-ext.yml` 已加上 xgboost 与失败即停步骤，正在重跑，事件级 n_neg 尚未写入。
+
 ## 1.0.0
 
 - 公开页 https://xyx-v.github.io/panloom/ 。`curl` 首页与 `/regions/c4.json` 均为 HTTP 200。

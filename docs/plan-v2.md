@@ -247,6 +247,7 @@ A → B → C → D → E → F → G → H → I → J
 | 2026-12-03 | H2 Pages | `pages.yml` 用 `VITE_BASE=/panloom/` 构建。curl https://xyx-v.github.io/panloom/ 与 `/regions/c4.json` 均为 200。README 含 M0 | 通过 |
 | 2026-12-03 | GBZ C4 走法 | `gbz-walks.yml -f window=c4`。首次 size guard 把空列表写成 `raise None`。修好后 https://github.com/XYX-v/panloom/actions/runs/46926713602 成功。`c4.methods.json`：chunk_t obtained、chunk_paths not_obtained、gbwt_samples obtained | 通过（chunk_paths 如实未取得） |
 | 2026-12-03 | ecoli-ext | 三次失败。1) minimap2 标签 `he4a0461_4` 不存在 2) 无 numpy 3) 无 sklearn。未写出 graph40_summary.json，事件级 n_neg 未取得。18 株未改 | 未取得 |
+| 2026-12-03 | C4 样本名 | vg v1.64.0。https://github.com/XYX-v/panloom/actions/runs/46932622924。`paths_list_metadata` / `gbwt_path_names` obtained：4 条 HG002#hap#chr6 路径（n_mapped 4，n_samples 1），contig 不是窗口 thread 映射。`chunk_gbwt_name` not_obtained（`--gbwt-name` 是输入；窗口 `.vg` 无 haplotype SAMPLE）。`find_paths_by` not_obtained（`vg find` 无 `--paths-by`；窗口子图无 haplotype SAMPLE）。界面未改 | 部分取得（只有 HG002 命名路径） |
 
 ## 7. 补强步骤（2026-12-01）
 
