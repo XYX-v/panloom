@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T17:03:26Z",
+  "generated_at": "2026-12-02T17:18:37Z",
   "generated_by": "pipeline/gbz_walk_extract.py",
   "window": "c4",
   "chrom": "chr6",
@@ -147,12 +147,9 @@
     },
     "find_paths_by": {
       "id": "find_paths_by",
-      "status": "obtained",
+      "status": "not_obtained",
       "thread_count": null,
-      "sample_names": [
-        "CHM13",
-        "GRCh38"
-      ],
+      "sample_names": [],
       "note": "vg find has no --paths-by. Window node from vg find -p, then vg paths on that subgraph.",
       "find_paths_by": "vg find --help has no --paths-by; using -p subgraph then vg paths",
       "find_command": "vg find -x /data/hprc-v2.1-mc-grch38.gbz -p GRCh38#0#chr6:31979999-32050000",
@@ -161,20 +158,12 @@
       "gaf_code": 0,
       "node": "163285711",
       "node_find_code": 0,
-      "sample_source": "vg find -n 163285711; vg paths --metadata",
+      "error": "vg find window subgraph had no haplotype SAMPLE names; vg find has no --paths-by",
+      "sample_source": "vg find -p; vg paths --metadata --haplotype-paths",
       "window_scope": "window",
-      "n_mapped": 2,
-      "n_samples": 2,
-      "thread_sample_preview": [
-        {
-          "thread": "CHM13#0#chr6[31899401-31899402]",
-          "sample": "CHM13"
-        },
-        {
-          "thread": "GRCh38#0#chr6[32046197-32046198]",
-          "sample": "GRCh38"
-        }
-      ]
+      "n_mapped": 0,
+      "n_samples": 0,
+      "thread_sample_preview": []
     }
   },
   "note": "Sample names are recorded only when a vg command printed them. thread_i is not a sample. PANLOOM_HPRC is an env path, not a Secret.",
