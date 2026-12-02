@@ -56,6 +56,8 @@ class WorkflowGuardTests(unittest.TestCase):
         self.assertNotIn("if n > 20*1024*1024 else None", text)
         self.assertIn("if n > 20 * 1024 * 1024:", text)
         self.assertIn("pipeline/ecoli_ext.py --graph40", text)
+        self.assertIn("quay.io/biocontainers/minimap2:2.28--h577a1d6_4", text)
+        self.assertNotIn("he4a0461_4", text)
         self.assertIn("graph40_summary.json", text)
         self.assertIn("PANLOOM_ECOLI_EXT=$RUNNER_TEMP/ecoli_ext", text)
         self.assertNotIn("results/ecoli/reconcile.json", text)

@@ -27,7 +27,7 @@ jobs:
         run: |
           python3 -m pip install pyyaml
           docker pull quay.io/biocontainers/minigraph:0.21--h577a1d6_3
-          docker pull quay.io/biocontainers/minimap2:2.28--he4a0461_4
+          docker pull quay.io/biocontainers/minimap2:2.28--h577a1d6_4
       - name: Download 40 assemblies and build graph
         run: python3 pipeline/ecoli_ext.py --graph40
       - name: Size guard 20 MB
