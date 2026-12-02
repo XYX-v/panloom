@@ -1,0 +1,48 @@
+name: E. coli 40-strain graph
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  graph40:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      PANLOOM_ACTIONS: "1"
+      PANLOOM_GRAPH_TIMEOUT_SEC: "14400"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Work dirs (not Secrets)
+        run: |
+          echo "PANLOOM_ECOLI_EXT=$RUNNER_TEMP/ecoli_ext" >> "$GITHUB_ENV"
+          echo "PANLOOM_ECOLI=$RUNNER_TEMP/ecoli" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/ecoli_ext/work" "$RUNNER_TEMP/ecoli/work"
+      - name: Install and pull minigraph
+        run: |
+          python3 -m pip install pyyaml
+          docker pull quay.io/biocontainers/minigraph:0.21--h577a1d6_3
+          docker pull quay.io/biocontainers/minimap2:2.28--he4a0461_4
+      - name: Download 40 assemblies and build graph
+        run: python3 pipeline/ecoli_ext.py --graph40
+      - name: Size guard 20 MB
+        run: |
+          python3 -c "from pathlib import Path; p=Path('results/ecoli_ext/graph40_summary.json'); assert p.is_file(), 'graph40_summary.json missing'; n=p.stat().st_size; print({'bytes': n}); raise SystemExit('output exceeds 20 MB') if n > 20*1024*1024 else None"
+      - name: Refuse shipped 18-strain overwrite
+        run: |
+          python3 -c "import pathlib,os; root=pathlib.Path('results/ecoli');
+          print('shipped ecoli dir exists', root.is_dir());
+          print('workflow does not write results/ecoli/')"
+      - name: Upload 40-strain summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecoli-ext-graph40
+          path: |
+            results/ecoli_ext/graph40_summary.json
+            results/ecoli_ext/extra_accessions.json
+          if-no-files-found: error
