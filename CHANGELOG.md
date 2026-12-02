@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.1.12
+
+- 人类 M2 稀有位点混合：训练折 alt-allele 频率阈值由 C4 内层交叉验证锁定 0.005（网格 0.005/0.01/0.02/0.05），稀有用最近邻、其余用注意力。合池 hybrid 0.99014 / attention 0.99034 / nn 0.98764 / majority 0.90366。配对 hybrid−attention −0.00020（−0.00029–−0.00012）不含 0；hybrid−nn 0.00250（0.00204–0.00300）不含 0。稀有箱 hybrid 0.461 / attention 0.448 / nn 0.541（n=52023）。未同时超过注意力和最近邻且各箱不掉点，仍部署 `attention`。数字见 `results/models/human_m2_hybrid.json`，由脚本写入，未手改 `models.json` / `ml_feasibility.json`。
+- Actions 大文件只在 runner 上下：`gbz-walks.yml` 增加 `window=c4|all`、三种走法、20 MB 体积守卫、`PANLOOM_HPRC` 环境路径不是 Secret；新建 `ecoli-ext.yml` 写 `results/ecoli_ext/graph40_summary.json`，不覆盖 18 株结果。本机未跑 `gh workflow run`。YAML `safe_load` 通过；`rhysd/actionlint` 因 Docker 引擎未开跳过。
+- pipeline 170、web 51、Playwright `e2e/link.spec.ts` 10 通过。
+
+## 0.1.11
+
+- HG002 v2 自召回：65 窗共 60470005 bp，n=61716（正 1075 / 负 60641），leave-chromosome-out。A+D GBDT AUROC 0.647 vs 最强基线 D 逻辑回归 0.635，差 0.012（0.00017–0.026）不含 0。indel-only 0.834 vs 0.799，部署 `indel_gbdt`。SNV-only 0.568 vs repeat_rule 0.561，配对区间含 0，未部署。合池部署 `gbdt`。`hg002_m1_train` 开。`coverage_m1_train` 未动。构图成员自召回，不是群体覆盖度。数字见 `results/models/human_m1_hg002_v2.json`。
+- M2 审计：近亲 408 对（327 对跨折）。强制同折后注意力 0.989 vs NN 0.986。稀有箱注意力 0.448 低于 NN 0.541。合池置信均 0.994、准确率 0.992。原部署 `attention` 仍有效，未改 `models.json` 部署规则。数字见 `results/models/human_m2_audit.json`。
+- 缺陷审计 `docs/audit-2026-12-02.md`：gitignore 扩窗标签、DATA_MANIFEST 补 GIAB VCF 行、catalog 补 NOTICE 已列来源。pipeline 157、web 51、Playwright 18 通过。
+
+## 0.1.10
+
+- HG002 无标签邻接特征：UCSC REST 只拉 29 个窗（整基因组未下）。1 Mb 试点 sequence 1000157 字节、simpleRepeat 55276、rmsk 440354、genomicSuperDups 289。同批 n=23667（正 459 / 负 23208），leave-chromosome-out。A+D AUROC 0.623 vs type_snp 0.554，差 0.069（0.042–0.099）；只留 D 0.616 vs 只留 A 0.478，差 0.139（0.105–0.169）。`hg002_m1_train` 开，部署 A+D `gbdt`。`coverage_m1_train` 未动。这是构图成员自召回，不是群体覆盖度。
+- 页面模型栏数字来自 `human_m1_hg002_clean.json`。旧 `human_m1_hg002.json` 未改。
+- pipeline 150、web 51、Playwright `e2e/link.spec.ts` 10 通过。
+
+## 0.1.9
+
+- HG002 GIAB 自召回扩窗：wave tabix 覆盖 22 条常染色体。5 Mb 高置信试点正 69 / 负 4058（每 Mb 正 13.8），60 Mb 外推正 828。扩窗后 n=23667（正 459 / 负 23208），leave-chromosome-out。GBDT AUROC 0.897 vs type_snp 0.554，差 0.342（0.308–0.371）；去密度 0.501，塌到只留类型。`hg002_m1_train` 关，部署 `type_snp`。这是构图成员自召回，不是群体覆盖度。
+- 页面模型栏数字来自 `human_m1_hg002.json` 与 `hg002_expand_pilot.json`。
+- pipeline 146、web 51、Playwright `e2e/link.spec.ts` 10 通过。
+
+## 0.1.8
+
+- HG002 GIAB v4.2.1 小变异真值对照 wave `HG002` 单倍型：真值 VCF HEAD 156252944 字节，只切五个窗口。区内标签 n=275（正 60 / 负 215），未过 300/300，未训练。`hg002_m1_train` 关。这是构图成员自召回，不是群体覆盖度。
+- 页面模型栏增加自召回一行与一句限制，数字来自 `human_m1_hg002.json`。
+- pipeline 140、web 51、Playwright `e2e/link.spec.ts` 10 通过。
+
+## 0.1.7
+
+- 人类 M1 去混杂：限制 wave_af≥0.05 全量 n=14772（正 7516 / 负 7256），去掉频率特征后 GBDT AUROC 0.779 vs type_snp 0.764，差 0.015（0.010–0.020）不含 0；≥0.10 时 0.783 vs 0.777。区内正类 236/227 未过 300，`coverage_m1_train` 仍关，全量仍部署 `type_snp`。频率匹配加权箱内 minus_freq 0.684 vs type_snp 0.698。
+- 大肠杆菌事件级类型内：插入 GBDT 0.544（n=49）、缺失 0.413（n=221）、替换与 complex 无负类。只留类型在单类内部按构造为 0.5。合池无类型 0.980 是用长度重建类型，不是类型内剩余信号。`ecoli_m1_train` 仍关。
+- 额外 22 株完整大肠杆菌（NCBI Datasets v2 核实后）minimap2 对 K-12：1 kb 箱 n=102124，正 8950 / 负 93174。40 株 minigraph 超过 40 分钟未完成，未出事件级 n_neg。18 株上线结果未改。
+- pipeline 134、web 50、Playwright `e2e/link.spec.ts` 10 通过。
+
+## 0.1.6
+
+- `models.json` 从 `human_m2_attention.json` 读入部署方法：人类 M2 部署 `attention`（tau 0.002，合池 0.990 vs NN 0.988 / 众数 0.904）。
+- 部署方法遮蔽曲线（五窗、repeats=5）：随机 5/20/50% 注意力 0.995/0.995/0.995（NN 0.991/0.991/0.991）；连续 20% 注意力 0.992（NN 0.988）。去掉最近 1/3/5 人后注意力下降 0.003/0.008/0.014，仍高于众数。
+- 图侧特征人类 M1 消融：全特征 GBDT AUROC 0.798 vs type_snp 0.682，但去掉 `{wave_af, n_alleles, missing_rate}` 后 0.621，差 −0.061（−0.065–−0.056）不含 0，未超过类型基线。freq_only 0.705 才带增益。判定为 HGSVC3/队列可检出性，不是线性盲区。恢复部署 `type_snp`，`coverage_m1_train` 关。区内全特征 0.888，minus_freq 0.604 vs type_snp 0.609。
+- 临时 venv `pip install -e .` 通过；`panloom --help` 与各子命令 `--help` 通过；`serve --port 8099` 健康检查 ok，C4 对账 compared。`docker compose config` 通过；`docker compose build` 拉到 nginx/node 并构建成功（此前 401 未复现）。未跑 `compose up`。
+- `DATA_MANIFEST.json` 由脚本刷新；GIAB BED 已填 sha256；GBZ 仍 null。pipeline 126、web 49、Playwright 联动 10 通过。
+
+## 0.1.5
+
+- 大肠杆菌 1 kb 区间覆盖：负类 69446，GBDT AUROC 0.920，打开 `ecoli_coverage_train`。事件级 `ecoli_m1_train` 仍关。
+- Mash 最近株非核心 0.883，低于基因块 MLP 0.948，未部署。
+- 单倍型注意力：首轮 tau 0.5–10 退化成众数（0.933）；改网格 0.0005–0.01 后 tau=0.002，合池 0.990，超过最近邻 0.988，已部署。
+- 图画布频率着色、GIAB 占用栏、联动 e2e 接到 CI。三种 GBZ 走法命令只记脚本，本机不执行。
+
+## 0.1.4
+
+- 人类图画布默认频率着色改用 wave 气泡非参考等位比例，图例写明不是走法、不是 GBZ 占用。
+- 允许本机下已核实的 GIAB HG002 高置信 BED（小于约 50 MB）。五窗重叠写入 `results/human/giab_highconf.json`。覆盖度关口仍关。
+- 位点级 `type_snp` 仍是部署模型；区内子集另记在 `human_m1_coverage.json`，不手改 `ml_feasibility.json`。
+
 ## 0.1.3
 
 - 图页增加占用栏：GBZ 窗口核心/壳/云/未访问条形，不涂到 SV rGFA。

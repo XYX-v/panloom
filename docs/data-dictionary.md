@@ -10,7 +10,9 @@
 | `gbz.haplotype_trace` | 本窗 `haplotype_sum` 对照同一次抽出的五窗最高值。低于一半记 `incomplete`。 |
 | `gbz.sample_map` | 从路径名读到的 HPRC 样本。只有 `thread_i` 时为 `not_obtained`，不从频率编名单。 |
 | `sv_path_count` | 人类 SV rGFA 切片的 P/W 路径，现为 0。 |
-| `bubble_calls` | wave VCF 等位压到气泡列。缺失保持 `.`，未映射为 `u`。 |
+| `bubble_calls` | wave VCF 等位压到气泡列。缺失保持 `.`，未映射为 `u`。图画布频率着色用这一列的非 `0` 比例，不是走法占用。 |
+| `giab.overlap_bp` | GIAB HG002 GRCh38 高置信 BED 与公开窗口的重叠碱基数。BED 是 0-based 半开，窗口是 1-based 闭区间。 |
+| `giab.m1.n_in` | 位点级 M1 行落在高置信区内的条数。区内 graph_only\|allele_mismatch 为覆盖度候选正类；区外对覆盖度不可比。 |
 | `reconcile.totals.match` | 图侧与独立线性侧同一位置同一等位。 |
 | `reconcile.totals.graph_only` | 只在图侧。 |
 | `reconcile.totals.linear_only` | 只在线性侧。 |
@@ -18,3 +20,6 @@
 | `reconcile.totals.incomparable` | 尺度或类型对不上，例如等长替换对 SV。 |
 | `gates.m1_train` | 由脚本写。正负类同时过线才开。 |
 | `gates.m2_train` | 由脚本写。按个体留出后部署方法优于众数才开。 |
+| `gates.ecoli_coverage_train` | 由脚本写。1 kb 区间覆盖正负类都过 300，且 GBDT 赢过重复指示和众数才开。不是事件级 `ecoli_m1_train`。 |
+| `mash_non_core` | Mash 最近株在非核心基因上的准确率。整份 FASTA 素描，不是基因矩阵。 |
+| `attention` | 按可见位点 Hamming 距离对其他单倍型做 softmax 投票的位点块准确率。 |

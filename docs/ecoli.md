@@ -39,4 +39,17 @@ GFF 区间通过同一份 GAF 落到节点，全部有名字的基因写在 `res
 
 ## 模型（任务已改）
 
-人类窗口仍无走法。线性侧位点级是 HGSVC3 SNV/indel，覆盖度未定义，位点级 M1 与等位补全关口打开。大肠杆菌 M1 定位为诊断分析：正类是 minimap2 主比对（MAPQ≥30）没有盖住的 `--call` 事件。画布任务仍是 match 对 uncovered。着色名称是“类型诊断”，不是盲区预测。另报 covered 对照（负类 = match + writing_diff）、特征组消融、打乱标签、随机特征、去掉 IAI39、以及按 K-12 RefSeq IS/repeat 重叠分层。划分是 K-12 上 100 kb 区块留出。负类低于 300 时 `ecoli_m1_train` 关闭。点节点或气泡显示 OOF 概率、校准档区间和贡献特征，标探索。M2 主评估按基因位置五折整段留出，随机/连续遮蔽 30 次只作对照，并单独报非 core。误判见 `docs/m1-failures.md`。对账失败归因见 `docs/failures-attribution.md`。气泡核对见 `docs/bubble-checks.md`。论文第四、五节在 `docs/paper.md`。指标在 `results/models/ecoli_metrics.json`。补强：`make stage-e`。全量训练：`make train`。
+人类窗口仍无走法。线性侧位点级是 HGSVC3 SNV/indel，覆盖度未定义，位点级 M1 与等位补全关口打开。大肠杆菌 M1 定位为诊断分析：正类是 minimap2 主比对（MAPQ≥30）没有盖住的 `--call` 事件。画布任务仍是 match 对 uncovered。着色名称是“类型诊断”，不是盲区预测。另报 covered 对照（负类 = match + writing_diff）、特征组消融、打乱标签、随机特征、去掉 IAI39、以及按 K-12 RefSeq IS/repeat 重叠分层。划分是 K-12 上 100 kb 区块留出。负类低于 300 时 `ecoli_m1_train` 关闭。另用现有 minimap2 PAF 做 1 kb 未覆盖区间，负类 69446，打开 `ecoli_coverage_train`；这不是事件级 match。点节点或气泡显示 OOF 概率、校准档区间和贡献特征，标探索。M2 主评估按基因位置五折整段留出，随机/连续遮蔽 30 次只作对照，并单独报非 core。Mash 最近株非核心 0.883，低于 MLP 0.948，未部署。误判见 `docs/m1-failures.md`。对账失败归因见 `docs/failures-attribution.md`。气泡核对见 `docs/bubble-checks.md`。论文第四、五节在 `docs/paper.md`。指标在 `results/models/ecoli_metrics.json`。补强：`make stage-e`。全量训练：`make train`。
+
+## 额外完整装配试探
+
+这是探查，不是已上线的 18 株结果。`config/ecoli.yaml` 和 `results/ecoli/` 没有改。原始 FASTA 在 `overnight_raw/ecoli_ext/`，不进 git。
+NCBI Datasets v2 列出 RefSeq 完整基因组后核实 organism/level，新加 22 株（不含已有 18）。
+对 K-12 的 minimap2 `-cx asm5 --cs` 主比对 1 kb 箱：n=102124，未覆盖（正类）8950，覆盖（负类）93174，株数 22。
+40 株 minigraph 重编：skipped_timeout。minigraph -cxggs on 40 FASTAs exceeded 2400 seconds
+图未重编，没有事件级 match/uncovered。上线 40 株前需要先编图。
+上线命令（不要覆盖 18 株结果，另开 work 目录）：
+- `docker run --rm -v E:\生物信息学\overnight_raw\ecoli_ext\work:/data quay.io/biocontainers/minigraph:0.21--h577a1d6_3 minigraph -cxggs -t 4 /data/k12.fna /data/sakai.fna /data/cft073.fna /data/nctc86.fna /data/iai39.fna /data/536.fna /data/uti89.fna /data/apeco1.fna /data/e234869.fna /data/edl933.fna /data/55989.fna /data/iai1.fna /data/ed1a.fna /data/umn026.fna /data/se15.fna /data/hs.fna /data/bl21de3.fna /data/tw14359.fna /data/14ec020_GCF_0028537151.fna /data/atcc11775_GCF_0036971652.fna /data/etech10407_GCF_0002104751.fna /data/se11_GCF_0000103851.fna /data/sms35_GCF_0000196451.fna /data/973250_GCF_0030184551.fna /data/48_GCF_0530783051.fna /data/973250_GCF_0485689451.fna /data/10253_GCF_0485715651.fna /data/003230_GCF_0485716451.fna /data/20033014_GCF_0243006851.fna /data/961414p_GCF_0485689551.fna /data/961414b_GCF_0485689651.fna /data/10153_GCF_0279258251.fna /data/12089_GCF_0405713551.fna /data/2015c4944_GCF_0030180351.fna /data/073722_GCF_0485715251.fna /data/71188a_GCF_0485713151.fna /data/eh2252_GCF_0279257451.fna /data/pv0838_GCF_0279258051.fna /data/98e11_GCF_0279257651.fna /data/gf60_GCF_0443248751.fna > ecoli40.gfa`
+- `then minigraph -xasm --call /data/ecoli40.gfa /data/<strain>.fna for each assembly`
+- `then reuse pipeline/ecoli_ml.py label_m1_events on the 40-strain call BEDs; do not overwrite results/ecoli/`
+登录号见 `results/ecoli_ext/extra_accessions.json`。计数见 `results/ecoli_ext/probe.json`。

@@ -15,6 +15,11 @@ PanLoom 是研究与教学用的泛基因组图工作区。不用于临床决策
 - 同目录 wave VCF：https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/minigraph-cactus/v2.1/hprc-v2.1-mc-grch38/hprc-v2.1-mc-grch38.wave.vcf.gz
 - GENCODE v47 注释（计划用于把基因映射到图上，不是图本身）：https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz
 - 大肠杆菌装配（NCBI Datasets v2，登录号来自 `config/ecoli.yaml`）：https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{accession}/download?include_annotation_type=GENOME_FASTA&include_annotation_type=GENOME_GFF
+- GIAB HG002 GRCh38 v4.2.1 高置信 BED（覆盖度可判区域，不是走法）：https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed
+- GIAB HG002 GRCh38 v4.2.1 小变异真值 VCF（HEAD 后只做 tabix 切片，整文件不下）：https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz
+- HGSVC3 PAV GRCh38 插入/缺失 SV 与 SNV（人类窗口独立线性对账）：https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/
+- UCSC REST（hg38 序列与 simpleRepeat / rmsk / genomicSuperDups 瓦片，整基因组不下）：https://api.genome.ucsc.edu
+- Mash 2.3 最近株（对已核实的大肠杆菌 FASTA 算 sketch，不是新的远程数据集）：本地 `mash` 可执行文件；装配来源仍是上面的 NCBI Datasets
 
 wave VCF 与 SV 图来自同一次 Minigraph-Cactus 构建。它不能被写成独立的短读长变异集。真正的线性基线要另外准备，并在 manifest 里写明流程和版本。
 
