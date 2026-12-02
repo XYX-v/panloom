@@ -32,7 +32,15 @@ jobs:
         run: python3 pipeline/ecoli_ext.py --graph40
       - name: Size guard 20 MB
         run: |
-          python3 -c "from pathlib import Path; p=Path('results/ecoli_ext/graph40_summary.json'); assert p.is_file(), 'graph40_summary.json missing'; n=p.stat().st_size; print({'bytes': n}); raise SystemExit('output exceeds 20 MB') if n > 20*1024*1024 else None"
+          python3 -c "
+          from pathlib import Path
+          p = Path('results/ecoli_ext/graph40_summary.json')
+          assert p.is_file(), 'graph40_summary.json missing'
+          n = p.stat().st_size
+          print({'bytes': n})
+          if n > 20 * 1024 * 1024:
+              raise SystemExit('output exceeds 20 MB')
+          "
       - name: Refuse shipped 18-strain overwrite
         run: |
           python3 -c "import pathlib,os; root=pathlib.Path('results/ecoli');

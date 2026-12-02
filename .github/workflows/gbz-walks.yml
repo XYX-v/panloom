@@ -54,7 +54,14 @@ jobs:
       - name: Size guard 20 MB
         run: |
           python3 -c "import sys; sys.path.insert(0,'pipeline'); import gbz_walk_extract; gbz_walk_extract.guard_output_size()"
-          python3 -c "from pathlib import Path; lim=20*1024*1024; bad=[p for p in Path('results/human').rglob('*') if p.is_file() and p.stat().st_size>lim]; print({'limit': lim, 'n_bad': len(bad)}); raise SystemExit('output exceeds 20 MB: '+str(bad)) if bad else None"
+          python3 -c "
+          from pathlib import Path
+          lim = 20 * 1024 * 1024
+          bad = [p for p in Path('results/human').rglob('*') if p.is_file() and p.stat().st_size > lim]
+          print({'limit': lim, 'n_bad': len(bad)})
+          if bad:
+              raise SystemExit('output exceeds 20 MB: ' + str(bad))
+          "
       - name: Upload walk slices
         uses: actions/upload-artifact@v4
         with:
