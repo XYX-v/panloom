@@ -37,6 +37,10 @@ class GbzWalksTest(unittest.TestCase):
         self.assertIn("web/public/regions/*.gbz.json", workflow)
         self.assertIn("results/human/gbz_samples.json", workflow)
         self.assertNotIn("overnight_raw/hprc/walks", workflow)
+        self.assertIn("window:", workflow)
+        self.assertIn("Size guard 20 MB", workflow)
+        self.assertNotIn("secrets.", workflow)
+        self.assertIn("pipeline/gbz_walk_extract.py", workflow)
 
     def test_annotate_txt_is_the_walk_source(self) -> None:
         names = gbz_walks.paths_from_annotate("# header\nHG00438#1#chr6#0\t12\nGRCh38#0#chr6\t1\nGRCh38#0#chr6\t1\n")

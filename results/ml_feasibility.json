@@ -148,7 +148,10 @@
     "ecoli_m1_train": false,
     "ecoli_m1_explore": true,
     "ecoli_m2_train": true,
-    "m2_preconditions": true
+    "m2_preconditions": true,
+    "ecoli_coverage_train": true,
+    "coverage_m1_train": false,
+    "hg002_m1_train": true
   },
   "wave": {
     "c4": {
@@ -188,16 +191,20 @@
     }
   },
   "human_m2": {
-    "deployed": "nn",
+    "deployed": "attention",
     "beats_majority": true,
     "split_tests": true
   },
   "generated_by_wave": "pipeline/wave_alleles.py",
   "generated_by_human_m2": "pipeline/human_m2.py",
   "notes": [
-    "Human windows have a wave VCF allele matrix. Graph walks are still empty. Independent linear calls are HGSVC3 SV; m1_train is written by pipeline/hgsvc3.py. m2_train is open: nn beats majority on the site-block split.",
-    "Human linear callset for M1 is HGSVC3 SNV/indel at wave-site scale (task change). Shared samples 5. m1_train is open.",
+    "Human windows have a wave VCF allele matrix. Graph walks are still empty. Independent linear calls are HGSVC3 SV; m1_train is written by pipeline/hgsvc3.py. m2_train is open: attention beats majority on the site-block split.",
+    "hg002_m1_train opened: HG002 v2 A+D vs strongest baseline n_pos=1075 n_neg=60641 deployed=gbdt indel=indel_gbdt snv=None. Self-recall, not population coverage. coverage_m1_train untouched.",
+    "coverage_m1_train closed: reduced model without wave_af,n_alleles,missing_rate did not beat type_snp on in-BED, or 300/300 failed, or graph-side deploy was rejected as a cohort-size artifact.",
     "Human M1 site-level leave-window-out deployed type_snp AUROC 0.681635320497314 vs type_snp 0.681635320497314 (n_pos=16394, n_neg=10508). Uncovered remains undefined.",
+    "Haplotype attention AUROC/accuracy 0.9903398125289299 beat NN 0.9876381043083449 and majority 0.9036595497187742; deployed attention.",
+    "E. coli interval coverage leave-block-out n_pos=9468 n_neg=69446; GBDT AUROC 0.9196003598872998 vs repeat 0.5400450269457691; ecoli_coverage_train=True. Event-level ecoli_m1_train stays closed.",
+    "Human linear callset for M1 is HGSVC3 SNV/indel at wave-site scale (task change). Shared samples 5. m1_train is open.",
     "M1 is diagnostic explore-only. Positive = uncovered. Match vs uncovered remains the canvas task; it is not a passing training result.",
     "ecoli_m1_train is false: 203 negatives and 2132 positives, below the 300/300 line.",
     "GBDT AUROC full 0.982 vs no occupancy 0.982. GCN 0.947 vs no occupancy 0.885.",
@@ -331,5 +338,46 @@
     },
     "sv_scale_kept_in": "results/human/hgsvc3_overlap.json"
   },
-  "generated_by_hgsvc3_snv": "pipeline/hgsvc3_snv.py"
+  "generated_by_hgsvc3_snv": "pipeline/hgsvc3_snv.py",
+  "ecoli_coverage": {
+    "n": 78914,
+    "n_pos": 9468,
+    "n_neg": 69446,
+    "pooled": {
+      "majority": {
+        "auroc": 0.2554782529525331,
+        "auprc": 0.07651073282151921,
+        "n": 78914,
+        "n_pos": 9468,
+        "n_neg": 69446
+      },
+      "repeat": {
+        "auroc": 0.5400450269457691,
+        "auprc": 0.15818375607431007,
+        "n": 78914,
+        "n_pos": 9468,
+        "n_neg": 69446
+      },
+      "gbdt": {
+        "auroc": 0.9196003598872998,
+        "auprc": 0.6503698226085805,
+        "n": 78914,
+        "n_pos": 9468,
+        "n_neg": 69446
+      }
+    },
+    "ecoli_coverage_train": true
+  },
+  "generated_by_ecoli_coverage": "pipeline/ecoli_coverage.py",
+  "human_m2_attention": {
+    "tau": 0.002,
+    "accuracy": 0.9903398125289299,
+    "nn": 0.9876381043083449,
+    "majority": 0.9036595497187742
+  },
+  "generated_by_human_m2_attention": "pipeline/human_m2_attention.py",
+  "generated_by_human_m1_features": "pipeline/human_m1_features.py",
+  "generated_by_human_m1_hg002": "pipeline/human_m1_hg002_expand.py",
+  "generated_by_human_m1_hg002_clean": "pipeline/human_m1_hg002_expand.py",
+  "generated_by_human_m1_hg002_v2": "pipeline/human_m1_hg002_v2.py"
 }

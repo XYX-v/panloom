@@ -23,6 +23,9 @@ from wave_alleles import bubble_char
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "human_m2.yaml"
+ATTENTION_PATH = ROOT / "results" / "models" / "human_m2_attention.json"
+ATTENTION_MASKS_PATH = ROOT / "results" / "models" / "human_m2_attention_masks.json"
+HYBRID_PATH = ROOT / "results" / "models" / "human_m2_hybrid.json"
 MISSING = -1
 PAD = 0
 MASK_TOKEN = 1
@@ -707,6 +710,136 @@ def dump_json(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
+def apply_attention_overlay(compact: dict) -> dict:
+    """Merge deployed haplotype-attention scores from disk into the M2 compact.
+
+    models.json and human_m2.json must not be hand-edited. Attention wins only
+    when human_m2_attention.json records a beat of both NN and majority.
+    """
+    if not ATTENTION_PATH.is_file():
+        return compact
+    att = json.loads(ATTENTION_PATH.read_text(encoding="utf-8"))
+    site = att.get("site_block") or {}
+    compact.setdefault("site_block", {})
+    if site.get("attention"):
+        compact["site_block"]["attention"] = site["attention"]
+    paired_src = att.get("paired") or {}
+    compact.setdefault("paired", {})
+    if paired_src.get("attention_minus_majority"):
+        compact["paired"]["attention"] = paired_src["attention_minus_majority"]
+    if paired_src.get("attention_minus_nn"):
+        compact["paired"]["attention_vs_nn"] = paired_src["attention_minus_nn"]
+    tau = (att.get("tau") or {}).get("chosen")
+    compact["attention_tau"] = tau
+    compact["tau_grid_note"] = att.get("tau_grid_note")
+    compact["attention_source"] = "results/models/human_m2_attention.json"
+    if att.get("beats_nn_and_majority") and att.get("deployed_on_figure") == "attention":
+        compact["deployed"] = "attention"
+        compact["beats_majority"] = True
+        compact["note"] = (
+            "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. "
+            f"rho={compact.get('rho')} chosen on {compact.get('rho_select_window')}. nn_ls uses Li–Stephens on rare-variant sites. "
+            f"Deployed attention (tau={tau}). beats_majority=True. "
+            "Attention scores come from pipeline/human_m2_attention.py."
+        )
+    compact = apply_mask_overlay(compact)
+    compact = apply_hybrid_overlay(compact)
+    return compact
+
+
+def apply_hybrid_overlay(compact: dict) -> dict:
+    """Merge rare-site hybrid scores. Deploy hybrid only when the script says it won.
+
+    models.json and ml_feasibility.json must not be hand-edited. Hybrid wins only
+    when human_m2_hybrid.json records a beat of attention and NN with a positive
+    paired CI and no frequency-bin loss.
+    """
+    if not HYBRID_PATH.is_file():
+        return compact
+    hyb = json.loads(HYBRID_PATH.read_text(encoding="utf-8"))
+    site = hyb.get("site_block") or {}
+    compact.setdefault("site_block", {})
+    if site.get("hybrid"):
+        compact["site_block"]["hybrid"] = site["hybrid"]
+    if site.get("attention") and "attention" not in compact["site_block"]:
+        compact["site_block"]["attention"] = site["attention"]
+    if site.get("nn") and "nn" not in compact["site_block"]:
+        compact["site_block"]["nn"] = site["nn"]
+    paired_src = hyb.get("paired") or {}
+    compact.setdefault("paired", {})
+    if paired_src.get("hybrid_minus_majority"):
+        compact["paired"]["hybrid"] = paired_src["hybrid_minus_majority"]
+    if paired_src.get("hybrid_minus_attention"):
+        compact["paired"]["hybrid_vs_attention"] = paired_src["hybrid_minus_attention"]
+    if paired_src.get("hybrid_minus_nn"):
+        compact["paired"]["hybrid_vs_nn"] = paired_src["hybrid_minus_nn"]
+    compact["hybrid_threshold"] = (hyb.get("threshold") or {}).get("chosen")
+    compact["hybrid_rare_method"] = hyb.get("rare_method")
+    compact["hybrid_source"] = "results/models/human_m2_hybrid.json"
+    compact["hybrid_beats_attention_and_nn"] = bool(hyb.get("beats_attention_and_nn"))
+    compact["hybrid_no_bin_loss"] = bool(hyb.get("no_bin_loss"))
+    rule = hyb.get("deploy_rule") or {}
+    if (
+        hyb.get("beats_attention_and_nn")
+        and hyb.get("no_bin_loss")
+        and hyb.get("deployed_on_figure") == "hybrid"
+        and rule.get("deploy")
+    ):
+        compact["deployed"] = "hybrid"
+        compact["beats_majority"] = True
+        compact["note"] = (
+            "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. "
+            f"rho={compact.get('rho')} chosen on {compact.get('rho_select_window')}. nn_ls uses Li–Stephens on rare-variant sites. "
+            f"Deployed hybrid (train-fold alt-AF < {compact.get('hybrid_threshold')}, rare method {compact.get('hybrid_rare_method')}). "
+            "Hybrid scores come from pipeline/human_m2_hybrid.py."
+        )
+    return compact
+
+
+def apply_mask_overlay(compact: dict) -> dict:
+    if not ATTENTION_MASKS_PATH.is_file():
+        return compact
+    masks = json.loads(ATTENTION_MASKS_PATH.read_text(encoding="utf-8"))
+    compact["attention_masks"] = masks.get("masks")
+    compact["attention_mask_windows"] = masks.get("windows")
+    compact["attention_mask_repeats"] = masks.get("repeats")
+    leak = masks.get("leakage") or {}
+    by_k = leak.get("by_k") or {}
+    compact.setdefault("leakage", {}).setdefault("by_k", {})
+    for k, row in by_k.items():
+        compact["leakage"]["by_k"].setdefault(str(k), {})
+        if row.get("attention"):
+            compact["leakage"]["by_k"][str(k)]["attention"] = row["attention"]
+        elif "accuracy_drop" in row or "attention_drop" in row:
+            compact["leakage"]["by_k"][str(k)]["attention"] = {
+                "accuracy_drop": row.get("attention_drop", row.get("accuracy_drop")),
+                "k": int(k) if str(k).isdigit() else k,
+            }
+    return compact
+
+
+def apply_attention_and_write() -> dict:
+    compact = load_previous()
+    if not compact:
+        raise SystemExit("results/models/human_m2.json is missing")
+    compact = apply_attention_overlay(compact)
+    dump_json(ROOT / "results" / "models" / "human_m2.json", compact)
+    deployed = str(compact.get("deployed") or "nn")
+    beats = bool(compact.get("beats_majority"))
+    note = (
+        f"m2_train is {'open' if beats else 'closed'}: {deployed} "
+        f"{'beats' if beats else 'does not beat'} majority on the site-block split."
+    )
+    feasibility = update_feasibility(beats, deployed, note)
+    imputed_cells = 0
+    models_path = ROOT / "results" / "models.json"
+    if models_path.is_file():
+        imputed_cells = int(json.loads(models_path.read_text(encoding="utf-8")).get("imputed_cells") or 0)
+    patch_models(feasibility, compact, imputed_cells)
+    write_model_card(compact, compact.get("leakage") or {}, compact.get("retrain") or {})
+    return compact
+
+
 def update_feasibility(beats: bool, deployed: str, note: str) -> dict:
     path = ROOT / "results" / "ml_feasibility.json"
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -742,8 +875,16 @@ def patch_models(feasibility: dict, compact: dict, imputed_cells: int) -> None:
         doc["metrics"] = doc.get("metrics") or {}
         doc["metrics"]["human_m2"] = compact
         doc["imputed_cells"] = imputed_cells
-        if "pipeline/human_m2.py" not in str(doc.get("generated_by")):
-            doc["generated_by"] = f"{doc.get('generated_by')}; pipeline/human_m2.py"
+        generated = str(doc.get("generated_by") or "")
+        if "pipeline/human_m2.py" not in generated:
+            generated = f"{generated}; pipeline/human_m2.py" if generated else "pipeline/human_m2.py"
+        if compact.get("deployed") == "attention" and "pipeline/human_m2_attention.py" not in generated:
+            generated = f"{generated}; pipeline/human_m2_attention.py"
+        if compact.get("attention_masks") is not None and "pipeline/human_m2_attention_masks.py" not in generated:
+            generated = f"{generated}; pipeline/human_m2_attention_masks.py"
+        if (compact.get("deployed") == "hybrid" or compact.get("hybrid_source")) and "pipeline/human_m2_hybrid.py" not in generated:
+            generated = f"{generated}; pipeline/human_m2_hybrid.py"
+        doc["generated_by"] = generated
         notes = [item for item in (doc.get("notes") or []) if "wave VCF allele matrix" not in item and "Human imputation" not in item]
         extra = compact.get("note")
         doc["notes"] = ([extra] if extra else []) + notes
@@ -753,6 +894,14 @@ def patch_models(feasibility: dict, compact: dict, imputed_cells: int) -> None:
 def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
     path = ROOT / "docs" / "model-card-m2.md"
     existing = path.read_text(encoding="utf-8") if path.is_file() else ""
+    tails: list[str] = []
+    for keep in ("### 稀有位点混合", "## M2 审计"):
+        if keep in existing:
+            existing, rest = existing.split(keep, 1)
+            tails.append(keep + rest)
+            break
+    if len(tails) == 1 and "## M2 审计" in tails[0] and "### 稀有位点混合" in tails[0]:
+        pass
     marker = "## 人类等位补全"
     if marker in existing:
         existing = existing.split(marker)[0].rstrip() + "\n\n"
@@ -767,7 +916,17 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
         "",
         "等位来自同一张 Minigraph-Cactus 图的 wave VCF，不是独立线性集，也不是图走法。",
         "划分：按个体留出（同一个体两条单倍型不拆开），窗口内位点按坐标五段整段留出。",
-        f"部署方法：`{compact.get('deployed')}`。是否优于众数：{compact.get('beats_majority')}。",
+        f"部署方法：`{compact.get('deployed')}`。是否优于众数：{compact.get('beats_majority')}。"
+        + (
+            f" tau={compact.get('attention_tau')}。{compact.get('tau_grid_note') or ''}"
+            if compact.get("deployed") in {"attention", "hybrid"} or compact.get("attention_tau") is not None
+            else ""
+        )
+        + (
+            f" hybrid_threshold={compact.get('hybrid_threshold')}。"
+            if compact.get("hybrid_threshold") is not None
+            else ""
+        ),
         "",
         "### 位点块留出准确率",
     ]
@@ -785,12 +944,32 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
             lines.append(f"  - {bin_name}: {item['mean']:.3f}（n={item.get('n_scored')}）")
     lines += ["", "### 相对众数的配对差"]
     for name, row in paired.items():
+        if name == "attention_vs_nn":
+            continue
         mean = row.get("mean")
         ci = row.get("ci")
         flag = "区间不含 0" if row.get("excludes_zero") else "区间含 0 或未取得"
         mean_text = "未取得" if mean is None else f"{mean:.4f}"
         ci_text = f"（{ci[0]:.4f}–{ci[1]:.4f}）" if ci else ""
         lines.append(f"- {name} − majority: {mean_text}{ci_text}。{flag}。")
+    vs_nn = paired.get("attention_vs_nn")
+    if vs_nn:
+        mean = vs_nn.get("mean")
+        ci = vs_nn.get("ci")
+        flag = "区间不含 0" if vs_nn.get("excludes_zero") else "区间含 0 或未取得"
+        mean_text = "未取得" if mean is None else f"{mean:.4f}"
+        ci_text = f"（{ci[0]:.4f}–{ci[1]:.4f}）" if ci else ""
+        lines.append(f"- attention − nn: {mean_text}{ci_text}。{flag}。")
+    for label, key in (("hybrid − attention", "hybrid_vs_attention"), ("hybrid − nn", "hybrid_vs_nn")):
+        row = paired.get(key)
+        if not row:
+            continue
+        mean = row.get("mean")
+        ci = row.get("ci")
+        flag = "区间不含 0" if row.get("excludes_zero") else "区间含 0 或未取得"
+        mean_text = "未取得" if mean is None else f"{mean:.4f}"
+        ci_text = f"（{ci[0]:.4f}–{ci[1]:.4f}）" if ci else ""
+        lines.append(f"- {label}: {mean_text}{ci_text}。{flag}。")
     lines += ["", "### 去掉最近邻个体"]
     by_k = (leakage or {}).get("by_k") if isinstance(leakage, dict) else None
     if by_k:
@@ -799,7 +978,11 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
             drop = nn.get("accuracy_drop")
             drop_text = "未取得" if drop is None else f"{drop:.4f}"
             lines.append(f"- 去掉最近 {k} 个个体后 NN 准确率下降 {drop_text}。")
-        lines.append("- 按可见位点 Hamming 距离取最近个体；被去掉的人两条单倍型都离开参考板。不重训 GRU。")
+            att_drop = (by_k[k] or {}).get("attention") or {}
+            att_val = att_drop.get("accuracy_drop")
+            if att_val is not None:
+                lines.append(f"- 去掉最近 {k} 个个体后注意力准确率下降 {att_val:.4f}。")
+        lines.append("- 按可见位点 Hamming 距离取最近个体；被去掉的人两条单倍型都离开参考板。不重训 GRU。注意力泄漏对照与 NN 同一套去掉规则。")
     else:
         for name, row in (leakage or {}).items():
             if not isinstance(row, dict) or "accuracy_drop" not in row:
@@ -819,12 +1002,39 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
         "",
         "### 限制",
         "- 矩阵与图同源，不能当成独立队列。",
-        "- GRU 低于位点块众数时不部署。nn_ls 是稀有变异位点用 Li–Stephens、其余用最近邻。",
+        "- GRU 低于位点块众数时不部署。注意力是按可见位点 Hamming 分数距离对其他单倍型做 softmax，必须同时超过最近邻和众数、且相对 NN 的配对区间在正侧才部署。nn_ls 是稀有变异位点用 Li–Stephens、其余用最近邻。稀有位点混合在训练折 alt-allele 频率低于阈值的位点用最近邻、其余用注意力；必须同时超过注意力和最近邻、配对区间不含 0、且稀有/中/常见箱都不掉点才部署。",
         "- 近邻对照从参考板去掉最近 1/3/5 个个体，不重训 GRU 权重。",
-        "- 人类 m1_train 由位点级 SNV/indel 对账脚本写。覆盖度仍未定义。",
+        "- 人类 m1_train 由位点级 SNV/indel 对账脚本写。覆盖度关口以 ml_feasibility.json 的 coverage_m1_train 为准。",
+    ]
+    att_masks = compact.get("attention_masks")
+    if not att_masks and ATTENTION_MASKS_PATH.is_file():
+        att_masks = (json.loads(ATTENTION_MASKS_PATH.read_text(encoding="utf-8")).get("masks"))
+    if att_masks:
+        lines += [
+            "",
+            "### 部署方法遮蔽（注意力）",
+            f"- 窗口 {', '.join(compact.get('attention_mask_windows') or compact.get('windows') or [])}，repeats={compact.get('attention_mask_repeats') or compact.get('repeats')}。随机 5/20/50% 与连续 20%。",
+            f"- tau={compact.get('attention_tau')}，来自 results/models/human_m2_attention.json。",
+            "- 数字在 results/models/human_m2_attention_masks.json。",
+        ]
+        for label in ("random:0.05", "random:0.20", "random:0.50", "contiguous:0.20"):
+            row = att_masks.get(label) or {}
+            att_row = row.get("attention") or row
+            nn_row = row.get("nn") or {}
+            maj_row = row.get("majority") or {}
+            att_mean = att_row.get("accuracy_mean", att_row.get("mean", row.get("attention")))
+            nn_mean = nn_row.get("accuracy_mean", nn_row.get("mean", row.get("nn")))
+            maj_mean = maj_row.get("accuracy_mean", maj_row.get("mean", row.get("majority")))
+            if att_mean is None:
+                continue
+            lines.append(f"- {label}: attention {att_mean:.3f} / nn {nn_mean if nn_mean is None else f'{nn_mean:.3f}'} / majority {maj_mean if maj_mean is None else f'{maj_mean:.3f}'}。")
+    lines += [
         "",
     ]
-    path.write_text(existing + "\n".join(lines), encoding="utf-8")
+    body = existing + "\n".join(lines)
+    if tails:
+        body = body.rstrip() + "\n\n" + "\n\n".join(item.strip() for item in tails if item.strip()) + "\n"
+    path.write_text(body, encoding="utf-8")
 
 
 def parse_windows(argv: list[str], cfg: dict) -> list[str]:
@@ -921,9 +1131,23 @@ def select_rho(cfg: dict, windows: list[str], all_windows: bool = False) -> dict
 
 
 def main() -> None:
+    argv = sys.argv[1:]
+    if has_flag(argv, "--apply-attention") or has_flag(argv, "--apply-hybrid"):
+        compact = apply_attention_and_write()
+        print(
+            json.dumps(
+                {
+                    "deployed": compact.get("deployed"),
+                    "beats_majority": compact.get("beats_majority"),
+                    "attention_tau": compact.get("attention_tau"),
+                },
+                indent=2,
+            ),
+            flush=True,
+        )
+        return
     torch.set_num_threads(2)
     cfg = load_config()
-    argv = sys.argv[1:]
     windows = parse_windows(argv, cfg)
     skip_gru = has_flag(argv, "--skip-gru")
     skip_masks = has_flag(argv, "--skip-masks")
@@ -1050,6 +1274,9 @@ def main() -> None:
         f"rho={cfg['rho']} chosen on {rho_sweep.get('window')}. nn_ls uses Li–Stephens on rare-variant sites. "
         f"Deployed {deployed}. beats_majority={beats}."
     )
+    compact = apply_attention_overlay(compact)
+    deployed = str(compact.get("deployed") or deployed)
+    beats = bool(compact.get("beats_majority"))
     dump_json(ROOT / "results" / "models" / "human_m2.json", {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **compact})
     note = (
         f"m2_train is {'open' if beats else 'closed'}: {deployed} "

@@ -3,7 +3,7 @@
   "status": "ok",
   "url": "http://127.0.0.1:5192/?region=c4&lang=zh&motion=0",
   "categories": {
-    "performance": 0.86,
+    "performance": 0.82,
     "accessibility": 0.97,
     "best-practices": 1,
     "seo": 0.82
@@ -12,5 +12,5 @@
     "target-size"
   ],
   "target_size_exception": "Track, gene-bar, and allele cells encode sequence span in their width. WCAG 2.5.8 essential. UI chrome (tabs, hap names, bubble list) stays ≥24px.",
-  "target_size_failing_count": 37
+  "target_size_failing_count": 25
 }

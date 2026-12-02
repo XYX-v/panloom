@@ -1,0 +1,164 @@
+{
+  "generated_at": "2026-12-01T15:43:38Z",
+  "generated_by": "NCBI Datasets v2 dataset_report",
+  "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/{accession}/dataset_report",
+  "taxon_url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/taxon/562/dataset_report?filters.assembly_source=refseq&filters.assembly_level=complete_genome",
+  "note": "Verified organism and assembly level before download. Rejected non-E. coli / Shigella / non-complete hits. FASTA only under overnight_raw/ecoli_ext. Does not replace the shipped 18-strain set.",
+  "kept": [
+    {
+      "strain": "14EC020",
+      "accession": "GCF_002853715.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "ATCC 11775",
+      "accession": "GCF_003697165.2",
+      "organism": "Escherichia coli DSM 30083 = JCM 1649 = ATCC 11775",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "ETEC H10407",
+      "accession": "GCF_000210475.1",
+      "organism": "Escherichia coli ETEC H10407",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "SE11",
+      "accession": "GCF_000010385.1",
+      "organism": "Escherichia coli SE11",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "SMS-3-5",
+      "accession": "GCF_000019645.1",
+      "organism": "Escherichia coli SMS-3-5",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "97-3250",
+      "accession": "GCF_003018455.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "48",
+      "accession": "GCF_053078305.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "97_3250",
+      "accession": "GCF_048568945.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "10_253",
+      "accession": "GCF_048571565.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "00_3230",
+      "accession": "GCF_048571645.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "2003-3014",
+      "accession": "GCF_024300685.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "96_1414P",
+      "accession": "GCF_048568955.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "96_1414B",
+      "accession": "GCF_048568965.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "10153",
+      "accession": "GCF_027925825.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "12089",
+      "accession": "GCF_040571355.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "2015C-4944",
+      "accession": "GCF_003018035.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "07_3722",
+      "accession": "GCF_048571525.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "7_11_88A",
+      "accession": "GCF_048571315.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "EH2252",
+      "accession": "GCF_027925745.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "PV0838",
+      "accession": "GCF_027925805.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "98E11",
+      "accession": "GCF_027925765.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    },
+    {
+      "strain": "GF60",
+      "accession": "GCF_044324875.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome"
+    }
+  ],
+  "rejected_n": 0,
+  "rejected": [],
+  "listed_n": 200,
+  "skipped_existing": [
+    "GCF_000005845.2",
+    "GCF_000007445.1",
+    "GCF_000008865.2",
+    "GCF_000009565.1",
+    "GCF_000010485.1",
+    "GCF_000013265.1",
+    "GCF_000013305.1",
+    "GCF_000014845.1",
+    "GCF_000017765.1",
+    "GCF_000022225.1",
+    "GCF_000026245.1",
+    "GCF_000026265.1",
+    "GCF_000026305.1",
+    "GCF_000026325.1",
+    "GCF_000026345.1",
+    "GCF_000026545.1",
+    "GCF_000732965.1",
+    "GCF_002007705.1"
+  ]
+}

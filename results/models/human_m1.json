@@ -1,5 +1,5 @@
 {
-  "generated_by": "pipeline/human_m1.py",
+  "generated_by": "pipeline/human_m1.py; pipeline/human_m1_features.py",
   "task_change": "Site-level wave vs HGSVC3 SNV/indel. Uncovered is undefined.",
   "split": "leave-window-out",
   "features": "allele length and SNP/indel indicators; no window id, no occupancy",
@@ -147,5 +147,5 @@
     }
   },
   "deployed": "type_snp",
-  "note": "Type_snp predicts non-SNP as positive. GBDT is deployed only if it beats that baseline. Occupancy is not used. This is not a coverage label."
+  "note": "Graph-side deploy requires the model without wave_af/n_alleles/missing_rate to beat type_snp with a paired AUROC CI excluding 0. That test failed, so type_snp remains deployed. Occupancy is not used. This is not a coverage label."
 }

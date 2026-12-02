@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-19T17:37:19Z",
+  "generated_at": "2026-12-01T16:42:36Z",
   "generated_by": "pipeline/remote_probe.py",
   "method": "HTTP HEAD only. Bodies were not downloaded.",
   "files": [
@@ -119,6 +119,46 @@
       "role": "tabix for the GIAB HG002 SV VCF",
       "status": 200,
       "bytes": 458653,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "giab-hg002-highconf-bed",
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+      "role": "GIAB HG002 GRCh38 v4.2.1 high-confidence BED; defines where a linear method may be judged",
+      "status": 200,
+      "bytes": 11494021,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "giab-hg002-highconf-readme",
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/README_v4.2.1.txt",
+      "role": "GIAB v4.2.1 README",
+      "status": 200,
+      "bytes": 19920,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "giab-hg002-smallvar-vcf",
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+      "role": "GIAB HG002 GRCh38 v4.2.1 small-variant benchmark VCF",
+      "status": 200,
+      "bytes": 156252944,
+      "accept_ranges": "bytes",
+      "error": null,
+      "present": true
+    },
+    {
+      "id": "giab-hg002-smallvar-tbi",
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+      "role": "tabix for the GIAB HG002 GRCh38 v4.2.1 small-variant VCF",
+      "status": 200,
+      "bytes": 1657747,
       "accept_ranges": "bytes",
       "error": null,
       "present": true

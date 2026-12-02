@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-01T16:42:36Z",
+  "generated_by": "pipeline/hg002_truth_probe.py",
+  "wave": {
+    "source": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\hprc\\hprc-v2.1-mc-grch38.wave.vcf.gz",
+    "header_sample_count": 232,
+    "header_format_ids": [
+      "GT"
+    ],
+    "docker_list": {
+      "status": "ok",
+      "n": 232,
+      "error": null,
+      "image": "quay.io/biocontainers/bcftools:1.21--h3a4d415_1"
+    },
+    "hg002": {
+      "present": true,
+      "from_header": {
+        "n": 1,
+        "hits": [
+          {
+            "sample": "HG002",
+            "sample_index": 8,
+            "vcf_column": 17,
+            "haplotypes": [
+              "HG002#1",
+              "HG002#2"
+            ],
+            "haplotype_call_indices": [
+              16,
+              17
+            ]
+          }
+        ],
+        "present": true
+      },
+      "from_docker": {
+        "status": "ok",
+        "n": 1,
+        "hits": [
+          {
+            "sample": "HG002",
+            "sample_index": 8,
+            "vcf_column": 17,
+            "haplotypes": [
+              "HG002#1",
+              "HG002#2"
+            ],
+            "haplotype_call_indices": [
+              16,
+              17
+            ]
+          }
+        ],
+        "present": true,
+        "error": null
+      },
+      "hits": [
+        {
+          "sample": "HG002",
+          "sample_index": 8,
+          "vcf_column": 17,
+          "haplotypes": [
+            "HG002#1",
+            "HG002#2"
+          ],
+          "haplotype_call_indices": [
+            16,
+            17
+          ]
+        }
+      ]
+    },
+    "note": "Wave VCF is from the same Minigraph-Cactus graph. It is not an independent linear callset."
+  },
+  "truth": {
+    "id": "giab-hg002-smallvar-vcf",
+    "name": "HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+    "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+    "tbi_url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+    "vcf_head": {
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+      "status": 200,
+      "bytes": 156252944,
+      "accept_ranges": "bytes",
+      "error": null
+    },
+    "tbi_head": {
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+      "status": 200,
+      "bytes": 1657747,
+      "accept_ranges": "bytes",
+      "error": null
+    },
+    "nist_root": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/",
+    "bed": {
+      "path": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\giab\\HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+      "present": true,
+      "bytes": 11494021
+    }
+  },
+  "slice_plan": {
+    "method": "tabix_range",
+    "reason": "HEAD size 156252944 exceeds 52428800; use Docker bcftools/tabix range requests on the five windows only",
+    "may_download_local": false,
+    "may_tabix_range": true
+  },
+  "max_local_bytes": 52428800,
+  "stop": false,
+  "reason": null,
+  "note": "GIAB small-variant truth is independent of the Minigraph-Cactus graph. HG002 may be a member of the HPRC release used to build the graph, so later labels are graph self-recall on a training-member sample, not generalization to unseen people."
+}

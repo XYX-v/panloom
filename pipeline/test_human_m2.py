@@ -176,6 +176,27 @@ class HumanM2ProductTests(unittest.TestCase):
         delta = doc["paired"]["nn"]
         self.assertTrue(delta["excludes_zero"])
         self.assertGreater(delta["mean"], 0)
+        att_path = ROOT / "results" / "models" / "human_m2_attention.json"
+        hyb_path = ROOT / "results" / "models" / "human_m2_hybrid.json"
+        models = json.loads((ROOT / "results" / "models.json").read_text(encoding="utf-8"))
+        hybrid_wins = False
+        if hyb_path.is_file():
+            hyb = json.loads(hyb_path.read_text(encoding="utf-8"))
+            hybrid_wins = bool(
+                hyb.get("beats_attention_and_nn")
+                and hyb.get("no_bin_loss")
+                and hyb.get("deployed_on_figure") == "hybrid"
+            )
+            if hybrid_wins:
+                self.assertEqual(doc["deployed"], "hybrid")
+                self.assertIn("hybrid", doc["site_block"])
+                self.assertEqual(models["metrics"]["human_m2"]["deployed"], "hybrid")
+        if att_path.is_file() and not hybrid_wins:
+            att = json.loads(att_path.read_text(encoding="utf-8"))
+            if att.get("beats_nn_and_majority") and att.get("deployed_on_figure") == "attention":
+                self.assertEqual(doc["deployed"], "attention")
+                self.assertIn("attention", doc["site_block"])
+                self.assertEqual(models["metrics"]["human_m2"]["deployed"], "attention")
 
 
 if __name__ == "__main__":

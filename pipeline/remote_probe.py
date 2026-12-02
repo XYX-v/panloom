@@ -73,6 +73,26 @@ URLS = [
         "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NIST_SV_v0.6/HG002_SVs_Tier1_v0.6.vcf.gz.tbi",
         "role": "tabix for the GIAB HG002 SV VCF",
     },
+    {
+        "id": "giab-hg002-highconf-bed",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+        "role": "GIAB HG002 GRCh38 v4.2.1 high-confidence BED; defines where a linear method may be judged",
+    },
+    {
+        "id": "giab-hg002-highconf-readme",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/README_v4.2.1.txt",
+        "role": "GIAB v4.2.1 README",
+    },
+    {
+        "id": "giab-hg002-smallvar-vcf",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+        "role": "GIAB HG002 GRCh38 v4.2.1 small-variant benchmark VCF; truth labels for HG002 self-recall",
+    },
+    {
+        "id": "giab-hg002-smallvar-tbi",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+        "role": "tabix for the GIAB HG002 GRCh38 v4.2.1 small-variant VCF",
+    },
 ]
 
 

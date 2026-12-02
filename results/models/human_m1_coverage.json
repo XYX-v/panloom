@@ -1,0 +1,130 @@
+{
+  "generated_by": "pipeline/human_m1_coverage.py",
+  "status": "compared",
+  "task": "in-BED graph_only|allele_mismatch vs match; out-of-BED dropped",
+  "split": "leave-window-out",
+  "n": 4159,
+  "n_pos": 2881,
+  "n_neg": 1278,
+  "pooled": {
+    "majority": {
+      "auroc": 0.2367703463249317,
+      "auprc": 0.6123329163734685,
+      "n": 4159,
+      "n_pos": 2881,
+      "n_neg": 1278
+    },
+    "type_snp": {
+      "auroc": 0.6085269959841584,
+      "auprc": 0.7525368160428414,
+      "n": 4159,
+      "n_pos": 2881,
+      "n_neg": 1278
+    },
+    "gbdt": {
+      "auroc": 0.42861546617822555,
+      "auprc": 0.7448620491373573,
+      "n": 4159,
+      "n_pos": 2881,
+      "n_neg": 1278
+    }
+  },
+  "by_window": {
+    "c4": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.5341614906832298,
+        "n": 1127,
+        "n_pos": 602,
+        "n_neg": 525
+      },
+      "type_snp": {
+        "auroc": 0.6439424141749723,
+        "auprc": 0.6505360619709366,
+        "n": 1127,
+        "n_pos": 602,
+        "n_neg": 525
+      },
+      "gbdt": {
+        "auroc": 0.6603543743078627,
+        "auprc": 0.6909875206835685,
+        "n": 1127,
+        "n_pos": 602,
+        "n_neg": 525
+      }
+    },
+    "mhc-ii": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.17333333333333334,
+        "n": 75,
+        "n_pos": 13,
+        "n_neg": 62
+      },
+      "type_snp": {
+        "auroc": 0.9435483870967741,
+        "auprc": 0.65,
+        "n": 75,
+        "n_pos": 13,
+        "n_neg": 62
+      },
+      "gbdt": {
+        "auroc": 0.9999999999999999,
+        "auprc": 1.0,
+        "n": 75,
+        "n_pos": 13,
+        "n_neg": 62
+      }
+    },
+    "amy1": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.9434782608695652,
+        "n": 1840,
+        "n_pos": 1736,
+        "n_neg": 104
+      },
+      "type_snp": {
+        "auroc": 0.6149636653668912,
+        "auprc": 0.9563002122750206,
+        "n": 1840,
+        "n_pos": 1736,
+        "n_neg": 104
+      },
+      "gbdt": {
+        "auroc": 0.5989315623892237,
+        "auprc": 0.9570521084598691,
+        "n": 1840,
+        "n_pos": 1736,
+        "n_neg": 104
+      }
+    },
+    "lpa": {
+      "majority": {
+        "auroc": 0.5,
+        "auprc": 0.4744852282900627,
+        "n": 1117,
+        "n_pos": 530,
+        "n_neg": 587
+      },
+      "type_snp": {
+        "auroc": 0.5556153771977758,
+        "auprc": 0.5138288659365162,
+        "n": 1117,
+        "n_pos": 530,
+        "n_neg": 587
+      },
+      "gbdt": {
+        "auroc": 0.563535405483591,
+        "auprc": 0.549898016336521,
+        "n": 1117,
+        "n_pos": 530,
+        "n_neg": 587
+      }
+    }
+  },
+  "best_on_subset": "type_snp",
+  "deployed_on_figure": "type_snp",
+  "coverage_m1_train": false,
+  "note": "Coverage M1 is not opened. GBDT is recorded but not deployed even if it wins this subset. The figure still uses the site-level type_snp model trained on all labeled sites."
+}

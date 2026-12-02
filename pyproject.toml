@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "panloom"
-version = "0.1.0"
+version = "0.1.11"
 description = "Pangenome figure page: window cuts, E. coli occupancy, and reconcile."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -19,3 +19,5 @@ panloom = "panloom.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["panloom*"]
+# web/dist and results/ are not package data. panloom serve reads them from
+# the working tree (npm run build). Docker copies web/dist into nginx.

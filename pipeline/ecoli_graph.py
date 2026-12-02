@@ -7,6 +7,7 @@ order frozen in config/ecoli.yaml. minigraph runs only in Docker.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -14,7 +15,7 @@ from pathlib import Path
 from ecoli_download import fasta_name, parse_assemblies
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = Path(r"E:\生物信息学\overnight_raw\ecoli")
+RAW = Path(os.environ.get("PANLOOM_ECOLI", r"E:\生物信息学\overnight_raw\ecoli"))
 WORK = RAW / "work"
 IMAGE = "quay.io/biocontainers/minigraph:0.21--h577a1d6_3"
 FASTA = {

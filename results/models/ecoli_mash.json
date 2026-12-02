@@ -1,0 +1,119 @@
+{
+  "generated_by": "pipeline/ecoli_mash.py",
+  "status": "compared",
+  "image": "quay.io/biocontainers/mash:2.3--ha61e061_0",
+  "sketch": "mash sketch -s 10000",
+  "n_sketched": 18,
+  "mash": {
+    "accuracy": 0.8955865062856109,
+    "non_core_accuracy": 0.8825713268575497,
+    "balanced_accuracy_mean": 0.8462986630878198,
+    "pairs": [
+      {
+        "query": "GCF_000005845.2",
+        "nearest": "GCF_002007705.1",
+        "mash": 0.00647533
+      },
+      {
+        "query": "GCF_000008865.2",
+        "nearest": "GCF_000732965.1",
+        "mash": 0.000332009
+      },
+      {
+        "query": "GCF_000007445.1",
+        "nearest": "GCF_000013305.1",
+        "mash": 0.0106716
+      },
+      {
+        "query": "GCF_002007705.1",
+        "nearest": "GCF_000005845.2",
+        "mash": 0.00647533
+      },
+      {
+        "query": "GCF_000026345.1",
+        "nearest": "GCF_000026325.1",
+        "mash": 0.024106
+      },
+      {
+        "query": "GCF_000013305.1",
+        "nearest": "GCF_000007445.1",
+        "mash": 0.0106716
+      },
+      {
+        "query": "GCF_000013265.1",
+        "nearest": "GCF_000014845.1",
+        "mash": 0.00542774
+      },
+      {
+        "query": "GCF_000014845.1",
+        "nearest": "GCF_000013265.1",
+        "mash": 0.00542774
+      },
+      {
+        "query": "GCF_000026545.1",
+        "nearest": "GCF_000010485.1",
+        "mash": 0.0179148
+      },
+      {
+        "query": "GCF_000732965.1",
+        "nearest": "GCF_000008865.2",
+        "mash": 0.000332009
+      },
+      {
+        "query": "GCF_000026245.1",
+        "nearest": "GCF_000026265.1",
+        "mash": 0.0095886
+      },
+      {
+        "query": "GCF_000026265.1",
+        "nearest": "GCF_000026245.1",
+        "mash": 0.0095886
+      },
+      {
+        "query": "GCF_000026305.1",
+        "nearest": "GCF_000007445.1",
+        "mash": 0.0135706
+      },
+      {
+        "query": "GCF_000026325.1",
+        "nearest": "GCF_000026345.1",
+        "mash": 0.024106
+      },
+      {
+        "query": "GCF_000010485.1",
+        "nearest": "GCF_000013265.1",
+        "mash": 0.0140643
+      },
+      {
+        "query": "GCF_000017765.1",
+        "nearest": "GCF_000009565.1",
+        "mash": 0.0110488
+      },
+      {
+        "query": "GCF_000009565.1",
+        "nearest": "GCF_000005845.2",
+        "mash": 0.00957639
+      },
+      {
+        "query": "GCF_000022225.1",
+        "nearest": "GCF_000732965.1",
+        "mash": 0.00103256
+      }
+    ],
+    "n_genes": 22114,
+    "n_strains": 18
+  },
+  "majority": {
+    "accuracy": 0.9382718840754475,
+    "non_core_accuracy": 0.9305774522933654
+  },
+  "mlp_gene_block": {
+    "accuracy": 0.9538532919300345,
+    "majority": 0.9367570412132251,
+    "non_core_mlp": 0.9476341584415742,
+    "non_core_majority": 0.9286173802097176
+  },
+  "beats_mlp_and_majority_non_core": false,
+  "deployed_on_figure": "mlp",
+  "note": "Mash distance is from whole FASTA sketches, not from the gene matrix. The figure keeps gene-block MLP unless Mash beats both MLP and majority on non-core genes."
+}

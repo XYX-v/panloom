@@ -1,0 +1,342 @@
+{
+  "generated_by": "pipeline/giab_highconf.py",
+  "status": "compared",
+  "source": {
+    "id": "giab-hg002-highconf-bed",
+    "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+    "path": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\giab\\HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+    "present": true,
+    "bytes": 11494021,
+    "sha256": "fba9a57c36ec88e5d14ea3e259c8866c7935f4998d3ec0fa2d6c3962da5b5575",
+    "probe_status": 200,
+    "probe_bytes": 11494021
+  },
+  "note": "GIAB HG002 GRCh38 v4.2.1 high-confidence BED, 0-based half-open. Public windows are 1-based inclusive. In-BED graph_only|allele_mismatch is a coverage candidate; outside the BED is incomparable for coverage. This is not occupancy and not a walk.",
+  "windows": {
+    "c4": {
+      "chrom": "chr6",
+      "start": 31980000,
+      "end": 32050000,
+      "window_bp": 70001,
+      "overlap_bp": 69489,
+      "fraction": 0.9926858187740175,
+      "n_intervals": 13,
+      "intervals": [
+        [
+          31979999,
+          31985248
+        ],
+        [
+          31985271,
+          31985540
+        ],
+        [
+          31985568,
+          31986807
+        ],
+        [
+          31986829,
+          31987334
+        ],
+        [
+          31987459,
+          31987868
+        ],
+        [
+          31987900,
+          32008453
+        ],
+        [
+          32008479,
+          32017986
+        ],
+        [
+          32018009,
+          32018278
+        ],
+        [
+          32018306,
+          32019545
+        ],
+        [
+          32019567,
+          32020072
+        ],
+        [
+          32020197,
+          32020606
+        ],
+        [
+          32020638,
+          32041188
+        ],
+        [
+          32041214,
+          32050000
+        ]
+      ]
+    },
+    "mhc-ii": {
+      "chrom": "chr6",
+      "start": 32510000,
+      "end": 32600000,
+      "window_bp": 90001,
+      "overlap_bp": 1169,
+      "fraction": 0.012988744569504784,
+      "n_intervals": 1,
+      "intervals": [
+        [
+          32598831,
+          32600000
+        ]
+      ]
+    },
+    "amy1": {
+      "chrom": "chr1",
+      "start": 103690000,
+      "end": 103780000,
+      "window_bp": 90001,
+      "overlap_bp": 33372,
+      "fraction": 0.3707958800457773,
+      "n_intervals": 27,
+      "intervals": [
+        [
+          103690209,
+          103690356
+        ],
+        [
+          103690377,
+          103690890
+        ],
+        [
+          103702688,
+          103703597
+        ],
+        [
+          103703699,
+          103703980
+        ],
+        [
+          103704090,
+          103705011
+        ],
+        [
+          103705113,
+          103706456
+        ],
+        [
+          103706481,
+          103706851
+        ],
+        [
+          103707005,
+          103713561
+        ],
+        [
+          103713663,
+          103714590
+        ],
+        [
+          103714674,
+          103715782
+        ],
+        [
+          103717198,
+          103717265
+        ],
+        [
+          103717466,
+          103717776
+        ],
+        [
+          103717878,
+          103717948
+        ],
+        [
+          103718848,
+          103719168
+        ],
+        [
+          103722439,
+          103722656
+        ],
+        [
+          103760176,
+          103764722
+        ],
+        [
+          103764751,
+          103767357
+        ],
+        [
+          103767459,
+          103767892
+        ],
+        [
+          103767932,
+          103768945
+        ],
+        [
+          103768966,
+          103770465
+        ],
+        [
+          103770488,
+          103771258
+        ],
+        [
+          103771279,
+          103771932
+        ],
+        [
+          103772034,
+          103772708
+        ],
+        [
+          103772731,
+          103773671
+        ],
+        [
+          103773693,
+          103774883
+        ],
+        [
+          103774905,
+          103776039
+        ],
+        [
+          103776145,
+          103780000
+        ]
+      ]
+    },
+    "lpa": {
+      "chrom": "chr6",
+      "start": 160525000,
+      "end": 160655000,
+      "window_bp": 130001,
+      "overlap_bp": 82218,
+      "fraction": 0.6324412889131622,
+      "n_intervals": 15,
+      "intervals": [
+        [
+          160524999,
+          160534729
+        ],
+        [
+          160535747,
+          160541283
+        ],
+        [
+          160541396,
+          160553886
+        ],
+        [
+          160554005,
+          160573340
+        ],
+        [
+          160573361,
+          160576269
+        ],
+        [
+          160576468,
+          160576640
+        ],
+        [
+          160576746,
+          160584165
+        ],
+        [
+          160584386,
+          160587700
+        ],
+        [
+          160587852,
+          160596342
+        ],
+        [
+          160596444,
+          160602943
+        ],
+        [
+          160603049,
+          160605835
+        ],
+        [
+          160651000,
+          160651965
+        ],
+        [
+          160652173,
+          160653696
+        ],
+        [
+          160653718,
+          160653895
+        ],
+        [
+          160654126,
+          160655000
+        ]
+      ]
+    },
+    "kir": {
+      "chrom": "chr19",
+      "start": 54750000,
+      "end": 54840000,
+      "window_bp": 90001,
+      "overlap_bp": 0,
+      "fraction": 0.0,
+      "n_intervals": 0,
+      "intervals": []
+    }
+  },
+  "m1": {
+    "status": "labeled",
+    "n": 26902,
+    "n_in": 4159,
+    "n_out": 22743,
+    "n_pos_in": 2881,
+    "n_neg_in": 1278,
+    "by_window": {
+      "c4": {
+        "n": 1148,
+        "n_in": 1127,
+        "n_out": 21,
+        "n_pos_in": 602,
+        "n_neg_in": 525
+      },
+      "mhc-ii": {
+        "n": 11844,
+        "n_in": 75,
+        "n_out": 11769,
+        "n_pos_in": 13,
+        "n_neg_in": 62
+      },
+      "amy1": {
+        "n": 3540,
+        "n_in": 1840,
+        "n_out": 1700,
+        "n_pos_in": 1736,
+        "n_neg_in": 104
+      },
+      "lpa": {
+        "n": 4117,
+        "n_in": 1117,
+        "n_out": 3000,
+        "n_pos_in": 530,
+        "n_neg_in": 587
+      },
+      "kir": {
+        "n": 6253,
+        "n_in": 0,
+        "n_out": 6253,
+        "n_pos_in": 0,
+        "n_neg_in": 0
+      }
+    },
+    "coverage_m1_train": false,
+    "note": "in_highconf positives are graph_only|allele_mismatch; negatives are match. Out-of-BED rows are incomparable for coverage. The site-level type_snp model is unchanged."
+  }
+}

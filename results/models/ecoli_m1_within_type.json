@@ -1,0 +1,294 @@
+{
+  "generated_by": "pipeline/ecoli_m1_within_type.py",
+  "task": "Event-level uncovered vs match, scored inside ins/del/sub. Explore only.",
+  "ecoli_m1_train": false,
+  "split": "leave-100kb-block-out, five consecutive folds",
+  "n": 2335,
+  "n_pos": 2132,
+  "n_neg": 203,
+  "features_nontype": [
+    "log1p(ref_len+alt_len)",
+    "gc_ref",
+    "gc_alt",
+    "homopolymer_run",
+    "k12_repeat_overlap",
+    "occ_mean",
+    "occ_min",
+    "occ_max"
+  ],
+  "note": "No event-type indicator. No separate ref/alt lengths or span (those encode ins/del/sub). GCN was not retrained. ecoli_m1_train stays false.",
+  "pooled": {
+    "gbdt": {
+      "auroc": 0.9823415650791597,
+      "ci": [
+        0.9773019853764048,
+        0.9868864411100072
+      ],
+      "n": 2335,
+      "n_pos": 2132,
+      "n_neg": 203
+    },
+    "type_only": {
+      "auroc": 0.9783593194022125,
+      "ci": [
+        0.9714989053968579,
+        0.9840260539025165
+      ],
+      "n": 2335,
+      "n_pos": 2132,
+      "n_neg": 203
+    },
+    "nontype": {
+      "auroc": 0.9804619266351816,
+      "ci": [
+        0.9739079577733918,
+        0.98514866817155
+      ],
+      "n": 2335,
+      "n_pos": 2132,
+      "n_neg": 203
+    },
+    "majority": {
+      "auroc": 0.35348062366565314,
+      "ci": [
+        0.31567861619612575,
+        0.3875407298925839
+      ],
+      "n": 2335,
+      "n_pos": 2132,
+      "n_neg": 203
+    }
+  },
+  "nontype_minus_majority": {
+    "mean": 0.6245523039676509,
+    "ci": [
+      0.583414899233838,
+      0.660572203718487
+    ],
+    "excludes_zero": true,
+    "n": 2335
+  },
+  "by_type": {
+    "ins": {
+      "kind": "ins",
+      "n": 49,
+      "n_pos": 16,
+      "n_neg": 33,
+      "gbdt": {
+        "auroc": 0.5435606060606061,
+        "ci": [
+          0.3940637745643307,
+          0.7296666882193199
+        ],
+        "n": 49,
+        "n_pos": 16,
+        "n_neg": 33
+      },
+      "type_only": {
+        "auroc": 0.5,
+        "ci": [
+          0.5,
+          0.5
+        ],
+        "n": 49,
+        "n_pos": 16,
+        "n_neg": 33
+      },
+      "nontype": {
+        "auroc": 0.7007575757575758,
+        "ci": [
+          0.5134697933227346,
+          0.8294047619047621
+        ],
+        "n": 49,
+        "n_pos": 16,
+        "n_neg": 33
+      },
+      "majority": {
+        "auroc": 0.5,
+        "ci": [
+          0.5,
+          0.5
+        ],
+        "n": 49,
+        "n_pos": 16,
+        "n_neg": 33
+      },
+      "gbdt_minus_chance": {
+        "mean": 0.049905801830918965,
+        "ci": [
+          -0.1475744261119082,
+          0.22419354838709676
+        ],
+        "excludes_zero": false,
+        "n": 49
+      },
+      "nontype_minus_chance": {
+        "mean": 0.19805084908882514,
+        "ci": [
+          0.03677230711186569,
+          0.34454545454545465
+        ],
+        "excludes_zero": true,
+        "n": 49
+      }
+    },
+    "del": {
+      "kind": "del",
+      "n": 221,
+      "n_pos": 51,
+      "n_neg": 170,
+      "gbdt": {
+        "auroc": 0.41309111880046134,
+        "ci": [
+          0.3086447458897125,
+          0.5237831472852232
+        ],
+        "n": 221,
+        "n_pos": 51,
+        "n_neg": 170
+      },
+      "type_only": {
+        "auroc": 0.5,
+        "ci": [
+          0.5,
+          0.5
+        ],
+        "n": 221,
+        "n_pos": 51,
+        "n_neg": 170
+      },
+      "nontype": {
+        "auroc": 0.39561707035755483,
+        "ci": [
+          0.29822463014832684,
+          0.4953294084708431
+        ],
+        "n": 221,
+        "n_pos": 51,
+        "n_neg": 170
+      },
+      "majority": {
+        "auroc": 0.5,
+        "ci": [
+          0.5,
+          0.5
+        ],
+        "n": 221,
+        "n_pos": 51,
+        "n_neg": 170
+      },
+      "gbdt_minus_chance": {
+        "mean": -0.08717075384940415,
+        "ci": [
+          -0.19893300593894847,
+          0.009568396331965292
+        ],
+        "excludes_zero": false,
+        "n": 221
+      },
+      "nontype_minus_chance": {
+        "mean": -0.1040658250326819,
+        "ci": [
+          -0.19868524187388134,
+          -0.0028728070175438754
+        ],
+        "excludes_zero": true,
+        "n": 221
+      }
+    },
+    "sub": {
+      "kind": "sub",
+      "n": 43,
+      "n_pos": 43,
+      "n_neg": 0,
+      "gbdt": {
+        "auroc": null,
+        "ci": null,
+        "n": 43,
+        "n_pos": 43,
+        "n_neg": 0
+      },
+      "type_only": {
+        "auroc": null,
+        "ci": null,
+        "n": 43,
+        "n_pos": 43,
+        "n_neg": 0
+      },
+      "nontype": {
+        "auroc": null,
+        "ci": null,
+        "n": 43,
+        "n_pos": 43,
+        "n_neg": 0
+      },
+      "majority": {
+        "auroc": null,
+        "ci": null,
+        "n": 43,
+        "n_pos": 43,
+        "n_neg": 0
+      },
+      "gbdt_minus_chance": {
+        "mean": null,
+        "ci": null,
+        "excludes_zero": false,
+        "n": 43
+      },
+      "nontype_minus_chance": {
+        "mean": null,
+        "ci": null,
+        "excludes_zero": false,
+        "n": 43
+      }
+    },
+    "complex": {
+      "kind": "complex",
+      "n": 2022,
+      "n_pos": 2022,
+      "n_neg": 0,
+      "gbdt": {
+        "auroc": null,
+        "ci": null,
+        "n": 2022,
+        "n_pos": 2022,
+        "n_neg": 0
+      },
+      "type_only": {
+        "auroc": null,
+        "ci": null,
+        "n": 2022,
+        "n_pos": 2022,
+        "n_neg": 0
+      },
+      "nontype": {
+        "auroc": null,
+        "ci": null,
+        "n": 2022,
+        "n_pos": 2022,
+        "n_neg": 0
+      },
+      "majority": {
+        "auroc": null,
+        "ci": null,
+        "n": 2022,
+        "n_pos": 2022,
+        "n_neg": 0
+      },
+      "gbdt_minus_chance": {
+        "mean": null,
+        "ci": null,
+        "excludes_zero": false,
+        "n": 2022
+      },
+      "nontype_minus_chance": {
+        "mean": null,
+        "ci": null,
+        "excludes_zero": false,
+        "n": 2022
+      }
+    }
+  },
+  "signal_survives": false
+}

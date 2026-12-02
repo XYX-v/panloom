@@ -1,0 +1,699 @@
+{
+  "generated_at": "2026-12-01T16:27:04Z",
+  "generated_by": "pipeline/ecoli_ext.py",
+  "n_added": 22,
+  "n_listed_complete": 200,
+  "n_existing": 18,
+  "kept": [
+    {
+      "strain": "14EC020",
+      "accession": "GCF_002853715.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "14ec020_GCF_0028537151.fna",
+      "bytes": 5210450
+    },
+    {
+      "strain": "ATCC 11775",
+      "accession": "GCF_003697165.2",
+      "organism": "Escherichia coli DSM 30083 = JCM 1649 = ATCC 11775",
+      "level": "Complete Genome",
+      "fasta": "atcc11775_GCF_0036971652.fna",
+      "bytes": 5097965
+    },
+    {
+      "strain": "ETEC H10407",
+      "accession": "GCF_000210475.1",
+      "organism": "Escherichia coli ETEC H10407",
+      "level": "Complete Genome",
+      "fasta": "etech10407_GCF_0002104751.fna",
+      "bytes": 5392818
+    },
+    {
+      "strain": "SE11",
+      "accession": "GCF_000010385.1",
+      "organism": "Escherichia coli SE11",
+      "level": "Complete Genome",
+      "fasta": "se11_GCF_0000103851.fna",
+      "bytes": 5220549
+    },
+    {
+      "strain": "SMS-3-5",
+      "accession": "GCF_000019645.1",
+      "organism": "Escherichia coli SMS-3-5",
+      "level": "Complete Genome",
+      "fasta": "sms35_GCF_0000196451.fna",
+      "bytes": 5280926
+    },
+    {
+      "strain": "97-3250",
+      "accession": "GCF_003018455.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "973250_GCF_0030184551.fna",
+      "bytes": 6233339
+    },
+    {
+      "strain": "48",
+      "accession": "GCF_053078305.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "48_GCF_0530783051.fna",
+      "bytes": 6328931
+    },
+    {
+      "strain": "97_3250",
+      "accession": "GCF_048568945.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "973250_GCF_0485689451.fna",
+      "bytes": 6202104
+    },
+    {
+      "strain": "10_253",
+      "accession": "GCF_048571565.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "10253_GCF_0485715651.fna",
+      "bytes": 6198741
+    },
+    {
+      "strain": "00_3230",
+      "accession": "GCF_048571645.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "003230_GCF_0485716451.fna",
+      "bytes": 6200144
+    },
+    {
+      "strain": "2003-3014",
+      "accession": "GCF_024300685.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "20033014_GCF_0243006851.fna",
+      "bytes": 6030016
+    },
+    {
+      "strain": "96_1414P",
+      "accession": "GCF_048568955.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "961414p_GCF_0485689551.fna",
+      "bytes": 6106635
+    },
+    {
+      "strain": "96_1414B",
+      "accession": "GCF_048568965.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "961414b_GCF_0485689651.fna",
+      "bytes": 6106634
+    },
+    {
+      "strain": "10153",
+      "accession": "GCF_027925825.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "10153_GCF_0279258251.fna",
+      "bytes": 6184771
+    },
+    {
+      "strain": "12089",
+      "accession": "GCF_040571355.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "12089_GCF_0405713551.fna",
+      "bytes": 5966831
+    },
+    {
+      "strain": "2015C-4944",
+      "accession": "GCF_003018035.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "2015c4944_GCF_0030180351.fna",
+      "bytes": 5975405
+    },
+    {
+      "strain": "07_3722",
+      "accession": "GCF_048571525.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "073722_GCF_0485715251.fna",
+      "bytes": 5964166
+    },
+    {
+      "strain": "7_11_88A",
+      "accession": "GCF_048571315.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "71188a_GCF_0485713151.fna",
+      "bytes": 5943235
+    },
+    {
+      "strain": "EH2252",
+      "accession": "GCF_027925745.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "eh2252_GCF_0279257451.fna",
+      "bytes": 6190541
+    },
+    {
+      "strain": "PV0838",
+      "accession": "GCF_027925805.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "pv0838_GCF_0279258051.fna",
+      "bytes": 5921119
+    },
+    {
+      "strain": "98E11",
+      "accession": "GCF_027925765.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "98e11_GCF_0279257651.fna",
+      "bytes": 6040055
+    },
+    {
+      "strain": "GF60",
+      "accession": "GCF_044324875.1",
+      "organism": "Escherichia coli",
+      "level": "Complete Genome",
+      "fasta": "gf60_GCF_0443248751.fna",
+      "bytes": 6217733
+    }
+  ],
+  "downloads": [
+    {
+      "accession": "GCF_002853715.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_002853715.1\\genomic.fna",
+      "bytes": 5210450,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_002853715.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_003697165.2",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_003697165.2\\genomic.fna",
+      "bytes": 5097965,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_003697165.2/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_000210475.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_000210475.1\\genomic.fna",
+      "bytes": 5392818,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_000210475.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_000010385.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_000010385.1\\genomic.fna",
+      "bytes": 5220549,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_000010385.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_000019645.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_000019645.1\\genomic.fna",
+      "bytes": 5280926,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_000019645.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_003018455.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_003018455.1\\genomic.fna",
+      "bytes": 6233339,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_003018455.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_053078305.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_053078305.1\\genomic.fna",
+      "bytes": 6328931,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_053078305.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_048568945.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_048568945.1\\genomic.fna",
+      "bytes": 6202104,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_048568945.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_048571565.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_048571565.1\\genomic.fna",
+      "bytes": 6198741,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_048571565.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_048571645.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_048571645.1\\genomic.fna",
+      "bytes": 6200144,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_048571645.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_024300685.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_024300685.1\\genomic.fna",
+      "bytes": 6030016,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_024300685.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_048568955.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_048568955.1\\genomic.fna",
+      "bytes": 6106635,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_048568955.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_048568965.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_048568965.1\\genomic.fna",
+      "bytes": 6106634,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_048568965.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_027925825.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_027925825.1\\genomic.fna",
+      "bytes": 6184771,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_027925825.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_040571355.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_040571355.1\\genomic.fna",
+      "bytes": 5966831,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_040571355.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_003018035.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_003018035.1\\genomic.fna",
+      "bytes": 5975405,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_003018035.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_048571525.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_048571525.1\\genomic.fna",
+      "bytes": 5964166,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_048571525.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_048571315.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_048571315.1\\genomic.fna",
+      "bytes": 5943235,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_048571315.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_027925745.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_027925745.1\\genomic.fna",
+      "bytes": 6190541,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_027925745.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_027925805.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_027925805.1\\genomic.fna",
+      "bytes": 5921119,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_027925805.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_027925765.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_027925765.1\\genomic.fna",
+      "bytes": 6040055,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_027925765.1/download?include_annotation_type=GENOME_FASTA"
+    },
+    {
+      "accession": "GCF_044324875.1",
+      "ok": true,
+      "fasta": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\GCF_044324875.1\\genomic.fna",
+      "bytes": 6217733,
+      "head_bytes": null,
+      "url": "https://api.ncbi.nlm.nih.gov/datasets/v2/genome/accession/GCF_044324875.1/download?include_annotation_type=GENOME_FASTA"
+    }
+  ],
+  "alignments": [
+    {
+      "accession": "GCF_002853715.1",
+      "strain": "14EC020",
+      "ok": true,
+      "fasta": "14ec020_GCF_0028537151.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\14ec020_GCF_0028537151.fna.k12.paf",
+      "chrom": "NZ_CP024138.1",
+      "n_bins": 4642,
+      "n_pos": 641,
+      "n_neg": 4001,
+      "covered_bp": 3952423,
+      "ref_bp": 4641652,
+      "covered_frac": 0.8515121340419316
+    },
+    {
+      "accession": "GCF_003697165.2",
+      "strain": "ATCC 11775",
+      "ok": true,
+      "fasta": "atcc11775_GCF_0036971652.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\atcc11775_GCF_0036971652.fna.k12.paf",
+      "chrom": "NZ_CP033092.2",
+      "n_bins": 4642,
+      "n_pos": 717,
+      "n_neg": 3925,
+      "covered_bp": 3875463,
+      "ref_bp": 4641652,
+      "covered_frac": 0.8349318303052448
+    },
+    {
+      "accession": "GCF_000210475.1",
+      "strain": "ETEC H10407",
+      "ok": true,
+      "fasta": "etech10407_GCF_0002104751.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\etech10407_GCF_0002104751.fna.k12.paf",
+      "chrom": "NC_017633.1",
+      "n_bins": 4642,
+      "n_pos": 223,
+      "n_neg": 4419,
+      "covered_bp": 4413934,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9509403117683101
+    },
+    {
+      "accession": "GCF_000010385.1",
+      "strain": "SE11",
+      "ok": true,
+      "fasta": "se11_GCF_0000103851.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\se11_GCF_0000103851.fna.k12.paf",
+      "chrom": "NC_011415.1",
+      "n_bins": 4642,
+      "n_pos": 323,
+      "n_neg": 4319,
+      "covered_bp": 4290558,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9243601200607026
+    },
+    {
+      "accession": "GCF_000019645.1",
+      "strain": "SMS-3-5",
+      "ok": true,
+      "fasta": "sms35_GCF_0000196451.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\sms35_GCF_0000196451.fna.k12.paf",
+      "chrom": "NC_010498.1",
+      "n_bins": 4642,
+      "n_pos": 481,
+      "n_neg": 4161,
+      "covered_bp": 4105837,
+      "ref_bp": 4641652,
+      "covered_frac": 0.8845637286035231
+    },
+    {
+      "accession": "GCF_003018455.1",
+      "strain": "97-3250",
+      "ok": true,
+      "fasta": "973250_GCF_0030184551.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\973250_GCF_0030184551.fna.k12.paf",
+      "chrom": "NZ_CP027599.1",
+      "n_bins": 4642,
+      "n_pos": 368,
+      "n_neg": 4274,
+      "covered_bp": 4247911,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9151722274741838
+    },
+    {
+      "accession": "GCF_053078305.1",
+      "strain": "48",
+      "ok": true,
+      "fasta": "48_GCF_0530783051.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\48_GCF_0530783051.fna.k12.paf",
+      "chrom": "NZ_CP166879.1",
+      "n_bins": 4642,
+      "n_pos": 414,
+      "n_neg": 4228,
+      "covered_bp": 4192893,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9033191200029644
+    },
+    {
+      "accession": "GCF_048568945.1",
+      "strain": "97_3250",
+      "ok": true,
+      "fasta": "973250_GCF_0485689451.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\973250_GCF_0485689451.fna.k12.paf",
+      "chrom": "NZ_CP074773.1",
+      "n_bins": 4642,
+      "n_pos": 368,
+      "n_neg": 4274,
+      "covered_bp": 4247894,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9151685649850527
+    },
+    {
+      "accession": "GCF_048571565.1",
+      "strain": "10_253",
+      "ok": true,
+      "fasta": "10253_GCF_0485715651.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\10253_GCF_0485715651.fna.k12.paf",
+      "chrom": "NZ_CP074900.1",
+      "n_bins": 4642,
+      "n_pos": 368,
+      "n_neg": 4274,
+      "covered_bp": 4247894,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9151685649850527
+    },
+    {
+      "accession": "GCF_048571645.1",
+      "strain": "00_3230",
+      "ok": true,
+      "fasta": "003230_GCF_0485716451.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\003230_GCF_0485716451.fna.k12.paf",
+      "chrom": "NZ_CP074967.1",
+      "n_bins": 4642,
+      "n_pos": 392,
+      "n_neg": 4250,
+      "covered_bp": 4223463,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9099051372226957
+    },
+    {
+      "accession": "GCF_024300685.1",
+      "strain": "2003-3014",
+      "ok": true,
+      "fasta": "20033014_GCF_0243006851.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\20033014_GCF_0243006851.fna.k12.paf",
+      "chrom": "NZ_CP101292.1",
+      "n_bins": 4642,
+      "n_pos": 375,
+      "n_neg": 4267,
+      "covered_bp": 4242305,
+      "ref_bp": 4641652,
+      "covered_frac": 0.913964467823094
+    },
+    {
+      "accession": "GCF_048568955.1",
+      "strain": "96_1414P",
+      "ok": true,
+      "fasta": "961414p_GCF_0485689551.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\961414p_GCF_0485689551.fna.k12.paf",
+      "chrom": "NZ_CP074777.1",
+      "n_bins": 4642,
+      "n_pos": 367,
+      "n_neg": 4275,
+      "covered_bp": 4248101,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9152131611762364
+    },
+    {
+      "accession": "GCF_048568965.1",
+      "strain": "96_1414B",
+      "ok": true,
+      "fasta": "961414b_GCF_0485689651.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\961414b_GCF_0485689651.fna.k12.paf",
+      "chrom": "NZ_CP074781.1",
+      "n_bins": 4642,
+      "n_pos": 367,
+      "n_neg": 4275,
+      "covered_bp": 4248101,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9152131611762364
+    },
+    {
+      "accession": "GCF_027925825.1",
+      "strain": "10153",
+      "ok": true,
+      "fasta": "10153_GCF_0279258251.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\10153_GCF_0279258251.fna.k12.paf",
+      "chrom": "NZ_AP027191.1",
+      "n_bins": 4642,
+      "n_pos": 384,
+      "n_neg": 4258,
+      "covered_bp": 4233690,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9121084475958129
+    },
+    {
+      "accession": "GCF_040571355.1",
+      "strain": "12089",
+      "ok": true,
+      "fasta": "12089_GCF_0405713551.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\12089_GCF_0405713551.fna.k12.paf",
+      "chrom": "NZ_CP159875.1",
+      "n_bins": 4642,
+      "n_pos": 392,
+      "n_neg": 4250,
+      "covered_bp": 4225691,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9103851387393971
+    },
+    {
+      "accession": "GCF_003018035.1",
+      "strain": "2015C-4944",
+      "ok": true,
+      "fasta": "2015c4944_GCF_0030180351.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\2015c4944_GCF_0030180351.fna.k12.paf",
+      "chrom": "NZ_CP027390.1",
+      "n_bins": 4642,
+      "n_pos": 374,
+      "n_neg": 4268,
+      "covered_bp": 4241816,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9138591174004428
+    },
+    {
+      "accession": "GCF_048571525.1",
+      "strain": "07_3722",
+      "ok": true,
+      "fasta": "073722_GCF_0485715251.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\073722_GCF_0485715251.fna.k12.paf",
+      "chrom": "NZ_CP074924.1",
+      "n_bins": 4642,
+      "n_pos": 372,
+      "n_neg": 4270,
+      "covered_bp": 4244661,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9144720457285467
+    },
+    {
+      "accession": "GCF_048571315.1",
+      "strain": "7_11_88A",
+      "ok": true,
+      "fasta": "71188a_GCF_0485713151.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\71188a_GCF_0485713151.fna.k12.paf",
+      "chrom": "NZ_CP074853.1",
+      "n_bins": 4642,
+      "n_pos": 368,
+      "n_neg": 4274,
+      "covered_bp": 4248360,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9152689602753502
+    },
+    {
+      "accession": "GCF_027925745.1",
+      "strain": "EH2252",
+      "ok": true,
+      "fasta": "eh2252_GCF_0279257451.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\eh2252_GCF_0279257451.fna.k12.paf",
+      "chrom": "NZ_AP027176.1",
+      "n_bins": 4642,
+      "n_pos": 375,
+      "n_neg": 4267,
+      "covered_bp": 4240068,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9134825273415585
+    },
+    {
+      "accession": "GCF_027925805.1",
+      "strain": "PV0838",
+      "ok": true,
+      "fasta": "pv0838_GCF_0279258051.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\pv0838_GCF_0279258051.fna.k12.paf",
+      "chrom": "NZ_AP027188.1",
+      "n_bins": 4642,
+      "n_pos": 364,
+      "n_neg": 4278,
+      "covered_bp": 4253036,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9162763602269192
+    },
+    {
+      "accession": "GCF_027925765.1",
+      "strain": "98E11",
+      "ok": true,
+      "fasta": "98e11_GCF_0279257651.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\98e11_GCF_0279257651.fna.k12.paf",
+      "chrom": "NZ_AP027181.1",
+      "n_bins": 4642,
+      "n_pos": 370,
+      "n_neg": 4272,
+      "covered_bp": 4246570,
+      "ref_bp": 4641652,
+      "covered_frac": 0.9148833217139071
+    },
+    {
+      "accession": "GCF_044324875.1",
+      "strain": "GF60",
+      "ok": true,
+      "fasta": "gf60_GCF_0443248751.fna",
+      "paf": "E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work\\gf60_GCF_0443248751.fna.k12.paf",
+      "chrom": "NZ_CP172185.1",
+      "n_bins": 4642,
+      "n_pos": 547,
+      "n_neg": 4095,
+      "covered_bp": 4050454,
+      "ref_bp": 4641652,
+      "covered_frac": 0.8726319853362553
+    }
+  ],
+  "coverage_bins": {
+    "bin_bp": 1000,
+    "n_strains": 22,
+    "n_bins_per_strain": 4642,
+    "n_pos": 8950,
+    "n_neg": 93174,
+    "n": 102124,
+    "definition": "Positive = 1 kb K-12 bin with >= half uncovered by that strain's primary minimap2 alignment (MAPQ>=30, tp:A:P)."
+  },
+  "graph_rebuild": {
+    "status": "skipped_timeout",
+    "timeout_sec": 2400,
+    "elapsed_sec": 2400.072835445404,
+    "n_fasta": 40,
+    "reason": "minigraph -cxggs on 40 FASTAs exceeded 2400 seconds",
+    "promote_commands": [
+      "docker run --rm -v E:\\\u751f\u7269\u4fe1\u606f\u5b66\\overnight_raw\\ecoli_ext\\work:/data quay.io/biocontainers/minigraph:0.21--h577a1d6_3 minigraph -cxggs -t 4 /data/k12.fna /data/sakai.fna /data/cft073.fna /data/nctc86.fna /data/iai39.fna /data/536.fna /data/uti89.fna /data/apeco1.fna /data/e234869.fna /data/edl933.fna /data/55989.fna /data/iai1.fna /data/ed1a.fna /data/umn026.fna /data/se15.fna /data/hs.fna /data/bl21de3.fna /data/tw14359.fna /data/14ec020_GCF_0028537151.fna /data/atcc11775_GCF_0036971652.fna /data/etech10407_GCF_0002104751.fna /data/se11_GCF_0000103851.fna /data/sms35_GCF_0000196451.fna /data/973250_GCF_0030184551.fna /data/48_GCF_0530783051.fna /data/973250_GCF_0485689451.fna /data/10253_GCF_0485715651.fna /data/003230_GCF_0485716451.fna /data/20033014_GCF_0243006851.fna /data/961414p_GCF_0485689551.fna /data/961414b_GCF_0485689651.fna /data/10153_GCF_0279258251.fna /data/12089_GCF_0405713551.fna /data/2015c4944_GCF_0030180351.fna /data/073722_GCF_0485715251.fna /data/71188a_GCF_0485713151.fna /data/eh2252_GCF_0279257451.fna /data/pv0838_GCF_0279258051.fna /data/98e11_GCF_0279257651.fna /data/gf60_GCF_0443248751.fna > ecoli40.gfa",
+      "then minigraph -xasm --call /data/ecoli40.gfa /data/<strain>.fna for each assembly",
+      "then reuse pipeline/ecoli_ml.py label_m1_events on the 40-strain call BEDs; do not overwrite results/ecoli/"
+    ]
+  },
+  "events": {
+    "status": "skipped",
+    "reason": "graph not finished"
+  },
+  "note": "Probe only. config/ecoli.yaml and results/ecoli/ were not modified. FASTA slugs include accession so strain names cannot collide."
+}
