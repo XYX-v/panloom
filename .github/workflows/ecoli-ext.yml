@@ -23,11 +23,40 @@ jobs:
           echo "PANLOOM_ECOLI_EXT=$RUNNER_TEMP/ecoli_ext" >> "$GITHUB_ENV"
           echo "PANLOOM_ECOLI=$RUNNER_TEMP/ecoli" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/ecoli_ext/work" "$RUNNER_TEMP/ecoli/work"
-      - name: Install and pull minigraph
+      - name: Install Python packages used by ecoli_ext imports
         run: |
-          python3 -m pip install pyyaml numpy scikit-learn
-          docker pull quay.io/biocontainers/minigraph:0.21--h577a1d6_3
-          docker pull quay.io/biocontainers/minimap2:2.28--h577a1d6_4
+          python3 -m pip install pyyaml numpy scikit-learn xgboost
+      - name: Pull minigraph and minimap2 tags that already worked locally
+        run: |
+          set -euo pipefail
+          MINIGRAPH=quay.io/biocontainers/minigraph:0.21--h577a1d6_3
+          MINIMAP=quay.io/biocontainers/minimap2:2.28--h577a1d6_4
+          echo "pulling $MINIGRAPH"
+          docker pull "$MINIGRAPH" || { echo "FATAL: docker image tag not found: $MINIGRAPH"; exit 1; }
+          echo "pulling $MINIMAP"
+          docker pull "$MINIMAP" || { echo "FATAL: docker image tag not found: $MINIMAP"; exit 1; }
+      - name: Fail early if imports or images missing
+        run: |
+          python3 -c "
+          import importlib, subprocess, sys
+          sys.path.insert(0, 'pipeline')
+          missing = []
+          for name in ('yaml', 'numpy', 'sklearn', 'xgboost'):
+              try:
+                  importlib.import_module(name)
+                  print('import_ok', name)
+              except Exception as exc:
+                  missing.append('%s: %s: %s' % (name, type(exc).__name__, exc))
+          if missing:
+              raise SystemExit('FATAL: Python imports failed before graph40: ' + '; '.join(missing))
+          import ecoli_ext
+          print('ecoli_ext_ok', ecoli_ext.MINIMAP_IMAGE, ecoli_ext.MINIGRAPH_IMAGE)
+          for image in (ecoli_ext.MINIGRAPH_IMAGE, ecoli_ext.MINIMAP_IMAGE):
+              inspect = subprocess.run(['docker', 'image', 'inspect', image], capture_output=True, text=True)
+              if inspect.returncode != 0:
+                  raise SystemExit('FATAL: docker image missing after pull: ' + image)
+              print('image_ok', image)
+          "
       - name: Download 40 assemblies and build graph
         run: python3 pipeline/ecoli_ext.py --graph40
       - name: Size guard 20 MB
