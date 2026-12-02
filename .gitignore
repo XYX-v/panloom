@@ -12,6 +12,7 @@ __pycache__/
 .vscode/
 Thumbs.db
 overnight_raw/
+results/human/hg002_truth_labels_expanded.json
 playwright-report/
 test-results/
 blob-report/
@@ -19,3 +20,7 @@ playwright/.cache/
 tmp-export-c4/
 *.egg-info/
 results/models/human_m2_partial.json
+web/dist/
+web/test-results/
+web/playwright-report/
+web/blob-report/

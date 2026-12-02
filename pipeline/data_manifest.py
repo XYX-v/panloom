@@ -53,6 +53,24 @@ FILES = [
         "role": "tabix for the HGSVC3 SV VCF",
         "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/HGSVC3/release/Variant_Calls/1.0/GRCh38/variants_GRCh38_sv_insdel_alt_HGSVC2024v1.0.vcf.gz.tbi",
     },
+    {
+        "id": "giab-hg002-highconf-bed",
+        "path": RAW / "giab" / "HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+        "role": "GIAB HG002 GRCh38 v4.2.1 high-confidence BED; coverage-callable intervals",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+    },
+    {
+        "id": "giab-hg002-smallvar-vcf",
+        "path": RAW / "giab" / "HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+        "role": "GIAB HG002 GRCh38 v4.2.1 small-variant truth; HEAD then tabix slices only, full file not stored",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+    },
+    {
+        "id": "giab-hg002-smallvar-tbi",
+        "path": RAW / "giab" / "HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+        "role": "tabix for the GIAB HG002 small-variant VCF; used for window slices",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+    },
 ]
 
 def ecoli_accessions() -> list[str]:
