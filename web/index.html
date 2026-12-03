@@ -2,29 +2,39 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>PanLoom</title>
+    <meta
+      name="description"
+      content="PanLoom：把泛基因组图织成可读的东西。建图、盲区预测与等位补全的静态展示。"
+    />
+    <title>PanLoom — 把泛基因组图织成可读的东西</title>
     <script>
-      try {
-        var saved = JSON.parse(localStorage.getItem("panloom.workspace.v1") || "null");
-        var theme = saved && (saved.theme === "dark" || saved.theme === "light") ? saved.theme : "light";
-        var lang = saved && saved.locale === "en" ? "en" : "zh-CN";
-        var params = new URLSearchParams(location.search);
-        if (params.get("theme") === "dark" || params.get("theme") === "light") theme = params.get("theme");
-        if (params.get("lang") === "en") lang = "en";
-        if (params.get("lang") === "zh") lang = "zh-CN";
-        document.documentElement.dataset.theme = theme;
-        document.documentElement.lang = lang;
-        document.documentElement.dataset.motion = "on";
-        if (params.get("motion") === "0" || (saved && saved.motion === false && params.get("motion") !== "1")) {
-          document.documentElement.dataset.motion = "off";
-        }
-      } catch (error) {
-        document.documentElement.dataset.theme = "light";
-      }
+      (function () {
+        var root = document.documentElement;
+        var theme = "light";
+        var lang = "zh";
+        try {
+          var saved = JSON.parse(localStorage.getItem("panloom.prefs.v2") || "null");
+          if (saved && saved.theme === "dark") theme = "dark";
+          if (saved && saved.lang === "en") lang = "en";
+        } catch (e) {}
+        var q = new URLSearchParams(location.search);
+        if (q.get("theme") === "dark" || q.get("theme") === "light") theme = q.get("theme");
+        if (q.get("lang") === "en" || q.get("lang") === "zh") lang = q.get("lang");
+        root.dataset.theme = theme;
+        root.dataset.lang = lang;
+        root.lang = lang === "en" ? "en" : "zh-CN";
+        root.dataset.motion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "off"
+          : "on";
+      })();
     </script>
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <meta name="theme-color" content="#e9e7e0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)" />
   </head>
   <body>
     <div id="root"></div>
