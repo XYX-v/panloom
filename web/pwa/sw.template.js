@@ -2,11 +2,30 @@ const CACHE = "__CACHE__";
 const BASE = "__BASE__";
 const PRECACHE = __PRECACHE__;
 
+/**
+ * Store a response without its Vary header. The precached request carries no
+ * Accept-Encoding, so a later same-URL request would otherwise miss whenever
+ * the server answers with `Vary: Accept-Encoding`.
+ */
+async function store(cache, url, response) {
+  const headers = new Headers(response.headers);
+  headers.delete("vary");
+  const body = await response.arrayBuffer();
+  await cache.put(
+    url,
+    new Response(body, { status: response.status, statusText: response.statusText, headers }),
+  );
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
-      await cache.addAll(PRECACHE.map((url) => new Request(url, { cache: "reload" })));
+      for (const url of PRECACHE) {
+        const response = await fetch(new Request(url, { cache: "reload" }));
+        if (!response.ok) throw new Error(`precache failed: ${url}`);
+        await store(cache, url, response);
+      }
       await self.skipWaiting();
     })(),
   );
@@ -37,7 +56,7 @@ self.addEventListener("fetch", (event) => {
         const cache = await caches.open(CACHE);
         try {
           const response = await fetch(request);
-          if (response.ok) cache.put(`${BASE}index.html`, response.clone());
+          if (response.ok) await store(cache, `${BASE}index.html`, response.clone());
           return response;
         } catch {
           const shell = await cache.match(`${BASE}index.html`);
@@ -55,13 +74,15 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const hit = await cache.match(request, { ignoreSearch: true });
+      const hit = await cache.match(url.pathname);
       if (hit) return hit;
-      const response = await fetch(request);
-      if (response.ok && response.type === "basic") {
-        cache.put(request, response.clone());
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.type === "basic") await store(cache, url.pathname, response.clone());
+        return response;
+      } catch {
+        return new Response("", { status: 504, statusText: "offline" });
       }
-      return response;
     })(),
   );
 });

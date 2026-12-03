@@ -49,4 +49,33 @@ test.describe("shell", () => {
     expect(sizes).toContain("512x512");
     expect(manifest.icons.some((icon) => icon.purpose === "maskable")).toBe(true);
   });
+
+  test("serves the shell offline once the worker has cached it", async ({ page, context }) => {
+    await page.goto("/");
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    // The navigation only comes from cache once this page is controlled.
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null, undefined, {
+      timeout: 30_000,
+    });
+    await expect
+      .poll(
+        async () =>
+          page.evaluate(async () => {
+            const keys = await caches.keys();
+            if (!keys.length) return -1;
+            const cache = await caches.open(keys[0]);
+            const entries = await cache.keys();
+            const hasShell = entries.some((request) => new URL(request.url).pathname.endsWith("/index.html"));
+            return hasShell ? entries.length : -1;
+          }),
+        { timeout: 30_000 },
+      )
+      .toBeGreaterThan(50);
+
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("泛基因组图");
+    await expect(page.locator("section.section")).toHaveCount(7);
+    await context.setOffline(false);
+  });
 });
