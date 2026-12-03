@@ -9,12 +9,7 @@ interface Props {
 
 export function Chapter({ chapter, children }: Props) {
   const { t } = useI18n();
-  const className = [
-    "section",
-    chapter.dark ? "section--dark" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const className = ["section", chapter.audit ? "section--audit" : ""].filter(Boolean).join(" ");
 
   return (
     <section className={className} id={`ch-${chapter.numeral}`} aria-labelledby={`ch-${chapter.numeral}-title`}>

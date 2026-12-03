@@ -53,8 +53,6 @@
   --ochre: #b0722a;
   --hairline: rgba(27, 30, 34, 0.14);
   --hairline-strong: rgba(27, 30, 34, 0.28);
-  --band-bg: #1b1e22;
-  --band-fg: #e9e7e0;
 
   /* surfaces */
   --bg: var(--linen);
@@ -123,8 +121,6 @@
   --ochre: #d19a55;
   --hairline: rgba(233, 231, 224, 0.16);
   --hairline-strong: rgba(233, 231, 224, 0.3);
-  --band-bg: #20262b;
-  --band-fg: #e9e7e0;
 
   --bg: var(--linen);
   --surface: var(--paper);

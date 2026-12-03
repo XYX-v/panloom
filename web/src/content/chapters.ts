@@ -10,7 +10,7 @@ export interface ChapterCopy {
   /** What the figure slot will hold once chapter 3 of the work lands. */
   slot: Bilingual;
   wide?: boolean;
-  dark?: boolean;
+  audit?: boolean;
   nav?: boolean;
 }
 
@@ -120,7 +120,7 @@ export const CHAPTERS: readonly ChapterCopy[] = [
       zh: "失败模型表 + 部署规则 + 局限清单",
       en: "Failed models table, deployment rules, limits",
     },
-    dark: true,
+    audit: true,
     nav: true,
   },
   {

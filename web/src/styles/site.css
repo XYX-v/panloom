@@ -129,18 +129,13 @@
   border-bottom: 1px solid var(--hairline);
 }
 
-.section--dark {
-  background: var(--band-bg);
-  color: var(--band-fg);
-  --hairline: rgba(233, 231, 224, 0.16);
-  --hairline-strong: rgba(233, 231, 224, 0.32);
-  --text-muted: rgba(233, 231, 224, 0.64);
-  --text: #e9e7e0;
-  --accent: #d19a55;
+.section--audit .rail__numeral,
+.section--audit .section__kicker {
+  color: var(--negative);
 }
 
-.section--dark a {
-  color: var(--ochre);
+.section--audit .section__head {
+  border-top-color: var(--negative);
 }
 
 .section__head {
@@ -186,10 +181,10 @@
 
 .rail__numeral {
   font-family: var(--font-display);
-  font-size: var(--step-4);
+  font-size: var(--step-3);
   font-weight: 500;
   line-height: 1;
-  color: var(--accent);
+  color: var(--text-muted);
   font-variant-numeric: lining-nums;
 }
 
