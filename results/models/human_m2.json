@@ -523,6 +523,51 @@
           "n_scored": 9421961
         }
       }
+    },
+    "attention_v2": {
+      "mean": 0.9906427080828771,
+      "std": 0.03179053451273527,
+      "ci": [
+        0.9900509853826364,
+        0.9911740209017941
+      ],
+      "n": 11049,
+      "accuracy_mean": 0.9906427080828771,
+      "accuracy_std": 0.03179053451273527,
+      "repeats": 11049,
+      "n_scored": 9741822,
+      "bins": {
+        "rare": {
+          "mean": 0.4951964670510289,
+          "std": 0.4530856710727626,
+          "ci": [
+            0.48458803064840644,
+            0.5056868907912401
+          ],
+          "n": 7895,
+          "n_scored": 52023
+        },
+        "mid": {
+          "mean": 0.8280592460240235,
+          "std": 0.33353858235032086,
+          "ci": [
+            0.8223914055613135,
+            0.8345129795248527
+          ],
+          "n": 9063,
+          "n_scored": 267838
+        },
+        "common": {
+          "mean": 0.9944699458560925,
+          "std": 0.02029112532627297,
+          "ci": [
+            0.9941447022790553,
+            0.994801978483573
+          ],
+          "n": 11049,
+          "n_scored": 9421961
+        }
+      }
     }
   },
   "paired": {
@@ -612,6 +657,36 @@
       "ci": [
         0.002043932734015199,
         0.002999411902250961
+      ],
+      "n": 11049,
+      "excludes_zero": true
+    },
+    "attention_v2": {
+      "mean": 0.08698315836410297,
+      "std": 0.11195111761274326,
+      "ci": [
+        0.0854424889470083,
+        0.08910688322796165
+      ],
+      "n": 11049,
+      "excludes_zero": true
+    },
+    "attention_v2_vs_attention": {
+      "mean": 0.0003028955539471826,
+      "std": 0.012814582876760653,
+      "ci": [
+        9.725276683458705e-05,
+        0.0005189755278555076
+      ],
+      "n": 11049,
+      "excludes_zero": true
+    },
+    "attention_v2_vs_nn": {
+      "mean": 0.003004603774532313,
+      "std": 0.028587396627536437,
+      "ci": [
+        0.0025577623351563292,
+        0.0035035953489864122
       ],
       "n": 11049,
       "excludes_zero": true
@@ -2222,10 +2297,10 @@
     "tol": 0.02,
     "within_tol": true
   },
-  "deployed": "attention",
+  "deployed": "attention_v2",
   "beats_majority": true,
   "maf_cut": 0.05,
-  "note": "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. rho=0.05 chosen on all. nn_ls uses Li\u2013Stephens on rare-variant sites. Deployed attention (tau=0.002). beats_majority=True. Attention scores come from pipeline/human_m2_attention.py.",
+  "note": "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. rho=0.05 chosen on all. nn_ls uses Li\u2013Stephens on rare-variant sites. Deployed attention_v2 (tau=0.002, beta=0.0, k=all, m=10). Scores come from pipeline/human_m2_attention_v2.py.",
   "per_window": {
     "c4": {
       "site_block": {
@@ -4148,5 +4223,12 @@
   "hybrid_rare_method": "nn",
   "hybrid_source": "results/models/human_m2_hybrid.json",
   "hybrid_beats_attention_and_nn": false,
-  "hybrid_no_bin_loss": false
+  "hybrid_no_bin_loss": false,
+  "attention_v2_tau": 0.002,
+  "attention_v2_beta": 0.0,
+  "attention_v2_k": "all",
+  "attention_v2_m": "10",
+  "attention_v2_source": "results/models/human_m2_attention_v2.json",
+  "attention_v2_beats_attention": true,
+  "attention_v2_rare_ge_attention": true
 }

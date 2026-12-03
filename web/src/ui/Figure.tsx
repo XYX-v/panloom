@@ -59,6 +59,23 @@ type HybridCard = {
   deployed_on_figure?: string;
 };
 
+type AttentionV2Card = {
+  tau?: number;
+  beta?: number;
+  k?: string | number;
+  m?: string | number;
+  attention_v2?: number | null;
+  attention?: number | null;
+  nn?: number | null;
+  majority?: number | null;
+  bins?: Record<string, { attention_v2?: number | null; attention?: number | null; nn?: number | null; n_scored?: number | null }>;
+  paired_vs_attention?: { mean?: number | null; ci?: [number, number] | null };
+  paired_vs_nn?: { mean?: number | null; ci?: [number, number] | null };
+  beats_attention?: boolean;
+  rare_ge_attention?: boolean;
+  deployed_on_figure?: string;
+};
+
 type AttentionMaskCard = {
   tau?: number;
   repeats?: number;
@@ -285,6 +302,7 @@ export function Figure() {
   const [giab, setGiab] = useState<GiabHighconf | null>(null);
   const [attention, setAttention] = useState<AttentionCard | null>(null);
   const [hybrid, setHybrid] = useState<HybridCard | null>(null);
+  const [attentionV2, setAttentionV2] = useState<AttentionV2Card | null>(null);
   const [attentionMasks, setAttentionMasks] = useState<AttentionMaskCard | null>(null);
   const [mash, setMash] = useState<MashCard | null>(null);
   const [matched, setMatched] = useState<MatchedCard | null>(null);
@@ -400,6 +418,14 @@ export function Figure() {
       })
       .catch(() => {
         if (!cancel) setHybrid(null);
+      });
+    fetch(publicUrl("/human_m2_attention_v2.json"))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: AttentionV2Card | null) => {
+        if (!cancel) setAttentionV2(payload);
+      })
+      .catch(() => {
+        if (!cancel) setAttentionV2(null);
       });
     fetch(publicUrl("/human_m2_attention_masks.json"))
       .then((response) => (response.ok ? response.json() : null))
@@ -1436,7 +1462,7 @@ export function Figure() {
                   {models?.metrics?.human_m2?.site_block ? (
                     <>
                       <p className="quiet">{tr("modelHumanLead", { method: models.metrics.human_m2.deployed ?? "nn" })}</p>
-                      {(["majority", "nn", "li_stephens", "nn_ls", "gru", "attention", "hybrid"] as const).map((name) => {
+                      {(["majority", "nn", "li_stephens", "nn_ls", "gru", "attention", "hybrid", "attention_v2"] as const).map((name) => {
                         const row = models.metrics?.human_m2?.site_block?.[name];
                         if (!row || row.accuracy_mean == null) return null;
                         return (
@@ -1558,6 +1584,35 @@ export function Figure() {
                             );
                           })}
                         </>
+                      ) : null}
+                      {attentionV2?.attention_v2 != null ? (
+                        <p className="quiet" data-surface="human-m2-attention-v2">
+                          {tr("modelHumanM2AttV2", {
+                            v2: fmtScore(attentionV2.attention_v2),
+                            att: fmtScore(attentionV2.attention),
+                            nn: fmtScore(attentionV2.nn),
+                            tau: String(attentionV2.tau ?? "—"),
+                            beta: String(attentionV2.beta ?? "—"),
+                            k: String(attentionV2.k ?? "—"),
+                            m: String(attentionV2.m ?? "—"),
+                            dAtt: fmtScore(attentionV2.paired_vs_attention?.mean),
+                            dAttLo: fmtScore(attentionV2.paired_vs_attention?.ci?.[0]),
+                            dAttHi: fmtScore(attentionV2.paired_vs_attention?.ci?.[1]),
+                            dNn: fmtScore(attentionV2.paired_vs_nn?.mean),
+                            dNnLo: fmtScore(attentionV2.paired_vs_nn?.ci?.[0]),
+                            dNnHi: fmtScore(attentionV2.paired_vs_nn?.ci?.[1]),
+                            rareV2: fmtScore(attentionV2.bins?.rare?.attention_v2),
+                            rareAtt: fmtScore(attentionV2.bins?.rare?.attention),
+                            rareNn: fmtScore(attentionV2.bins?.rare?.nn),
+                            midV2: fmtScore(attentionV2.bins?.mid?.attention_v2),
+                            commonV2: fmtScore(attentionV2.bins?.common?.attention_v2),
+                            decision: tr(
+                              attentionV2.deployed_on_figure === "attention_v2"
+                                ? "modelHumanM2AttV2Deployed"
+                                : "modelHumanM2AttV2Held",
+                            ),
+                          })}
+                        </p>
                       ) : null}
                       {m2Audit?.rare_attention?.mean != null ? (
                         <p className="quiet" data-surface="human-m2-rare">

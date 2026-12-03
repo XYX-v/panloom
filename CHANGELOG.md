@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- 人类 M2 先验校正注意力：C4 内层交叉验证锁定 tau=0.002、beta=0、k=all、m=10。合池 attention_v2 0.99064 / attention 0.99034 / nn 0.98764。配对 v2−attention 0.00030（0.00010–0.00052）不含 0；v2−nn 0.00300（0.00256–0.00350）不含 0。稀有箱 0.495 / 0.448 / 0.541（n 见 json）。beta>0 与局部窗口未超过合池内层，未入选。合池超过注意力、稀有箱不低于注意力、中/常见无显著掉点，由脚本部署 `attention_v2`。数字见 `results/models/human_m2_attention_v2.json`，未手改 `models.json` / `ml_feasibility.json`。pipeline 179、web 52、Playwright `e2e/link.spec.ts` 10 通过。
+
 ## 0.2.0
 
 - C4 窗口样本名探查（vg v1.64.0，https://github.com/XYX-v/panloom/actions/runs/46932622924）：`paths_list_metadata` 与 `gbwt_path_names` 从工具输出读到 4 条 HG002#hap#chr6 路径（n_mapped 4，n_samples 1），contig 范围，不是 384 条 thread_i 的映射。`chunk_gbwt_name` not_obtained（`--gbwt-name` 是 `-T` 的输入 GBWT）。`find_paths_by` not_obtained（`vg find` 没有 `--paths-by`）。数字见 `results/human/walks/c4.methods.json`。界面样本句未改。

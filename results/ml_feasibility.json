@@ -191,14 +191,14 @@
     }
   },
   "human_m2": {
-    "deployed": "attention",
+    "deployed": "attention_v2",
     "beats_majority": true,
     "split_tests": true
   },
   "generated_by_wave": "pipeline/wave_alleles.py",
   "generated_by_human_m2": "pipeline/human_m2.py",
   "notes": [
-    "Human windows have a wave VCF allele matrix. Graph walks are still empty. Independent linear calls are HGSVC3 SV; m1_train is written by pipeline/hgsvc3.py. m2_train is open: attention beats majority on the site-block split.",
+    "Human windows have a wave VCF allele matrix. Graph walks are still empty. Independent linear calls are HGSVC3 SV; m1_train is written by pipeline/hgsvc3.py. m2_train is open: attention_v2 beats majority on the site-block split.",
     "hg002_m1_train opened: HG002 v2 A+D vs strongest baseline n_pos=1075 n_neg=60641 deployed=gbdt indel=indel_gbdt snv=None. Self-recall, not population coverage. coverage_m1_train untouched.",
     "coverage_m1_train closed: reduced model without wave_af,n_alleles,missing_rate did not beat type_snp on in-BED, or 300/300 failed, or graph-side deploy was rejected as a cohort-size artifact.",
     "Human M1 site-level leave-window-out deployed type_snp AUROC 0.681635320497314 vs type_snp 0.681635320497314 (n_pos=16394, n_neg=10508). Uncovered remains undefined.",

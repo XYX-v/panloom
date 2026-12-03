@@ -25,7 +25,7 @@
 
 等位来自同一张 Minigraph-Cactus 图的 wave VCF，不是独立线性集，也不是图走法。
 划分：按个体留出（同一个体两条单倍型不拆开），窗口内位点按坐标五段整段留出。
-部署方法：`attention`。是否优于众数：True。 tau=0.002。first grid 0.5-10 degenerate (collapsed to majority, 0.933); regrid 0.0005-0.01 hybrid_threshold=0.005。
+部署方法：`attention_v2`。是否优于众数：True。 tau=0.002。first grid 0.5-10 degenerate (collapsed to majority, 0.933); regrid 0.0005-0.01 hybrid_threshold=0.005。 attention_v2 tau=0.002 beta=0.0 k=all m=10。
 
 ### 位点块留出准确率
 - majority: 0.904（95% 区间 0.902–0.906），评分位点 9741822。
@@ -56,6 +56,10 @@
   - rare: 0.461（n=52023）
   - mid: 0.806（n=267838）
   - common: 0.994（n=9421961）
+- attention_v2: 0.991（95% 区间 0.990–0.991），评分位点 9741822。
+  - rare: 0.495（n=52023）
+  - mid: 0.828（n=267838）
+  - common: 0.994（n=9421961）
 
 ### 相对众数的配对差
 - nn − majority: 0.0840（0.0817–0.0861）。区间不含 0。
@@ -64,11 +68,12 @@
 - gru − majority: -0.0023（-0.0030–-0.0015）。区间不含 0。
 - attention − majority: 0.0867（0.0845–0.0887）。区间不含 0。
 - hybrid − majority: 0.0865（0.0849–0.0886）。区间不含 0。
-- hybrid_vs_attention − majority: -0.0002（-0.0003–-0.0001）。区间不含 0。
-- hybrid_vs_nn − majority: 0.0025（0.0020–0.0030）。区间不含 0。
+- attention_v2 − majority: 0.0870（0.0854–0.0891）。区间不含 0。
 - attention − nn: 0.0027（0.0022–0.0033）。区间不含 0。
 - hybrid − attention: -0.0002（-0.0003–-0.0001）。区间不含 0。
 - hybrid − nn: 0.0025（0.0020–0.0030）。区间不含 0。
+- attention_v2 − attention: 0.0003（0.0001–0.0005）。区间不含 0。
+- attention_v2 − nn: 0.0030（0.0026–0.0035）。区间不含 0。
 
 ### 去掉最近邻个体
 - 去掉最近 1 个个体后 NN 准确率下降 0.0036。
@@ -89,7 +94,7 @@
 
 ### 限制
 - 矩阵与图同源，不能当成独立队列。
-- GRU 低于位点块众数时不部署。注意力是按可见位点 Hamming 分数距离对其他单倍型做 softmax，必须同时超过最近邻和众数、且相对 NN 的配对区间在正侧才部署。nn_ls 是稀有变异位点用 Li–Stephens、其余用最近邻。稀有位点混合在训练折 alt-allele 频率低于阈值的位点用最近邻、其余用注意力；必须同时超过注意力和最近邻、配对区间不含 0、且稀有/中/常见箱都不掉点才部署。
+- GRU 低于位点块众数时不部署。注意力是按可见位点 Hamming 分数距离对其他单倍型做 softmax，必须同时超过最近邻和众数、且相对 NN 的配对区间在正侧才部署。nn_ls 是稀有变异位点用 Li–Stephens、其余用最近邻。稀有位点混合在训练折 alt-allele 频率低于阈值的位点用最近邻、其余用注意力；必须同时超过注意力和最近邻、配对区间不含 0、且稀有/中/常见箱都不掉点才部署。先验校正注意力用训练折等位频率把质量除以 prior^beta，可选局部窗口和最近 m 条单倍型；必须合池超过注意力且配对区间不含 0、稀有箱不低于注意力、中/常见没有显著掉点才部署。
 - 近邻对照从参考板去掉最近 1/3/5 个个体，不重训 GRU 权重。
 - 人类 m1_train 由位点级 SNV/indel 对账脚本写。覆盖度关口以 ml_feasibility.json 的 coverage_m1_train 为准。
 
@@ -112,6 +117,22 @@
 - mid: hybrid 0.8064894800369473（n=267838），attention 0.8064894800369473，nn 0.808880348637076
 - common: hybrid 0.9941556951638103（n=9421961），attention 0.9944163419147517，nn 0.9919966938514924
 超过注意力和最近邻且区间不含 0=否。各箱不掉点=否。部署=attention。Hybrid uses haplotype attention on sites whose train-fold alt-allele frequency is at or above the locked threshold, and nearest neighbor on rarer sites. The threshold is chosen by nested inner-individual CV on C4 train folds only. It replaces attention only if pooled accuracy beats attention and NN, both paired CIs exclude 0 on the positive side, and no rare/mid/common bin loses to either method. Li–Stephens was not retuned here; nn_ls already failed to beat NN.
+
+### 先验校正注意力
+
+先验校正注意力由 pipeline/human_m2_attention_v2.py 写入 results/models/human_m2_attention_v2.json。诊断：软投票时稀有 alt 的质量常小于 ref，argmax 会选 ref。尝试 score(allele)=mass/prior^beta，prior 只用训练折位点频率；可选局部窗口距离和最近 m 条单倍型。超参只在 C4 训练折内层交叉验证上选，不用测试真值。
+网格 tau [0.002, 0.001, 0.005]，beta [0.0, 0.25, 0.5, 0.75, 1.0]，k ['all', '25', '50', '100', '300']，m ['all', '1', '3', '5', '10']。选定 tau=0.002，beta=0.0，k=all，m=10。内层准确率 0.9895595410750775。beta>0 与局部窗口未超过该组合的合池内层准确率；先验校正未入选，实际部署的是最近 m 条单倍型锐化。
+合池 attention_v2 0.9906427080828771 / attention 0.9903398125289299 / nn 0.9876381043083449 / majority 0.9036595497187742。评分位点 9741822。
+配对 attention_v2−attention 0.0003028955539471826（9.725276683458705e-05–0.0005189755278555076）；attention_v2−nn 0.003004603774532313（0.0025577623351563292–0.0035035953489864122）。
+- rare: attention_v2 0.4951964670510289（n=52023），attention 0.4480354307841013，nn 0.5413887390294545
+- mid: attention_v2 0.8280592460240235（n=267838），attention 0.8064894800369473，nn 0.808880348637076
+- common: attention_v2 0.9944699458560925（n=9421961），attention 0.9944163419147517，nn 0.9919966938514924
+近亲同折后 attention_v2 0.9896684628086392 / attention 0.9893143364679823 / nn 0.9863328813791183。合池超过注意力且区间不含 0=是。稀有箱不低于注意力=是。中/常见无显著掉点=是。部署=attention_v2。Prior-corrected attention divides haplotype-attention allele mass by train-fold allele frequency to the power beta. Distance may be restricted to visible sites within +-k of the masked site, and only the m nearest haplotypes may vote. Hyperparameters are chosen by nested inner-individual CV on C4 train folds only. It replaces attention only if pooled accuracy beats attention with a paired CI excluding 0 on the positive side, the rare bin is at least attention's rare bin, and mid/common do not lose to attention with a CI entirely below 0.
+遮蔽（胜出超参，五窗，repeats=5）：
+- random:0.05: attention_v2 0.9944940247727008 / attention 0.994765829956576 / nn 0.9908201192088648 / majority 0.9047042227932147。
+- random:0.20: attention_v2 0.9944588750120199 / attention 0.9947384948639866 / nn 0.9908687737965035 / majority 0.9042426420908278。
+- random:0.50: attention_v2 0.9943562458861271 / attention 0.9946161233080503 / nn 0.990652948015533 / majority 0.9048829990485061。
+- contiguous:0.20: attention_v2 0.9917111466827294 / attention 0.9917902296175711 / nn 0.9881901884873002 / majority 0.9045008484234144。
 
 ## M2 审计
 

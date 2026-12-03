@@ -67,6 +67,21 @@ describe("model product copies feasibility gates", () => {
           };
           expect(hyb.deployed_on_figure).toBe("attention");
         }
+        if (existsSync(join(root, "results/models/human_m2_attention_v2.json"))) {
+          const v2 = JSON.parse(readFileSync(join(root, "results/models/human_m2_attention_v2.json"), "utf8")) as {
+            deployed_on_figure: string;
+          };
+          expect(v2.deployed_on_figure).toBe("attention");
+        }
+      } else if (human.deployed === "attention_v2") {
+        const v2 = JSON.parse(readFileSync(join(root, "results/models/human_m2_attention_v2.json"), "utf8")) as {
+          deployed_on_figure: string;
+          deploy_rule?: { deploy?: boolean };
+          site_block: { attention_v2?: { mean?: number } };
+        };
+        expect(v2.deployed_on_figure).toBe("attention_v2");
+        expect(v2.deploy_rule?.deploy).toBe(true);
+        expect(disk.metrics.human_m2.site_block?.attention_v2?.accuracy_mean ?? disk.metrics.human_m2.site_block?.attention_v2?.mean).toBe(v2.site_block.attention_v2?.mean);
       }
     }
     expect(disk.blind_spot_count).toBeGreaterThan(0);

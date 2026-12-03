@@ -1,0 +1,86 @@
+{
+  "generated_by": "pipeline/human_m2_attention_v2.py",
+  "split": "leave-individual-out plus consecutive site blocks",
+  "tau": 0.002,
+  "beta": 0.0,
+  "k": "all",
+  "m": "10",
+  "attention_v2": 0.9906427080828771,
+  "attention": 0.9903398125289299,
+  "nn": 0.9876381043083449,
+  "majority": 0.9036595497187742,
+  "bins": {
+    "rare": {
+      "attention_v2": 0.4951964670510289,
+      "attention": 0.4480354307841013,
+      "nn": 0.5413887390294545,
+      "majority": 4.928499789306634e-07,
+      "n_scored": 52023
+    },
+    "mid": {
+      "attention_v2": 0.8280592460240235,
+      "attention": 0.8064894800369473,
+      "nn": 0.808880348637076,
+      "majority": 0.0026416839864013995,
+      "n_scored": 267838
+    },
+    "common": {
+      "attention_v2": 0.9944699458560925,
+      "attention": 0.9944163419147517,
+      "nn": 0.9919966938514924,
+      "majority": 0.9288514171852332,
+      "n_scored": 9421961
+    }
+  },
+  "paired_vs_attention": {
+    "mean": 0.0003028955539471826,
+    "ci": [
+      9.725276683458705e-05,
+      0.0005189755278555076
+    ],
+    "excludes_zero": true
+  },
+  "paired_vs_nn": {
+    "mean": 0.003004603774532313,
+    "ci": [
+      0.0025577623351563292,
+      0.0035035953489864122
+    ],
+    "excludes_zero": true
+  },
+  "beats_attention": true,
+  "rare_ge_attention": true,
+  "deployed_on_figure": "attention_v2",
+  "constrained": {
+    "attention_v2": 0.9896684628086392,
+    "attention": 0.9893143364679823,
+    "nn": 0.9863328813791183
+  },
+  "masks": {
+    "random:0.05": {
+      "attention_v2": 0.9944940247727008,
+      "attention": 0.994765829956576,
+      "nn": 0.9908201192088648,
+      "majority": 0.9047042227932147
+    },
+    "random:0.20": {
+      "attention_v2": 0.9944588750120199,
+      "attention": 0.9947384948639866,
+      "nn": 0.9908687737965035,
+      "majority": 0.9042426420908278
+    },
+    "random:0.50": {
+      "attention_v2": 0.9943562458861271,
+      "attention": 0.9946161233080503,
+      "nn": 0.990652948015533,
+      "majority": 0.9048829990485061
+    },
+    "contiguous:0.20": {
+      "attention_v2": 0.9917111466827294,
+      "attention": 0.9917902296175711,
+      "nn": 0.9881901884873002,
+      "majority": 0.9045008484234144
+    }
+  },
+  "note": "Prior-corrected attention divides haplotype-attention allele mass by train-fold allele frequency to the power beta. Distance may be restricted to visible sites within +-k of the masked site, and only the m nearest haplotypes may vote. Hyperparameters are chosen by nested inner-individual CV on C4 train folds only. It replaces attention only if pooled accuracy beats attention with a paired CI excluding 0 on the positive side, the rare bin is at least attention's rare bin, and mid/common do not lose to attention with a CI entirely below 0."
+}

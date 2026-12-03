@@ -99,5 +99,10 @@ test.describe("F4 linkage rows", () => {
       const hybrid = JSON.parse(fs.readFileSync(hybridPath, "utf8")) as { hybrid: number };
       await expect(page.locator("[data-surface=human-m2-hybrid]")).toContainText(hybrid.hybrid.toFixed(3));
     }
+    const v2Path = path.join(REPO_ROOT, "web/public/human_m2_attention_v2.json");
+    if (fs.existsSync(v2Path)) {
+      const v2 = JSON.parse(fs.readFileSync(v2Path, "utf8")) as { attention_v2: number };
+      await expect(page.locator("[data-surface=human-m2-attention-v2]")).toContainText(v2.attention_v2.toFixed(3));
+    }
   });
 });

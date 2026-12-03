@@ -26,6 +26,7 @@ CONFIG_PATH = ROOT / "config" / "human_m2.yaml"
 ATTENTION_PATH = ROOT / "results" / "models" / "human_m2_attention.json"
 ATTENTION_MASKS_PATH = ROOT / "results" / "models" / "human_m2_attention_masks.json"
 HYBRID_PATH = ROOT / "results" / "models" / "human_m2_hybrid.json"
+ATTENTION_V2_PATH = ROOT / "results" / "models" / "human_m2_attention_v2.json"
 MISSING = -1
 PAD = 0
 MASK_TOKEN = 1
@@ -744,6 +745,7 @@ def apply_attention_overlay(compact: dict) -> dict:
         )
     compact = apply_mask_overlay(compact)
     compact = apply_hybrid_overlay(compact)
+    compact = apply_attention_v2_overlay(compact)
     return compact
 
 
@@ -792,6 +794,43 @@ def apply_hybrid_overlay(compact: dict) -> dict:
             f"rho={compact.get('rho')} chosen on {compact.get('rho_select_window')}. nn_ls uses Li–Stephens on rare-variant sites. "
             f"Deployed hybrid (train-fold alt-AF < {compact.get('hybrid_threshold')}, rare method {compact.get('hybrid_rare_method')}). "
             "Hybrid scores come from pipeline/human_m2_hybrid.py."
+        )
+    return compact
+
+
+def apply_attention_v2_overlay(compact: dict) -> dict:
+    """Merge prior-corrected attention. Deploy only when the v2 script says it won."""
+    if not ATTENTION_V2_PATH.is_file():
+        return compact
+    doc = json.loads(ATTENTION_V2_PATH.read_text(encoding="utf-8"))
+    site = doc.get("site_block") or {}
+    compact.setdefault("site_block", {})
+    if site.get("attention_v2"):
+        compact["site_block"]["attention_v2"] = site["attention_v2"]
+    paired_src = doc.get("paired") or {}
+    compact.setdefault("paired", {})
+    if paired_src.get("v2_minus_majority"):
+        compact["paired"]["attention_v2"] = paired_src["v2_minus_majority"]
+    if paired_src.get("v2_minus_attention"):
+        compact["paired"]["attention_v2_vs_attention"] = paired_src["v2_minus_attention"]
+    if paired_src.get("v2_minus_nn"):
+        compact["paired"]["attention_v2_vs_nn"] = paired_src["v2_minus_nn"]
+    compact["attention_v2_tau"] = doc.get("tau")
+    compact["attention_v2_beta"] = doc.get("beta")
+    compact["attention_v2_k"] = doc.get("k")
+    compact["attention_v2_m"] = doc.get("m")
+    compact["attention_v2_source"] = "results/models/human_m2_attention_v2.json"
+    compact["attention_v2_beats_attention"] = bool(doc.get("beats_attention"))
+    compact["attention_v2_rare_ge_attention"] = bool(doc.get("rare_ge_attention"))
+    rule = doc.get("deploy_rule") or {}
+    if rule.get("deploy") and doc.get("deployed_on_figure") == "attention_v2":
+        compact["deployed"] = "attention_v2"
+        compact["beats_majority"] = True
+        compact["note"] = (
+            "Human imputation uses the wave VCF allele matrix with leave-individual-out and site-block hold-out. "
+            f"rho={compact.get('rho')} chosen on {compact.get('rho_select_window')}. nn_ls uses Li–Stephens on rare-variant sites. "
+            f"Deployed attention_v2 (tau={doc.get('tau')}, beta={doc.get('beta')}, k={doc.get('k')}, m={doc.get('m')}). "
+            "Scores come from pipeline/human_m2_attention_v2.py."
         )
     return compact
 
@@ -884,6 +923,8 @@ def patch_models(feasibility: dict, compact: dict, imputed_cells: int) -> None:
             generated = f"{generated}; pipeline/human_m2_attention_masks.py"
         if (compact.get("deployed") == "hybrid" or compact.get("hybrid_source")) and "pipeline/human_m2_hybrid.py" not in generated:
             generated = f"{generated}; pipeline/human_m2_hybrid.py"
+        if (compact.get("deployed") == "attention_v2" or compact.get("attention_v2_source")) and "pipeline/human_m2_attention_v2.py" not in generated:
+            generated = f"{generated}; pipeline/human_m2_attention_v2.py"
         doc["generated_by"] = generated
         notes = [item for item in (doc.get("notes") or []) if "wave VCF allele matrix" not in item and "Human imputation" not in item]
         extra = compact.get("note")
@@ -895,7 +936,7 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
     path = ROOT / "docs" / "model-card-m2.md"
     existing = path.read_text(encoding="utf-8") if path.is_file() else ""
     tails: list[str] = []
-    for keep in ("### 稀有位点混合", "## M2 审计"):
+    for keep in ("### 稀有位点混合", "### 先验校正注意力", "## M2 审计"):
         if keep in existing:
             existing, rest = existing.split(keep, 1)
             tails.append(keep + rest)
@@ -919,12 +960,17 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
         f"部署方法：`{compact.get('deployed')}`。是否优于众数：{compact.get('beats_majority')}。"
         + (
             f" tau={compact.get('attention_tau')}。{compact.get('tau_grid_note') or ''}"
-            if compact.get("deployed") in {"attention", "hybrid"} or compact.get("attention_tau") is not None
+            if compact.get("deployed") in {"attention", "hybrid", "attention_v2"} or compact.get("attention_tau") is not None
             else ""
         )
         + (
             f" hybrid_threshold={compact.get('hybrid_threshold')}。"
             if compact.get("hybrid_threshold") is not None
+            else ""
+        )
+        + (
+            f" attention_v2 tau={compact.get('attention_v2_tau')} beta={compact.get('attention_v2_beta')} k={compact.get('attention_v2_k')} m={compact.get('attention_v2_m')}。"
+            if compact.get("attention_v2_tau") is not None
             else ""
         ),
         "",
@@ -944,7 +990,7 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
             lines.append(f"  - {bin_name}: {item['mean']:.3f}（n={item.get('n_scored')}）")
     lines += ["", "### 相对众数的配对差"]
     for name, row in paired.items():
-        if name == "attention_vs_nn":
+        if name == "attention_vs_nn" or "_vs_" in str(name):
             continue
         mean = row.get("mean")
         ci = row.get("ci")
@@ -960,7 +1006,12 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
         mean_text = "未取得" if mean is None else f"{mean:.4f}"
         ci_text = f"（{ci[0]:.4f}–{ci[1]:.4f}）" if ci else ""
         lines.append(f"- attention − nn: {mean_text}{ci_text}。{flag}。")
-    for label, key in (("hybrid − attention", "hybrid_vs_attention"), ("hybrid − nn", "hybrid_vs_nn")):
+    for label, key in (
+        ("hybrid − attention", "hybrid_vs_attention"),
+        ("hybrid − nn", "hybrid_vs_nn"),
+        ("attention_v2 − attention", "attention_v2_vs_attention"),
+        ("attention_v2 − nn", "attention_v2_vs_nn"),
+    ):
         row = paired.get(key)
         if not row:
             continue
@@ -1002,7 +1053,7 @@ def write_model_card(compact: dict, leakage: dict, retrain: dict) -> None:
         "",
         "### 限制",
         "- 矩阵与图同源，不能当成独立队列。",
-        "- GRU 低于位点块众数时不部署。注意力是按可见位点 Hamming 分数距离对其他单倍型做 softmax，必须同时超过最近邻和众数、且相对 NN 的配对区间在正侧才部署。nn_ls 是稀有变异位点用 Li–Stephens、其余用最近邻。稀有位点混合在训练折 alt-allele 频率低于阈值的位点用最近邻、其余用注意力；必须同时超过注意力和最近邻、配对区间不含 0、且稀有/中/常见箱都不掉点才部署。",
+        "- GRU 低于位点块众数时不部署。注意力是按可见位点 Hamming 分数距离对其他单倍型做 softmax，必须同时超过最近邻和众数、且相对 NN 的配对区间在正侧才部署。nn_ls 是稀有变异位点用 Li–Stephens、其余用最近邻。稀有位点混合在训练折 alt-allele 频率低于阈值的位点用最近邻、其余用注意力；必须同时超过注意力和最近邻、配对区间不含 0、且稀有/中/常见箱都不掉点才部署。先验校正注意力用训练折等位频率把质量除以 prior^beta，可选局部窗口和最近 m 条单倍型；必须合池超过注意力且配对区间不含 0、稀有箱不低于注意力、中/常见没有显著掉点才部署。",
         "- 近邻对照从参考板去掉最近 1/3/5 个个体，不重训 GRU 权重。",
         "- 人类 m1_train 由位点级 SNV/indel 对账脚本写。覆盖度关口以 ml_feasibility.json 的 coverage_m1_train 为准。",
     ]
@@ -1132,7 +1183,7 @@ def select_rho(cfg: dict, windows: list[str], all_windows: bool = False) -> dict
 
 def main() -> None:
     argv = sys.argv[1:]
-    if has_flag(argv, "--apply-attention") or has_flag(argv, "--apply-hybrid"):
+    if has_flag(argv, "--apply-attention") or has_flag(argv, "--apply-hybrid") or has_flag(argv, "--apply-attention-v2"):
         compact = apply_attention_and_write()
         print(
             json.dumps(

@@ -178,8 +178,10 @@ class HumanM2ProductTests(unittest.TestCase):
         self.assertGreater(delta["mean"], 0)
         att_path = ROOT / "results" / "models" / "human_m2_attention.json"
         hyb_path = ROOT / "results" / "models" / "human_m2_hybrid.json"
+        v2_path = ROOT / "results" / "models" / "human_m2_attention_v2.json"
         models = json.loads((ROOT / "results" / "models.json").read_text(encoding="utf-8"))
         hybrid_wins = False
+        v2_wins = False
         if hyb_path.is_file():
             hyb = json.loads(hyb_path.read_text(encoding="utf-8"))
             hybrid_wins = bool(
@@ -191,7 +193,14 @@ class HumanM2ProductTests(unittest.TestCase):
                 self.assertEqual(doc["deployed"], "hybrid")
                 self.assertIn("hybrid", doc["site_block"])
                 self.assertEqual(models["metrics"]["human_m2"]["deployed"], "hybrid")
-        if att_path.is_file() and not hybrid_wins:
+        if v2_path.is_file():
+            v2 = json.loads(v2_path.read_text(encoding="utf-8"))
+            v2_wins = bool((v2.get("deploy_rule") or {}).get("deploy") and v2.get("deployed_on_figure") == "attention_v2")
+            if v2_wins:
+                self.assertEqual(doc["deployed"], "attention_v2")
+                self.assertIn("attention_v2", doc["site_block"])
+                self.assertEqual(models["metrics"]["human_m2"]["deployed"], "attention_v2")
+        if att_path.is_file() and not hybrid_wins and not v2_wins:
             att = json.loads(att_path.read_text(encoding="utf-8"))
             if att.get("beats_nn_and_majority") and att.get("deployed_on_figure") == "attention":
                 self.assertEqual(doc["deployed"], "attention")
