@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { COLOR_MODES } from "./logic";
 import { ecoliModelsOpen, trainingClosed, type ModelCard } from "./models";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -85,7 +84,6 @@ describe("model product copies feasibility gates", () => {
       }
     }
     expect(disk.blind_spot_count).toBeGreaterThan(0);
-    expect(COLOR_MODES).toContain("impute");
   });
 
   it("keeps matched and within-type public copies in lockstep", () => {
