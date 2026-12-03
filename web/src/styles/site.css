@@ -83,43 +83,91 @@
 /* ── hero ───────────────────────────────────────────────── */
 
 .hero {
-  min-height: 78vh;
-  display: grid;
-  align-content: center;
-  padding-block: 72px 48px;
   border-bottom: 1px solid var(--hairline);
+}
+
+.hero__type {
+  padding-block: 72px 44px;
+}
+
+.hero__eyebrow {
+  color: var(--text-muted);
+  margin-bottom: 22px;
 }
 
 .hero h1 {
-  font-size: clamp(2.5rem, 7.2vw, 5.5rem);
-  line-height: 0.98;
-  max-width: 18ch;
+  font-size: clamp(2.4rem, 6.4vw, 5rem);
+  line-height: 0.99;
+  max-width: 15ch;
+  white-space: pre-line;
 }
 
 .hero__lead {
-  margin-top: 28px;
+  margin-top: 26px;
   font-size: var(--step-2);
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--text-muted);
-  max-width: 30ch;
+  max-width: 34ch;
 }
 
-.hero__meta {
-  margin-top: 40px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 28px;
-  color: var(--text-muted);
+.hero__plate {
+  margin-inline: calc(50% - 50vw);
+  border-block: 1px solid var(--hairline);
+  background: var(--linen);
 }
 
-.hero__stage {
-  margin-top: 56px;
-  min-height: 220px;
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
+/* ── plate (data drawing) ───────────────────────────────── */
+
+.plate {
+  margin: 0;
+  width: 100%;
+}
+
+.plate__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  touch-action: manipulation;
+}
+
+.plate--empty {
   display: grid;
   place-items: center;
+  min-height: 320px;
   color: var(--text-muted);
+}
+
+.plate__tick {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.plate__hit {
+  cursor: pointer;
+}
+
+.plate__edge,
+.plate__node {
+  transition: stroke var(--dur-micro) var(--ease), stroke-width var(--dur-micro) var(--ease),
+    fill var(--dur-micro) var(--ease), stroke-opacity var(--dur-micro) var(--ease);
+}
+
+.plate__caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 32px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px var(--page-gutter) 16px;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-muted);
+}
+
+.plate__readout {
+  color: var(--text);
 }
 
 /* ── sections ───────────────────────────────────────────── */

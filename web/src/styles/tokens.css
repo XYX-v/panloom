@@ -53,6 +53,8 @@
   --ochre: #b0722a;
   --hairline: rgba(27, 30, 34, 0.14);
   --hairline-strong: rgba(27, 30, 34, 0.28);
+  --graph-core: #1c3349;
+  --graph-alt: rgba(28, 51, 73, 0.58);
 
   /* surfaces */
   --bg: var(--linen);
@@ -121,6 +123,8 @@
   --ochre: #d19a55;
   --hairline: rgba(233, 231, 224, 0.16);
   --hairline-strong: rgba(233, 231, 224, 0.3);
+  --graph-core: #8fb0ce;
+  --graph-alt: rgba(143, 176, 206, 0.55);
 
   --bg: var(--linen);
   --surface: var(--paper);

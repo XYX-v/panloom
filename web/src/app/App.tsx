@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CHAPTERS, COLOPHON, HERO } from "../content/chapters";
+import { CHAPTERS, COLOPHON } from "../content/chapters";
 import type { Lang } from "../content/chapters";
 import { Chapter } from "./Chapter";
+import { Hero } from "./Hero";
 import { I18nContext } from "./i18n";
 
 type Theme = "light" | "dark";
@@ -114,17 +115,8 @@ export function App() {
         </div>
       </header>
 
-      <main id="top">
-        <div className="hero">
-          <div className="wrap">
-            <h1 style={{ whiteSpace: "pre-line" }}>{t(HERO.title)}</h1>
-            <p className="hero__lead">{t(HERO.lead)}</p>
-            <p className="hero__meta mono">{t(HERO.meta)}</p>
-            <div className="hero__stage">
-              <span>{lang === "zh" ? "首屏图：真实 C4 图（阶段 3 接入）" : "Hero figure: real C4 graph (wired in chapter 3 of the work)"}</span>
-            </div>
-          </div>
-        </div>
+      <main>
+        <Hero />
 
         {CHAPTERS.map((chapter) => (
           <Chapter key={chapter.id} chapter={chapter} />
