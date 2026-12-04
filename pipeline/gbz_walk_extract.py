@@ -20,8 +20,12 @@ import gbz_walk_methods
 
 ROOT = Path(__file__).resolve().parents[1]
 WALKS = ROOT / "results" / "human" / "walks"
+PUBLIC_REGIONS = ROOT / "web" / "public" / "regions"
 MAX_OUTPUT_BYTES = 20 * 1024 * 1024
+WEB_SLICE_MAX_BYTES = 4 * 1024 * 1024
+PREVIEW_BP = 48
 METHODS_NAME = "{window}.methods.json"
+GRAPH_NAME = "{window}.graph.json"
 PROBE_TIMEOUT_SEC = 720
 HELP_FLAGS = {
     "paths": ["--list", "--list-names", "--metadata", "--haplotype-paths", "--extract-gam", "--extract-gaf", "--paths-by", "-L", "-M", "-H", "-X", "-A", "-Q"],
@@ -29,6 +33,16 @@ HELP_FLAGS = {
     "chunk": ["--gbwt-name", "--trace", "-T", "-G", "-e", "-x"],
     "find": ["--paths-by", "--node", "--path", "--list-paths", "--paths-named", "-n", "-p", "-I", "-Q", "-P"],
 }
+CONVERT_COMMANDS = (
+    "vg convert -f {vg} > {gfa}",
+    "vg convert --gfa-out {vg} > {gfa}",
+    "vg view -g {vg} > {gfa}",
+)
+GRAPH_NOTE = (
+    "Node walks come from vg GFA P or W lines on the window subgraph. "
+    "thread_i names stay thread_i. Sample is copied only from vg paths --metadata SAMPLE. "
+    "Empty SAMPLE stays unnamed. Sequences are preview-only, never full."
+)
 
 
 def methods_path(window_id: str) -> Path:
@@ -42,6 +56,389 @@ def load_region(window_id: str) -> dict:
         if region["id"] == window_id:
             return region
     raise SystemExit(f"unknown window {window_id}")
+
+
+def graph_path(window_id: str) -> Path:
+    WALKS.mkdir(parents=True, exist_ok=True)
+    return WALKS / GRAPH_NAME.format(window=window_id)
+
+
+def compact_json(payload: dict) -> str:
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n"
+
+
+def parse_gfa_tags(fields: list[str]) -> dict[str, str]:
+    tags: dict[str, str] = {}
+    for item in fields:
+        parts = item.split(":", 2)
+        if len(parts) == 3 and parts[0]:
+            tags[parts[0]] = parts[2]
+    return tags
+
+
+def oriented_node_ids(walk: str) -> list[str]:
+    """Parse a GFA P-line or W-line walk into node ids. Drop +/- and ><. Do not invent ids."""
+    if not walk or walk == "*":
+        return []
+    nodes: list[str] = []
+    if ">" in walk or "<" in walk:
+        token: list[str] = []
+        for char in walk:
+            if char in "><":
+                if token:
+                    node = "".join(token)
+                    if node and node != "*":
+                        nodes.append(node)
+                    token = []
+                continue
+            token.append(char)
+        if token:
+            node = "".join(token)
+            if node and node != "*":
+                nodes.append(node)
+        return nodes
+    for token_text in walk.replace(",", " ").split():
+        node = token_text[:-1] if token_text.endswith("+") or token_text.endswith("-") else token_text
+        if node and node != "*":
+            nodes.append(node)
+    return nodes
+
+
+def metadata_name_to_sample(text: str) -> dict[str, str]:
+    """Map path NAME to SAMPLE from vg paths --metadata. Empty SAMPLE is omitted."""
+    mapping: dict[str, str] = {}
+    header: list[str] | None = None
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("#"):
+            header = stripped.lstrip("#").split("\t")
+            continue
+        if not header or "SAMPLE" not in header:
+            continue
+        parts = stripped.split("\t")
+        name = parts[0].strip()
+        idx = header.index("SAMPLE")
+        sample = parts[idx].strip() if len(parts) > idx else ""
+        if not name or not sample:
+            continue
+        if sample in {"NO_SAMPLE_NAME", ".", "*"} or sample.startswith("thread_") or sample in gbz_walks.REF_SAMPLES:
+            continue
+        mapping[name] = sample
+    return mapping
+
+
+def sample_map_from_methods(payload: dict) -> dict[str, str]:
+    mapping: dict[str, str] = {}
+    for row in (payload.get("methods") or {}).values():
+        if not isinstance(row, dict):
+            continue
+        for pair in row.get("thread_sample_preview") or []:
+            thread = (pair or {}).get("thread")
+            sample = (pair or {}).get("sample")
+            if thread and sample:
+                mapping[str(thread)] = str(sample)
+    return mapping
+
+
+def parse_window_gfa(text: str, sample_by_name: dict[str, str] | None = None) -> dict:
+    """Parse S/L and P or W lines. Never invent walks or sample names."""
+    samples = sample_by_name or {}
+    nodes: list[dict] = []
+    seen_nodes: set[str] = set()
+    edges: list[dict] = []
+    seen_edges: set[tuple[str, str]] = set()
+    paths: list[dict] = []
+    saw_path_line = False
+    for line in text.splitlines():
+        if not line or line[0] in "#H":
+            continue
+        if line.startswith("S\t"):
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 3 or not parts[1] or parts[1] in seen_nodes:
+                continue
+            node_id = parts[1]
+            sequence = parts[2]
+            tags = parse_gfa_tags(parts[3:])
+            length = None
+            if sequence and sequence != "*":
+                length = len(sequence)
+            elif tags.get("LN", "").isdigit():
+                length = int(tags["LN"])
+            else:
+                length = 0
+            node: dict = {"id": node_id, "length": length}
+            so = tags.get("SO")
+            if so is not None and so != "" and so.lstrip("-").isdigit():
+                node["so"] = int(so)
+            if sequence and sequence != "*":
+                node["preview"] = sequence[:PREVIEW_BP]
+            nodes.append(node)
+            seen_nodes.add(node_id)
+            continue
+        if line.startswith("L\t"):
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 5 or not parts[1] or not parts[3]:
+                continue
+            key = (parts[1], parts[3])
+            if key in seen_edges:
+                continue
+            seen_edges.add(key)
+            edges.append({"from": parts[1], "to": parts[3]})
+            continue
+        if line.startswith("P\t"):
+            saw_path_line = True
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 3 or not parts[1]:
+                continue
+            walk_nodes = oriented_node_ids(parts[2])
+            if not walk_nodes:
+                continue
+            path: dict = {"name": parts[1], "nodes": walk_nodes}
+            sample = samples.get(parts[1])
+            if sample:
+                path["sample"] = sample
+            paths.append(path)
+            continue
+        if line.startswith("W\t"):
+            saw_path_line = True
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) < 7:
+                continue
+            walk_nodes = oriented_node_ids(parts[6])
+            if not walk_nodes:
+                continue
+            name = "#".join(part for part in parts[1:4] if part)
+            if parts[4] not in {"", "*"} or parts[5] not in {"", "*"}:
+                name = f"{name}:{parts[4]}-{parts[5]}"
+            if not name:
+                continue
+            path = {"name": name, "nodes": walk_nodes}
+            sample = samples.get(name) or samples.get(parts[1])
+            if sample:
+                path["sample"] = sample
+            paths.append(path)
+    named_sample_paths = sum(1 for path in paths if path.get("sample"))
+    path_status = "obtained" if paths else "not_obtained"
+    status = "obtained" if nodes or edges else "not_obtained"
+    payload = {
+        "nodes": nodes,
+        "edges": edges,
+        "paths": paths,
+        "node_count": len(nodes),
+        "edge_count": len(edges),
+        "path_count": len(paths),
+        "named_sample_paths": named_sample_paths,
+        "path_status": path_status,
+        "status": status,
+    }
+    if saw_path_line and not paths:
+        payload["path_error"] = "GFA P/W lines had no node walks"
+    elif not saw_path_line:
+        payload["path_error"] = "GFA had no P or W lines"
+    return payload
+
+
+def drop_node_previews(payload: dict) -> bool:
+    changed = False
+    for node in payload.get("nodes") or []:
+        if isinstance(node, dict) and "preview" in node:
+            node.pop("preview")
+            changed = True
+    return changed
+
+
+def graph_summary(payload: dict) -> dict:
+    return {
+        "status": payload.get("status"),
+        "path_status": payload.get("path_status"),
+        "node_count": payload.get("node_count") or 0,
+        "edge_count": payload.get("edge_count") or 0,
+        "path_count": payload.get("path_count") or 0,
+        "named_sample_paths": payload.get("named_sample_paths") or 0,
+        "slice": f"results/human/walks/{payload.get('window')}.graph.json" if payload.get("window") else None,
+        "error": payload.get("error"),
+    }
+
+
+def empty_graph(region: dict, reason: str) -> dict:
+    return {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_by": "pipeline/gbz_walk_extract.py",
+        "window": region["id"],
+        "chrom": region.get("chrom"),
+        "start": region.get("start"),
+        "end": region.get("end"),
+        "status": "not_obtained",
+        "path_status": "not_obtained",
+        "nodes": [],
+        "edges": [],
+        "paths": [],
+        "node_count": 0,
+        "edge_count": 0,
+        "path_count": 0,
+        "named_sample_paths": 0,
+        "error": reason,
+        "note": GRAPH_NOTE,
+    }
+
+
+def attach_graph_slice(compact: dict, graph: dict, max_bytes: int = WEB_SLICE_MAX_BYTES) -> dict:
+    """Copy a size-safe graph slice onto existing public GBZ metadata. Do not drop occupancy fields."""
+    compact["node_count"] = graph.get("node_count") or 0
+    compact["edge_count"] = graph.get("edge_count") or 0
+    compact["named_sample_paths"] = graph.get("named_sample_paths") or 0
+    compact["path_status"] = graph.get("path_status")
+    compact["graph_status"] = graph.get("status")
+    nodes = [dict(node) for node in (graph.get("nodes") or [])]
+    edges = [dict(edge) for edge in (graph.get("edges") or [])]
+    paths = [dict(path) for path in (graph.get("paths") or [])]
+    candidate = dict(compact)
+    candidate["nodes"] = nodes
+    candidate["edges"] = edges
+    candidate["paths"] = paths
+    encoded = compact_json(candidate).encode("utf-8")
+    if len(encoded) > max_bytes:
+        drop_node_previews(candidate)
+        encoded = compact_json(candidate).encode("utf-8")
+    if len(encoded) <= max_bytes:
+        compact["nodes"] = candidate["nodes"]
+        compact["edges"] = candidate["edges"]
+        compact["paths"] = candidate["paths"]
+        compact.pop("graph_slice", None)
+        return compact
+    compact["graph_slice"] = "not_copied_over_size"
+    compact.pop("nodes", None)
+    compact.pop("edges", None)
+    compact.pop("paths", None)
+    return compact
+
+
+def publish_graph_slice(graph: dict) -> None:
+    window_id = graph.get("window")
+    if not window_id:
+        return
+    PUBLIC_REGIONS.mkdir(parents=True, exist_ok=True)
+    dest = PUBLIC_REGIONS / f"{window_id}.gbz.json"
+    compact = json.loads(dest.read_text(encoding="utf-8")) if dest.is_file() and dest.stat().st_size > 0 else {"region_id": window_id}
+    attach_graph_slice(compact, graph)
+    if compact.get("nodes") is not None:
+        dest.write_text(compact_json(compact), encoding="utf-8")
+    else:
+        dest.write_text(json.dumps(compact, indent=2) + "\n", encoding="utf-8")
+
+
+def write_graph_payload(payload: dict) -> dict:
+    dest = graph_path(str(payload["window"]))
+    encoded = compact_json(payload)
+    if len(encoded.encode("utf-8")) > MAX_OUTPUT_BYTES and drop_node_previews(payload):
+        payload["sequences"] = "dropped_over_size"
+        encoded = compact_json(payload)
+    dest.write_text(encoded, encoding="utf-8")
+    if dest.stat().st_size > MAX_OUTPUT_BYTES and drop_node_previews(payload):
+        payload["sequences"] = "dropped_over_size"
+        dest.write_text(compact_json(payload), encoding="utf-8")
+    publish_graph_slice(payload)
+    return payload
+
+
+def write_graph_from_gfa(region: dict, gfa_text: str, sample_by_name: dict[str, str] | None = None, extra: dict | None = None) -> dict:
+    parsed = parse_window_gfa(gfa_text or "", sample_by_name)
+    payload = empty_graph(region, (extra or {}).get("error") or parsed.get("path_error") or "GFA was empty")
+    payload.update(parsed)
+    if extra:
+        for key, value in extra.items():
+            if value is not None:
+                payload[key] = value
+    if payload.get("node_count") or payload.get("edge_count"):
+        payload["status"] = "obtained"
+        payload.pop("error", None)
+    elif not payload.get("error"):
+        payload["status"] = "not_obtained"
+        payload["error"] = "vg wrote no GFA nodes"
+    if payload.get("path_count"):
+        payload.pop("path_error", None)
+    return write_graph_payload(payload)
+
+
+def gfa_has_graph_lines(text: str) -> bool:
+    return bool(text) and any(line.startswith(("S\t", "L\t", "P\t", "W\t")) for line in text.splitlines())
+
+
+def convert_vg_to_gfa(work: Path, vg_name: str, container: str | None) -> dict:
+    gfa = work / "win.graph.gfa"
+    vg_in = f"/data/chunks/{work.name}/{vg_name}"
+    gfa_in = f"/data/chunks/{work.name}/{gfa.name}"
+    last = {"code": None, "stdout": "", "stderr": "no convert command ran", "command": None}
+    for template in CONVERT_COMMANDS:
+        command = template.format(vg=vg_in, gfa=gfa_in)
+        result = gbz_walks.docker_run(["sh", "-c", command], container=container, timeout=PROBE_TIMEOUT_SEC)
+        last = {"code": result["code"], "stdout": result.get("stdout") or "", "stderr": result.get("stderr") or "", "command": command}
+        if result["code"] == 137 and not last["stderr"]:
+            last["stderr"] = "exit 137 SIGKILL (typically the runner OOM-killed vg convert)"
+        if gfa.is_file() and gfa.stat().st_size > 0:
+            last["gfa"] = gfa
+            last["gfa_bytes"] = gfa.stat().st_size
+            return last
+        stdout = result.get("stdout") or ""
+        if result["code"] in {0, None} and gfa_has_graph_lines(stdout):
+            gfa.write_text(stdout, encoding="utf-8")
+            last["gfa"] = gfa
+            last["gfa_bytes"] = gfa.stat().st_size
+            last["note"] = "wrote GFA from vg stdout because the redirect file was empty"
+            return last
+    last["gfa"] = gfa if gfa.is_file() else None
+    last["gfa_bytes"] = gfa.stat().st_size if gfa.is_file() else 0
+    return last
+
+
+def find_chunk_vg(window_id: str) -> tuple[Path | None, list[Path]]:
+    for suffix in (f"{window_id}_t", f"{window_id}_paths", window_id, f"{window_id}_find"):
+        work = gbz_walks.RAW / "chunks" / suffix
+        if not work.is_dir():
+            continue
+        vg_files = sorted(path for path in work.glob("*.vg") if path.stat().st_size > 0)
+        if vg_files:
+            return work, vg_files
+    return None, []
+
+
+def extract_window_graph(region: dict, listed: list[str], container: str | None, sample_by_name: dict[str, str] | None = None) -> dict:
+    work, vg_files = find_chunk_vg(region["id"])
+    extra: dict = {}
+    if not vg_files:
+        packed = _chunk_work(region, listed, container, with_t=True)
+        extra["chunk_code"] = packed["result"]["code"]
+        if packed["result"].get("stderr"):
+            extra["chunk_stderr"] = packed["result"]["stderr"][-1000:]
+        work = packed["work"]
+        vg_files = sorted(path for path in work.glob("*.vg") if path.stat().st_size > 0)
+    if not vg_files or work is None:
+        reason = extra.get("chunk_stderr") or "vg chunk wrote no .vg to convert to GFA"
+        return write_graph_payload(empty_graph(region, reason))
+    converted = convert_vg_to_gfa(work, vg_files[0].name, container)
+    extra["convert_command"] = converted.get("command")
+    extra["convert_code"] = converted.get("code")
+    if converted.get("stderr"):
+        extra["convert_stderr"] = converted["stderr"][-1000:]
+    extra["gfa_bytes"] = converted.get("gfa_bytes")
+    meta = gbz_walks.docker_run(
+        ["vg", "paths", "--metadata", "-x", f"/data/chunks/{work.name}/{vg_files[0].name}"],
+        container=container,
+        timeout=PROBE_TIMEOUT_SEC,
+    )
+    extra["metadata_code"] = meta["code"]
+    mapping = dict(sample_by_name or {})
+    mapping.update(metadata_name_to_sample(meta.get("stdout") or ""))
+    gfa_path = converted.get("gfa")
+    gfa_text = ""
+    if gfa_path and Path(gfa_path).is_file() and Path(gfa_path).stat().st_size > 0:
+        gfa_text = Path(gfa_path).read_text(encoding="utf-8", errors="replace")
+    if not gfa_text:
+        extra["error"] = extra.get("convert_stderr") or "vg convert/view wrote no GFA"
+        return write_graph_from_gfa(region, "", mapping, extra)
+    return write_graph_from_gfa(region, gfa_text, mapping, extra)
 
 
 def empty_method(method_id: str, reason: str) -> dict:
@@ -515,6 +912,8 @@ def extract_window_methods(window_id: str) -> dict:
         payload["reason"] = reason
         for method_id in gbz_walk_methods.method_ids():
             payload["methods"][method_id] = empty_method(method_id, reason)
+        graph = write_graph_payload(empty_graph(region, reason))
+        payload["graph"] = graph_summary(graph)
         dest = methods_path(window_id)
         dest.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         return payload
@@ -537,11 +936,16 @@ def extract_window_methods(window_id: str) -> dict:
         payload["methods"]["find_paths_by"] = run_find_paths_by(region, listed, container, help_find, help_paths)
         obtained = any(row.get("status") == "obtained" for row in payload["methods"].values())
         payload["status"] = "obtained" if obtained else "not_obtained"
+        graph = extract_window_graph(region, listed, container, sample_map_from_methods(payload))
+        payload["graph"] = graph_summary(graph)
     except Exception as exc:
         payload["status"] = "error"
         payload["reason"] = str(exc)
         for method_id in gbz_walk_methods.method_ids():
             payload["methods"].setdefault(method_id, empty_method(method_id, str(exc)))
+        if "graph" not in payload:
+            graph = write_graph_payload(empty_graph(region, str(exc)))
+            payload["graph"] = graph_summary(graph)
     finally:
         gbz_walks.stop_vg_container(container)
     dest = methods_path(window_id)
@@ -549,8 +953,35 @@ def extract_window_methods(window_id: str) -> dict:
     return payload
 
 
+def drop_oversize_graph_previews(root: Path) -> None:
+    if not root.exists():
+        return
+    for path in root.rglob("*.graph.json"):
+        if not path.is_file() or path.stat().st_size <= MAX_OUTPUT_BYTES:
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if drop_node_previews(payload):
+            payload["sequences"] = "dropped_over_size"
+            path.write_text(compact_json(payload), encoding="utf-8")
+    for path in (ROOT / "web" / "public" / "regions").glob("*.gbz.json"):
+        if not path.is_file() or path.stat().st_size <= WEB_SLICE_MAX_BYTES:
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            continue
+        if drop_node_previews(payload):
+            payload["sequences"] = "dropped_over_size"
+            path.write_text(compact_json(payload), encoding="utf-8")
+
+
 def guard_output_size() -> list[dict]:
-    bad = oversized_outputs(WALKS, ROOT / "results" / "human" / "gbz_walks.json", ROOT / "results" / "human" / "gbz_samples.json")
+    human = ROOT / "results" / "human"
+    drop_oversize_graph_previews(human)
+    bad = oversized_outputs(human)
     if bad:
         raise SystemExit(json.dumps({"event": "size_guard", "limit_bytes": MAX_OUTPUT_BYTES, "oversized": bad}))
     return bad
@@ -560,7 +991,7 @@ def main() -> None:
     window = os.environ.get("PANLOOM_WALK_WINDOW") or "c4"
     if window == "all":
         payload = extract_window_methods("c4")
-        print(json.dumps({"event": "c4_methods", "status": payload.get("status"), "methods": {k: v.get("status") for k, v in payload.get("methods", {}).items()}}, indent=2), flush=True)
+        print(json.dumps({"event": "c4_methods", "status": payload.get("status"), "methods": {k: v.get("status") for k, v in payload.get("methods", {}).items()}, "graph": payload.get("graph")}, indent=2), flush=True)
         gbz_walks.main()
     else:
         payload = extract_window_methods(window)
@@ -570,6 +1001,7 @@ def main() -> None:
                     "window": window,
                     "status": payload.get("status"),
                     "methods": {key: {"status": row.get("status"), "thread_count": row.get("thread_count"), "n_samples": len(row.get("sample_names") or [])} for key, row in (payload.get("methods") or {}).items()},
+                    "graph": payload.get("graph"),
                 },
                 indent=2,
             ),

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       window:
-        description: "c4 runs the three walk methods on C4 first; all then extracts the five public windows"
+        description: "c4 runs walk methods and GFA node-walk graphs on C4 first; all then extracts the five public windows"
         required: true
         default: c4
         type: choice
@@ -51,6 +51,18 @@ jobs:
           docker pull quay.io/vgteam/vg:v1.64.0
           python3 -m pip install pyyaml
           python3 pipeline/gbz_walk_extract.py
+      - name: Record graph.json presence
+        run: |
+          python3 -c "
+          from pathlib import Path
+          import json
+          files = sorted(Path('results/human/walks').glob('*.graph.json'))
+          summary = []
+          for path in files:
+              doc = json.loads(path.read_text())
+              summary.append({'file': path.name, 'status': doc.get('status'), 'path_status': doc.get('path_status'), 'node_count': doc.get('node_count'), 'path_count': doc.get('path_count'), 'named_sample_paths': doc.get('named_sample_paths'), 'bytes': path.stat().st_size})
+          print(json.dumps(summary, indent=2))
+          "
       - name: Size guard 20 MB
         run: |
           python3 -c "import sys; sys.path.insert(0,'pipeline'); import gbz_walk_extract; gbz_walk_extract.guard_output_size()"

@@ -1,0 +1,12 @@
+H	VN:Z:1.1
+S	1	ACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTXXXX	LN:i:52	SO:i:100
+S	2	TTTTAAAA	LN:i:8
+S	3	*	LN:i:50	SO:i:200
+L	1	+	2	+	0M
+L	2	+	3	+	0M
+L	1	+	2	+	0M
+P	thread_0	1+,2+,3+	*
+P	thread_1	1+,2-	*
+P	HG002#1#chr6#0	1+,2+	*
+P	empty_star	*	*
+W	CHM13	0	chr6	0	20	>1>2

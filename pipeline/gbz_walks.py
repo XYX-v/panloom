@@ -326,7 +326,21 @@ def publish_from_disk(report: dict | None = None) -> dict:
     for region_id, compact in windows.items():
         compact = compact_window(stored_by_id[region_id], cohort_max)
         windows[region_id] = compact
-        (public_regions / f"{compact['region_id']}.gbz.json").write_text(json.dumps(compact, indent=2) + "\n", encoding="utf-8")
+        graph_file = WALKS / f"{region_id}.graph.json"
+        if graph_file.is_file() and graph_file.stat().st_size > 0:
+            try:
+                import gbz_walk_extract
+
+                graph_doc = json.loads(graph_file.read_text(encoding="utf-8"))
+                gbz_walk_extract.attach_graph_slice(compact, graph_doc)
+            except json.JSONDecodeError:
+                pass
+        if compact.get("nodes") is not None:
+            import gbz_walk_extract
+
+            (public_regions / f"{compact['region_id']}.gbz.json").write_text(gbz_walk_extract.compact_json(compact), encoding="utf-8")
+        else:
+            (public_regions / f"{compact['region_id']}.gbz.json").write_text(json.dumps(compact, indent=2) + "\n", encoding="utf-8")
     union_names = [name for stored in stored_by_id.values() for name in (stored.get("paths") or [])]
     payload = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -554,7 +568,15 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
     stored = json.loads(dest.read_text(encoding="utf-8")) if dest.is_file() and dest.stat().st_size > 0 else {}
     cached = list(stored.get("paths") or [])
     occupancy_ready = (stored.get("occupancy") or {}).get("status") == "compared"
-    if cached and occupancy_ready:
+    graph_dest = WALKS / f"{region['id']}.graph.json"
+    graph_ok = False
+    if graph_dest.is_file() and graph_dest.stat().st_size > 0:
+        try:
+            graph_doc = json.loads(graph_dest.read_text(encoding="utf-8"))
+            graph_ok = graph_doc.get("status") == "obtained" and int(graph_doc.get("node_count") or 0) > 0
+        except json.JSONDecodeError:
+            graph_ok = False
+    if cached and occupancy_ready and graph_ok:
         summary = summarize_paths(cached, stored.get("frequencies") or None)
         return {
             "region_id": region["id"],
@@ -617,19 +639,11 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
     window_samples = sample_map_from_paths(paths)
     convert_code = None
     vg_files = sorted(work.glob("*.vg"))
-    gfa_path = work / "win.gfa"
     if vg_files:
-        convert = docker_run(
-            [
-                "sh",
-                "-c",
-                f"vg convert -f /data/chunks/{region['id']}/{vg_files[0].name} > /data/chunks/{region['id']}/win.gfa",
-            ],
-            container=container,
-        )
-        convert_code = convert["code"]
-        if convert_code == 137 and not convert["stderr"]:
-            convert["stderr"] = "exit 137 SIGKILL (typically the runner OOM-killed vg convert)"
+        import gbz_walk_extract
+
+        converted = gbz_walk_extract.convert_vg_to_gfa(work, vg_files[0].name, container)
+        convert_code = converted.get("code")
         meta = docker_run(
             ["vg", "paths", "--metadata", "-x", f"/data/chunks/{region['id']}/{vg_files[0].name}"],
             container=container,
@@ -637,13 +651,40 @@ def extract_window(region: dict, listed: list[str], container: str | None) -> di
         parsed = parse_path_metadata(meta["stdout"])
         if parsed.get("n"):
             window_samples = parsed
-        if convert_code == 0 and gfa_path.is_file() and gfa_path.stat().st_size > 0:
-            with gfa_path.open(encoding="utf-8", errors="replace") as handle:
-                counts, _n_nodes = occupancy_from_gfa_lines(handle, frequencies)
+        gfa_path = converted.get("gfa")
+        gfa_file = Path(gfa_path) if gfa_path else work / "win.graph.gfa"
+        if gfa_file.is_file() and gfa_file.stat().st_size > 0:
+            gfa_text = gfa_file.read_text(encoding="utf-8", errors="replace")
+            counts, _n_nodes = occupancy_from_gfa(gfa_text, frequencies)
             n_hap = summary["haplotype_sum"] or sum(1 for name in paths if classify_path(name) == "thread")
             occupancy = occupancy_classes(counts, n_hap)
-        elif convert["stderr"]:
-            occupancy["note"] = convert["stderr"][-1000:]
+            gbz_walk_extract.write_graph_from_gfa(
+                region,
+                gfa_text,
+                gbz_walk_extract.metadata_name_to_sample(meta.get("stdout") or ""),
+                {
+                    "convert_command": converted.get("command"),
+                    "convert_code": convert_code,
+                    "gfa_bytes": gfa_file.stat().st_size,
+                },
+            )
+        else:
+            if converted.get("stderr"):
+                occupancy["note"] = converted["stderr"][-1000:]
+            gbz_walk_extract.write_graph_from_gfa(
+                region,
+                "",
+                {},
+                {
+                    "error": (converted.get("stderr") or "vg convert/view wrote no GFA")[-500:],
+                    "convert_code": convert_code,
+                    "convert_command": converted.get("command"),
+                },
+            )
+    else:
+        import gbz_walk_extract
+
+        gbz_walk_extract.write_graph_from_gfa(region, "", {}, {"error": "vg chunk wrote no .vg to convert to GFA"})
     dest.write_text(
         json.dumps(
             {
