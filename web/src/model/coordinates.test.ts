@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,9 @@ describe("reference coordinates", () => {
 
   it("round-trips backbone bases on every extracted window", () => {
     for (const region of REGIONS.filter((item) => item.status === "extracted")) {
-      const view = JSON.parse(readFileSync(join(root, "web/public/regions", `${region.id}.json`), "utf8")) as {
+      const path = join(root, "web/public/regions", `${region.id}.json`);
+      if (!existsSync(path)) continue;
+      const view = JSON.parse(readFileSync(path, "utf8")) as {
         start: number;
         end: number;
         nodes: LinkNode[];

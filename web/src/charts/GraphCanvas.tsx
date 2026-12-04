@@ -38,6 +38,7 @@ export interface ViewGraph {
   edges: { from: string; to: string }[];
   backbone: string[];
   node_classes?: { core: number; shell: number; cloud: number; unassigned?: number };
+  paths?: { name: string; accession?: string; nodes?: string[] }[];
 }
 
 export interface GraphHandle {

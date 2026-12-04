@@ -11,6 +11,7 @@ export type MatrixView = "observed" | "imputed";
 
 interface Props {
   bubbles: string[];
+  columnBubbles?: readonly string[];
   rows: DemoRow[];
   selected: string;
   compare?: string | null;
@@ -35,6 +36,7 @@ const OVERSCAN = 8;
 
 export function AlleleGrid({
   bubbles,
+  columnBubbles,
   rows,
   selected,
   compare = null,
@@ -83,21 +85,25 @@ export function AlleleGrid({
         <thead>
           <tr>
             <th>{lang === "zh" ? "单倍型" : "Haplotype"}</th>
-            {bubbles.map((id, index) => (
-              <th key={id} title={id} className={id === selectedColumn ? "is-on" : undefined}>
+            {bubbles.map((id, index) => {
+              const linked = columnBubbles?.[index] || id;
+              const on = id === selectedColumn || (linked ? linked === selectedColumn : false);
+              return (
+              <th key={id} title={id} className={on ? "is-on" : undefined}>
                 <button
                   type="button"
                   className="allele__col"
                   data-surface="matrix-col"
-                  data-bubble={id}
-                  aria-pressed={id === selectedColumn}
-                  onMouseEnter={() => onHoverColumn?.(id)}
-                  onClick={() => onSelectColumn?.(id === selectedColumn ? null : id)}
+                  data-bubble={linked}
+                  aria-pressed={on}
+                  onMouseEnter={() => onHoverColumn?.(linked)}
+                  onClick={() => onSelectColumn?.(linked === selectedColumn ? null : linked)}
                 >
                   {index + 1}
                 </button>
               </th>
-            ))}
+              );
+            })}
           </tr>
         </thead>
         <tbody>
@@ -138,9 +144,9 @@ export function AlleleGrid({
                   const letter = showPred ? predicted : unknown ? "?" : observed;
                   const hatched = showPred || (unknown && !isFilled);
                   const match = observed === predicted || unknown;
-                  const bubble = bubbles[i] ?? "";
+                  const bubble = columnBubbles?.[i] || bubbles[i] || "";
                   return (
-                    <td key={`${row.id}-${i}`} className={bubble === selectedColumn ? "is-on" : undefined}>
+                    <td key={`${row.id}-${i}`} className={bubble === selectedColumn || bubbles[i] === selectedColumn ? "is-on" : undefined}>
                       <button
                         type="button"
                         className={["cell", hatched ? "cell--pred" : "cell--obs", hatched && !match ? "cell--miss" : ""].join(" ")}

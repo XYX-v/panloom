@@ -8,9 +8,12 @@ linear callset. Graph walks stay empty.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from extract_regions import parse_regions
+from export_site_matrices import write_sites
 from wave_vcf_probe import IMAGE, VCF_NAME, docker_bcftools, match_contig
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,73 +160,128 @@ def update_feasibility(stats: dict) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+def write_not_obtained(region_id: str, reason: str) -> None:
+    dest = ROOT / "results" / region_id
+    dest.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "region_id": region_id,
+        "status": "not_obtained",
+        "generated_by": "pipeline/wave_alleles.py",
+        "reason": reason,
+    }
+    (dest / "alleles.status.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"id": region_id, "status": "not_obtained", "reason": reason}), flush=True)
+
+
+def window_from_yaml(region_id: str, header: dict) -> dict:
+    regions = parse_regions((ROOT / "config" / "regions.yaml").read_text(encoding="utf-8"))
+    region = next((item for item in regions if item["id"] == region_id), None)
+    if region is None:
+        raise SystemExit(f"unknown region {region_id}")
+    return {
+        "id": region_id,
+        "symbol": region["symbol"],
+        "chrom_config": region["chrom"],
+        "start": region["start"],
+        "end": region["end"],
+        "matched_contig": match_contig(header["contigs"], region["chrom"]),
+    }
+
+
+def export_window(window: dict, samples: list[str], names: list[str], header: dict, version: str) -> dict:
+    region_id = window["id"]
+    contig = window.get("matched_contig")
+    if contig is None:
+        contig = match_contig(header["contigs"], window["chrom_config"])
+    bubbles = json.loads((ROOT / "results" / region_id / "bubbles.json").read_text(encoding="utf-8"))["bubbles"]
+    raw = query_window(contig, window["start"], window["end"]) if contig else ""
+    sites, calls = parse_query(raw, samples)
+    bubble_calls = summarize_bubbles(calls, sites, bubbles)
+    mapped = sum(1 for site in sites if site["mapping"] == "overlap")
+    doc = {
+        "region_id": region_id,
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_by": "pipeline/wave_alleles.py",
+        "source": header["source"],
+        "image": IMAGE,
+        "bcftools": version,
+        "note": "Alleles come from the wave VCF of the same Minigraph-Cactus graph. Missing stays unknown. This is not an independent linear callset and not a haplotype walk.",
+        "samples": samples,
+        "haplotypes": names,
+        "sample_count": len(samples),
+        "haplotype_count": len(names),
+        "individual_count": len(samples),
+        "site_count": len(sites),
+        "mapped_site_count": mapped,
+        "unmapped_site_count": len(sites) - mapped,
+        "bubble_ids": [bubble["id"] for bubble in bubbles],
+        "sites": sites,
+        "calls": calls,
+        "bubble_calls": bubble_calls,
+    }
+    out = ROOT / "results" / region_id / "alleles.json"
+    out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    view = {key: doc[key] for key in (
+        "region_id",
+        "generated_by",
+        "source",
+        "note",
+        "haplotypes",
+        "sample_count",
+        "haplotype_count",
+        "individual_count",
+        "site_count",
+        "mapped_site_count",
+        "unmapped_site_count",
+        "bubble_ids",
+        "bubble_calls",
+    )}
+    (ROOT / "web" / "public" / "regions" / f"{region_id}.alleles.json").write_text(
+        json.dumps(view, indent=2) + "\n", encoding="utf-8"
+    )
+    write_sites(region_id)
+    stats = {
+        "haplotype_count": doc["haplotype_count"],
+        "individual_count": doc["individual_count"],
+        "site_count": doc["site_count"],
+        "mapped_site_count": mapped,
+        "unmapped_site_count": doc["unmapped_site_count"],
+    }
+    print(json.dumps({"id": region_id, **stats}), flush=True)
+    return stats
+
+
 def main() -> None:
+    requested = [arg for arg in sys.argv[1:] if not arg.startswith("-")]
     header = json.loads((HUMAN / "wave_vcf_header.json").read_text(encoding="utf-8"))
-    counts = json.loads((HUMAN / "wave_window_counts.json").read_text(encoding="utf-8"))
     samples = header["samples"]
     names = haplotype_names(samples)
-    version = docker_bcftools(["--version"], timeout=60).splitlines()[0]
+    try:
+        version = docker_bcftools(["--version"], timeout=60).splitlines()[0]
+    except (SystemExit, OSError, TimeoutError) as exc:
+        reason = str(exc) or "docker bcftools failed"
+        if not requested:
+            raise
+        for region_id in requested:
+            write_not_obtained(region_id, reason)
+        return
     stats: dict[str, dict] = {}
-    for window in counts["windows"]:
+    if requested:
+        windows = [window_from_yaml(region_id, header) for region_id in requested]
+    else:
+        counts = json.loads((HUMAN / "wave_window_counts.json").read_text(encoding="utf-8"))
+        windows = counts["windows"]
+    for window in windows:
         region_id = window["id"]
-        contig = window["matched_contig"]
-        if contig is None:
-            contig = match_contig(header["contigs"], window["chrom_config"])
-        bubbles = json.loads((ROOT / "results" / region_id / "bubbles.json").read_text(encoding="utf-8"))["bubbles"]
-        raw = query_window(contig, window["start"], window["end"]) if contig else ""
-        sites, calls = parse_query(raw, samples)
-        bubble_calls = summarize_bubbles(calls, sites, bubbles)
-        mapped = sum(1 for site in sites if site["mapping"] == "overlap")
-        doc = {
-            "region_id": region_id,
-            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "generated_by": "pipeline/wave_alleles.py",
-            "source": header["source"],
-            "image": IMAGE,
-            "bcftools": version,
-            "note": "Alleles come from the wave VCF of the same Minigraph-Cactus graph. Missing stays unknown. This is not an independent linear callset and not a haplotype walk.",
-            "samples": samples,
-            "haplotypes": names,
-            "sample_count": len(samples),
-            "haplotype_count": len(names),
-            "individual_count": len(samples),
-            "site_count": len(sites),
-            "mapped_site_count": mapped,
-            "unmapped_site_count": len(sites) - mapped,
-            "bubble_ids": [bubble["id"] for bubble in bubbles],
-            "sites": sites,
-            "calls": calls,
-            "bubble_calls": bubble_calls,
-        }
-        out = ROOT / "results" / region_id / "alleles.json"
-        out.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
-        view = {key: doc[key] for key in (
-            "region_id",
-            "generated_by",
-            "source",
-            "note",
-            "haplotypes",
-            "sample_count",
-            "haplotype_count",
-            "individual_count",
-            "site_count",
-            "mapped_site_count",
-            "unmapped_site_count",
-            "bubble_ids",
-            "bubble_calls",
-        )}
-        (ROOT / "web" / "public" / "regions" / f"{region_id}.alleles.json").write_text(
-            json.dumps(view, indent=2) + "\n", encoding="utf-8"
-        )
-        stats[region_id] = {
-            "haplotype_count": doc["haplotype_count"],
-            "individual_count": doc["individual_count"],
-            "site_count": doc["site_count"],
-            "mapped_site_count": mapped,
-            "unmapped_site_count": doc["unmapped_site_count"],
-        }
-        print(json.dumps({"id": region_id, **stats[region_id]}), flush=True)
-    update_feasibility(stats)
+        try:
+            stats[region_id] = export_window(window, samples, names, header, version)
+        except (SystemExit, OSError, TimeoutError) as exc:
+            if requested:
+                write_not_obtained(region_id, str(exc) or "wave allele export failed")
+                continue
+            raise
+    if stats and not requested:
+        update_feasibility(stats)
 
 
 if __name__ == "__main__":

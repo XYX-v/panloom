@@ -89,6 +89,15 @@ def walk_from_gaf(records: list[dict], lengths: dict[str, int]) -> set[str]:
     return present
 
 
+def ordered_walk_from_gaf(records: list[dict], lengths: dict[str, int]) -> list[str]:
+    """Concatenate GAF records by query coordinate. Keep walk order; do not sorted(set)."""
+    ordered = sorted(records, key=lambda record: (record["query"], record["qstart"], record["qend"]))
+    nodes: list[str] = []
+    for record in ordered:
+        nodes.extend(nodes_on_path(record["path"], lengths, record["pstart"], record["pend"]))
+    return nodes
+
+
 def nodes_on_path(path: list[tuple[str, str]], lengths: dict[str, int], start: int, end: int) -> list[str]:
     found = []
     cursor = 0

@@ -27,6 +27,7 @@ export const REGIONS: readonly Region[] = [
   { id: "amy1", symbol: "AMY1", chrom: "chr1", start: 103690000, end: 103780000, status: "extracted" },
   { id: "lpa", symbol: "LPA", chrom: "chr6", start: 160525000, end: 160655000, status: "extracted" },
   { id: "kir", symbol: "KIR", chrom: "chr19", start: 54750000, end: 54840000, status: "extracted" },
+  { id: "cfh", symbol: "CFH/CFHR", chrom: "chr1", start: 196740001, end: 196850000, status: "extracted" },
 ];
 
 /** Assemblies in config/ecoli.yaml. The first five are the original demo set. */

@@ -1,7 +1,7 @@
 import type { Lang } from "../content/copy";
 
 export type Theme = "light" | "dark";
-export type RegionId = "c4" | "mhc-ii" | "amy1" | "lpa" | "kir" | "ecoli";
+export type RegionId = "c4" | "mhc-ii" | "amy1" | "lpa" | "kir" | "cfh" | "ecoli";
 export type MethodKey = "majority" | "nn" | "attention_v2";
 export type MaskPct = "5" | "20" | "50";
 export type TrialStep = "graph" | "impute" | "audit";
@@ -17,6 +17,7 @@ export const REGIONS: { id: RegionId; zh: string; en: string }[] = [
   { id: "amy1", zh: "AMY1", en: "AMY1" },
   { id: "lpa", zh: "LPA", en: "LPA" },
   { id: "kir", zh: "KIR", en: "KIR" },
+  { id: "cfh", zh: "CFH/CFHR", en: "CFH/CFHR" },
   { id: "ecoli", zh: "E. coli", en: "E. coli" },
 ];
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import sys
 from pathlib import Path
 
 from alleles import call_matrix
@@ -14,8 +15,39 @@ ROOT = Path(__file__).resolve().parents[1]
 GTF = Path(r"E:\生物信息学\overnight_raw\gencode\gencode.v47.annotation.gtf.gz")
 
 
+def _is_wave_alleles(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    return doc.get("generated_by") == "pipeline/wave_alleles.py" and "site_count" in doc
+
+
+def _is_compared(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return False
+    return doc.get("status") == "compared"
+
+
+def _feasibility_locked() -> bool:
+    path = ROOT / "results" / "ml_feasibility.json"
+    if not path.is_file():
+        return False
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return bool(doc.get("wave") or doc.get("generated_by_wave") or (doc.get("gates") or {}).get("m2_train"))
+
+
 def main() -> None:
+    requested = [arg for arg in sys.argv[1:] if not arg.startswith("-")]
     regions = [region for region in parse_regions((ROOT / "config" / "regions.yaml").read_text(encoding="utf-8")) if region["status"] == "extracted"]
+    if requested:
+        regions = [region for region in regions if region["id"] in requested]
     graphs = {
         region["id"]: json.loads((ROOT / "results" / region["id"] / "graph.json").read_text(encoding="utf-8"))
         for region in regions
@@ -84,10 +116,14 @@ def main() -> None:
         _write(ROOT / "results" / region["id"] / "bubbles.json", bubble_doc)
         _write(ROOT / "results" / region["id"] / "genes.json", gene_doc)
         _write(ROOT / "web" / "public" / "regions" / f"{region['id']}.genes.json", gene_doc)
-        _write(ROOT / "results" / region["id"] / "reconcile.json", reconcile_doc)
-        _write(ROOT / "web" / "public" / "regions" / f"{region['id']}.reconcile.json", reconcile_doc)
-        _write(ROOT / "results" / region["id"] / "alleles.json", allele_doc)
-        _write(ROOT / "web" / "public" / "regions" / f"{region['id']}.alleles.json", allele_doc)
+        recon_path = ROOT / "results" / region["id"] / "reconcile.json"
+        if not _is_compared(recon_path):
+            _write(recon_path, reconcile_doc)
+            _write(ROOT / "web" / "public" / "regions" / f"{region['id']}.reconcile.json", reconcile_doc)
+        alleles_path = ROOT / "results" / region["id"] / "alleles.json"
+        if not _is_wave_alleles(alleles_path):
+            _write(alleles_path, allele_doc)
+            _write(ROOT / "web" / "public" / "regions" / f"{region['id']}.alleles.json", allele_doc)
         summaries.append({"id": region["id"], **summary, "gene_symbols": [gene["symbol"] for gene in genes]})
     totals = {
         "bubbles": sum(item["bubbles"]["total"] for item in summaries),
@@ -97,6 +133,9 @@ def main() -> None:
         "regions_extracted": len(summaries),
         "genes_on_reference": sum(item["genes_on_reference"] for item in summaries),
     }
+    if requested or _feasibility_locked():
+        print(json.dumps({"totals": totals, "regions": [{ "id": item["id"], "bubbles": item["bubbles"]["total"], "genes": item["gene_symbols"] } for item in summaries], "feasibility": "left_in_place"}, ensure_ascii=False))
+        return
     feasibility = {
         "generated_by": "pipeline/annotate_windows.py",
         "regions": {item["id"]: {key: item[key] for key in ("bubbles", "haplotypes_in_cut", "individuals_in_cut", "genes_on_reference")} for item in summaries},

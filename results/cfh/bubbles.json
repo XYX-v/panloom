@@ -1,0 +1,198 @@
+{
+  "region_id": "cfh",
+  "source": "results/cfh/graph.json",
+  "generated_by": "pipeline/annotate_windows.py",
+  "bubbles": [
+    {
+      "id": "b:s679319",
+      "kind": "tip",
+      "start": 196691160,
+      "end": 196757482,
+      "members": [
+        "s679319"
+      ],
+      "touches": [
+        "s621556"
+      ],
+      "parent": null,
+      "member_bp": 119,
+      "genes": [
+        "CFH",
+        "ENSG00000289697"
+      ]
+    },
+    {
+      "id": "b:s672553",
+      "kind": "bubble",
+      "start": 196691160,
+      "end": 196759450,
+      "members": [
+        "s672553"
+      ],
+      "touches": [
+        "s621556",
+        "s621558"
+      ],
+      "parent": null,
+      "member_bp": 62,
+      "genes": [
+        "CFH",
+        "ENSG00000289697"
+      ]
+    },
+    {
+      "id": "b:s653578",
+      "kind": "bubble",
+      "start": 196765694,
+      "end": 196774978,
+      "members": [
+        "s653578"
+      ],
+      "touches": [
+        "s621560",
+        "s621561"
+      ],
+      "parent": null,
+      "member_bp": 327,
+      "genes": [
+        "ENSG00000289697",
+        "CFHR3"
+      ]
+    },
+    {
+      "id": "b:s657333",
+      "kind": "bubble",
+      "start": 196774978,
+      "end": 196792235,
+      "members": [
+        "s657333"
+      ],
+      "touches": [
+        "s621562",
+        "s621563"
+      ],
+      "parent": null,
+      "member_bp": 439,
+      "genes": [
+        "ENSG00000289697",
+        "CFHR3"
+      ]
+    },
+    {
+      "id": "b:s638338",
+      "kind": "bubble",
+      "start": 196776173,
+      "end": 196803229,
+      "members": [
+        "s638338"
+      ],
+      "touches": [
+        "s621563",
+        "s621564"
+      ],
+      "parent": null,
+      "member_bp": 326,
+      "genes": [
+        "ENSG00000289697",
+        "CFHR3"
+      ]
+    },
+    {
+      "id": "b:s675495",
+      "kind": "bubble",
+      "start": 196803229,
+      "end": 196805437,
+      "members": [
+        "s675495"
+      ],
+      "touches": [
+        "s621565",
+        "s621566"
+      ],
+      "parent": null,
+      "member_bp": 68,
+      "genes": []
+    },
+    {
+      "id": "b:s664591",
+      "kind": "bubble",
+      "start": 196805437,
+      "end": 196817006,
+      "members": [
+        "s664591"
+      ],
+      "touches": [
+        "s621567",
+        "s621572"
+      ],
+      "parent": null,
+      "member_bp": 15,
+      "genes": []
+    },
+    {
+      "id": "b:s638339",
+      "kind": "bubble",
+      "start": 196809511,
+      "end": 196811796,
+      "members": [
+        "s638339"
+      ],
+      "touches": [
+        "s621568",
+        "s621570"
+      ],
+      "parent": "b:s664591",
+      "member_bp": 133,
+      "genes": []
+    },
+    {
+      "id": "b:s638340",
+      "kind": "bubble",
+      "start": 196810061,
+      "end": 196812529,
+      "members": [
+        "s638340"
+      ],
+      "touches": [
+        "s621570",
+        "s621571"
+      ],
+      "parent": "b:s664591",
+      "member_bp": 156,
+      "genes": []
+    },
+    {
+      "id": "b:s656215",
+      "kind": "bubble",
+      "start": 196812529,
+      "end": 196844134,
+      "members": [
+        "s656215"
+      ],
+      "touches": [
+        "s621572",
+        "s621573"
+      ],
+      "parent": null,
+      "member_bp": 2130,
+      "genes": [
+        "CFHR1"
+      ]
+    },
+    {
+      "id": "b:s644902",
+      "kind": "tip",
+      "start": 196844134,
+      "end": 196855915,
+      "members": [
+        "s644902"
+      ],
+      "touches": [
+        "s621574"
+      ],
+      "parent": null,
+      "member_bp": 2520,
+      "genes": []
+    }
+  ]
+}

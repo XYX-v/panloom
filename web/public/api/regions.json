@@ -54,6 +54,16 @@
       "path_count": 0
     },
     {
+      "id": "cfh",
+      "reference": "GRCh38#0#chr1",
+      "start": 196740001,
+      "end": 196850000,
+      "node_count": 30,
+      "edge_count": 41,
+      "backbone_count": 19,
+      "path_count": 0
+    },
+    {
       "id": "ecoli",
       "reference": "NC_000913.3",
       "node_count": 6315,

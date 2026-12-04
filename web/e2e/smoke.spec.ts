@@ -88,6 +88,13 @@ test.describe("workbench", () => {
     await expect(page.locator("[data-step=fork]")).toHaveClass(/is-done/);
 
     await expect.poll(async () => Number(await bench.getAttribute("data-hap-total"))).toBeGreaterThanOrEqual(100);
+    await expect
+      .poll(async () => {
+        const sites = Number(await bench.getAttribute("data-site-total"));
+        const cols = await page.locator("[data-surface=matrix-col]").count();
+        return Math.max(sites, cols);
+      })
+      .toBeGreaterThanOrEqual(100);
     await page.locator("[data-surface=hap-chip][data-chip=HG002]").click();
     const haps = page.locator("[data-surface=matrix-hap]");
     await expect(haps.first()).toBeVisible();
@@ -133,6 +140,13 @@ test.describe("workbench", () => {
     const canvas = page.locator("canvas[data-graph=sv]");
     await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
     await expect.poll(async () => Number(await bench.getAttribute("data-hap-total"))).toBeGreaterThanOrEqual(100);
+    await expect
+      .poll(async () => {
+        const sites = Number(await bench.getAttribute("data-site-total"));
+        const cols = await page.locator("[data-surface=matrix-col]").count();
+        return Math.max(sites, cols);
+      })
+      .toBeGreaterThanOrEqual(100);
 
     await page.locator("[data-surface=search]").fill("s349695");
     await page.locator("[data-surface=search]").press("Enter");

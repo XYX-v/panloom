@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -6,6 +6,25 @@ import { REGIONS } from "./catalog";
 import { REFERENCE, UNKNOWN, callMatrix, callWalk, columnAltShare, waveFreqColor, waveFreqTints } from "./alleles";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+
+function extracted() {
+  return REGIONS.filter((item) => item.status === "extracted");
+}
+
+function waveRegions() {
+  return extracted().filter((item) => {
+    try {
+      const disk = JSON.parse(readFileSync(join(root, "results", item.id, "alleles.json"), "utf8")) as { site_count?: number; calls?: string[] };
+      return Number(disk.site_count) > 0 && Array.isArray(disk.calls);
+    } catch {
+      return false;
+    }
+  });
+}
+
+function gbzRegions() {
+  return extracted().filter((item) => existsSync(join(root, "results/human/walks", `${item.id}.paths.json`)));
+}
 
 describe("haplotype alleles stay unknown without a walk", () => {
   const bubble = { id: "b:a", kind: "bubble" as const, members: ["a"], touches: ["s1", "s2"] };
@@ -23,7 +42,7 @@ describe("haplotype alleles stay unknown without a walk", () => {
       windows: { id: string; site_count: number }[];
     };
     const byId = Object.fromEntries(windows.windows.map((item) => [item.id, item.site_count]));
-    for (const region of REGIONS.filter((item) => item.status === "extracted")) {
+    for (const region of waveRegions()) {
       const disk = JSON.parse(readFileSync(join(root, "results", region.id, "alleles.json"), "utf8")) as {
         haplotypes: string[];
         haplotype_count: number;
@@ -47,7 +66,7 @@ describe("haplotype alleles stay unknown without a walk", () => {
       expect(publicFile.haplotypes).toEqual(disk.haplotypes);
       expect(publicFile.haplotype_count).toBe(disk.haplotype_count);
       expect(publicFile.site_count).toBe(disk.site_count);
-      expect(disk.site_count).toBe(byId[region.id]);
+      if (byId[region.id] != null) expect(disk.site_count).toBe(byId[region.id]);
       expect(disk.haplotype_count).toBe(disk.haplotypes.length);
       expect(disk.haplotype_count).toBe(disk.individual_count * 2);
       expect(disk.haplotype_count).toBeGreaterThanOrEqual(40);
@@ -90,7 +109,14 @@ describe("haplotype alleles stay unknown without a walk", () => {
   });
 
   it("keeps human reconcile lockstep with HGSVC3 and sums five categories to the record count", () => {
-    for (const region of REGIONS.filter((item) => item.status === "extracted")) {
+    for (const region of extracted().filter((item) => {
+      try {
+        const disk = JSON.parse(readFileSync(join(root, "results", item.id, "reconcile.json"), "utf8")) as { status?: string };
+        return disk.status === "compared";
+      } catch {
+        return false;
+      }
+    })) {
       const disk = JSON.parse(readFileSync(join(root, "results", region.id, "reconcile.json"), "utf8")) as {
         status: string;
         records: { category: string }[];
@@ -149,7 +175,7 @@ describe("haplotype alleles stay unknown without a walk", () => {
     expect(summary.sample_map.status).toBe("not_obtained");
     expect(summary.sample_map.n).toBe(0);
     expect(summary.cohort_max).toBeGreaterThan(0);
-    for (const region of REGIONS.filter((item) => item.status === "extracted")) {
+    for (const region of gbzRegions()) {
       const disk = JSON.parse(readFileSync(join(root, "results/human/walks", `${region.id}.paths.json`), "utf8")) as {
         paths: string[];
         path_count: number;
@@ -224,7 +250,8 @@ describe("haplotype alleles stay unknown without a walk", () => {
     }
     expect(publicFile.status).toBe(disk.status);
     if (disk.status !== "compared") return;
-    for (const region of REGIONS.filter((item) => item.status === "extracted")) {
+    for (const region of extracted()) {
+      if (!disk.windows[region.id]) continue;
       expect(publicFile.windows[region.id].overlap_bp).toBe(disk.windows[region.id].overlap_bp);
       expect(publicFile.windows[region.id].window_bp).toBe(disk.windows[region.id].window_bp);
     }

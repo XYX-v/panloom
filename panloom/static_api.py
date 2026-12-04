@@ -72,9 +72,12 @@ def eval_m2() -> dict:
 
 
 def _regions() -> dict:
-    ids = ["c4", "mhc-ii", "amy1", "lpa", "kir"]
+    ids = ["c4", "mhc-ii", "amy1", "lpa", "kir", "cfh"]
     items = []
     for rid in ids:
+        graph_path = PUBLIC / "regions" / f"{rid}.json"
+        if not graph_path.is_file():
+            continue
         graph = _load(PUBLIC / "regions" / f"{rid}.json")
         items.append(
             {

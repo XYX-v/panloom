@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0
+
+- 位点级矩阵进产品：从 `results/<id>/alleles.json` 写出无缩进 `web/public/regions/<id>.sites.json`（单倍型、等位串、pos/mapping/bubble_ids；不带 REF/ALT）。五窗 site_count 与 results 一致：C4 970、MHC-II 9782、AMY1 3409、LPA 3320、KIR 5664。工作台有 `sites.json` 时矩阵用位点 `calls`（464 行），否则回退气泡列。
+- 大肠杆菌构图 GAF 走法进 web 图：`paths[].nodes` 按 query 坐标拼接 `nodes_on_path`，禁止 `sorted(set)`。`path_count=18`，每条非空。占用仍是构图 GAF，不是独立样本。
+- 气泡嵌套摘要写入 `results/<id>/bubbles.hierarchy.json`（C4 已有 parent）。
+- 公开 CFH/CFHR 窗 `chr1:196740001-196850000` 已从本地 SV rGFA 切出：30 节点 / 41 边 / 19 主干，GENCODE 基因 CFH、CFHR3、CFHR1。wave 等位矩阵 `not_obtained`（本机 Docker 引擎未开）。未加 CYP2D6/SMN1/RHD。人类 SV 图 `path_count` 仍为 0。
+- pipeline 192、web 54、Playwright 12 通过。e2e 在 5192，未动 5173。
+
 ## 1.4.0
 
 - 工作台按 Nextstrain Auspice / Sequence Tube Map / JBrowse 2 的密度补齐：顶栏 `/` 搜索（节点、单倍型、基因、chr:pos），C4 矩阵用满 `regions/c4.alleles.json` 的 **464** 条单倍型（不再用 12 人 demo 或 `slice(0,16)`），矩阵虚拟行，悬停卡片与路径，Blocks|Tubes 布局，基因/多样性/气泡轨道与可点 minimap，详情按 node|hap|gene 换页，底栏五表，URL 写入 color/hap/hap2/node/bubble/layout/q，快捷键 `/?fjk Esc`，状态栏数字只出 JSON。

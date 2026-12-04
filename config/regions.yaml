@@ -36,3 +36,9 @@ regions:
     start: 54750000
     end: 54840000
     status: extracted
+  - id: cfh
+    symbol: CFH/CFHR
+    chrom: chr1
+    start: 196740001
+    end: 196850000
+    status: extracted

@@ -1,0 +1,67 @@
+{
+  "region_id": "cfh",
+  "source": "gencode.v47.annotation.gtf.gz",
+  "reference": "GRCh38",
+  "chrom": "chr1",
+  "start": 196740001,
+  "end": 196850000,
+  "generated_by": "pipeline/annotate_windows.py",
+  "note": "These genes are the GENCODE annotation on the reference interval. This cut has no haplotype walks, so copy number per haplotype is not computed.",
+  "genes": [
+    {
+      "gene_id": "ENSG00000000971.17",
+      "symbol": "CFH",
+      "start": 196651754,
+      "end": 196752476,
+      "strand": "+",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s621556"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000289697.1",
+      "symbol": "ENSG00000289697",
+      "start": 196651852,
+      "end": 196795393,
+      "strand": "+",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s621556",
+        "s621557",
+        "s621558",
+        "s621559",
+        "s621560",
+        "s621561",
+        "s621562",
+        "s621563",
+        "s621564"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000116785.15",
+      "symbol": "CFHR3",
+      "start": 196774813,
+      "end": 196795407,
+      "strand": "+",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s621561",
+        "s621562",
+        "s621563",
+        "s621564"
+      ]
+    },
+    {
+      "gene_id": "ENSG00000244414.8",
+      "symbol": "CFHR1",
+      "start": 196819731,
+      "end": 196837159,
+      "strand": "+",
+      "gene_type": "protein_coding",
+      "backbone": [
+        "s621573"
+      ]
+    }
+  ]
+}

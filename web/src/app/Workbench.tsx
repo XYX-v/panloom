@@ -121,6 +121,12 @@ interface AllelesFile {
   bubble_calls?: string[];
   note?: string;
 }
+interface SitesFile {
+  haplotypes?: string[];
+  calls?: string[];
+  site_count?: number;
+  sites?: { pos: number; mapping?: string; bubble_ids?: string[] }[];
+}
 interface M1Api {
   hg002_v2: {
     ad: number;
@@ -229,6 +235,7 @@ export function Workbench() {
   const ecoliGenes = useJson<{ examples?: { name: string; nodes?: string[] }[] }>(region === "ecoli" ? "regions/ecoli.json" : "", true);
   const demo = useJson<CompletionFile>("api/demo/completion.json");
   const alleles = useJson<AllelesFile>(`regions/${region}.alleles.json`, true);
+  const sites = useJson<SitesFile>(region === "ecoli" ? "" : `regions/${region}.sites.json`, true);
   const v2 = useJson<{ bins: Record<string, Record<string, number>>; masks: Record<string, Record<string, number>> }>("human_m2_attention_v2.json");
   const m1api = useJson<M1Api>("api/models/m1.json");
   const m2api = useJson<M2Api>("api/models/m2.json");
@@ -286,6 +293,7 @@ export function Workbench() {
     return null;
   }, [activeColor, graph.data, genes.data, reconcile.data, regionM2.data, ecoliGenes.data, region]);
 
+  const graphBubbles = alleles.data?.bubble_ids ?? regionM2.data?.bubble_ids ?? [];
   const matrix = useMemo(() => {
     const predById = new Map<string, string>();
     regionM2.data?.haplotypes?.forEach((id, index) => {
@@ -295,23 +303,42 @@ export function Workbench() {
     if (region === "c4") {
       demo.data?.individuals?.forEach((row) => predById.set(row.id, row.predicted));
     }
-    const ids = alleles.data?.bubble_ids ?? regionM2.data?.bubble_ids ?? [];
+    const siteRows = sites.data?.sites ?? [];
+    const siteCalls = sites.data?.calls ?? [];
+    const siteHaps = sites.data?.haplotypes ?? [];
+    if (siteHaps.length && siteCalls.length && siteRows.length) {
+      return {
+        bubbles: siteRows.map((site) => `s:${site.pos}`),
+        columnBubbles: siteRows.map((site) => site.bubble_ids?.[0] ?? ""),
+        rows: siteHaps.map((id, index) => {
+          const obs = siteCalls[index] ?? "";
+          return { id, observed: obs, predicted: obs, masked: "1".repeat(obs.length || siteRows.length) };
+        }),
+        note: alleles.data?.note ?? regionM2.data?.note ?? "",
+        siteCount: sites.data?.site_count ?? siteRows.length,
+      };
+    }
+    const ids = graphBubbles;
     const haps = alleles.data?.haplotypes ?? regionM2.data?.haplotypes ?? [];
     const observed = alleles.data?.bubble_calls ?? regionM2.data?.bubble_observed ?? [];
     if (haps.length && ids.length) {
       return {
         bubbles: ids,
+        columnBubbles: ids,
         rows: haps.map((id, index) => {
           const obs = observed[index] ?? "";
           return { id, observed: obs, predicted: predById.get(id) ?? obs, masked: "1".repeat(obs.length || ids.length) };
         }),
         note: alleles.data?.note ?? regionM2.data?.note ?? "",
+        siteCount: 0,
       };
     }
     if (regionM2.data?.examples?.length) {
       const width = regionM2.data.examples[0]?.observed.length ?? 0;
+      const cols = Array.from({ length: width }, (_, i) => String(i + 1));
       return {
-        bubbles: Array.from({ length: width }, (_, i) => String(i + 1)),
+        bubbles: cols,
+        columnBubbles: cols,
         rows: regionM2.data.examples.map((row) => ({
           id: row.name,
           observed: row.observed.map(String).join(""),
@@ -319,10 +346,11 @@ export function Workbench() {
           masked: "1".repeat(width),
         })),
         note: regionM2.data.note ?? "",
+        siteCount: 0,
       };
     }
-    return { bubbles: ids, rows: [] as { id: string; observed: string; predicted: string; masked: string }[], note: regionM2.data?.note ?? "" };
-  }, [region, demo.data, regionM2.data, alleles.data]);
+    return { bubbles: ids, columnBubbles: ids, rows: [] as { id: string; observed: string; predicted: string; masked: string }[], note: regionM2.data?.note ?? "", siteCount: 0 };
+  }, [region, demo.data, regionM2.data, alleles.data, sites.data, graphBubbles]);
 
   const displayRows = useMemo(
     () =>
@@ -350,7 +378,7 @@ export function Workbench() {
     };
   }, [graph.data, selected]);
 
-  const bubbleIds = matrix.bubbles;
+  const bubbleIds = graphBubbles;
   const linkedBubble = bubble ?? (selected ? bubbleForNode(bubbleIds, selected) : null);
   const linkedMembers = linkedBubble ? new Set(bubbleMembers(linkedBubble)) : null;
   const geneOf = useMemo(() => {
@@ -374,6 +402,8 @@ export function Workbench() {
   const hapAlleles = useCallback(
     (id: string | null) => {
       if (!id) return "";
+      const idx = alleles.data?.haplotypes?.indexOf(id) ?? -1;
+      if (idx >= 0 && alleles.data?.bubble_calls?.[idx]) return alleles.data.bubble_calls[idx] ?? "";
       const row = displayRows.find((item) => item.id === id);
       if (!row) return "";
       if (viewMode === "imputed") {
@@ -388,17 +418,23 @@ export function Workbench() {
         })
         .join("");
     },
-    [displayRows, filled, viewMode],
+    [alleles.data, displayRows, filled, viewMode],
   );
 
   const pathOf = useCallback(
-    (id: string, color: string, faint = false): GraphPath => ({
-      id,
-      color,
-      faint,
-      nodes: hapBubbleNodes(bubbleIds, hapAlleles(id)),
-    }),
-    [bubbleIds, hapAlleles],
+    (id: string, color: string, faint = false): GraphPath => {
+      if (region === "ecoli") {
+        const walk = graph.data?.paths?.find((path) => path.name === id || path.accession === id);
+        if (walk?.nodes?.length) return { id, color, faint, nodes: [...walk.nodes] };
+      }
+      return {
+        id,
+        color,
+        faint,
+        nodes: hapBubbleNodes(bubbleIds, hapAlleles(id)),
+      };
+    },
+    [region, graph.data, bubbleIds, hapAlleles],
   );
 
   const graphPaths = useMemo<GraphPath[]>(() => {
@@ -434,15 +470,21 @@ export function Workbench() {
     return null;
   }, [isolate, graphPaths, linkedMembers, selected]);
 
-  const columnStats = useMemo(
-    () =>
-      matrix.bubbles.map((id, col) => ({
+  const columnStats = useMemo(() => {
+    const observed = alleles.data?.bubble_calls ?? [];
+    if (bubbleIds.length && observed.length) {
+      return bubbleIds.map((id, col) => ({
         id,
-        entropy: columnEntropy(displayRows.map((row) => row.observed), col),
-        missing: columnMissingness(displayRows.map((row) => row.observed), col),
-      })),
-    [matrix.bubbles, displayRows],
-  );
+        entropy: columnEntropy(observed, col),
+        missing: columnMissingness(observed, col),
+      }));
+    }
+    return matrix.bubbles.map((id, col) => ({
+      id,
+      entropy: columnEntropy(displayRows.map((row) => row.observed), col),
+      missing: columnMissingness(displayRows.map((row) => row.observed), col),
+    }));
+  }, [bubbleIds, alleles.data, matrix.bubbles, displayRows]);
 
   const hits = useMemo(
     () =>
@@ -945,6 +987,7 @@ export function Workbench() {
       data-filled={String(filled.size)}
       data-layout={layout}
       data-hap-total={String(displayRows.length)}
+      data-site-total={String(matrix.siteCount || 0)}
       data-inspect={inspectKind ?? ""}
     >
       <a className="skip-link" href="#graph-pane">
@@ -1328,6 +1371,7 @@ export function Workbench() {
               </div>
               <AlleleGrid
                 bubbles={matrix.bubbles}
+                columnBubbles={matrix.columnBubbles}
                 rows={filteredRows}
                 selected={hap ?? ""}
                 compare={hap2}
@@ -1452,6 +1496,7 @@ export function Workbench() {
           ? ` · ${graph.data.reference} ${count(graph.data.start)}–${count(graph.data.end)} · ${graph.data.node_count} nodes · ${graph.data.edge_count} edges`
           : ""}
         {displayRows.length ? ` · ${displayRows.length} hap` : ""}
+        {matrix.siteCount ? ` · ${matrix.siteCount} sites` : ""}
         {bubbleIds.length ? ` · ${bubbleIds.length} bubbles` : ""}
         {node ? ` · selected ${node.id} ${node.length} bp` : ""}
         {gene ? ` · ${gene.symbol}` : ""}

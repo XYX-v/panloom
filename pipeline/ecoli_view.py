@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from ecoli_download import fasta_name, parse_assemblies
-from ecoli_gaf import MIN_MAPQ, allele_nodes, gaf_records, jaccard, map_interval, walk_from_gaf
+from ecoli_gaf import MIN_MAPQ, allele_nodes, gaf_records, jaccard, map_interval, ordered_walk_from_gaf, walk_from_gaf
 from ecoli_genes import gene_intervals
 from ecoli_graph import FASTA, RAW, WORK
 from extract_window import layout
@@ -33,6 +33,7 @@ def main() -> None:
         )
     ]
     walks = {}
+    ordered_walks = {}
     bed_walks = {}
     records_by_acc = {}
     compare = {}
@@ -42,6 +43,7 @@ def main() -> None:
         records = gaf_records(WORK / f"{name}.gaf")
         records_by_acc[item["accession"]] = records
         gaf_walk = walk_from_gaf(records, lengths)
+        ordered_walks[item["accession"]] = ordered_walk_from_gaf(records, lengths)
         bed = walk_nodes(backbone, WORK / f"{name}.call.bed")
         walks[item["accession"]] = gaf_walk
         bed_walks[item["accession"]] = bed
@@ -98,7 +100,7 @@ def main() -> None:
             {
                 "name": item["strain"],
                 "accession": item["accession"],
-                "nodes": sorted(walks[item["accession"]]),
+                "nodes": ordered_walks[item["accession"]],
             }
             for item in assemblies
         ],
@@ -157,7 +159,10 @@ def main() -> None:
         ],
         "edges": [{"from": edge["from"], "to": edge["to"]} for edge in payload["edges"]],
         "backbone": backbone,
-        "paths": [{"name": path["name"], "accession": path["accession"]} for path in payload["paths"]],
+        "paths": [
+            {"name": path["name"], "accession": path["accession"], "nodes": path["nodes"]}
+            for path in payload["paths"]
+        ],
     }
     (ROOT / "web" / "public" / "regions" / "ecoli.graph.json").write_text(json.dumps(view), encoding="utf-8")
     pangenome = json.loads((out / "pangenome.json").read_text(encoding="utf-8"))
