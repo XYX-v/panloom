@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+- GBZ 窗口子图转 GFA 后解析 S/L 与 P/W，写出 `results/human/walks/<id>.graph.json`（节点 id/length/so/preview≤48 bp，不要全长序列；paths 为节点 id 列表）。thread_i 保持 thread_i。窗口子图 `vg paths --metadata` SAMPLE 为空，`named_sample_paths=0`，未发明样本名。
+- C4：https://github.com/XYX-v/panloom/actions/runs/47282798625 `node_count` 1921 / `path_count` 434 / `path_status` obtained，约 7.1 MB，带 thread_0 节点走法。`window=all` 首次因 AMY1/LPA/KIR 超过 20 MB 失败（https://github.com/XYX-v/panloom/actions/runs/47285241665）；shrink 后 https://github.com/XYX-v/panloom/actions/runs/47288947390 通过。AMY1/KIR 走法列表在丢掉序列后仍超 20 MB，写 `walks: dropped_over_size`，保留节点与路径名。LPA/MHC-II/CFH 图 obtained 且单文件 < 20 MB。未改界面。
+- 40 株大肠杆菌 `ecoli-ext.yml`：https://github.com/XYX-v/panloom/actions/runs/47282804645 成功（1h57m）。`graph40_summary.json` graph finished（GFA 18 874 078 字节，40 FASTA）；事件 n_neg 277 / n_pos 3132，`n_neg_ge_300` false。18 株 `results/ecoli` 未覆盖。
+
 ## 1.5.0
 
 - 位点级矩阵进产品：从 `results/<id>/alleles.json` 写出无缩进 `web/public/regions/<id>.sites.json`（单倍型、等位串、pos/mapping/bubble_ids；不带 REF/ALT）。五窗 site_count 与 results 一致：C4 970、MHC-II 9782、AMY1 3409、LPA 3320、KIR 5664。工作台有 `sites.json` 时矩阵用位点 `calls`（464 行），否则回退气泡列。

@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-12-04T08:34:34Z",
+  "generated_by": "pipeline/ecoli_ext.py --graph40",
+  "n_existing": 18,
+  "n_extra": 22,
+  "n_fasta_ok": 40,
+  "graph": {
+    "status": "finished",
+    "gfa": "/home/runner/work/_temp/ecoli_ext/work/ecoli40.gfa",
+    "bytes": 18874078,
+    "elapsed_sec": 3274.151872396469,
+    "n_fasta": 40
+  },
+  "events": {
+    "status": "finished",
+    "match": 277,
+    "uncovered": 3132,
+    "n_neg": 277,
+    "n_pos": 3132,
+    "n_neg_ge_300": false,
+    "reason": null
+  },
+  "note": "40-strain probe only. results/ecoli/ was not overwritten."
+}

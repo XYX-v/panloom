@@ -250,6 +250,8 @@ A → B → C → D → E → F → G → H → I → J
 | 2026-12-03 | C4 样本名 | vg v1.64.0。https://github.com/XYX-v/panloom/actions/runs/46932622924。`paths_list_metadata` / `gbwt_path_names` obtained：4 条 HG002#hap#chr6 路径（n_mapped 4，n_samples 1），contig 不是窗口 thread 映射。`chunk_gbwt_name` not_obtained（`--gbwt-name` 是输入；窗口 `.vg` 无 haplotype SAMPLE）。`find_paths_by` not_obtained（`vg find` 无 `--paths-by`；窗口子图无 haplotype SAMPLE）。界面未改 | 部分取得（只有 HG002 命名路径） |
 | 2026-12-03 | M2 先验校正注意力 | C4 内层交叉验证选定 tau=0.002、beta=0、k=all、m=10。合池 0.99064 vs 注意力 0.99034 vs 最近邻 0.98764。配对 v2−attention 0.00030（0.00010–0.00052）不含 0。稀有 0.495 / 0.448 / 0.541。beta>0 与局部 k 未入选。部署 `attention_v2`。数字 `human_m2_attention_v2.json` | 通过 |
 | 2026-12-04 | P0/P1 规模 | 五窗 `sites.json` 进 web（C4 464×970）。大肠杆菌 web 图 18 条有序 GAF 走法，均值 2210.67 节点/条。CFH 窗 extracted：30 节点 / 41 边；wave 等位 `not_obtained`（Docker 未开）。未编走法。pipeline 192、web 54、Playwright 12。CHANGELOG 1.5.0 | 通过（wave 如实未取得） |
+| 2026-12-04 | P2 GBZ 节点走法 | C4 https://github.com/XYX-v/panloom/actions/runs/47282798625：1921 节点 / 434 条 P 线走法，7.1 MB。`window=all` 先 https://github.com/XYX-v/panloom/actions/runs/47285241665 因 20 MB 失败；shrink 后 https://github.com/XYX-v/panloom/actions/runs/47288947390 通过（`13a20f0`）。AMY1/KIR 走法列表 dropped_over_size。named_sample_paths=0。未编走法。CHANGELOG 1.5.1 | 部分取得（C4 有节点走法；大窗丢走法列表） |
+| 2026-12-04 | P2 ecoli-ext | https://github.com/XYX-v/panloom/actions/runs/47282804645 成功 1h57m。`graph40_summary.json` graph finished（18874078 字节 / 40 FASTA）；n_neg 277 / n_pos 3132，未过 300。18 株未改 | 图取得；事件负类未过线 |
 
 ## 7. 补强步骤（2026-12-01）
 

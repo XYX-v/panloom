@@ -54,6 +54,18 @@ SV GFA 已在 `overnight_raw/hprc/hprc-v2.1-mc-grch38.sv.gfa.gz`（841 185 0
 
 `gh workflow run ecoli-ext.yml`。不覆盖 18 株。超时或失败写 not_obtained。
 
+### P2 执行（2026-12-04）
+
+| 项 | 结果 |
+|---|---|
+| 脚本 | `b9ba860` 解析器+单测；`adc2730` 超 20 MB 时先丢序列再丢走法列表 |
+| C4 | https://github.com/XYX-v/panloom/actions/runs/47282798625 成功。`c4.graph.json` **node_count 1921 / path_count 434 / named_sample_paths 0**，7 091 775 字节，thread_0 有节点 id 列表。Actions 提交 `9975101` |
+| all 首次 | https://github.com/XYX-v/panloom/actions/runs/47285241665 失败：amy1 30.9 MB、lpa 24.7 MB、kir 44.7 MB |
+| all 重跑 | https://github.com/XYX-v/panloom/actions/runs/47288947390 成功，提交 `13a20f0`。C4 走法保留。AMY1 7585 节点 / KIR 10981 节点图 obtained，走法列表 `dropped_over_size`。LPA 6432、MHC-II 20729、CFH 4804 节点图 obtained 且 < 20 MB |
+| 样本 | 窗口 GFA 只有 thread_i；SAMPLE 空，未发明 HG002 以外的样本 |
+| ecoli-ext | https://github.com/XYX-v/panloom/actions/runs/47282804645 成功。graph finished，n_neg 277 未过 300。18 株未改 |
+| 界面 | 未改 |
+
 ## 4. 红线
 
 - 不读 landfall。不杀 5173。不编走法、AUROC、样本名。
