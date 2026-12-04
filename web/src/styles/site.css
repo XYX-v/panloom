@@ -191,10 +191,14 @@
   margin-right: 10px;
 }
 
+html {
+  scroll-padding-top: 120px;
+}
+
 .explorer {
-  padding-block: 48px 56px;
+  padding-block: 72px 56px;
   border-bottom: 1px solid var(--rule);
-  scroll-margin-top: 104px;
+  scroll-margin-top: 120px;
 }
 
 .explorer h2 {

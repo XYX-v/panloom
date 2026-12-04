@@ -138,20 +138,26 @@ export function App() {
               </button>
             </div>
           </div>
-          {started ? (
-            <div className="progress" aria-label={lang === "zh" ? "试用进度" : "Trial progress"}>
-              {STEPS.map((step) => {
-                const cls = ["progress__step", done[step.id] ? "is-done" : "", now === step.id ? "is-now" : ""]
-                  .filter(Boolean)
-                  .join(" ");
-                return (
-                  <a key={step.id} className={cls} href={step.href}>
-                    {t(NAV[step.nav])}
-                  </a>
-                );
-              })}
-            </div>
-          ) : null}
+          <div className="progress" aria-label={lang === "zh" ? "试用进度" : "Trial progress"}>
+            {STEPS.map((step) => {
+              const cls = ["progress__step", done[step.id] ? "is-done" : "", now === step.id ? "is-now" : ""]
+                .filter(Boolean)
+                .join(" ");
+              return (
+                <a
+                  key={step.id}
+                  className={cls}
+                  href={step.href}
+                  onClick={() => {
+                    setStarted(true);
+                    setNow(step.id);
+                  }}
+                >
+                  {t(NAV[step.nav])}
+                </a>
+              );
+            })}
+          </div>
         </header>
 
         <main>

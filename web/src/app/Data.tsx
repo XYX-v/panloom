@@ -86,8 +86,8 @@ export function Data() {
       }
       result={
         lang === "zh"
-          ? "静态只读 API。本机开发端口 5191，预览 5192。不要占用 5173。"
-          : "Static read-only API. Dev 5191, preview 5192. Do not take 5173."
+          ? "静态只读 API。点左侧端点预览 JSON，复制 curl 即可在 Pages 或本机拿到同一份数字。"
+          : "Static read-only API. Open an endpoint, copy curl, and fetch the same JSON from Pages or locally."
       }
     >
       <pre className="json-preview">

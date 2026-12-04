@@ -73,9 +73,6 @@ export function TaskC() {
     markDone("audit");
   }
 
-  const note = data ? (axis === "freq" ? data.cohort_frequency.note : data.hg002_v2.note) : "";
-  const limits = data?.limitations.join(" ") ?? "";
-
   return (
     <Explorer
       id={copy.id}
@@ -102,7 +99,9 @@ export function TaskC() {
       caption={
         <span>
           <span className="mono">api/models/m1.json</span>
-          {` · ${note} ${limits}`}
+          {lang === "zh"
+            ? " · 深蓝可部署或基线，茜红未部署。去掉队列频率后分数掉到 type_snp 以下；这是 HG002 自召回，不是群体覆盖。"
+            : " · Navy is deployed or baseline, madder is not deployed. Dropping cohort frequency falls below type_snp. HG002 self-recall, not population coverage."}
         </span>
       }
       result={error ?? result}

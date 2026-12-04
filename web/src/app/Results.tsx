@@ -104,23 +104,31 @@ export function Results() {
       { key: "rare-v2", label: lang === "zh" ? "稀有 v2" : "rare v2", value: m2.data.bins.rare?.attention_v2, alert: true },
       { key: "rare-nn", label: lang === "zh" ? "稀有 NN" : "rare NN", value: m2.data.bins.rare?.nn },
     ];
-    caption = `${current.src} · deployed ${m2.data.deployed_on_figure} · ${m2.data.note}`;
-    deploy = `deployed ${m2.data.deployed_on_figure}; rare v2 ${acc(m2.data.bins.rare?.attention_v2)} < NN ${acc(m2.data.bins.rare?.nn)}`;
+    caption = lang === "zh"
+      ? `${current.src} · 已部署 attention v2。稀有位点 ${acc(m2.data.bins.rare?.attention_v2)} 仍低于最近邻 ${acc(m2.data.bins.rare?.nn)}。`
+      : `${current.src} · deployed attention v2. Rare-site ${acc(m2.data.bins.rare?.attention_v2)} still trails nearest neighbour ${acc(m2.data.bins.rare?.nn)}.`;
+    deploy = lang === "zh"
+      ? `已部署 ${m2.data.deployed_on_figure}`
+      : `deployed ${m2.data.deployed_on_figure}`;
   } else if (fig === "m1" && m1.data) {
     items = [
       { key: "ad", label: "A+D", value: m1.data.hg002_v2.ad, deployed: Boolean(m1.data.hg002_v2.deployed) },
       { key: "indel", label: "indel", value: m1.data.hg002_v2.indel_gbdt, deployed: Boolean(m1.data.hg002_v2.deployed_indel) },
       { key: "snv", label: "SNV", value: m1.data.hg002_v2.snv_gbdt, deployed: Boolean(m1.data.hg002_v2.deployed_snv), alert: true },
     ];
-    caption = `${current.src} · ${m1.data.hg002_v2.note}`;
-    deploy = `HG002 self-recall; deployed ${m1.data.hg002_v2.deployed ?? "—"} / indel ${m1.data.hg002_v2.deployed_indel ?? "—"} / SNV ${m1.data.hg002_v2.deployed_snv ?? "none"}`;
+    caption = lang === "zh"
+      ? `${current.src} · HG002 单样本自召回，不是群体覆盖。indel 可部署，SNV 未部署。`
+      : `${current.src} · HG002 self-recall, not population coverage. Indels may deploy; SNVs do not.`;
+    deploy = lang === "zh" ? "HG002 自召回" : "HG002 self-recall";
   } else if (fig === "coverage" && coverage.data) {
     items = [
       { key: "gbdt", label: "coverage GBDT", value: coverage.data.pooled.gbdt.auroc, deployed: coverage.data.ecoli_coverage_train },
       { key: "repeat", label: "repeat", value: coverage.data.pooled.repeat.auroc },
       { key: "maj", label: "majority", value: coverage.data.pooled.majority.auroc },
     ];
-    caption = `${current.src} · n_neg=${coverage.data.n_neg} · occupancy from the construction cohort · ${coverage.data.note}`;
+    caption = lang === "zh"
+      ? `${current.src} · 区间覆盖用构建占用（occupancy），不是事件级盲区。n_neg=${coverage.data.n_neg}`
+      : `${current.src} · interval coverage uses construction occupancy, not event-level blindness. n_neg=${coverage.data.n_neg}`;
     deploy = `ecoli_coverage_train ${String(coverage.data.ecoli_coverage_train)}`;
   } else if (fig === "gene") {
     items = [
@@ -135,8 +143,10 @@ export function Results() {
       { key: "mlp", label: "MLP non-core", value: mash.data.mlp_non_core, deployed: mash.data.deployed_on_figure === "mlp" },
       { key: "maj", label: "majority non-core", value: mash.data.majority_non_core },
     ];
-    caption = `${current.src} · ${mash.data.note}`;
-    deploy = `deployed ${mash.data.deployed_on_figure}; Mash not deployed`;
+    caption = lang === "zh"
+      ? `${current.src} · Mash 非核心未超过 MLP，未部署。`
+      : `${current.src} · Mash non-core does not beat MLP and is not deployed.`;
+    deploy = lang === "zh" ? `已部署 ${mash.data.deployed_on_figure}；Mash 未部署` : `deployed ${mash.data.deployed_on_figure}; Mash not deployed`;
   } else if (fig === "undeployed") {
     items = [
       { key: "gru", label: "GRU", value: gru, deployed: false, alert: true },
@@ -144,8 +154,10 @@ export function Results() {
       { key: "hybrid", label: "hybrid", value: hybrid.data?.hybrid, deployed: false, alert: true },
       { key: "mash", label: "Mash non-core", value: mash.data?.mash_non_core, deployed: false, alert: true },
     ];
-    caption = `models.json · human_m2_hybrid.json · ecoli_mash.json · hybrid rare ${acc(hybrid.data?.bins?.rare?.hybrid)} vs NN ${acc(hybrid.data?.bins?.rare?.nn)}`;
-    deploy = `undeployed; hybrid beats_attention_and_nn=${String(hybrid.data?.beats_attention_and_nn)}`;
+    caption = lang === "zh"
+      ? `models.json · GRU、GNN、hybrid、Mash 均未过部署规则。hybrid 稀有 ${acc(hybrid.data?.bins?.rare?.hybrid)}，最近邻 ${acc(hybrid.data?.bins?.rare?.nn)}。`
+      : `models.json · GRU, GNN, hybrid, and Mash miss the deploy rule. Hybrid rare ${acc(hybrid.data?.bins?.rare?.hybrid)} vs NN ${acc(hybrid.data?.bins?.rare?.nn)}.`;
+    deploy = lang === "zh" ? "均未部署" : "none deployed";
   }
 
   return (
