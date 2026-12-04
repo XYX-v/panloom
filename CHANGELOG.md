@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- 按 `docs/ui-brief.md` v2 整站重做 app 层：OWID Explorer 壳（左控件 + 右大图 + 图注下载）+ Pudding 试用路径（开始试用 / 跳过 / 进度 / 结论句 / 下一步）。旧工作台功能以控件回来（多区段图、着色、矩阵、对账、E. coli occupancy、模型对比、导出、API 预览），布局不回来。
+- 标题改自托管 Playfair Display，正文 Lato；色板改 `#1d3f66` / `#3e6d8a` / `#e5a50a` / `#b13507`。URL 同步 `region` `method` `mask` `lang` `theme`。结果页与 `#data` playground 共用 Explorer 壳。
+- GraphCanvas 从 `legacy-ui` 移植渲染（不移植 TopBar/Figure）。稀有位点输 NN、M1 自召回、occupancy 循环写在可操作的图上。不改动标签 `v1.0.0` / `v1.1.0`。
+
 ## 1.1.0
 
 - 网站按冻结 brief 重做：Pudding 式三任务长页（看图 / 做补全 / 看审计）+ OWID 式白底深蓝学术视觉。主按钮开始试用，次链跳过看结果；每任务结束一句结果提示。

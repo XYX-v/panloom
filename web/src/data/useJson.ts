@@ -10,10 +10,14 @@ export interface JsonState<T> {
  * Loads a JSON asset from `public/` under the configured Vite base, so the same
  * code works at `/` and at `/panloom/` on Pages or Gitee.
  */
-export function useJson<T>(path: string): JsonState<T> {
+export function useJson<T>(path: string, optional = false): JsonState<T> {
   const [state, setState] = useState<JsonState<T>>({ data: null, error: null, loading: true });
 
   useEffect(() => {
+    if (!path) {
+      setState({ data: null, error: null, loading: false });
+      return;
+    }
     let alive = true;
     const controller = new AbortController();
     const url = `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
@@ -21,6 +25,7 @@ export function useJson<T>(path: string): JsonState<T> {
     setState({ data: null, error: null, loading: true });
     fetch(url, { signal: controller.signal })
       .then((response) => {
+        if (optional && response.status === 404) return null;
         if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
         return response.json() as Promise<T>;
       })
@@ -36,7 +41,7 @@ export function useJson<T>(path: string): JsonState<T> {
       alive = false;
       controller.abort();
     };
-  }, [path]);
+  }, [path, optional]);
 
   return state;
 }

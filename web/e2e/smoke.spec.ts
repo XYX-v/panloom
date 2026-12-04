@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("shell", () => {
-  test("renders hero, three tasks and science chapters without console errors", async ({ page }) => {
+  test("renders hero, three explorers, results and data without console errors", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -11,56 +11,92 @@ test.describe("shell", () => {
     await page.goto("/");
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("泛基因组图");
-    await expect(page.getByRole("link", { name: "开始试用" })).toBeVisible();
+    await expect(page.locator(".hero").getByRole("link", { name: "开始试用" })).toBeVisible();
     await expect(page.getByRole("link", { name: "跳过，直接看结果" })).toBeVisible();
-    for (const id of ["#task-graph", "#task-impute", "#task-audit", "#results-m2", "#api"]) {
+    for (const id of ["#task-graph", "#task-impute", "#task-audit", "#results", "#data"]) {
       await expect(page.locator(id)).toHaveCount(1);
     }
-    await expect(page.getByRole("navigation", { name: "试用任务" })).toContainText("看图");
-    await expect(page.getByRole("navigation", { name: "试用任务" })).toContainText("做补全");
-    await expect(page.getByRole("navigation", { name: "试用任务" })).toContainText("看审计");
+    const nav = page.getByRole("navigation", { name: "试用任务" });
+    await expect(nav).toContainText("看图");
+    await expect(nav).toContainText("做补全");
+    await expect(nav).toContainText("看审计");
+    await expect(nav).toContainText("结果");
+    await expect(nav).toContainText("数据");
+    await expect(page.locator("#task-graph .explorer__controls")).toBeVisible();
+    await expect(page.locator("#task-impute .explorer__controls")).toBeVisible();
+    await expect(page.locator("#task-audit .explorer__controls")).toBeVisible();
     expect(errors).toEqual([]);
   });
 
   test("start trial and skip jump to the right anchors", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "开始试用" }).click();
+    await page.locator(".hero").getByRole("link", { name: "开始试用" }).click();
     await expect(page).toHaveURL(/#task-graph/);
+    await expect(page.locator(".progress")).toBeVisible();
     await page.getByRole("link", { name: "跳过，直接看结果" }).click();
-    await expect(page).toHaveURL(/#results-m2/);
+    await expect(page).toHaveURL(/#results/);
+  });
+
+  test("task A region control is an explorer select", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#task-graph").scrollIntoViewIfNeeded();
+    const select = page.locator("#task-graph select");
+    await expect(select).toBeVisible();
+    await select.selectOption("amy1");
+    await expect(page).toHaveURL(/region=amy1/);
   });
 
   test("task B switches methods and updates the result line", async ({ page }) => {
     await page.goto("/");
     await page.locator("#task-impute").scrollIntoViewIfNeeded();
     await expect(page.locator("#task-impute .result")).toContainText("注意力 v2");
-    await page.getByRole("radio", { name: "最近邻" }).click();
+    await page.locator("#task-impute").getByRole("radio", { name: "最近邻" }).click();
     await expect(page.locator("#task-impute .result")).toContainText("最近邻");
+    await expect(page.locator("#task-impute .result")).toContainText("仍低于最近邻");
     await page.getByRole("button", { name: "CSV" }).click();
   });
 
-  test("task C toggling frequency changes the AUROC readout", async ({ page }) => {
+  test("task C switching axis changes the comparison chart", async ({ page }) => {
     await page.goto("/");
     await page.locator("#task-audit").scrollIntoViewIfNeeded();
-    const score = page.locator("#task-audit .score strong");
-    await expect(score).not.toHaveText("—");
-    const withFreq = await score.textContent();
-    await page.getByRole("checkbox").click();
-    await expect(score).not.toHaveText(withFreq ?? "");
+    const svg = page.locator("#task-audit svg.bars");
+    await expect(svg).toBeVisible();
+    await expect(svg).toContainText("含频率");
+    await page.locator("#task-audit").getByRole("radio", { name: "indel / SNV" }).click();
+    await expect(svg).toContainText("indel GBDT");
+    await expect(page.locator("#task-audit .result")).toContainText("自召回");
+  });
+
+  test("results explorer switches figures", async ({ page }) => {
+    await page.goto("/#results");
+    await page.locator("#results").scrollIntoViewIfNeeded();
+    await expect(page.locator("#results .result")).toContainText("稀有");
+    await page.locator("#results").getByRole("button", { name: "M1 HG002 自召回" }).click();
+    await expect(page.locator("#results .result")).toContainText("自召回");
+  });
+
+  test("data explorer previews JSON and lists endpoints", async ({ page }) => {
+    await page.goto("/#data");
+    await page.locator("#data").scrollIntoViewIfNeeded();
+    await expect(page.locator("#data .json-preview")).toContainText("regions");
+    await page.locator("#data").getByRole("button", { name: "models/m2.json" }).click();
+    await expect(page.locator("#data .json-preview")).toContainText("attention_v2");
   });
 
   test("language toggle switches the document language", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "切换为英文" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Weaving pangenome");
-    await expect(page.getByRole("link", { name: "Let’s do it" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Pangenome graphs");
+    await expect(page.locator(".hero").getByRole("link", { name: "Let’s do it" })).toBeVisible();
+    await expect(page).toHaveURL(/lang=en/);
   });
 
   test("theme toggle flips the colour scheme", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "切换明暗主题" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page).toHaveURL(/theme=dark/);
   });
 
   test("serves the static OpenAPI and demo JSON", async ({ request }) => {
@@ -128,11 +164,19 @@ test("desktop and mobile screenshots", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   await page.screenshot({ path: "../docs/screens/desktop-hero.png", fullPage: false });
+  await page.locator("#task-graph").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "../docs/screens/desktop-task-a.png", fullPage: false });
   await page.locator("#task-impute").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "../docs/screens/desktop-task-b.png", fullPage: false });
   await page.locator("#task-audit").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "../docs/screens/desktop-task-c.png", fullPage: false });
+  await page.locator("#results").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "../docs/screens/desktop-results.png", fullPage: false });
+  await page.locator("#data").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "../docs/screens/desktop-data.png", fullPage: false });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.screenshot({ path: "../docs/screens/mobile-hero.png", fullPage: false });
+  await page.locator("#task-graph").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "../docs/screens/mobile-task-a.png", fullPage: false });
 });

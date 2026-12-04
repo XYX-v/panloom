@@ -4,7 +4,7 @@
 
 研究与教学用途。不用于临床决策。
 
-网站是一条主叙事长页，不是工作台。顶部三个锚点：看图、做补全、看审计。主按钮开始试用，次链跳过看结果。数字全部来自 `results/` 与 `web/public` JSON。
+网站是 OWID 式科学长页，不是工作台。顶栏：看图、做补全、看审计、结果、数据。每个任务是 Explorer（左控件 + 右大图 + 图注下载）。主按钮开始试用，次链跳过看结果。筛选可写进 URL：`?region=&method=&mask=&lang=&theme=`。数字全部来自 `results/` 与 `web/public` JSON。
 
 ## 本机看网站
 
@@ -21,9 +21,11 @@ npm run dev
 
 ## 试用路径
 
-1. **看图。** 滚轮缩放、拖动画布、点选 C4 节点。分叉与汇合是图结构。可导出当前图 PNG/SVG。
-2. **做补全。** 选个体、拖遮蔽比例、切换众数 / 最近邻 / 注意力 v2。实心格是观测，斜线格是预测。曲线与分层分数来自 `api/demo/completion.json`。可导出 CSV，复制 `python -m panloom eval-m2`。
-3. **看审计。** 切换含/不含队列频率，或 indel/SNV。AUROC 同步变。HG002 是单样本自召回；去掉频率后图侧模型不再超过类型基线。
+1. **看图。** 区段切 C4 / MHC class II / AMY1 / LPA / KIR / E. coli。着色：主干、长度、基因、对账、盲区、补全置信、占用（无数据的控件会关掉并写原因）。滚轮缩放、拖移、点选节点。E. coli 必须能看见 occupancy 循环。导出 PNG/SVG。
+2. **做补全。** 区段、个体、遮蔽 5/20/50%、众数 / 最近邻 / 注意力 v2。实心格是观测，斜线格是预测，错的是茜红。曲线当前方法加粗、当前遮蔽打黄点。稀有位点输给最近邻用警示色写出。导出 CSV，复制 `python -m panloom eval-m2`。
+3. **看审计。** 队列频率三条（含频率 GBDT / 去掉频率 / type_snp）或 indel / SNV / 合池。条形和数字一起动。局限写在图注。HG002 是单样本自召回。
+4. **结果。** 左侧选图：M2 合池与分层、M1 HG002、E. coli 覆盖/基因块/Mash、未部署 GRU/GNN/hybrid/Mash。
+5. **数据。** 点开 `regions.json`、`models/m1.json`、`models/m2.json`、`demo/completion.json`、`openapi.yaml` 看 JSON 预览，复制 Pages 或本机 curl。
 
 ## 静态只读 API
 

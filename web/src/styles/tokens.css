@@ -1,12 +1,35 @@
-/* PanLoom tokens — docs/ui-design-notes.md (OWID + Pudding) */
+/* PanLoom tokens — docs/ui-design-notes.md v2 (OWID + Pudding) */
 
 @font-face {
-  font-family: "Bodoni Moda";
-  src: url("../assets/fonts/bodoni-moda-normal-400_500.woff2") format("woff2");
-  font-weight: 400 500;
+  font-family: "Playfair Display";
+  src: url("../assets/fonts/playfair-display-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
-  font-optical-sizing: auto;
+}
+
+@font-face {
+  font-family: "Playfair Display";
+  src: url("../assets/fonts/playfair-display-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: url("../assets/fonts/lato-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lato";
+  src: url("../assets/fonts/lato-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
 @font-face {
@@ -21,39 +44,43 @@
   --bg: #ffffff;
   --ink: #1d2433;
   --mute: #5c6573;
-  --navy: #002147;
-  --navy-mid: #1d3d63;
-  --gold: #f5c542;
-  --madder: #9e3b32;
-  --rule: #d9dee7;
-  --rule-strong: #b7c0cc;
-  --soft: #f3f6f9;
+  --navy: #1d3f66;
+  --navy-mid: #163250;
+  --link: #3e6d8a;
+  --gold: #e5a50a;
+  --madder: #b13507;
+  --rule: #d0d0d0;
+  --rule-strong: #b8b8b8;
+  --mast-rule: #dadada;
+  --soft: #f7f7f7;
+  --btn-fg: #ffffff;
 
   --text: var(--ink);
   --text-muted: var(--mute);
   --accent: var(--navy);
-  --accent-deep: #00152e;
+  --accent-deep: var(--navy-mid);
   --highlight: var(--gold);
   --negative: var(--madder);
   --surface: var(--soft);
 
-  --font-display: "Bodoni Moda", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --font-text: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Sans 3",
-    "Noto Sans SC", sans-serif;
+  --font-display: "Playfair Display", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --font-text: "Lato", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
   --step--1: 0.8125rem;
   --step-0: 0.9375rem;
-  --step-1: 1.0625rem;
-  --step-2: 1.375rem;
-  --step-3: 1.75rem;
-  --step-4: 2.25rem;
-  --step-5: 3rem;
+  --step-1: 1rem;
+  --step-2: 1.25rem;
+  --step-3: 1.625rem;
+  --step-4: 2.125rem;
+  --step-5: 2.75rem;
 
-  --page-max: 1120px;
+  --page-max: 1180px;
   --page-gutter: 24px;
   --measure: 40rem;
-  --radius: 4px;
+  --radius: 3px;
+  --controls-w: 240px;
+  --viz-min: 420px;
 
   --dur-micro: 120ms;
   --dur-state: 240ms;
@@ -64,27 +91,30 @@
 
 @media (min-width: 768px) {
   :root {
-    --page-gutter: 40px;
+    --page-gutter: 32px;
   }
 }
 
 @media (min-width: 1280px) {
   :root {
-    --page-gutter: 64px;
+    --page-gutter: 48px;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f141c;
-  --ink: #e8edf3;
-  --mute: #9aa7b5;
-  --navy: #8fb0ce;
-  --navy-mid: #b6cade;
-  --gold: #e0b84a;
-  --madder: #c8705f;
-  --rule: #2a3340;
-  --rule-strong: #3d4a5a;
-  --soft: #171d26;
-  --accent-deep: #c5d7e8;
+  --bg: #121212;
+  --ink: #eaeaea;
+  --mute: #b3b3b3;
+  --navy: #9ec3e6;
+  --navy-mid: #7aa6cc;
+  --link: #9ec3e6;
+  --gold: #e5a50a;
+  --madder: #e0704a;
+  --rule: #2a2a2a;
+  --rule-strong: #3a3a3a;
+  --mast-rule: #2a2a2a;
+  --soft: #1a1a1a;
+  --btn-fg: #121212;
+  --accent-deep: #c5dcf0;
   color-scheme: dark;
 }

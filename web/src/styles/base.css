@@ -27,6 +27,7 @@ body {
   line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 h1,
@@ -34,8 +35,8 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
   margin: 0;
   text-wrap: balance;
 }
@@ -43,8 +44,8 @@ h3 {
 [lang="zh-CN"] h1,
 [lang="zh-CN"] h2,
 [lang="zh-CN"] h3 {
-  letter-spacing: -0.005em;
-  line-height: 1.18;
+  letter-spacing: 0;
+  line-height: 1.22;
 }
 
 p {
@@ -53,12 +54,12 @@ p {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
   text-underline-offset: 0.18em;
 }
 
 a:hover {
-  color: var(--accent-deep);
+  color: var(--navy);
 }
 
 img,
@@ -97,12 +98,16 @@ button {
 .mono {
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
 }
 
 .muted {
   color: var(--text-muted);
+}
+
+.warn {
+  color: var(--madder);
 }
 
 .sr-only {

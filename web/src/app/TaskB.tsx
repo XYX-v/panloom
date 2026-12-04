@@ -1,16 +1,17 @@
 import { useMemo, useState } from "react";
 import { AlleleGrid } from "../charts/AlleleGrid";
 import { MaskCurve } from "../charts/MaskCurve";
-import type { MethodKey } from "../charts/MaskCurve";
 import { TASKS } from "../content/copy";
 import { acc, count } from "../data/format";
 import { copyText, downloadBlob, toCsv } from "../data/export";
 import { useJson } from "../data/useJson";
-import { useI18n } from "./i18n";
+import { Explorer, Field, Pills } from "./Explorer";
+import { MASKS, METHODS, REGIONS, maskKeyOf } from "./prefs";
+import type { MaskPct, MethodKey, RegionId } from "./prefs";
+import { useTrial } from "./trial";
 
 interface CompletionFile {
   region_id: string;
-  preview_method: string;
   note: string;
   bubble_ids: string[];
   individuals: {
@@ -18,162 +19,233 @@ interface CompletionFile {
     observed: string;
     predicted: string;
     masked: string;
-    masked_n: number;
-    masked_match: number;
   }[];
   pooled: Record<string, number>;
   bins: Record<string, Record<string, number>>;
   masks: Record<string, Record<string, number>>;
 }
 
-const MASKS = [
-  { key: "random:0.05", pct: 5 },
-  { key: "random:0.20", pct: 20 },
-  { key: "random:0.50", pct: 50 },
-] as const;
+interface RegionM2 {
+  haplotypes?: string[];
+  bubble_ids?: string[];
+  bubble_observed?: string[];
+  bubble_predicted?: string[];
+  masked_bubble?: string[];
+  note?: string;
+  examples?: { name: string; observed: number[]; predicted: number[] }[];
+}
 
-const METHODS: { key: MethodKey; zh: string; en: string }[] = [
-  { key: "majority", zh: "众数", en: "Majority" },
-  { key: "nn", zh: "最近邻", en: "Nearest neighbour" },
-  { key: "attention_v2", zh: "注意力 v2", en: "Attention v2" },
-];
+interface AllelesFile {
+  haplotypes?: string[];
+  bubble_ids?: string[];
+  bubble_calls?: string[];
+}
 
 export function TaskB() {
-  const { t, lang } = useI18n();
+  const { t, lang, region, setRegion, method, setMethod, mask, setMask, markDone, done } = useTrial();
   const copy = TASKS.impute;
-  const { data, error } = useJson<CompletionFile>("api/demo/completion.json");
+  const demo = useJson<CompletionFile>("api/demo/completion.json");
+  const regionM2 = useJson<RegionM2>(region === "c4" ? "" : `regions/${region}.m2.json`, true);
+  const alleles = useJson<AllelesFile>(region === "c4" ? "" : `regions/${region}.alleles.json`, true);
+  const v2 = useJson<{ bins: Record<string, Record<string, number>>; masks: Record<string, Record<string, number>> }>(
+    "human_m2_attention_v2.json",
+  );
   const [hap, setHap] = useState<string | null>(null);
-  const [mask, setMask] = useState(1);
-  const [method, setMethod] = useState<MethodKey>("attention_v2");
   const [copied, setCopied] = useState(false);
 
-  const selected = hap ?? data?.individuals[0]?.id ?? "";
-  const maskKey = MASKS[mask]?.key ?? "random:0.20";
-  const maskPct = MASKS[mask]?.pct ?? 20;
+  const matrix = useMemo(() => {
+    if (region === "c4" && demo.data) {
+      return {
+        bubbles: demo.data.bubble_ids,
+        rows: demo.data.individuals,
+        note: demo.data.note,
+      };
+    }
+    if (regionM2.data?.examples?.length) {
+      const width = Math.min(40, regionM2.data.examples[0]?.observed.length ?? 0);
+      return {
+        bubbles: Array.from({ length: width }, (_, i) => String(i + 1)),
+        rows: regionM2.data.examples.map((row) => ({
+          id: row.name,
+          observed: row.observed.slice(0, width).map(String).join(""),
+          predicted: row.predicted.slice(0, width).map(String).join(""),
+          masked: "1".repeat(width),
+        })),
+        note: regionM2.data.note ?? "",
+      };
+    }
+    const ids = regionM2.data?.bubble_ids ?? alleles.data?.bubble_ids ?? [];
+    const haps = (regionM2.data?.haplotypes ?? alleles.data?.haplotypes ?? []).slice(0, 16);
+    const observed = regionM2.data?.bubble_observed ?? alleles.data?.bubble_calls ?? [];
+    const predicted = regionM2.data?.bubble_predicted ?? observed;
+    const masked = regionM2.data?.masked_bubble ?? [];
+    const rows = haps.map((id, index) => ({
+      id,
+      observed: observed[index] ?? "",
+      predicted: predicted[index] ?? "",
+      masked: masked[index] ?? "1".repeat(ids.length),
+    }));
+    return { bubbles: ids.slice(0, 40), rows, note: regionM2.data?.note ?? "" };
+  }, [region, demo.data, regionM2.data, alleles.data]);
+
+  const selected = hap ?? matrix.rows[0]?.id ?? "";
+  const maskKey = maskKeyOf(mask);
   const methodLabel = METHODS.find((item) => item.key === method);
-  const pooled = data?.masks[maskKey]?.[method];
-  const rareV2 = data?.bins.rare?.attention_v2;
-  const rareNn = data?.bins.rare?.nn;
-  const rareN = data?.bins.rare?.n_scored;
+  const bins = v2.data?.bins ?? demo.data?.bins;
+  const masks = v2.data?.masks ?? demo.data?.masks;
+  const pooled = masks?.[maskKey]?.[method] ?? demo.data?.pooled[method];
+  const rareV2 = bins?.rare?.attention_v2;
+  const rareNn = bins?.rare?.nn;
+  const rareN = bins?.rare?.n_scored;
+  const rareLoses = rareV2 != null && rareNn != null && rareV2 < rareNn;
 
   const result = t(copy.result)
-    .replace("{mask}", `${maskPct}%`)
+    .replace("{mask}", `${mask}%`)
     .replace("{method}", lang === "zh" ? (methodLabel?.zh ?? method) : (methodLabel?.en ?? method))
     .replace("{pooled}", acc(pooled))
     .replace("{rareV2}", acc(rareV2))
     .replace("{rareNn}", acc(rareNn))
     .replace("{rareN}", count(rareN));
 
-  const bins = useMemo(() => ["rare", "mid", "common"] as const, []);
-
   function exportCsv() {
-    if (!data) return;
+    if (!matrix.rows.length) return;
     const headers = ["haplotype", "bubble", "observed", "predicted", "masked", "match"];
     const rows: Array<Array<string | number>> = [];
-    for (const row of data.individuals) {
-      for (let i = 0; i < data.bubble_ids.length; i += 1) {
+    for (const row of matrix.rows) {
+      for (let i = 0; i < matrix.bubbles.length; i += 1) {
         const observed = row.observed[i] ?? "";
         const predicted = row.predicted[i] ?? "";
         const masked = row.masked[i] === "1" ? 1 : 0;
-        rows.push([row.id, data.bubble_ids[i] ?? String(i), observed, predicted, masked, observed === predicted ? 1 : 0]);
+        rows.push([row.id, matrix.bubbles[i] ?? String(i), observed, predicted, masked, observed === predicted ? 1 : 0]);
       }
     }
-    downloadBlob("panloom-c4-completion.csv", new Blob([toCsv(headers, rows)], { type: "text/csv" }));
+    downloadBlob(`panloom-${region}-completion.csv`, new Blob([toCsv(headers, rows)], { type: "text/csv" }));
+  }
+
+  function changeMethod(next: MethodKey) {
+    setMethod(next);
+    markDone("impute");
+  }
+
+  function changeMask(next: MaskPct) {
+    setMask(next);
+    markDone("impute");
   }
 
   return (
-    <section className="task" id={copy.id}>
-      <div className="wrap">
-        <p className="kicker mono">{t(copy.kicker)}</p>
-        <h2>{t(copy.title)}</h2>
-        <p className="lead">{t(copy.lead)}</p>
-
-        {data ? (
-          <>
-            <div className="controls">
-              <label>
-                {lang === "zh" ? "个体" : "Haplotype"}
-                <select value={selected} onChange={(event) => setHap(event.target.value)}>
-                  {data.individuals.map((row) => (
-                    <option key={row.id} value={row.id}>
-                      {row.id}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                {lang === "zh" ? `遮蔽 ${maskPct}%` : `Mask ${maskPct}%`}
-                <input
-                  type="range"
-                  min={0}
-                  max={2}
-                  step={1}
-                  value={mask}
-                  onChange={(event) => setMask(Number(event.target.value))}
-                />
-              </label>
-              <fieldset>
-                <legend>{lang === "zh" ? "方法" : "Method"}</legend>
-                {METHODS.map((item) => (
-                  <label key={item.key} className="choice">
-                    <input
-                      type="radio"
-                      name="m2-method"
-                      checked={method === item.key}
-                      onChange={() => setMethod(item.key)}
-                    />
-                    {lang === "zh" ? item.zh : item.en}
-                  </label>
-                ))}
-              </fieldset>
-              <div className="export-row">
-                <button type="button" className="btn btn--quiet" onClick={exportCsv}>
-                  CSV
-                </button>
-                <button
-                  type="button"
-                  className="btn btn--quiet"
-                  onClick={async () => {
-                    const ok = await copyText(`python -m panloom eval-m2`);
-                    setCopied(ok);
-                  }}
-                >
-                  {copied ? (lang === "zh" ? "已复制" : "Copied") : lang === "zh" ? "复制命令" : "Copy command"}
-                </button>
-              </div>
-            </div>
-
-            <AlleleGrid
-              bubbles={data.bubble_ids}
-              rows={data.individuals}
-              selected={selected}
-              onSelect={setHap}
-              lang={lang}
-            />
-
-            <div className="split">
-              <MaskCurve masks={data.masks} method={method} maskKey={maskKey} />
-              <ul className="bins">
-                {bins.map((bin) => (
-                  <li key={bin}>
-                    <span className="mono">{bin}</span>
-                    <strong>{acc(data.bins[bin]?.[method])}</strong>
-                    <small>
-                      n={count(data.bins[bin]?.n_scored)} · NN {acc(data.bins[bin]?.nn)}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <p className="note muted">{data.note}</p>
-            <p className="result" role="status">
-              {result}
-            </p>
-          </>
+    <Explorer
+      id={copy.id}
+      title={t(copy.title)}
+      lead={t(copy.lead)}
+      controls={
+        <>
+          <Field label={lang === "zh" ? "区段" : "Region"}>
+            <select
+              value={region}
+              onChange={(event) => {
+                setRegion(event.target.value as RegionId);
+                setHap(null);
+              }}
+            >
+              {REGIONS.filter((item) => item.id !== "ecoli").map((item) => (
+                <option key={item.id} value={item.id}>
+                  {lang === "zh" ? item.zh : item.en}
+                </option>
+              ))}
+              <option value="ecoli">E. coli</option>
+            </select>
+          </Field>
+          <Field label={lang === "zh" ? "个体" : "Haplotype"}>
+            <select value={selected} onChange={(event) => setHap(event.target.value)}>
+              {matrix.rows.map((row) => (
+                <option key={row.id} value={row.id}>
+                  {row.id}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Pills
+            legend={lang === "zh" ? "遮蔽" : "Mask"}
+            value={mask}
+            onChange={changeMask}
+            options={MASKS.map((item) => ({ key: item.pct, label: `${item.pct}%` }))}
+          />
+          <Pills
+            legend={lang === "zh" ? "方法" : "Method"}
+            value={method}
+            onChange={changeMethod}
+            options={METHODS.map((item) => ({
+              key: item.key,
+              label: lang === "zh" ? item.zh : item.en,
+            }))}
+          />
+        </>
+      }
+      caption={
+        <span>
+          <span className="mono">
+            {region === "c4" ? "api/demo/completion.json" : `regions/${region}.m2.json`}
+            {" · "}
+            human_m2_attention_v2.json
+          </span>
+          {rareLoses ? (
+            <span className="warn">
+              {" "}
+              {lang === "zh"
+                ? "稀有位点注意力 v2 输给最近邻，必须写在图上。"
+                : "Rare sites: attention v2 still loses to nearest neighbour."}
+            </span>
+          ) : null}
+        </span>
+      }
+      downloads={
+        <>
+          <button type="button" className="btn btn--quiet" onClick={exportCsv}>
+            CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn--quiet"
+            onClick={async () => setCopied(await copyText("python -m panloom eval-m2"))}
+          >
+            {copied ? (lang === "zh" ? "已复制" : "Copied") : lang === "zh" ? "复制 python -m panloom eval-m2" : "Copy python -m panloom eval-m2"}
+          </button>
+        </>
+      }
+      result={demo.error ?? result}
+      next={
+        done.impute ? (
+          <a className="next" href="#task-audit">
+            {t(copy.next)} →
+          </a>
+        ) : null
+      }
+    >
+      <div className="viz-stack">
+        {matrix.rows.length ? (
+          <AlleleGrid bubbles={matrix.bubbles} rows={matrix.rows} selected={selected} onSelect={setHap} lang={lang} />
         ) : (
-          <div className="plate plate--empty mono">{error ?? "loading api/demo/completion.json …"}</div>
+          <div className="plate plate--empty mono">{regionM2.error ?? "loading matrix …"}</div>
         )}
+        {masks ? <MaskCurve masks={masks} method={method} maskKey={maskKey} /> : null}
+        {bins ? (
+          <ul className="bins">
+            {(["rare", "mid", "common"] as const).map((bin) => {
+              const lose = bin === "rare" && (bins[bin]?.[method] ?? 1) < (bins[bin]?.nn ?? 0);
+              return (
+                <li key={bin}>
+                  <span className="mono">{bin}</span>
+                  <strong className={lose ? "warn" : undefined}>{acc(bins[bin]?.[method])}</strong>
+                  <small className={lose ? "warn" : "muted"}>
+                    n={count(bins[bin]?.n_scored)} · NN {acc(bins[bin]?.nn)}
+                    {lose ? (lang === "zh" ? " · 输给最近邻" : " · loses to NN") : ""}
+                  </small>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
       </div>
-    </section>
+    </Explorer>
   );
 }

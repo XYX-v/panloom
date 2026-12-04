@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { CompareBars } from "../charts/CompareBars";
 import { TASKS } from "../content/copy";
 import { acc } from "../data/format";
 import { useJson } from "../data/useJson";
-import { useI18n } from "./i18n";
+import { Explorer, Pills } from "./Explorer";
+import { useTrial } from "./trial";
 
 interface M1File {
   hg002_v2: {
@@ -24,26 +26,36 @@ interface M1File {
   limitations: string[];
 }
 
-type Mode = "freq" | "type";
+type Axis = "freq" | "type";
 
 export function TaskC() {
-  const { t, lang } = useI18n();
+  const { t, lang, markDone, done } = useTrial();
   const copy = TASKS.audit;
   const { data, error } = useJson<M1File>("api/models/m1.json");
-  const [mode, setMode] = useState<Mode>("freq");
-  const [withFreq, setWithFreq] = useState(true);
-  const [event, setEvent] = useState<"pooled" | "indel" | "snv">("pooled");
+  const [axis, setAxis] = useState<Axis>("freq");
+  const [picked, setPicked] = useState<string>("with_freq");
 
-  const score = (() => {
-    if (!data) return null;
-    if (mode === "freq") return withFreq ? data.cohort_frequency.with_freq_gbdt : data.cohort_frequency.minus_freq_gbdt;
-    if (event === "indel") return data.hg002_v2.indel_gbdt;
-    if (event === "snv") return data.hg002_v2.snv_gbdt;
-    return data.hg002_v2.ad;
-  })();
+  const freqItems = data
+    ? [
+        { key: "with_freq", label: lang === "zh" ? "含频率 GBDT" : "GBDT with freq", value: data.cohort_frequency.with_freq_gbdt, deployed: false },
+        { key: "minus_freq", label: lang === "zh" ? "去掉频率 GBDT" : "GBDT minus freq", value: data.cohort_frequency.minus_freq_gbdt, deployed: false, alert: true },
+        { key: "type_snp", label: lang === "zh" ? "type_snp 基线" : "type_snp baseline", value: data.cohort_frequency.minus_freq_type_snp, deployed: true },
+      ]
+    : [];
+
+  const typeItems = data
+    ? [
+        { key: "indel", label: "indel GBDT", value: data.hg002_v2.indel_gbdt, deployed: Boolean(data.hg002_v2.deployed_indel) },
+        { key: "snv", label: "SNV GBDT", value: data.hg002_v2.snv_gbdt, deployed: Boolean(data.hg002_v2.deployed_snv), alert: true },
+        { key: "pooled", label: lang === "zh" ? "合池 A+D" : "pooled A+D", value: data.hg002_v2.ad, deployed: Boolean(data.hg002_v2.deployed) },
+      ]
+    : [];
+
+  const items = axis === "freq" ? freqItems : typeItems;
+  const selected = items.some((item) => item.key === picked) ? picked : items[0]?.key;
 
   const result =
-    data && mode === "freq"
+    data && axis === "freq"
       ? t(copy.resultFreq)
           .replace("{withFreq}", acc(data.cohort_frequency.with_freq_gbdt))
           .replace("{minusFreq}", acc(data.cohort_frequency.minus_freq_gbdt))
@@ -55,79 +67,66 @@ export function TaskC() {
             .replace("{ad}", acc(data.hg002_v2.ad))
         : "";
 
+  function changeAxis(next: Axis) {
+    setAxis(next);
+    setPicked(next === "freq" ? "with_freq" : "indel");
+    markDone("audit");
+  }
+
+  const note = data ? (axis === "freq" ? data.cohort_frequency.note : data.hg002_v2.note) : "";
+  const limits = data?.limitations.join(" ") ?? "";
+
   return (
-    <section className="task" id={copy.id}>
-      <div className="wrap">
-        <p className="kicker mono">{t(copy.kicker)}</p>
-        <h2>{t(copy.title)}</h2>
-        <p className="lead">{t(copy.lead)}</p>
-
-        {data ? (
-          <>
-            <div className="controls">
-              <fieldset>
-                <legend>{lang === "zh" ? "审计轴" : "Audit axis"}</legend>
-                <label className="choice">
-                  <input type="radio" name="audit-mode" checked={mode === "freq"} onChange={() => setMode("freq")} />
-                  {lang === "zh" ? "队列频率" : "Cohort frequency"}
-                </label>
-                <label className="choice">
-                  <input type="radio" name="audit-mode" checked={mode === "type"} onChange={() => setMode("type")} />
-                  {lang === "zh" ? "indel / SNV" : "indel / SNV"}
-                </label>
-              </fieldset>
-              {mode === "freq" ? (
-                <label className="choice">
-                  <input type="checkbox" checked={withFreq} onChange={() => setWithFreq(!withFreq)} />
-                  {withFreq
-                    ? lang === "zh"
-                      ? "含队列频率"
-                      : "With cohort frequency"
-                    : lang === "zh"
-                      ? "不含队列频率"
-                      : "Without cohort frequency"}
-                </label>
-              ) : (
-                <fieldset>
-                  <legend>{lang === "zh" ? "事件类型" : "Event type"}</legend>
-                  {(["pooled", "indel", "snv"] as const).map((key) => (
-                    <label key={key} className="choice">
-                      <input type="radio" name="event" checked={event === key} onChange={() => setEvent(key)} />
-                      {key}
-                    </label>
-                  ))}
-                </fieldset>
-              )}
-            </div>
-
-            <p className="score" aria-live="polite">
-              AUROC <strong>{acc(score)}</strong>
-              <span className="mono">
-                {mode === "freq"
-                  ? withFreq
-                    ? "GBDT · with freq"
-                    : "GBDT · minus freq"
-                  : event === "pooled"
-                    ? `A+D · deployed ${data.hg002_v2.deployed ?? "—"}`
-                    : event === "indel"
-                      ? `deployed ${data.hg002_v2.deployed_indel ?? "—"}`
-                      : `deployed ${data.hg002_v2.deployed_snv ?? "none"}`}
-              </span>
-            </p>
-            <p className="note muted">{mode === "freq" ? data.cohort_frequency.note : data.hg002_v2.note}</p>
-            <ul className="limits">
-              {data.limitations.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            <p className="result" role="status">
-              {result}
-            </p>
-          </>
-        ) : (
-          <div className="plate plate--empty mono">{error ?? "loading api/models/m1.json …"}</div>
-        )}
-      </div>
-    </section>
+    <Explorer
+      id={copy.id}
+      title={t(copy.title)}
+      lead={t(copy.lead)}
+      controls={
+        <>
+          <Pills
+            legend={lang === "zh" ? "审计轴" : "Audit axis"}
+            value={axis}
+            onChange={changeAxis}
+            options={[
+              { key: "freq", label: lang === "zh" ? "队列频率" : "Cohort frequency" },
+              { key: "type", label: "indel / SNV" },
+            ]}
+          />
+          <p className="hint">
+            {lang === "zh"
+              ? "深蓝是可部署或基线；茜红是未部署或掉到基线以下。点条形会改选中点。"
+              : "Navy is deployed or the baseline; madder is undeployed or below baseline. Click a bar to pin it."}
+          </p>
+        </>
+      }
+      caption={
+        <span>
+          <span className="mono">api/models/m1.json</span>
+          {` · ${note} ${limits}`}
+        </span>
+      }
+      result={error ?? result}
+      next={
+        done.audit ? (
+          <a className="next" href="#results">
+            {t(copy.next)} →
+          </a>
+        ) : null
+      }
+    >
+      {data ? (
+        <CompareBars
+          items={items}
+          selected={selected}
+          onSelect={(key) => {
+            setPicked(key);
+            markDone("audit");
+          }}
+          ariaLabel={axis === "freq" ? "cohort frequency AUROC" : "indel SNV AUROC"}
+        />
+      ) : (
+        <div className="plate plate--empty mono">{error ?? "loading api/models/m1.json …"}</div>
+      )}
+    </Explorer>
   );
 }
