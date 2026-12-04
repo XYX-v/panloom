@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- 首页改成 Nextstrain Auspice 式全屏工作台：顶栏 50px、左栏 266px 可收起、主图画满、底栏第二视图、右栏详情。封面不再挡内容。`/look` `/impute` `/audit` `/results` 重定向进工作台并打开对应左栏状态；`/data` 仍是 API 页。
+- 从 `legacy-ui` 找回工作台动效：`--motion: 180ms`、PLAY 每 1500ms 走 overview→chain→node、点图与矩阵联动、骨架。GraphCanvas 对级别 / 聚焦 / PLAY 做 rAF 插值（250ms，`cubic-bezier(0, 0, 0.25, 1)`）；`prefers-reduced-motion` 瞬时到位。左栏收起主画布 `left` 0.3s ease-out。快捷键 1/2/3、D、R。色板仍是 OWID 深蓝白底。
+- Playwright 按工作台壳、左栏、PLAY、联动、深链、API 页验收。不改动标签 `v1.0.0` / `v1.1.0` / `v1.1.1` / `v1.2.0`。
+
 ## 1.2.1
 
 - 封面动效对齐 Pudding：超大主按钮 0.1s 跟手、跳过链下划线、文字入场、指针带动经纬线、路由用 View Transition 让封面让位给任务（`prefers-reduced-motion` 关掉）。

@@ -2,7 +2,7 @@
 
 公开页：https://xyx-v.github.io/panloom/
 
-泛基因组图。网站是可操作的多页：封面开始试用，再走看图、做补全、看审计，或跳过直接看结果。主对象仍是一个图区段和它上面的等位：看分叉与汇合，再把补全分数和审计一起读。
+泛基因组图。网站首页是 Nextstrain 式全屏工作台：左栏控件、主图画满、底栏矩阵或条形。主对象仍是一个图区段和它上面的等位：看分叉与汇合，再把补全分数和审计一起读。
 
 当前版本切出了五个公开窗口。网站上的 C4 图可缩放、点选。人类 SV rGFA 没有单倍型走法。GBZ 占用数字在 `results/human/gbz_walks.json`。矩阵等位来自同一张图的 wave VCF。人类位点级 M1 打开，合池部署 `gbdt`（indel 可部署，SNV 未部署）；图侧含队列频率的增益不能当成覆盖度。等位补全部署 `attention_v2`，稀有位点仍输最近邻。大肠杆菌 18 株对账在 `results/ecoli/reconcile.json`。坐标是参考上的 SO。用法见 `docs/usage.md`。
 
@@ -22,7 +22,7 @@ curl -s https://xyx-v.github.io/panloom/api/openapi.yaml
 
 ## 这次交付了什么
 
-- 多页科学网站。封面无站点导航；开始试用进入任务页，次链跳过看结果。结果/数据页才有完整导航。
+- 全屏工作台。`/` 不是封面；`/look` `/impute` `/audit` `/results` 重定向进工作台。`/data` 是 API 页。
 - 五个窗口已从本地 `hprc-v2.1-mc-grch38.sv.gfa.gz` 切开，结果在 `results/<id>/`。画布可以拖动、滚轮缩放、点选节点。
 - 对账规则有合成测试。人类窗口线性侧是 HGSVC3 SNV/indel。大肠杆菌 18 株已用 minimap2 对照 K-12 对账。人类 M1 合池部署 `gbdt`（indel），SNV 未部署；M2 部署 `attention_v2`。
 - 三项已有分析对照：大肠杆菌核心/泛基因组量级、stx2A 只在 Sakai、C4 窗口的 RCCX 基因。脚本和图在 `results/reproduce/`。

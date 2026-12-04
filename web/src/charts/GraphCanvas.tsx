@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { downloadBlob } from "../data/export";
+import { easeZoom, fitView, lerpView, motionOff, ZOOM_MS, type View } from "./viewMotion";
 
 export interface ViewNode {
   id: string;
@@ -33,8 +34,6 @@ export interface GraphHandle {
   exportPng: () => Promise<void>;
   exportSvg: () => void;
 }
-
-type View = { panX: number; panY: number; scaleX: number; scaleY: number };
 
 function token(name: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
@@ -104,12 +103,19 @@ export const GraphCanvas = forwardRef<
   const riskRef = useRef(risk);
   const highlightRef = useRef(highlight);
   const onSelectRef = useRef(onSelect);
+  const colorRef = useRef(colorMode);
+  const windowRef = useRef(viewWindow);
+  const regionRef = useRef(graph.region_id);
+  const fittedRef = useRef(false);
+  const animRef = useRef<number | null>(null);
   graphRef.current = graph;
   selectedRef.current = selected;
   tintsRef.current = tints;
   riskRef.current = risk;
   highlightRef.current = highlight;
   onSelectRef.current = onSelect;
+  colorRef.current = colorMode;
+  windowRef.current = viewWindow;
 
   function palette() {
     return {
@@ -133,10 +139,10 @@ export const GraphCanvas = forwardRef<
       const t = Math.max(0, Math.min(1, score));
       return `rgba(177, 53, 7, ${0.12 + 0.72 * t})`;
     }
-    if (colorMode === "occupancy" && node.occupancy != null) {
+    if (colorRef.current === "occupancy" && node.occupancy != null) {
       return occupancyFill(node.occupancy, colors.navy, colors.link, colors.mute, colors.gold);
     }
-    if (colorMode === "length") {
+    if (colorRef.current === "length") {
       const t = Math.min(1, Math.log1p(node.length) / Math.log1p(40000));
       const r = Math.round(208 + (29 - 208) * t);
       const g = Math.round(208 + (63 - 208) * t);
@@ -152,7 +158,7 @@ export const GraphCanvas = forwardRef<
     if (!canvas || !parent) return;
     const ratio = window.devicePixelRatio || 1;
     const width = parent.clientWidth || 1;
-    const height = Math.max(parent.clientHeight, 420);
+    const height = Math.max(parent.clientHeight, 1);
     canvas.width = Math.max(1, Math.floor(width * ratio));
     canvas.height = Math.max(1, Math.floor(height * ratio));
     canvas.style.width = `${width}px`;
@@ -190,7 +196,7 @@ export const GraphCanvas = forwardRef<
       ctx.fillRect(box.x, box.y, box.w, box.h);
       const score = riskRef.current?.[node.id];
       if (score != null && score >= 0.5) hatch(ctx, box, "rgba(255,255,255,0.45)");
-      if (node.occupancy === 1 && colorMode === "occupancy") {
+      if (node.occupancy === 1 && colorRef.current === "occupancy") {
         ctx.strokeStyle = colors.gold;
         ctx.strokeRect(box.x, box.y, box.w, box.h);
       }
@@ -224,6 +230,7 @@ export const GraphCanvas = forwardRef<
 
     drawMini(width, colors);
     canvas.dataset.ready = "1";
+    canvas.dataset.scale = view.scaleX.toExponential(4);
   };
 
   function drawMini(width: number, colors: ReturnType<typeof palette>) {
@@ -247,7 +254,7 @@ export const GraphCanvas = forwardRef<
     for (const node of current.nodes) {
       if (!node.backbone) continue;
       const x = xOf(originOf(node));
-      const w = Math.max(((node.length) / span) * (width - 8), 1);
+      const w = Math.max((node.length / span) * (width - 8), 1);
       ctx.fillRect(x, 12, w, 6);
     }
     const view = viewRef.current;
@@ -261,20 +268,43 @@ export const GraphCanvas = forwardRef<
     ctx.strokeRect(Math.min(x1, x2), 4, Math.max(8, Math.abs(x2 - x1)), 28);
   }
 
-  function fit() {
+  function cancelAnim() {
+    if (animRef.current == null) return;
+    cancelAnimationFrame(animRef.current);
+    animRef.current = null;
+  }
+
+  function targetView(): View | null {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
-    if (!canvas || !parent) return;
+    if (!canvas || !parent) return null;
     const width = parent.clientWidth;
-    const start = viewWindow?.start ?? graph.start;
-    const end = viewWindow?.end ?? graph.end;
-    const span = Math.max(end - start, 1);
-    const maxY = Math.max(1, ...graph.nodes.map((node) => node.y));
-    viewRef.current.scaleX = Math.max((width - 48) / span, 1e-9);
-    viewRef.current.scaleY = Math.max(8, Math.min(28, (Math.max(parent.clientHeight, 420) - 48) / (maxY + 2)));
-    viewRef.current.panX = 24 - start * viewRef.current.scaleX;
-    viewRef.current.panY = 20;
-    draw();
+    const height = parent.clientHeight;
+    if (width < 8 || height < 8) return null;
+    const current = graphRef.current;
+    const start = windowRef.current?.start ?? current.start;
+    const end = windowRef.current?.end ?? current.end;
+    const maxY = Math.max(1, ...current.nodes.map((node) => node.y));
+    return fitView(start, end, maxY, width, height);
+  }
+
+  function applyView(next: View, animate: boolean) {
+    cancelAnim();
+    if (!animate || motionOff() || !fittedRef.current) {
+      viewRef.current = next;
+      draw();
+      return;
+    }
+    const from = { ...viewRef.current };
+    const started = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - started) / ZOOM_MS);
+      viewRef.current = lerpView(from, next, easeZoom(t));
+      draw();
+      if (t < 1) animRef.current = requestAnimationFrame(tick);
+      else animRef.current = null;
+    };
+    animRef.current = requestAnimationFrame(tick);
   }
 
   useImperativeHandle(ref, () => ({
@@ -309,9 +339,7 @@ export const GraphCanvas = forwardRef<
       for (const node of graph.nodes) {
         const fill = tints?.[node.id] ?? (node.backbone ? colors.navy : colors.link);
         const w = Math.max(node.length * sx, 2);
-        parts.push(
-          `<rect x="${xOf(originOf(node))}" y="${node.y * sy + 14}" width="${w}" height="12" fill="${fill}"/>`,
-        );
+        parts.push(`<rect x="${xOf(originOf(node))}" y="${node.y * sy + 14}" width="${w}" height="12" fill="${fill}"/>`);
       }
       parts.push("</svg>");
       const svg = parts.join("");
@@ -328,6 +356,7 @@ export const GraphCanvas = forwardRef<
 
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
+      cancelAnim();
       const view = viewRef.current;
       const bounds = canvas.getBoundingClientRect();
       const x = event.clientX - bounds.left;
@@ -358,6 +387,7 @@ export const GraphCanvas = forwardRef<
       onSelectRef.current(found);
     };
     const onDown = (event: PointerEvent) => {
+      cancelAnim();
       drag = { x: event.clientX, y: event.clientY, panX: viewRef.current.panX, panY: viewRef.current.panY };
       canvas.setPointerCapture(event.pointerId);
     };
@@ -380,7 +410,8 @@ export const GraphCanvas = forwardRef<
       if (width === lastW && height === lastH) return;
       lastW = width;
       lastH = height;
-      fit();
+      const next = targetView();
+      if (next) applyView(next, false);
     };
     onResize();
     const observer = new ResizeObserver(onResize);
@@ -390,6 +421,7 @@ export const GraphCanvas = forwardRef<
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
     return () => {
+      cancelAnim();
       observer.disconnect();
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("pointerdown", onDown);
@@ -397,7 +429,17 @@ export const GraphCanvas = forwardRef<
       canvas.removeEventListener("pointerup", onUp);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [graph, viewWindow, colorMode]);
+  }, [graph.region_id]);
+
+  useEffect(() => {
+    const next = targetView();
+    if (!next) return;
+    const regionChanged = regionRef.current !== graph.region_id;
+    regionRef.current = graph.region_id;
+    applyView(next, !regionChanged);
+    fittedRef.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graph, viewWindow]);
 
   useEffect(() => {
     draw();

@@ -1,57 +1,43 @@
-# PanLoom 网站 · 多页 + 首页学 Pudding（冻结）
+# PanLoom · Nextstrain 式工作台（冻结）
 
-当前失败点：导航 5 项全是同一页 `#锚点`。首页只是长页顶部，没有学到 The Pudding 的「封面 → 进入任务 → 可随时跳过」。
+用户选定参考 **1. Nextstrain Auspice**：https://nextstrain.org/zika  
+旧工作台动效从 `legacy-ui` 找回，不要做成 IDE/多窗口；不要读 landfall。视觉仍用现有 OWID 色板（白底、`#1d3f66`），布局学 Nextstrain。
 
-对照（必须打开）：https://pudding.cool/2022/04/random/
+## 为什么
+Pudding 长页信息太少。旧工作台密度够，但要换成 Auspice 壳：左栏控件 + 主图画满 + 底栏第二视图。
 
-## 从第 5 站学到的交互（必须做到）
-1. **封面是单独一屏，几乎没有站点导航。** 只有品牌、一句钩子、一个主按钮、一条跳过链。没有「看图 做补全 看审计 结果 数据」横排。
-2. **Let’s do it 不是滚到本页下一块。** 封面消失，进入「任务 1 / 3」全页任务。任务里只有这件事，大控件，计数/进度，底部 **Quit and skip to results / 跳过，直接看结果**。
-3. **任务是序列。** 做完一题才到下一题（下一步按钮进下一**页**）。不能 undo 也没关系，但要写清。
-4. **Skip 离开试用，进入结果页。** 不是本页锚点。
-5. 做完三题后进入结果叙事页。
+## 布局（对照 Nextstrain）
+全屏 `100dvh`，不是文章。
 
-视觉仍学 OWID（白底、深蓝按钮、Playfair + Lato），不要做成粉色 Pudding 复制。
-
-## 真分页（react-router，GitHub Pages 可刷新）
-`basename` = Vite `base`（`/panloom/`）。BrowserRouter。构建时复制 `index.html` → `404.html` 以免刷新 404。
-
-| 路由 | 页面 | 顶栏 |
-|---|---|---|
-| `/` | **封面**（Pudding） | 仅 wordmark + 中/EN + 亮/暗。无五段导航 |
-| `/look` | 任务 1/3 看图 Explorer | 试用顶栏：1/3 + 跳过看结果；或完成后站点导航 |
-| `/impute` | 任务 2/3 做补全 | 同上 2/3 |
-| `/audit` | 任务 3/3 看审计 | 同上 3/3 |
-| `/results` | 结果 Explorer（OWID） | **完整站点导航**（真链到各页） |
-| `/data` | API / 复现 | 完整站点导航 |
-
-试用进行中，顶栏不要做成五页目录。完成后或跳过，才出现 OWID 式：`看图 | 做补全 | 看审计 | 结果 | 数据`，每项是 `<Link>`，当前页 `aria-current`。
-
-## 封面文案结构（学 5，不要设计师旁白）
-- 小字：一次可试用的泛基因组图实验
-- 大标题：把泛基因组图织成可读的东西（或更钩子：这张图上的高分，有一部分经不起拆）
-- 一段：请你帮我走完三步——看分叉、做补全、拆分数。也可以直接看发表结果。
-- 主按钮「开始试用」→ `/look`
-- 次链「跳过，直接看结果」→ `/results`
-
-## 任务页结构（学 5 的 challenge 壳 + OWID Explorer 内容）
 ```
-[ 任务 2 / 3 ]     [跳过，直接看结果]
-标题
-一句说明
-Explorer（左控件 + 右大图）
-结果句
-[下一步：做补全 →]  进 /impute
+顶栏 50px：PanLoom | 当前区段标题与坐标 | PLAY / RESET | 中/EN | 亮/暗
+左栏 266px（可收起，0.3s ease-out）：
+  区段（C4/MHC-II/AMY1/LPA/KIR/E.coli）
+  Color By（主干/长度/占用/基因/对账/盲区/补全置信）
+  Filter / 选中对象
+  Tree/Zoom 级别：总览 / 链 / 节点（对应旧 overview/chain/node）
+  M2 方法 + 遮蔽 5/20/50%
+  M1 审计轴
+  Download
+主画布：GraphCanvas 占满剩余；ZOOM TO SELECTED / RESET ZOOM
+底栏（可开关）：等位矩阵 或 分层条形（M2/M1/E.coli）——学 Auspice 下面 Transmissions
+右栏窄：选中节点详情、分数、局限一句
 ```
-完成条件沿用现逻辑（点过节点 / 改过方法或遮蔽 / 切过审计轴）。
 
-## 保留
-- 现有 Explorer 功能、JSON 数字、PWA、API、中英、暗亮、reduced-motion
-- 端口 5191/5192，不杀 5173
-- 不强推；不动 v1.0.0；可 tag v1.2.0
+首页 `/` 就是工作台。封面不要再挡内容。`/data` 保留 API 页。旧 `/look` `/impute` `/audit` `/results` 重定向进工作台并打开对应左栏状态。
 
-## 测试
-Playwright：`/` 无五段导航；点开始试用 URL 变为 `.../look`；跳过变为 `.../results`；任务页有 1/3 与跳过；站点导航只在结果/数据（及试用结束后）出现；刷新 `/impute` 不 404；离线壳仍可用。
+## 必须找回的旧工作台动效（legacy-ui）
+1. `--motion: 180ms`：按钮、pressed、tab、边框色；`prefers-reduced-motion` → 0ms。
+2. **PLAY**：每 1500ms 走 `overview → chain → node`（`web/src/model/demo.ts`），画布 **lerp 缩放/平移** 不是跳切。RESET 停并回到总览。
+3. 滚轮缩放、拖移；选中框金边；未高亮节点透明度 0.18（已有）。
+4. 点图 ↔ 矩阵/底栏同步高亮（旧 Figure 联动）。
+5. 左栏收起时主画布 `left` 0.3s ease-out（Auspice `.kAWYJz`）。
+6. 快捷键：1/2/3 级别，D 或 PLAY，R RESET。不要命令面板。
+
+GraphCanvas：级别切换、选中聚焦、PLAY 用 rAF 插值 `pan/scale`，时长 ~250ms，`cubic-bezier(0, 0, 0.25, 1)`（Auspice leaflet-zoom-anim）。reduced-motion 时瞬时到位。
+
+## 内容密度（旧工作台功能全部进左栏/底栏，不新开文章页）
+多区段图、着色、矩阵、对账、E.coli occupancy、M2 三方法、M1 审计、稀有位点输 NN、导出 PNG/SVG/CSV、数字只出 JSON。
 
 ## 工程
-工作目录 `e:\生物信息学\panloom`。加 `react-router-dom`。更新 e2e、usage、CHANGELOG、screens（封面、任务1全屏、结果页带站点导航）。
+`e:\生物信息学\panloom`。可从 `legacy-ui` 移植 Figure 联动与 demo，不移植织机暗画布/亚麻纸。不杀 5173。Playwright 改成：工作台壳、左栏、PLAY、联动、深链重定向、API 页。commit + push；tag `v1.3.0`（旧 tag 不动）。

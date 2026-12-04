@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type { Lang } from "../content/copy";
-import type { MaskPct, MethodKey, QueryState, RegionId, Theme, TrialStep } from "./prefs";
+import type { MaskPct, MethodKey, PanelId, QueryState, RegionId, Theme, TrialStep } from "./prefs";
 
 export interface TrialValue {
   lang: Lang;
@@ -8,11 +8,13 @@ export interface TrialValue {
   region: RegionId;
   method: MethodKey;
   mask: MaskPct;
+  panel: PanelId;
   setLang: (lang: Lang) => void;
   setTheme: (theme: Theme) => void;
   setRegion: (region: RegionId) => void;
   setMethod: (method: MethodKey) => void;
   setMask: (mask: MaskPct) => void;
+  setPanel: (panel: PanelId) => void;
   done: Record<TrialStep, boolean>;
   skipped: boolean;
   finished: boolean;
@@ -37,5 +39,6 @@ export function queryFromTrial(value: TrialValue): QueryState {
     mask: value.mask,
     lang: value.lang,
     theme: value.theme,
+    panel: value.panel,
   };
 }

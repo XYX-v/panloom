@@ -8,12 +8,16 @@ export const PATHS = {
 } as const;
 
 export const SITE_NAV = [
-  { to: PATHS.look, nav: "graph" as const },
-  { to: PATHS.impute, nav: "impute" as const },
-  { to: PATHS.audit, nav: "audit" as const },
-  { to: PATHS.results, nav: "results" as const },
+  { to: PATHS.cover, nav: "graph" as const },
   { to: PATHS.data, nav: "data" as const },
 ];
+
+export const PANEL_BY_PATH: Record<string, "look" | "impute" | "audit" | "results"> = {
+  [PATHS.look]: "look",
+  [PATHS.impute]: "impute",
+  [PATHS.audit]: "audit",
+  [PATHS.results]: "results",
+};
 
 export const TASK_META: { to: string; n: 1 | 2 | 3; step: "graph" | "impute" | "audit" }[] = [
   { to: PATHS.look, n: 1, step: "graph" },

@@ -1,21 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { COLOPHON, HERO, NAV, TRIAL } from "../content/copy";
+import { COLOPHON, NAV } from "../content/copy";
 import type { Lang } from "../content/copy";
 import { I18nContext } from "./i18n";
 import { AppLink } from "./AppLink";
 import { Data } from "./Data";
-import { Hero } from "./Hero";
-import { HASH_REDIRECTS, PATHS, SITE_NAV, TASK_META, routePath, routerBasename } from "./paths";
-import { persistPrefs, readQuery, readTrial, writeTrial } from "./prefs";
-import type { MaskPct, MethodKey, RegionId, Theme, TrialPersist, TrialStep } from "./prefs";
-import { Results } from "./Results";
-import { TaskA } from "./TaskA";
-import { TaskB } from "./TaskB";
-import { TaskC } from "./TaskC";
+import { HASH_REDIRECTS, PANEL_BY_PATH, PATHS, SITE_NAV, routePath, routerBasename } from "./paths";
+import { isPanel, persistPrefs, readQuery, readTrial, writeTrial } from "./prefs";
+import type { MaskPct, MethodKey, PanelId, RegionId, Theme, TrialPersist, TrialStep } from "./prefs";
 import { TrialContext, useTrial } from "./trial";
+import { Workbench } from "./Workbench";
 
-const QUERY_KEYS = ["region", "method", "mask", "lang", "theme"] as const;
+const QUERY_KEYS = ["region", "method", "mask", "lang", "theme", "panel"] as const;
 
 function HashRedirect() {
   const navigate = useNavigate();
@@ -32,12 +28,12 @@ function HashRedirect() {
 }
 
 function QuerySync() {
-  const { region, method, mask, lang, theme } = useTrial();
+  const { region, method, mask, lang, theme, panel } = useTrial();
   const [, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     const next = new URLSearchParams(window.location.search);
-    const values: Record<(typeof QUERY_KEYS)[number], string> = { region, method, mask, lang, theme };
+    const values: Record<(typeof QUERY_KEYS)[number], string> = { region, method, mask, lang, theme, panel };
     let changed = false;
     for (const key of QUERY_KEYS) {
       if (next.get(key) !== values[key]) {
@@ -47,57 +43,40 @@ function QuerySync() {
     }
     if (changed) setSearchParams(next, { replace: true });
     persistPrefs({ lang, theme });
-  }, [region, method, mask, lang, theme, setSearchParams]);
+  }, [region, method, mask, lang, theme, panel, setSearchParams]);
 
   return null;
 }
 
-function Shell() {
-  const { lang, theme, setLang, setTheme, t, finished, skipTrial } = useTrial();
+function PanelRedirect({ panel }: { panel: PanelId }) {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  if (params.get("panel") !== panel) params.set("panel", panel);
+  return <Navigate to={{ pathname: PATHS.cover, search: `?${params.toString()}` }} replace />;
+}
+
+function DataShell() {
+  const { lang, theme, setLang, setTheme, t } = useTrial();
   const location = useLocation();
   const path = routePath(location.pathname);
-  const isCover = path === PATHS.cover;
-  const task = TASK_META.find((item) => item.to === path);
-  const isCatalog = path === PATHS.results || path === PATHS.data;
-  const showSiteNav = isCatalog || (Boolean(task) && finished);
-  const showTrialBar = Boolean(task) && !finished;
 
   return (
     <>
-      <a className="skip-link" href={isCover ? "#cover-start" : "#main"}>
-        {isCover ? (lang === "zh" ? "跳到开始试用" : "Skip to start") : lang === "zh" ? "跳到内容" : "Skip to content"}
+      <a className="skip-link" href="#main">
+        {lang === "zh" ? "跳到内容" : "Skip to content"}
       </a>
-      <header className={isCover ? "masthead masthead--cover" : "masthead"}>
+      <header className="masthead">
         <div className="wrap masthead__inner">
-          {isCover ? (
-            <span className="wordmark">
-              Pan<em>Loom</em>
-            </span>
-          ) : (
-            <AppLink className="wordmark" to={PATHS.cover}>
-              Pan<em>Loom</em>
-            </AppLink>
-          )}
-          {showSiteNav ? (
-            <nav className="masthead__nav" aria-label={lang === "zh" ? "站点" : "Site"}>
-              {SITE_NAV.map((item) => (
-                <AppLink key={item.to} to={item.to} aria-current={path === item.to ? "page" : undefined}>
-                  {t(NAV[item.nav])}
-                </AppLink>
-              ))}
-            </nav>
-          ) : null}
-          {showTrialBar && task ? (
-            <div className="trialbar">
-              <p className="trialbar__n">{t(TRIAL.progress).replace("{n}", String(task.n))}</p>
-              <div className="trialbar__skip">
-                <AppLink className="btn-link" to={PATHS.results} onClick={skipTrial}>
-                  {t(HERO.skip)}
-                </AppLink>
-                <p className="trialbar__hint">{t(TRIAL.undo)}</p>
-              </div>
-            </div>
-          ) : null}
+          <AppLink className="wordmark" to={PATHS.cover}>
+            Pan<em>Loom</em>
+          </AppLink>
+          <nav className="masthead__nav" aria-label={lang === "zh" ? "站点" : "Site"}>
+            {SITE_NAV.map((item) => (
+              <AppLink key={item.to} to={item.to} aria-current={path === item.to ? "page" : undefined}>
+                {t(NAV[item.nav])}
+              </AppLink>
+            ))}
+          </nav>
           <div className="toggles">
             <button
               type="button"
@@ -120,27 +99,31 @@ function Shell() {
           </div>
         </div>
       </header>
-      <main id="main" className={isCover ? "page page--cover" : "page"}>
+      <main id="main" className="page">
         <Outlet />
       </main>
-      {isCover ? null : (
-        <footer className="colophon">
-          <div className="wrap colophon__grid">
-            <h2>{t(COLOPHON.title)}</h2>
-            <p>{t(COLOPHON.body)}</p>
-            <ul>
-              <li>
-                <a href="https://github.com/XYX-v/panloom">GitHub</a>
-              </li>
-              <li>
-                <a href="https://github.com/XYX-v/panloom/blob/master/CHANGELOG.md">CHANGELOG</a>
-              </li>
-            </ul>
-          </div>
-        </footer>
-      )}
+      <footer className="colophon">
+        <div className="wrap colophon__grid">
+          <h2>{t(COLOPHON.title)}</h2>
+          <p>{t(COLOPHON.body)}</p>
+          <ul>
+            <li>
+              <a href="https://github.com/XYX-v/panloom">GitHub</a>
+            </li>
+            <li>
+              <a href="https://github.com/XYX-v/panloom/blob/master/CHANGELOG.md">CHANGELOG</a>
+            </li>
+          </ul>
+        </div>
+      </footer>
     </>
   );
+}
+
+function panelFromPath(): PanelId {
+  if (typeof window === "undefined") return "look";
+  const path = routePath(window.location.pathname);
+  return PANEL_BY_PATH[path] ?? (isPanel(new URLSearchParams(window.location.search).get("panel")) ? (new URLSearchParams(window.location.search).get("panel") as PanelId) : "look");
 }
 
 function AppInner() {
@@ -151,6 +134,7 @@ function AppInner() {
   const [region, setRegion] = useState<RegionId>(initial.region);
   const [method, setMethod] = useState<MethodKey>(initial.method);
   const [mask, setMask] = useState<MaskPct>(initial.mask);
+  const [panel, setPanel] = useState<PanelId>(panelFromPath());
   const [skipped, setSkipped] = useState(storedTrial.skipped);
   const [done, setDone] = useState<Record<TrialStep, boolean>>(storedTrial.done);
 
@@ -199,11 +183,13 @@ function AppInner() {
       region,
       method,
       mask,
+      panel,
       setLang,
       setTheme,
       setRegion,
       setMethod,
       setMask,
+      setPanel,
       done,
       skipped,
       finished,
@@ -212,7 +198,7 @@ function AppInner() {
       markDone,
       t,
     }),
-    [lang, theme, region, method, mask, done, skipped, finished, startTrial, skipTrial, markDone, t],
+    [lang, theme, region, method, mask, panel, done, skipped, finished, startTrial, skipTrial, markDone, t],
   );
 
   return (
@@ -221,15 +207,15 @@ function AppInner() {
         <QuerySync />
         <HashRedirect />
         <Routes>
-          <Route element={<Shell />}>
-            <Route path={PATHS.cover} element={<Hero />} />
-            <Route path={PATHS.look} element={<TaskA />} />
-            <Route path={PATHS.impute} element={<TaskB />} />
-            <Route path={PATHS.audit} element={<TaskC />} />
-            <Route path={PATHS.results} element={<Results />} />
+          <Route path={PATHS.cover} element={<Workbench />} />
+          <Route path={PATHS.look} element={<PanelRedirect panel="look" />} />
+          <Route path={PATHS.impute} element={<PanelRedirect panel="impute" />} />
+          <Route path={PATHS.audit} element={<PanelRedirect panel="audit" />} />
+          <Route path={PATHS.results} element={<PanelRedirect panel="results" />} />
+          <Route element={<DataShell />}>
             <Route path={PATHS.data} element={<Data />} />
-            <Route path="*" element={<Navigate to={PATHS.cover} replace />} />
           </Route>
+          <Route path="*" element={<Navigate to={PATHS.cover} replace />} />
         </Routes>
       </TrialContext.Provider>
     </I18nContext.Provider>

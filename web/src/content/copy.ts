@@ -18,11 +18,32 @@ export const TRIAL = {
 } satisfies Record<string, Bilingual>;
 
 export const NAV = {
-  graph: { zh: "看图", en: "Look" },
+  graph: { zh: "工作台", en: "Workbench" },
   impute: { zh: "做补全", en: "Impute" },
   audit: { zh: "看审计", en: "Audit" },
   results: { zh: "结果", en: "Results" },
   data: { zh: "数据", en: "Data" },
+} satisfies Record<string, Bilingual>;
+
+export const BENCH = {
+  play: { zh: "PLAY", en: "PLAY" },
+  reset: { zh: "RESET", en: "RESET" },
+  playing: { zh: "正在演示 C4：总览 → 链 → 节点。按 D 或 RESET 停止。", en: "Playing C4: overview → chain → node. Press D or RESET to stop." },
+  zoomSelected: { zh: "ZOOM TO SELECTED", en: "ZOOM TO SELECTED" },
+  resetZoom: { zh: "RESET ZOOM", en: "RESET ZOOM" },
+  collapse: { zh: "收起左栏", en: "Collapse sidebar" },
+  expand: { zh: "展开左栏", en: "Expand sidebar" },
+  hideBottom: { zh: "收起底栏", en: "Hide bottom" },
+  showBottom: { zh: "底栏", en: "Bottom" },
+  hideDetail: { zh: "收起详情", en: "Hide detail" },
+  showDetail: { zh: "详情", en: "Detail" },
+  matrix: { zh: "等位矩阵", en: "Allele matrix" },
+  bars: { zh: "分层条形", en: "Stacked bars" },
+  none: { zh: "未选中。点图上的色块，或点矩阵一列。", en: "Nothing selected. Click a block, or a matrix column." },
+  limit: {
+    zh: "数字只从 JSON 读出。稀有位点注意力 v2 仍输给最近邻。M1 是 HG002 自召回，不是群体覆盖。",
+    en: "Numbers come only from JSON. Rare-site attention v2 still loses to NN. M1 is HG002 self-recall, not coverage.",
+  },
 } satisfies Record<string, Bilingual>;
 
 export const TASKS = {

@@ -5,6 +5,8 @@ export type RegionId = "c4" | "mhc-ii" | "amy1" | "lpa" | "kir" | "ecoli";
 export type MethodKey = "majority" | "nn" | "attention_v2";
 export type MaskPct = "5" | "20" | "50";
 export type TrialStep = "graph" | "impute" | "audit";
+export type PanelId = "look" | "impute" | "audit" | "results";
+export type ZoomLevel = "overview" | "chain" | "node";
 
 export const REGIONS: { id: RegionId; zh: string; en: string }[] = [
   { id: "c4", zh: "C4", en: "C4" },
@@ -33,12 +35,14 @@ export interface QueryState {
   mask: MaskPct;
   lang: Lang;
   theme: Theme;
+  panel: PanelId;
 }
 
 const PREF_KEY = "panloom.prefs.v2";
 const REGION_IDS = new Set(REGIONS.map((item) => item.id));
 const METHOD_KEYS = new Set(METHODS.map((item) => item.key));
 const MASKS_SET = new Set(MASKS.map((item) => item.pct));
+const PANELS = new Set<PanelId>(["look", "impute", "audit", "results"]);
 
 function isRegion(value: string | null): value is RegionId {
   return Boolean(value && REGION_IDS.has(value as RegionId));
@@ -50,6 +54,10 @@ function isMethod(value: string | null): value is MethodKey {
 
 function isMask(value: string | null): value is MaskPct {
   return Boolean(value && MASKS_SET.has(value as MaskPct));
+}
+
+export function isPanel(value: string | null): value is PanelId {
+  return Boolean(value && PANELS.has(value as PanelId));
 }
 
 export function readStoredPrefs(): Pick<QueryState, "lang" | "theme"> {
@@ -71,7 +79,7 @@ export function readStoredPrefs(): Pick<QueryState, "lang" | "theme"> {
 export function readQuery(): QueryState {
   const stored = readStoredPrefs();
   if (typeof window === "undefined") {
-    return { region: "c4", method: "attention_v2", mask: "20", ...stored };
+    return { region: "c4", method: "attention_v2", mask: "20", panel: "look", ...stored };
   }
   const query = new URLSearchParams(window.location.search);
   const theme = query.get("theme");
@@ -80,6 +88,7 @@ export function readQuery(): QueryState {
     region: isRegion(query.get("region")) ? (query.get("region") as RegionId) : "c4",
     method: isMethod(query.get("method")) ? (query.get("method") as MethodKey) : "attention_v2",
     mask: isMask(query.get("mask")) ? (query.get("mask") as MaskPct) : "20",
+    panel: isPanel(query.get("panel")) ? (query.get("panel") as PanelId) : "look",
     theme: theme === "dark" || theme === "light" ? theme : stored.theme,
     lang: lang === "en" || lang === "zh" ? lang : stored.lang,
   };

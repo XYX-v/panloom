@@ -79,14 +79,36 @@
   --page-gutter: 24px;
   --measure: 40rem;
   --radius: 3px;
-  --controls-w: 240px;
+  --controls-w: 266px;
   --viz-min: 420px;
+  --top-h: 50px;
+  --side-w: 266px;
+  --detail-w: 220px;
+  --bottom-h: 220px;
 
   --dur-micro: 120ms;
   --dur-state: 240ms;
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --motion: 180ms;
+  --zoom-ms: 250ms;
+  --zoom-ease: cubic-bezier(0, 0, 0.25, 1);
+  --side-ease: 0.3s ease-out;
 
   color-scheme: light;
+}
+
+:root[data-motion="off"] {
+  --motion: 0ms;
+  --zoom-ms: 0ms;
+  --side-ease: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+    --zoom-ms: 0ms;
+    --side-ease: 0s;
+  }
 }
 
 @media (min-width: 768px) {
