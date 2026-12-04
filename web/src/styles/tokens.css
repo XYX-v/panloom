@@ -1,4 +1,4 @@
-/* PanLoom design tokens — see docs/ui-design-notes.md §5 */
+/* PanLoom tokens — docs/ui-design-notes.md (OWID + Pudding) */
 
 @font-face {
   font-family: "Bodoni Moda";
@@ -10,30 +10,6 @@
 }
 
 @font-face {
-  font-family: "Spectral";
-  src: url("../assets/fonts/spectral-normal-300.woff2") format("woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Spectral";
-  src: url("../assets/fonts/spectral-normal-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Spectral";
-  src: url("../assets/fonts/spectral-italic-400.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "IBM Plex Mono";
   src: url("../assets/fonts/ibm-plex-mono-normal-400.woff2") format("woff2");
   font-weight: 400;
@@ -42,59 +18,45 @@
 }
 
 :root {
-  /* dyes */
-  --linen: #e9e7e0;
-  --paper: #f4f3ee;
-  --ink: #1b1e22;
-  --indigo: #2a4a6b;
-  --indigo-deep: #1c3349;
-  --indigo-soft: #c9d6e2;
+  --bg: #ffffff;
+  --ink: #1d2433;
+  --mute: #5c6573;
+  --navy: #002147;
+  --navy-mid: #1d3d63;
+  --gold: #f5c542;
   --madder: #9e3b32;
-  --ochre: #b0722a;
-  --hairline: rgba(27, 30, 34, 0.14);
-  --hairline-strong: rgba(27, 30, 34, 0.28);
-  --graph-core: #1c3349;
-  --graph-alt: rgba(28, 51, 73, 0.58);
+  --rule: #d9dee7;
+  --rule-strong: #b7c0cc;
+  --soft: #f3f6f9;
 
-  /* surfaces */
-  --bg: var(--linen);
-  --surface: var(--paper);
   --text: var(--ink);
-  --text-muted: rgba(27, 30, 34, 0.62);
-  --accent: var(--indigo);
-  --accent-deep: var(--indigo-deep);
-  --highlight: var(--ochre);
+  --text-muted: var(--mute);
+  --accent: var(--navy);
+  --accent-deep: #00152e;
+  --highlight: var(--gold);
   --negative: var(--madder);
+  --surface: var(--soft);
 
-  /* type */
   --font-display: "Bodoni Moda", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --font-text: "Spectral", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --font-cjk-title: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-  --font-cjk-text: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC",
+  --font-text: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Sans 3",
     "Noto Sans SC", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
-  --step--1: 0.8125rem; /* 13 */
-  --step-0: 0.9375rem; /* 15 */
-  --step-1: 1.125rem; /* 18 */
-  --step-2: 1.375rem; /* 22 */
-  --step-3: 1.75rem; /* 28 */
-  --step-4: 2.25rem; /* 36 */
-  --step-5: 3rem; /* 48 */
-  --step-6: 4rem; /* 64 */
-  --step-7: 5.5rem; /* 88 */
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.0625rem;
+  --step-2: 1.375rem;
+  --step-3: 1.75rem;
+  --step-4: 2.25rem;
+  --step-5: 3rem;
 
-  /* layout */
-  --page-max: 1240px;
-  --page-gutter: 20px;
-  --baseline: 8px;
-  --col-gap: 24px;
-  --measure: 34rem; /* ~66ch at 18px */
+  --page-max: 1120px;
+  --page-gutter: 24px;
+  --measure: 40rem;
+  --radius: 4px;
 
-  /* motion */
   --dur-micro: 120ms;
   --dur-state: 240ms;
-  --dur-draw: 600ms;
   --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
 
   color-scheme: light;
@@ -108,32 +70,21 @@
 
 @media (min-width: 1280px) {
   :root {
-    --page-gutter: 80px;
+    --page-gutter: 64px;
   }
 }
 
 :root[data-theme="dark"] {
-  --linen: #14171a;
-  --paper: #1c2024;
-  --ink: #e9e7e0;
-  --indigo: #8fb0ce;
-  --indigo-deep: #b6cade;
-  --indigo-soft: #2b3d4e;
+  --bg: #0f141c;
+  --ink: #e8edf3;
+  --mute: #9aa7b5;
+  --navy: #8fb0ce;
+  --navy-mid: #b6cade;
+  --gold: #e0b84a;
   --madder: #c8705f;
-  --ochre: #d19a55;
-  --hairline: rgba(233, 231, 224, 0.16);
-  --hairline-strong: rgba(233, 231, 224, 0.3);
-  --graph-core: #8fb0ce;
-  --graph-alt: rgba(143, 176, 206, 0.55);
-
-  --bg: var(--linen);
-  --surface: var(--paper);
-  --text: var(--ink);
-  --text-muted: rgba(233, 231, 224, 0.64);
-  --accent: var(--indigo);
-  --accent-deep: var(--indigo-deep);
-  --highlight: var(--ochre);
-  --negative: var(--madder);
-
+  --rule: #2a3340;
+  --rule-strong: #3d4a5a;
+  --soft: #171d26;
+  --accent-deep: #c5d7e8;
   color-scheme: dark;
 }

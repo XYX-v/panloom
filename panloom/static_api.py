@@ -1,0 +1,291 @@
+"""Write the static read-only API under web/public/api/ from results/ and public JSON."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PUBLIC = ROOT / "web" / "public"
+API = PUBLIC / "api"
+RESULTS = ROOT / "results"
+
+PREFERRED_HAPS = [
+    "HG002#1",
+    "HG002#2",
+    "CHM13#1",
+    "CHM13#2",
+    "HG005#1",
+    "HG005#2",
+    "HG00097#1",
+    "HG00733#1",
+    "HG01109#1",
+    "HG01258#1",
+    "HG02080#1",
+    "HG02602#1",
+]
+
+
+def _load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _dump(path: Path, payload: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def export_demo(out: Path | None = None) -> Path:
+    dest = out or API
+    dest.mkdir(parents=True, exist_ok=True)
+
+    regions = _regions()
+    m1 = _m1()
+    m2 = _m2()
+    completion = _completion()
+
+    _dump(dest / "regions.json", regions)
+    _dump(dest / "models" / "m1.json", m1)
+    _dump(dest / "models" / "m2.json", m2)
+    _dump(dest / "demo" / "completion.json", completion)
+    (dest / "openapi.yaml").write_text(_openapi(), encoding="utf-8")
+    return dest
+
+
+def eval_m2() -> dict:
+    public = PUBLIC / "human_m2_attention_v2.json"
+    results = RESULTS / "models" / "human_m2_attention_v2.json"
+    v2 = _load(public if public.is_file() else results)
+    pooled = v2.get("pooled") or {}
+    site = (v2.get("site_block") or {}) if isinstance(v2.get("site_block"), dict) else {}
+    return {
+        "source": str(public.relative_to(ROOT) if public.is_file() else results.relative_to(ROOT)),
+        "deployed_on_figure": v2.get("deployed_on_figure"),
+        "attention_v2": v2.get("attention_v2") or pooled.get("attention_v2") or (site.get("attention_v2") or {}).get("accuracy_mean"),
+        "attention": v2.get("attention") or pooled.get("attention") or (site.get("attention") or {}).get("accuracy_mean"),
+        "nn": v2.get("nn") or pooled.get("nn") or (site.get("nn") or {}).get("accuracy_mean"),
+        "majority": v2.get("majority") or pooled.get("majority") or (site.get("majority") or {}).get("accuracy_mean"),
+        "bins": v2.get("bins") or (site.get("attention_v2") or {}).get("bins"),
+        "paired_vs_nn": v2.get("paired_vs_nn"),
+        "note": v2.get("note"),
+    }
+
+
+def _regions() -> dict:
+    ids = ["c4", "mhc-ii", "amy1", "lpa", "kir"]
+    items = []
+    for rid in ids:
+        graph = _load(PUBLIC / "regions" / f"{rid}.json")
+        items.append(
+            {
+                "id": rid,
+                "reference": graph.get("reference"),
+                "start": graph.get("start"),
+                "end": graph.get("end"),
+                "node_count": graph.get("node_count"),
+                "edge_count": graph.get("edge_count"),
+                "backbone_count": graph.get("backbone_count"),
+                "path_count": graph.get("path_count"),
+            }
+        )
+    ecoli = _load(PUBLIC / "regions" / "ecoli.json")
+    graph = ecoli.get("graph") or {}
+    items.append(
+        {
+            "id": "ecoli",
+            "reference": "NC_000913.3",
+            "node_count": graph.get("node_count"),
+            "edge_count": graph.get("edge_count"),
+            "n_strains": len(ecoli.get("strains") or []),
+            "named_gene_count": ecoli.get("named_gene_count"),
+        }
+    )
+    return {
+        "generated_from": ["web/public/regions/*.json"],
+        "regions": items,
+    }
+
+
+def _m1() -> dict:
+    v2 = _load(PUBLIC / "human_m1_hg002_v2.json")
+    matched = _load(PUBLIC / "human_m1_matched.json")
+    features = _load(RESULTS / "models" / "human_m1_features.json")
+    minus = features["ablation"]["sets"]["minus_freq"]["full"]["pooled"]
+    full = features["full"]["pooled"]
+    return {
+        "generated_from": [
+            "web/public/human_m1_hg002_v2.json",
+            "web/public/human_m1_matched.json",
+            "results/models/human_m1_features.json",
+        ],
+        "hg002_v2": {
+            "n": v2["n"],
+            "n_pos": v2["n_pos"],
+            "n_neg": v2["n_neg"],
+            "deployed": v2["deployed"],
+            "deployed_indel": v2["deployed_indel"],
+            "deployed_snv": v2["deployed_snv"],
+            "ad": v2["ad"],
+            "indel_gbdt": v2["indel_gbdt"],
+            "snv_gbdt": v2["snv_gbdt"],
+            "best_baseline": v2["best_baseline"],
+            "best_baseline_auroc": v2["best_baseline_auroc"],
+            "delta": v2["delta"],
+            "lo": v2["lo"],
+            "hi": v2["hi"],
+            "note": v2["note"],
+        },
+        "cohort_frequency": {
+            "with_freq_gbdt": full["gbdt"]["auroc"],
+            "with_freq_type_snp": full["type_snp"]["auroc"],
+            "minus_freq_gbdt": minus["gbdt"]["auroc"],
+            "minus_freq_type_snp": minus["type_snp"]["auroc"],
+            "matched_cut": matched["cut"],
+            "matched_gbdt": matched["gbdt"],
+            "matched_type_snp": matched["type_snp"],
+            "note": features["ablation"]["rule"],
+        },
+        "limitations": [
+            "HG002 GIAB is self-recall on a possible graph-training member, not population coverage.",
+            "Removing {wave_af, n_alleles, missing_rate} drops graph-side GBDT below type_snp.",
+            "SNV-only paired interval includes 0; SNV model is not deployed.",
+        ],
+    }
+
+
+def _m2() -> dict:
+    v2 = _load(PUBLIC / "human_m2_attention_v2.json")
+    audit = _load(PUBLIC / "human_m2_audit.json")
+    return {
+        "generated_from": [
+            "web/public/human_m2_attention_v2.json",
+            "web/public/human_m2_audit.json",
+        ],
+        "deployed_on_figure": v2["deployed_on_figure"],
+        "tau": v2["tau"],
+        "beta": v2["beta"],
+        "k": v2["k"],
+        "m": v2["m"],
+        "pooled": {
+            "attention_v2": v2["attention_v2"],
+            "attention": v2["attention"],
+            "nn": v2["nn"],
+            "majority": v2["majority"],
+        },
+        "bins": v2["bins"],
+        "masks": v2["masks"],
+        "paired_vs_attention": v2["paired_vs_attention"],
+        "paired_vs_nn": v2["paired_vs_nn"],
+        "audit": {
+            "n_flagged_pairs": audit["n_flagged_pairs"],
+            "constrained_attention": audit["constrained_attention"],
+            "constrained_nn": audit["constrained_nn"],
+            "rare_attention": audit["rare_attention"],
+            "rare_nn": audit["rare_nn"],
+        },
+        "note": v2["note"],
+    }
+
+
+def _completion() -> dict:
+    preview = _load(PUBLIC / "regions" / "c4.m2.json")
+    v2 = _load(PUBLIC / "human_m2_attention_v2.json")
+    haps: list[str] = preview["haplotypes"]
+    index = {name: i for i, name in enumerate(haps)}
+    chosen = [name for name in PREFERRED_HAPS if name in index]
+    if len(chosen) < 8:
+        for name in haps:
+            if name not in chosen:
+                chosen.append(name)
+            if len(chosen) >= 12:
+                break
+    rows = []
+    for name in chosen:
+        i = index[name]
+        observed = preview["bubble_observed"][i]
+        predicted = preview["bubble_predicted"][i]
+        masked = preview["masked_bubble"][i]
+        n_masked = masked.count("1")
+        n_match = sum(
+            1
+            for o, p, m in zip(observed, predicted, masked, strict=True)
+            if m == "1" and o == p
+        )
+        rows.append(
+            {
+                "id": name,
+                "observed": observed,
+                "predicted": predicted,
+                "masked": masked,
+                "masked_n": n_masked,
+                "masked_match": n_match,
+            }
+        )
+    return {
+        "generated_from": [
+            "web/public/regions/c4.m2.json",
+            "web/public/human_m2_attention_v2.json",
+        ],
+        "region_id": preview["region_id"],
+        "preview_method": preview["method"],
+        "note": preview["note"],
+        "bubble_ids": preview["bubble_ids"],
+        "individuals": rows,
+        "pooled": {
+            "attention_v2": v2["attention_v2"],
+            "attention": v2["attention"],
+            "nn": v2["nn"],
+            "majority": v2["majority"],
+        },
+        "bins": v2["bins"],
+        "masks": v2["masks"],
+    }
+
+
+def _openapi() -> str:
+    return """openapi: 3.0.3
+info:
+  title: PanLoom static read-only API
+  version: 1.1.0
+  description: >
+    Static JSON copied from results/ and web/public. No upload, no training,
+    no live graph construction. Numbers are not typed by hand.
+servers:
+  - url: https://xyx-v.github.io/panloom
+    description: GitHub Pages
+  - url: http://127.0.0.1:5191
+    description: Vite dev
+  - url: http://127.0.0.1:5192
+    description: Vite preview
+paths:
+  /api/regions.json:
+    get:
+      summary: Public window node/edge counts
+      responses:
+        "200":
+          description: Region list
+  /api/models/m1.json:
+    get:
+      summary: HG002 M1 scores, indel/SNV split, frequency ablation
+      responses:
+        "200":
+          description: M1 numbers
+  /api/models/m2.json:
+    get:
+      summary: Human M2 attention_v2 pooled, bins, masks, audit
+      responses:
+        "200":
+          description: M2 numbers
+  /api/demo/completion.json:
+    get:
+      summary: C4 held-out bubble preview for a few haplotypes plus pooled scores
+      responses:
+        "200":
+          description: Demo completion table
+  /api/openapi.yaml:
+    get:
+      summary: This document
+      responses:
+        "200":
+          description: OpenAPI YAML
+"""

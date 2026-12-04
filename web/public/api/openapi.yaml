@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info:
+  title: PanLoom static read-only API
+  version: 1.1.0
+  description: >
+    Static JSON copied from results/ and web/public. No upload, no training,
+    no live graph construction. Numbers are not typed by hand.
+servers:
+  - url: https://xyx-v.github.io/panloom
+    description: GitHub Pages
+  - url: http://127.0.0.1:5191
+    description: Vite dev
+  - url: http://127.0.0.1:5192
+    description: Vite preview
+paths:
+  /api/regions.json:
+    get:
+      summary: Public window node/edge counts
+      responses:
+        "200":
+          description: Region list
+  /api/models/m1.json:
+    get:
+      summary: HG002 M1 scores, indel/SNV split, frequency ablation
+      responses:
+        "200":
+          description: M1 numbers
+  /api/models/m2.json:
+    get:
+      summary: Human M2 attention_v2 pooled, bins, masks, audit
+      responses:
+        "200":
+          description: M2 numbers
+  /api/demo/completion.json:
+    get:
+      summary: C4 held-out bubble preview for a few haplotypes plus pooled scores
+      responses:
+        "200":
+          description: Demo completion table
+  /api/openapi.yaml:
+    get:
+      summary: This document
+      responses:
+        "200":
+          description: OpenAPI YAML

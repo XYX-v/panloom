@@ -41,6 +41,22 @@ class CliTest(unittest.TestCase):
             httpd.shutdown()
             httpd.server_close()
 
+    def test_eval_m2_reads_published_json(self) -> None:
+        self.assertEqual(main(["eval-m2"]), 0)
+
+    def test_export_demo_writes_static_api(self) -> None:
+        self.assertEqual(main(["export-demo"]), 0)
+        api = ROOT / "web" / "public" / "api"
+        regions = json.loads((api / "regions.json").read_text(encoding="utf-8"))
+        m2 = json.loads((api / "models" / "m2.json").read_text(encoding="utf-8"))
+        demo = json.loads((api / "demo" / "completion.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(item["id"] == "c4" for item in regions["regions"]))
+        self.assertEqual(m2["deployed_on_figure"], "attention_v2")
+        self.assertGreater(m2["pooled"]["attention_v2"], m2["pooled"]["nn"])
+        self.assertLess(m2["bins"]["rare"]["attention_v2"], m2["bins"]["rare"]["nn"])
+        self.assertTrue(demo["individuals"])
+        self.assertTrue((api / "openapi.yaml").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

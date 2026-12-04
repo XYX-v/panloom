@@ -1,0 +1,171 @@
+{
+  "generated_from": [
+    "web/public/regions/c4.m2.json",
+    "web/public/human_m2_attention_v2.json"
+  ],
+  "region_id": "c4",
+  "preview_method": "attention",
+  "note": "Held-out site-block predictions on wave VCF haplotypes. Hatch cells were predicted; solid cells were observed. Not a haplotype walk.",
+  "bubble_ids": [
+    "b:s349695",
+    "b:s352179.s352180.s352181.s352182.s352183.s352184.s355491.s356415.s359058",
+    "b:s353635",
+    "b:s346622",
+    "b:s348269.s348270.s348271.s348272.s348273.s349372.s349373.s356416",
+    "b:s359454",
+    "b:s357234"
+  ],
+  "individuals": [
+    {
+      "id": "HG002#1",
+      "observed": "xx000xx",
+      "predicted": "xx000xx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    },
+    {
+      "id": "HG002#2",
+      "observed": "xx000xx",
+      "predicted": "xx000xx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    },
+    {
+      "id": "CHM13#1",
+      "observed": "xx000xx",
+      "predicted": "xx000xx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    },
+    {
+      "id": "CHM13#2",
+      "observed": ".......",
+      "predicted": "xxxxxxx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 0
+    },
+    {
+      "id": "HG005#1",
+      "observed": "xxxxxxx",
+      "predicted": "xxxxxx0",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 6
+    },
+    {
+      "id": "HG005#2",
+      "observed": "xx000xx",
+      "predicted": "xx000xx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    },
+    {
+      "id": "HG00097#1",
+      "observed": "000xxxx",
+      "predicted": "000xxx0",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 6
+    },
+    {
+      "id": "HG00733#1",
+      "observed": "xx000xx",
+      "predicted": "xx000xx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    },
+    {
+      "id": "HG01109#1",
+      "observed": "xx000xx",
+      "predicted": "xx000xx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    },
+    {
+      "id": "HG01258#1",
+      "observed": "xxxxxxx",
+      "predicted": "xxxxxxx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    },
+    {
+      "id": "HG02080#1",
+      "observed": "xx000xx",
+      "predicted": "xx000xx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    },
+    {
+      "id": "HG02602#1",
+      "observed": "xxxxxxx",
+      "predicted": "xxxxxxx",
+      "masked": "1111111",
+      "masked_n": 7,
+      "masked_match": 7
+    }
+  ],
+  "pooled": {
+    "attention_v2": 0.9906427080828771,
+    "attention": 0.9903398125289299,
+    "nn": 0.9876381043083449,
+    "majority": 0.9036595497187742
+  },
+  "bins": {
+    "rare": {
+      "attention_v2": 0.4951964670510289,
+      "attention": 0.4480354307841013,
+      "nn": 0.5413887390294545,
+      "majority": 4.928499789306634e-07,
+      "n_scored": 52023
+    },
+    "mid": {
+      "attention_v2": 0.8280592460240235,
+      "attention": 0.8064894800369473,
+      "nn": 0.808880348637076,
+      "majority": 0.0026416839864013995,
+      "n_scored": 267838
+    },
+    "common": {
+      "attention_v2": 0.9944699458560925,
+      "attention": 0.9944163419147517,
+      "nn": 0.9919966938514924,
+      "majority": 0.9288514171852332,
+      "n_scored": 9421961
+    }
+  },
+  "masks": {
+    "random:0.05": {
+      "attention_v2": 0.9944940247727008,
+      "attention": 0.994765829956576,
+      "nn": 0.9908201192088648,
+      "majority": 0.9047042227932147
+    },
+    "random:0.20": {
+      "attention_v2": 0.9944588750120199,
+      "attention": 0.9947384948639866,
+      "nn": 0.9908687737965035,
+      "majority": 0.9042426420908278
+    },
+    "random:0.50": {
+      "attention_v2": 0.9943562458861271,
+      "attention": 0.9946161233080503,
+      "nn": 0.990652948015533,
+      "majority": 0.9048829990485061
+    },
+    "contiguous:0.20": {
+      "attention_v2": 0.9917111466827294,
+      "attention": 0.9917902296175711,
+      "nn": 0.9881901884873002,
+      "majority": 0.9045008484234144
+    }
+  }
+}

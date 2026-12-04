@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Bilingual, Lang } from "../content/chapters";
+import type { Bilingual, Lang } from "../content/copy";
 
 interface I18nValue {
   lang: Lang;

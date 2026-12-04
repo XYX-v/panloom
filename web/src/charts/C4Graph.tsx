@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { bakeSvg, downloadBlob, svgToPng } from "../data/export";
 
 export interface GraphNode {
   id: string;
@@ -29,10 +30,15 @@ export interface RegionGraph {
   backbone: string[];
 }
 
+export interface GraphHandle {
+  exportSvg: () => void;
+  exportPng: () => Promise<void>;
+}
+
 const W = 1440;
-const H = 336;
+const H = 420;
 const PAD = 44;
-const BASE_Y = 250;
+const BASE_Y = 300;
 const LANE = 62;
 
 function tickLabel(bp: number): string {
@@ -41,11 +47,16 @@ function tickLabel(bp: number): string {
 
 interface Props {
   graph: RegionGraph;
+  explore?: boolean;
+  lang?: "zh" | "en";
 }
 
-export function C4Graph({ graph }: Props) {
+export const C4Graph = forwardRef<GraphHandle, Props>(function C4Graph({ graph, explore = false, lang = "zh" }, ref) {
+  const svgRef = useRef<SVGSVGElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [view, setView] = useState({ x: 0, y: 0, w: W, h: H });
+  const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
 
   const layout = useMemo(() => {
     const span = Math.max(1, graph.end - graph.start);
@@ -60,6 +71,13 @@ export function C4Graph({ graph }: Props) {
         x: xOf(node.so),
         y: node.backbone ? BASE_Y : BASE_Y - LANE * Math.max(1, node.y),
       });
+    }
+
+    const degree = new Map<string, { in: string[]; out: string[] }>();
+    for (const node of graph.nodes) degree.set(node.id, { in: [], out: [] });
+    for (const edge of graph.edges) {
+      degree.get(edge.from)?.out.push(edge.to);
+      degree.get(edge.to)?.in.push(edge.from);
     }
 
     const edges = graph.edges
@@ -87,7 +105,7 @@ export function C4Graph({ graph }: Props) {
       ticks.push({ x: xOf(bp), label: tickLabel(bp) });
     }
 
-    return { pos, byId, edges, widthOf, ticks };
+    return { pos, byId, edges, widthOf, ticks, degree };
   }, [graph]);
 
   const active = hovered ?? selected;
@@ -113,12 +131,50 @@ export function C4Graph({ graph }: Props) {
     }
     const path = new Set<string>();
     for (const edge of graph.edges) {
-      // An edge lies on a route through the active node when its tail can
-      // reach that node and its head is reachable from it.
       if (backward.has(edge.from) && forward.has(edge.to)) path.add(`${edge.from}->${edge.to}`);
     }
     return path;
   }, [active, graph]);
+
+  function zoomAt(clientX: number, clientY: number, factor: number) {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const px = ((clientX - rect.left) / rect.width) * view.w + view.x;
+    const py = ((clientY - rect.top) / rect.height) * view.h + view.y;
+    const w = Math.min(W, Math.max(120, view.w * factor));
+    const h = (w / W) * H;
+    setView({
+      x: Math.min(W - w, Math.max(0, px - ((px - view.x) / view.w) * w)),
+      y: Math.min(H - h, Math.max(0, py - ((py - view.y) / view.h) * h)),
+      w,
+      h,
+    });
+  }
+
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || !explore) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      zoomAt(event.clientX, event.clientY, event.deltaY > 0 ? 1.12 : 0.88);
+    };
+    svg.addEventListener("wheel", onWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", onWheel);
+  });
+
+  useImperativeHandle(ref, () => ({
+    exportSvg() {
+      const svg = svgRef.current;
+      if (!svg) return;
+      downloadBlob(`panloom-${graph.region_id}.svg`, new Blob([bakeSvg(svg)], { type: "image/svg+xml" }));
+    },
+    async exportPng() {
+      const svg = svgRef.current;
+      if (!svg) return;
+      downloadBlob(`panloom-${graph.region_id}.png`, await svgToPng(svg));
+    },
+  }));
 
   function onKeyDown(event: React.KeyboardEvent<SVGSVGElement>) {
     const ordered = graph.backbone;
@@ -130,30 +186,64 @@ export function C4Graph({ graph }: Props) {
       setSelected(ordered[next] ?? null);
     }
     if (event.key === "Escape") setSelected(null);
+    if (explore && (event.key === "+" || event.key === "=")) zoomAt(0, 0, 0.85);
+    if (explore && event.key === "-") zoomAt(0, 0, 1.15);
   }
+
+  const neighbours = active ? layout.degree.get(active) : null;
 
   return (
     <div className="plate">
+      {explore ? (
+        <div className="plate__tools">
+          <button type="button" className="btn btn--quiet" onClick={() => setView({ x: 0, y: 0, w: W, h: H })}>
+            {lang === "zh" ? "复位" : "Reset"}
+          </button>
+          <span className="mono muted">{Math.round((W / view.w) * 100)}%</span>
+        </div>
+      ) : null}
       <svg
+        ref={svgRef}
         className="plate__svg"
-        viewBox={`0 0 ${W} ${H}`}
+        viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`${graph.region_id} 泛基因组图：${graph.node_count} 个节点，${graph.edge_count} 条边，其中 ${graph.backbone_count} 个在参考主干上`}
+        aria-label={`${graph.region_id}: ${graph.node_count} nodes, ${graph.edge_count} edges`}
         tabIndex={0}
         onKeyDown={onKeyDown}
-        onMouseLeave={() => setHovered(null)}
+        onMouseLeave={() => {
+          setHovered(null);
+          drag.current = null;
+        }}
+        onPointerDown={(event) => {
+          if (!explore) return;
+          drag.current = { x: event.clientX, y: event.clientY, vx: view.x, vy: view.y };
+        }}
+        onPointerMove={(event) => {
+          if (!explore || !drag.current || !svgRef.current) return;
+          const rect = svgRef.current.getBoundingClientRect();
+          const dx = ((event.clientX - drag.current.x) / rect.width) * view.w;
+          const dy = ((event.clientY - drag.current.y) / rect.height) * view.h;
+          setView((prev) => ({
+            ...prev,
+            x: Math.min(W - prev.w, Math.max(0, drag.current!.vx - dx)),
+            y: Math.min(H - prev.h, Math.max(0, drag.current!.vy - dy)),
+          }));
+        }}
+        onPointerUp={() => {
+          drag.current = null;
+        }}
       >
         {layout.ticks.map((tick) => (
           <g key={tick.label}>
-            <line x1={tick.x} x2={tick.x} y1={BASE_Y + 18} y2={BASE_Y + 26} stroke="var(--hairline-strong)" />
+            <line x1={tick.x} x2={tick.x} y1={BASE_Y + 18} y2={BASE_Y + 26} stroke="var(--rule-strong)" />
             <text x={tick.x} y={BASE_Y + 44} className="plate__tick" textAnchor="middle">
               {tick.label}
             </text>
           </g>
         ))}
 
-        <line x1={PAD} x2={W - PAD} y1={BASE_Y} y2={BASE_Y} stroke="var(--hairline-strong)" strokeWidth="1" />
+        <line x1={PAD} x2={W - PAD} y1={BASE_Y} y2={BASE_Y} stroke="var(--rule-strong)" strokeWidth="1" />
 
         {layout.edges.map((edge) => {
           const isLit = lit.has(edge.key);
@@ -162,8 +252,8 @@ export function C4Graph({ graph }: Props) {
               key={edge.key}
               d={edge.d}
               fill="none"
-              stroke={isLit ? "var(--highlight)" : edge.spine ? "var(--graph-core)" : "var(--graph-alt)"}
-              strokeWidth={isLit ? 2.4 : edge.spine ? 1.9 : 1.25}
+              stroke={isLit ? "var(--gold)" : edge.spine ? "var(--navy)" : "var(--navy-mid)"}
+              strokeWidth={isLit ? 2.4 : edge.spine ? 1.9 : 1.2}
               strokeOpacity={active && !isLit ? 0.18 : 1}
               className="plate__edge"
             />
@@ -183,7 +273,7 @@ export function C4Graph({ graph }: Props) {
                   y={BASE_Y - 3}
                   width={w}
                   height={6}
-                  fill={isActive ? "var(--highlight)" : "var(--graph-core)"}
+                  fill={isActive ? "var(--gold)" : "var(--navy)"}
                   className="plate__node"
                 />
               ) : (
@@ -191,8 +281,8 @@ export function C4Graph({ graph }: Props) {
                   cx={p.x}
                   cy={p.y}
                   r={isActive ? 5.4 : 3.2}
-                  fill={isActive ? "var(--highlight)" : "var(--paper)"}
-                  stroke={isActive ? "var(--highlight)" : "var(--graph-alt)"}
+                  fill={isActive ? "var(--gold)" : "var(--bg)"}
+                  stroke={isActive ? "var(--gold)" : "var(--navy-mid)"}
                   strokeWidth="1.4"
                   className="plate__node"
                 />
@@ -200,7 +290,7 @@ export function C4Graph({ graph }: Props) {
               <circle
                 cx={p.x}
                 cy={p.y}
-                r={14}
+                r={16}
                 fill="transparent"
                 onMouseEnter={() => setHovered(node.id)}
                 onClick={() => setSelected(selected === node.id ? null : node.id)}
@@ -213,15 +303,19 @@ export function C4Graph({ graph }: Props) {
 
       <figcaption className="plate__caption">
         <span className="mono">
-          {graph.region_id.toUpperCase()} · {graph.reference} ·{" "}
-          {(graph.start / 1_000_000).toFixed(2)}–{(graph.end / 1_000_000).toFixed(2)} Mb
+          {graph.region_id.toUpperCase()} · {graph.reference} · {(graph.start / 1_000_000).toFixed(2)}–
+          {(graph.end / 1_000_000).toFixed(2)} Mb
         </span>
         <span className="mono plate__readout" aria-live="polite">
           {activeNode
-            ? `${activeNode.id} · ${activeNode.length} bp · ${activeNode.backbone ? "主干" : `支路 ${activeNode.y}`} · ${activeNode.so.toLocaleString()}`
-            : `${graph.node_count} 节点 / ${graph.edge_count} 边 / ${graph.backbone_count} 在主干`}
+            ? `${activeNode.id} · ${activeNode.length} bp · ${
+                activeNode.backbone ? (lang === "zh" ? "主干" : "backbone") : `${lang === "zh" ? "支路" : "alt"} ${activeNode.y}`
+              } · in ${neighbours?.in.length ?? 0} / out ${neighbours?.out.length ?? 0}`
+            : `${graph.node_count} ${lang === "zh" ? "节点" : "nodes"} / ${graph.edge_count} ${
+                lang === "zh" ? "边" : "edges"
+              } / ${graph.backbone_count} ${lang === "zh" ? "在主干" : "on backbone"}`}
         </span>
       </figcaption>
     </div>
   );
-}
+});

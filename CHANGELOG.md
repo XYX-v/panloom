@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- 网站按冻结 brief 重做：Pudding 式三任务长页（看图 / 做补全 / 看审计）+ OWID 式白底深蓝学术视觉。主按钮开始试用，次链跳过看结果；每任务结束一句结果提示。
+- 导出当前图 PNG/SVG、补全 CSV、复制复现命令。PWA 可安装，demo JSON 离线可读。
+- 静态只读 API：`web/public/api/regions.json`、`models/m1.json`、`models/m2.json`、`demo/completion.json`、`openapi.yaml`。`panloom eval-m2` / `panloom export-demo` 包现有 JSON，不新开训练服务。
+- 数字仍只来自 `results/` 与 `web/public` JSON。稀有位点输 NN、M1 单样本自召回、E. coli 覆盖用构建占用均写在页上。不改动标签 `v1.0.0`。
+
 ## 0.2.1
 
 - 人类 M2 先验校正注意力：C4 内层交叉验证锁定 tau=0.002、beta=0、k=all、m=10。合池 attention_v2 0.99064 / attention 0.99034 / nn 0.98764。配对 v2−attention 0.00030（0.00010–0.00052）不含 0；v2−nn 0.00300（0.00256–0.00350）不含 0。稀有箱 0.495 / 0.448 / 0.541（n 见 json）。beta>0 与局部窗口未超过合池内层，未入选。合池超过注意力、稀有箱不低于注意力、中/常见无显著掉点，由脚本部署 `attention_v2`。数字见 `results/models/human_m2_attention_v2.json`，未手改 `models.json` / `ml_feasibility.json`。pipeline 179、web 52、Playwright `e2e/link.spec.ts` 10 通过。

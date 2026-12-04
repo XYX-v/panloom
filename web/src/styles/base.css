@@ -22,26 +22,19 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-text);
-  font-weight: 300;
+  font-weight: 400;
   font-size: var(--step-1);
-  line-height: 1.65;
-  font-synthesis-weight: none;
+  line-height: 1.6;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
-:lang(zh) body,
-[lang^="zh"] body {
-  font-family: var(--font-text), var(--font-cjk-text);
-}
-
 h1,
 h2,
-h3,
-h4 {
+h3 {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 1.04;
+  line-height: 1.08;
   letter-spacing: -0.02em;
   margin: 0;
   text-wrap: balance;
@@ -50,9 +43,8 @@ h4 {
 [lang="zh-CN"] h1,
 [lang="zh-CN"] h2,
 [lang="zh-CN"] h3 {
-  font-family: var(--font-display), var(--font-cjk-title);
   letter-spacing: -0.005em;
-  line-height: 1.16;
+  line-height: 1.18;
 }
 
 p {
@@ -62,7 +54,6 @@ p {
 
 a {
   color: var(--accent);
-  text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
@@ -77,9 +68,14 @@ canvas {
   max-width: 100%;
 }
 
-button {
+button,
+input,
+select {
   font: inherit;
   color: inherit;
+}
+
+button {
   background: none;
   border: 0;
   padding: 0;
@@ -87,14 +83,8 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--navy);
   outline-offset: 3px;
-  border-radius: 1px;
-}
-
-::selection {
-  background: var(--indigo-soft);
-  color: var(--ink);
 }
 
 .wrap {
@@ -107,16 +97,30 @@ button {
 .mono {
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  font-weight: 400;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 .skip-link {
   position: absolute;
   left: -9999px;
   top: 0;
-  background: var(--surface);
+  background: var(--bg);
   color: var(--text);
   padding: 12px 16px;
   z-index: 100;

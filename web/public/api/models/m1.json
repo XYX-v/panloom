@@ -1,0 +1,39 @@
+{
+  "generated_from": [
+    "web/public/human_m1_hg002_v2.json",
+    "web/public/human_m1_matched.json",
+    "results/models/human_m1_features.json"
+  ],
+  "hg002_v2": {
+    "n": 61716,
+    "n_pos": 1075,
+    "n_neg": 60641,
+    "deployed": "gbdt",
+    "deployed_indel": "indel_gbdt",
+    "deployed_snv": null,
+    "ad": 0.6474005345220806,
+    "indel_gbdt": 0.8336428676913453,
+    "snv_gbdt": 0.5682345014938475,
+    "best_baseline": "d_logit",
+    "best_baseline_auroc": 0.6353285117176459,
+    "delta": 0.012322369537027452,
+    "lo": 0.00016739717246798402,
+    "hi": 0.0258834127469507,
+    "note": "GIAB HG002 small-variant truth versus wave HG002 haplotypes, in-BED only. v2 uses A+D with richer UCSC annotation (rmsk family, simpleRepeat period/copies, low-complexity, segdup identity, sequence-window GC). No wave_density and no cohort-frequency features. This is self-recall on a possible graph-training member, not population coverage."
+  },
+  "cohort_frequency": {
+    "with_freq_gbdt": 0.7979964659979635,
+    "with_freq_type_snp": 0.681635320497314,
+    "minus_freq_gbdt": 0.6207691628339984,
+    "minus_freq_type_snp": 0.681635320497314,
+    "matched_cut": "0.05",
+    "matched_gbdt": 0.7789421248635032,
+    "matched_type_snp": 0.7640945182434767,
+    "note": "Deploy a graph-side model only if minus_freq (full minus ['wave_af', 'n_alleles', 'missing_rate']) beats type_snp with paired AUROC CI excluding 0. Otherwise restore type_snp and keep coverage_m1_train false. The in-BED coverage gate uses the same reduced set."
+  },
+  "limitations": [
+    "HG002 GIAB is self-recall on a possible graph-training member, not population coverage.",
+    "Removing {wave_af, n_alleles, missing_rate} drops graph-side GBDT below type_snp.",
+    "SNV-only paired interval includes 0; SNV model is not deployed."
+  ]
+}

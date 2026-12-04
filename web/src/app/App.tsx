@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CHAPTERS, COLOPHON } from "../content/chapters";
-import type { Lang } from "../content/chapters";
-import { Chapter } from "./Chapter";
+import type { Lang } from "../content/copy";
+import { TASKS } from "../content/copy";
 import { Hero } from "./Hero";
 import { I18nContext } from "./i18n";
+import { Science } from "./Science";
+import { TaskA } from "./TaskA";
+import { TaskB } from "./TaskB";
+import { TaskC } from "./TaskC";
 
 type Theme = "light" | "dark";
 
@@ -17,7 +20,6 @@ const PREF_KEY = "panloom.prefs.v2";
 function readPrefs(): Prefs {
   const fallback: Prefs = { lang: "zh", theme: "light" };
   if (typeof window === "undefined") return fallback;
-
   let prefs: Prefs = fallback;
   try {
     const raw = window.localStorage.getItem(PREF_KEY);
@@ -31,8 +33,6 @@ function readPrefs(): Prefs {
   } catch {
     prefs = fallback;
   }
-
-  // A query override wins so ?theme=dark / ?lang=en can be linked and screenshotted.
   const query = new URLSearchParams(window.location.search);
   const theme = query.get("theme");
   const lang = query.get("lang");
@@ -54,7 +54,7 @@ export function App() {
     try {
       window.localStorage.setItem(PREF_KEY, JSON.stringify({ lang, theme }));
     } catch {
-      /* storage may be unavailable in private mode */
+      /* private mode */
     }
   }, [lang, theme]);
 
@@ -68,27 +68,25 @@ export function App() {
     return () => media.removeEventListener("change", apply);
   }, []);
 
-  const t = useCallback(
-    (text: Record<Lang, string>) => text[lang],
-    [lang],
-  );
-
+  const t = useCallback((text: Record<Lang, string>) => text[lang], [lang]);
   const value = useMemo(() => ({ lang, setLang, t }), [lang, t]);
+
+  const nav = [TASKS.graph, TASKS.impute, TASKS.audit];
 
   return (
     <I18nContext.Provider value={value}>
-      <a className="skip-link" href="#ch-02">
-        {lang === "zh" ? "跳到正文" : "Skip to content"}
+      <a className="skip-link" href="#task-graph">
+        {lang === "zh" ? "跳到试用" : "Skip to the trial"}
       </a>
       <header className="masthead">
         <div className="wrap masthead__inner">
           <a className="wordmark" href="#top">
             Pan<em>Loom</em>
           </a>
-          <nav className="masthead__nav" aria-label={lang === "zh" ? "章节" : "Chapters"}>
-            {CHAPTERS.filter((c) => c.nav).map((c) => (
-              <a key={c.id} href={`#ch-${c.numeral}`} title={t(c.title)}>
-                {c.numeral}
+          <nav className="masthead__nav" aria-label={lang === "zh" ? "试用任务" : "Trial tasks"}>
+            {nav.map((item) => (
+              <a key={item.id} href={`#${item.id}`}>
+                {t(item.nav)}
               </a>
             ))}
           </nav>
@@ -117,32 +115,10 @@ export function App() {
 
       <main>
         <Hero />
-
-        {CHAPTERS.map((chapter) => (
-          <Chapter key={chapter.id} chapter={chapter} />
-        ))}
-
-        <footer className="colophon">
-          <div className="wrap colophon__grid">
-            <div>
-              <h2>{t(COLOPHON.title)}</h2>
-            </div>
-            <div>
-              <p>{t(COLOPHON.body)}</p>
-            </div>
-            <div>
-              <ul>
-                {COLOPHON.links.map((link) => (
-                  <li key={link.href}>
-                    <a href={link.href} rel="noreferrer">
-                      {t(link.label)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </footer>
+        <TaskA />
+        <TaskB />
+        <TaskC />
+        <Science />
       </main>
     </I18nContext.Provider>
   );

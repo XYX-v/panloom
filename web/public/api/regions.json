@@ -1,0 +1,65 @@
+{
+  "generated_from": [
+    "web/public/regions/*.json"
+  ],
+  "regions": [
+    {
+      "id": "c4",
+      "reference": "GRCh38#0#chr6",
+      "start": 31980000,
+      "end": 32050000,
+      "node_count": 35,
+      "edge_count": 47,
+      "backbone_count": 13,
+      "path_count": 0
+    },
+    {
+      "id": "mhc-ii",
+      "reference": "GRCh38#0#chr6",
+      "start": 32510000,
+      "end": 32600000,
+      "node_count": 295,
+      "edge_count": 398,
+      "backbone_count": 165,
+      "path_count": 0
+    },
+    {
+      "id": "amy1",
+      "reference": "GRCh38#0#chr1",
+      "start": 103690000,
+      "end": 103780000,
+      "node_count": 70,
+      "edge_count": 97,
+      "backbone_count": 20,
+      "path_count": 0
+    },
+    {
+      "id": "lpa",
+      "reference": "GRCh38#0#chr6",
+      "start": 160525000,
+      "end": 160655000,
+      "node_count": 55,
+      "edge_count": 78,
+      "backbone_count": 34,
+      "path_count": 0
+    },
+    {
+      "id": "kir",
+      "reference": "GRCh38#0#chr19",
+      "start": 54750000,
+      "end": 54840000,
+      "node_count": 206,
+      "edge_count": 283,
+      "backbone_count": 83,
+      "path_count": 0
+    },
+    {
+      "id": "ecoli",
+      "reference": "NC_000913.3",
+      "node_count": 6315,
+      "edge_count": 8749,
+      "n_strains": 18,
+      "named_gene_count": 22114
+    }
+  ]
+}

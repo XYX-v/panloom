@@ -1,4 +1,4 @@
-"""panloom serve|build|reconcile|train|export. Training stays gated."""
+"""panloom serve|build|reconcile|train|export|eval-m2|export-demo. Training stays gated."""
 
 from __future__ import annotations
 
@@ -30,6 +30,10 @@ def main(argv: list[str] | None = None) -> int:
     export_p.add_argument("--region", required=True)
     export_p.add_argument("--out", required=True)
 
+    sub.add_parser("eval-m2", help="print published human M2 attention_v2 scores from results JSON")
+    demo_p = sub.add_parser("export-demo", help="write web/public/api static JSON from results/ and public files")
+    demo_p.add_argument("--out", default=None, help="destination directory (default web/public/api)")
+
     args = parser.parse_args(argv)
     if args.cmd == "serve":
         return _serve(args.host, args.port, not args.no_static)
@@ -41,6 +45,10 @@ def main(argv: list[str] | None = None) -> int:
         return _train()
     if args.cmd == "export":
         return _export(args.region, Path(args.out))
+    if args.cmd == "eval-m2":
+        return _eval_m2()
+    if args.cmd == "export-demo":
+        return _export_demo(Path(args.out) if args.out else None)
     parser.error(f"unknown command {args.cmd}")
     return 2
 
@@ -105,6 +113,21 @@ def _export(region: str, out: Path) -> int:
     from export_bundle import export_region
 
     return export_region(region, out)
+
+
+def _eval_m2() -> int:
+    from panloom.static_api import eval_m2
+
+    print(json.dumps(eval_m2(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def _export_demo(out: Path | None) -> int:
+    from panloom.static_api import export_demo
+
+    dest = export_demo(out)
+    print(f"wrote static API under {dest}")
+    return 0
 
 
 if __name__ == "__main__":

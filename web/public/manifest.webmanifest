@@ -1,16 +1,16 @@
 {
   "name": "PanLoom — 把泛基因组图织成可读的东西",
   "short_name": "PanLoom",
-  "description": "建图、盲区预测与等位补全的静态展示。",
+  "description": "看图、做补全、看审计。静态科学站，离线可读。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#e9e7e0",
-  "theme_color": "#e9e7e0",
-  "categories": ["science", "education", "productivity"],
+  "background_color": "#ffffff",
+  "theme_color": "#002147",
+  "categories": ["science", "education"],
   "icons": [
     {
       "src": "icons/icon-192.png",

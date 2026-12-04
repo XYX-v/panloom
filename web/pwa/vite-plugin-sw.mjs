@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 
-const PRECACHE_EXT = /\.(?:js|css|html|svg|png|webp|woff2|json|webmanifest)$/;
+const PRECACHE_EXT = /\.(?:js|css|html|svg|png|webp|woff2|json|webmanifest|ya?ml)$/;
 
 async function walk(dir) {
   const out = [];
