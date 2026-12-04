@@ -1547,5 +1547,11 @@
     "graph": "gbz-window",
     "note": "Occupancy is how many GBWT paths share a thread that visits the GBZ node. This is not occupancy of the SV rGFA and not coverage versus an independent linear set."
   },
+  "sample_map": {
+    "status": "not_obtained",
+    "n": 0,
+    "preview": [],
+    "reason": "vg chunk -T collapses identical local GBWT walks to thread_i. Sample IDs are not in annotate.txt and are not invented from frequencies."
+  },
   "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
 }
