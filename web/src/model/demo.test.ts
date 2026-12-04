@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { bubbleForNode, bubbleMembers, DEMO_MS, DEMO_REGION, DEMO_STEPS, demoFocusId } from "./demo";
+import {
+  bubbleForNode,
+  bubbleMembers,
+  currentCaseStep,
+  DEMO_MS,
+  DEMO_REGION,
+  DEMO_STEPS,
+  demoFocusId,
+  EMPTY_CASE,
+  hapBubbleNodes,
+  maskPattern,
+  predictRow,
+  type AlleleRow,
+} from "./demo";
 
 describe("demo play", () => {
   it("walks overview → chain → node on C4 at 1500ms", () => {
@@ -14,5 +27,58 @@ describe("demo play", () => {
     expect(bubbleMembers("b:s352179.s352180")).toEqual(["s352179", "s352180"]);
     expect(bubbleForNode(["b:s349695", "b:s353635"], "s353635")).toBe("b:s353635");
     expect(demoFocusId(["s329760", "s349695"])).toBe("s349695");
+  });
+});
+
+describe("C4 case helpers", () => {
+  const bubbles = ["b:s349695", "b:s352179.s352180", "b:s353635"];
+  const rows: AlleleRow[] = [
+    { id: "HG002#1", observed: "0x0", predicted: "0x0", masked: "000" },
+    { id: "HG005#1", observed: "xxx", predicted: "xx0", masked: "001" },
+    { id: "CHM13#2", observed: "...", predicted: "xxx", masked: "111" },
+    { id: "HG00097#1", observed: "0xx", predicted: "0xx", masked: "000" },
+    { id: "HG012#1", observed: "xxx", predicted: "xxx", masked: "000" },
+  ];
+
+  it("lights allele-linked bubble members, not a DFS of the whole graph", () => {
+    const nodes = hapBubbleNodes(bubbles, "x0x");
+    expect(nodes).toContain("s349695");
+    expect(nodes).toContain("s353635");
+    expect(nodes).toContain("s352179");
+    expect(nodes).not.toContain("s352180");
+    const c4 = hapBubbleNodes(
+      [
+        "b:s349695",
+        "b:s352179.s352180.s352181.s352182.s352183.s352184.s355491.s356415.s359058",
+        "b:s353635",
+        "b:s346622",
+        "b:s348269.s348270.s348271.s348272.s348273.s349372.s349373.s356416",
+        "b:s359454",
+        "b:s357234",
+      ],
+      "xx000xx",
+    );
+    expect(c4.length).toBeGreaterThan(0);
+    expect(c4).toContain("s349695");
+  });
+
+  it("changes predicted letters when the method changes", () => {
+    const v2 = predictRow(rows, 1, "attention_v2");
+    const majority = predictRow(rows, 1, "majority");
+    const nn = predictRow(rows, 1, "nn");
+    expect(v2).toBe("xx0");
+    expect(majority).toBe("0xx");
+    expect(nn).toBe("xxx");
+    expect(new Set([v2, majority, nn]).size).toBe(3);
+  });
+
+  it("keeps unknown cells masked and remasks by percentage", () => {
+    expect(maskPattern("CHM13#2", "...", "5")).toBe("111");
+    expect(maskPattern("HG002#1", "xx0", "5")).not.toBe(maskPattern("HG002#1", "xx0", "50"));
+  });
+
+  it("advances the case to the first unfinished step", () => {
+    expect(currentCaseStep(EMPTY_CASE)).toBe("fork");
+    expect(currentCaseStep({ ...EMPTY_CASE, fork: true, matrix: true })).toBe("compare");
   });
 });

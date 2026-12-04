@@ -61,6 +61,70 @@ test.describe("workbench", () => {
     await expect(page.locator("[data-bench=workbench]")).not.toHaveAttribute("data-selected", "");
   });
 
+  test("C4 case: click node, two haplotype paths, impute cell, view toggle, export", async ({ page }) => {
+    await page.goto("/");
+    const bench = page.locator("[data-bench=workbench]");
+    const canvas = page.locator("canvas[data-graph=sv]");
+    await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+    await expect(page.locator("[data-surface=task-bar]")).toBeVisible();
+    await expect(page.locator("[data-surface=task-now]")).toContainText("现在请：点图上的一个分叉");
+    const tools = page.locator("[data-surface=graph-tools]");
+    await expect(tools).toBeVisible();
+
+    await expect.poll(async () => canvas.getAttribute("data-sample-id")).toBeTruthy();
+    const sampleId = (await canvas.getAttribute("data-sample-id")) ?? "";
+    const sampleX = Number(await canvas.getAttribute("data-sample-x"));
+    const sampleY = Number(await canvas.getAttribute("data-sample-y"));
+    const toolBox = await tools.boundingBox();
+    const box = await canvas.boundingBox();
+    expect(box).toBeTruthy();
+    expect(toolBox).toBeTruthy();
+    expect((toolBox?.y ?? 0) + (toolBox?.height ?? 0)).toBeLessThanOrEqual((box?.y ?? 0) + 1);
+    await page.mouse.click((box?.x ?? 0) + sampleX, (box?.y ?? 0) + sampleY);
+    await expect(bench).toHaveAttribute("data-selected", sampleId);
+    await expect(page.locator(".bench__detail h2")).toHaveText(sampleId);
+    await expect(bench).not.toHaveAttribute("data-bubble", "");
+    await expect(page.locator("[data-surface=track-bubble].is-on, [data-surface=matrix-col][aria-pressed=true]").first()).toBeVisible();
+    await expect(page.locator("[data-step=fork]")).toHaveClass(/is-done/);
+
+    const haps = page.locator("[data-surface=matrix-hap]");
+    await expect(haps.first()).toBeVisible();
+    await expect.poll(async () => haps.count()).toBeGreaterThan(1);
+    await haps.nth(0).click();
+    await expect(bench).toHaveAttribute("data-hap", "HG002#1");
+    await expect.poll(async () => bench.getAttribute("data-paths")).toContain("HG002#1");
+    await expect.poll(async () => Number(await bench.getAttribute("data-pathcount"))).toBeGreaterThan(0);
+    await haps.nth(1).click();
+    await expect(bench).toHaveAttribute("data-hap2", "HG002#2");
+    await expect.poll(async () => bench.getAttribute("data-paths")).toContain("HG002#2");
+    await expect(page.locator("[data-step=compare]")).toHaveClass(/is-done/);
+
+    await page.getByRole("radio", { name: "含补全" }).click();
+    await expect(bench).toHaveAttribute("data-view", "imputed");
+    const pred = page.locator("[data-surface=matrix-cell][data-kind=pred]").first();
+    await expect(pred).toBeVisible();
+    const before = await page.locator("[data-surface=matrix-cell]").allTextContents();
+    await pred.click();
+    await expect(bench).not.toHaveAttribute("data-filled", "0");
+    await expect(page.locator("[data-step=impute]")).toHaveClass(/is-done/);
+    await page.getByRole("radio", { name: "仅观测" }).click();
+    await expect(bench).toHaveAttribute("data-view", "observed");
+    await page.getByRole("radio", { name: "众数" }).click();
+    await page.getByRole("radio", { name: "含补全" }).click();
+    const after = await page.locator("[data-surface=matrix-cell]").allTextContents();
+    expect(after.join("")).not.toBe(before.join(""));
+
+    await page.locator("[data-surface=reconcile-cat][data-cat=graph_only]").click();
+    await expect(bench).toHaveAttribute("data-reconcile", "graph_only");
+    await expect(page.locator("[data-surface=reconcile-site]").first()).toBeVisible();
+    await page.locator("[data-surface=reconcile-site]").first().click();
+    await expect(bench).not.toHaveAttribute("data-selected", "");
+    await expect(page.locator("[data-step=reconcile]")).toHaveClass(/is-done/);
+
+    await page.locator("[data-surface=export-csv]").click();
+    await expect(page.locator("[data-step=export]")).toHaveClass(/is-done/);
+  });
+
   test("deep links land on the workbench with the matching left-column state", async ({ page }) => {
     await page.goto("/look");
     await expect(page).toHaveURL(/\/(\?|$)/);

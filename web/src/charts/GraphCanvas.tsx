@@ -1,6 +1,13 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { downloadBlob } from "../data/export";
+import { BubbleTrack } from "./BubbleTrack";
 import { easeZoom, fitView, lerpView, motionOff, ZOOM_MS, type View } from "./viewMotion";
+
+export interface GraphPath {
+  id: string;
+  color: string;
+  nodes: readonly string[];
+}
 
 export interface ViewNode {
   id: string;
@@ -89,9 +96,28 @@ export const GraphCanvas = forwardRef<
     highlight?: ReadonlySet<string> | null;
     viewWindow?: { start: number; end: number } | null;
     colorMode?: string;
+    paths?: GraphPath[] | null;
+    bubbles?: string[];
+    selectedBubble?: string | null;
+    onSelectBubble?: (id: string | null) => void;
+    lang?: "zh" | "en";
   }
 >(function GraphCanvas(
-  { graph, selected, onSelect, tints = null, risk = null, highlight = null, viewWindow = null, colorMode = "backbone" },
+  {
+    graph,
+    selected,
+    onSelect,
+    tints = null,
+    risk = null,
+    highlight = null,
+    viewWindow = null,
+    colorMode = "backbone",
+    paths = null,
+    bubbles = [],
+    selectedBubble = null,
+    onSelectBubble,
+    lang = "zh",
+  },
   ref,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,6 +131,7 @@ export const GraphCanvas = forwardRef<
   const onSelectRef = useRef(onSelect);
   const colorRef = useRef(colorMode);
   const windowRef = useRef(viewWindow);
+  const pathsRef = useRef(paths);
   const regionRef = useRef(graph.region_id);
   const fittedRef = useRef(false);
   const animRef = useRef<number | null>(null);
@@ -116,6 +143,7 @@ export const GraphCanvas = forwardRef<
   onSelectRef.current = onSelect;
   colorRef.current = colorMode;
   windowRef.current = viewWindow;
+  pathsRef.current = paths;
 
   function palette() {
     return {
@@ -172,8 +200,10 @@ export const GraphCanvas = forwardRef<
     const view = viewRef.current;
     const current = graphRef.current;
     const byId = new Map(current.nodes.map((node) => [node.id, node]));
+    const pathList = (pathsRef.current ?? []).map((path) => ({ ...path, set: new Set(path.nodes) }));
     ctx.lineWidth = 1;
     ctx.strokeStyle = colors.edge;
+    ctx.globalAlpha = pathList.length ? 0.18 : 1;
     ctx.beginPath();
     for (const edge of current.edges) {
       const from = byId.get(edge.from);
@@ -186,14 +216,44 @@ export const GraphCanvas = forwardRef<
       ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
     }
     ctx.stroke();
+    ctx.globalAlpha = 1;
+    for (const path of pathList) {
+      ctx.strokeStyle = path.color;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      for (const edge of current.edges) {
+        if (!path.set.has(edge.from) || !path.set.has(edge.to)) continue;
+        const from = byId.get(edge.from);
+        const to = byId.get(edge.to);
+        if (!from || !to) continue;
+        const a = rectOf(from, view);
+        const b = rectOf(to, view);
+        ctx.moveTo(a.x + a.w / 2, a.y + a.h / 2);
+        ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = 1;
 
     const lit = highlightRef.current;
+    let sample: { id: string; x: number; y: number; backbone: boolean; area: number } | null = null;
     for (const node of current.nodes) {
       const box = rectOf(node, view);
       if (box.x > width || box.x + box.w < 0 || box.y > height || box.y + box.h < 0) continue;
-      ctx.globalAlpha = lit != null && !lit.has(node.id) ? 0.18 : 1;
-      ctx.fillStyle = fillOf(node, colors);
-      ctx.fillRect(box.x, box.y, box.w, box.h);
+      const members = pathList.filter((path) => path.set.has(node.id));
+      const faded = pathList.length ? members.length === 0 : lit != null && !lit.has(node.id);
+      ctx.globalAlpha = faded ? 0.16 : 1;
+      if (members.length >= 2) {
+        ctx.fillStyle = members[0]?.color ?? fillOf(node, colors);
+        ctx.fillRect(box.x, box.y, box.w / 2, box.h);
+        ctx.fillStyle = members[1]?.color ?? colors.gold;
+        ctx.fillRect(box.x + box.w / 2, box.y, box.w / 2, box.h);
+      } else {
+        ctx.fillStyle = members[0]?.color ?? fillOf(node, colors);
+        ctx.fillRect(box.x, box.y, box.w, box.h);
+      }
       const score = riskRef.current?.[node.id];
       if (score != null && score >= 0.5) hatch(ctx, box, "rgba(255,255,255,0.45)");
       if (node.occupancy === 1 && colorRef.current === "occupancy") {
@@ -205,9 +265,29 @@ export const GraphCanvas = forwardRef<
         ctx.lineWidth = 2;
         ctx.strokeRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2);
         ctx.lineWidth = 1;
+      } else if (members.length === 1) {
+        ctx.strokeStyle = members[0]?.color ?? colors.navy;
+        ctx.strokeRect(box.x, box.y, box.w, box.h);
       }
       ctx.globalAlpha = 1;
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h / 2;
+      if (cx >= 0 && cx <= width && cy >= 0 && cy <= height) {
+        const area = box.w * box.h;
+        const betterFork = sample?.backbone && !node.backbone;
+        const smaller = sample != null && node.backbone === sample.backbone && area < sample.area;
+        if (!sample || betterFork || smaller) {
+          sample = { id: node.id, x: cx, y: cy, backbone: node.backbone, area };
+        }
+      }
     }
+    if (sample) {
+      canvas.dataset.sampleId = sample.id;
+      canvas.dataset.sampleX = String(Math.round(sample.x));
+      canvas.dataset.sampleY = String(Math.round(sample.y));
+    }
+    canvas.dataset.paths = pathList.map((path) => path.id).join(",");
+    canvas.dataset.pathcount = String(pathList.reduce((n, path) => n + path.nodes.length, 0));
 
     ctx.fillStyle = colors.mute;
     ctx.font = "11px 'IBM Plex Mono', monospace";
@@ -444,13 +524,14 @@ export const GraphCanvas = forwardRef<
   useEffect(() => {
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, tints, risk, highlight, colorMode]);
+  }, [selected, tints, risk, highlight, colorMode, paths]);
 
   return (
-    <div className="plate">
+    <div className="plate" data-track={bubbles.length ? "1" : "0"}>
       <div className="graph-stage">
         <canvas ref={canvasRef} className="graph-canvas" role="img" aria-label={graph.reference} data-graph="sv" data-ready="0" />
       </div>
+      <BubbleTrack bubbles={bubbles} selected={selectedBubble ?? null} onSelect={onSelectBubble ?? (() => undefined)} lang={lang} />
       <canvas ref={miniRef} className="minimap" aria-hidden="true" />
     </div>
   );

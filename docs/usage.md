@@ -4,7 +4,7 @@
 
 研究与教学用途。不用于临床决策。
 
-网站首页 `/` 是 Nextstrain 式全屏工作台：顶栏（PLAY / RESET）、可收起左栏控件、主图画满、底栏矩阵或分层条形、右栏选中详情。不是文章，也没有封面。`/look` `/impute` `/audit` `/results` 会重定向进工作台并打开对应左栏状态。`/data` 仍是 API 预览页。筛选可写进 URL：`?region=&method=&mask=&lang=&theme=&panel=`。数字全部来自 `results/` 与 `web/public` JSON。
+网站首页 `/` 是 Nextstrain 式全屏工作台：顶栏（PLAY / RESET）、任务条 1–6、可收起左栏控件、主图画满、底栏矩阵或分层条形、右栏选中详情。不是文章，也没有封面。`/look` `/impute` `/audit` `/results` 会重定向进工作台并打开对应左栏状态。`/data` 仍是 API 预览页。筛选可写进 URL：`?region=&method=&mask=&lang=&theme=&panel=`。数字全部来自 `results/` 与 `web/public` JSON。
 
 ## 本机看网站
 
@@ -21,7 +21,7 @@ npm run dev
 
 ## 工作台
 
-1. **工作台** `/`。左栏：区段、Color By、Filter、总览/链/节点、M2 方法与遮蔽 5/20/50%、M1 审计轴、结果图、Download。主图画满，可滚轮缩放、拖移、点选。底栏是等位矩阵或分层条形，与主图联动。右栏是选中节点详情和一句局限。PLAY 每 1.5 秒走 C4 总览→链→节点；RESET 停并回总览。快捷键：1/2/3 级别，D 播放，R 复位。
+1. **工作台** `/`。顶栏下任务条走 C4 案例：看分叉 → 联动矩阵 → 对照两条单倍型 → 点格补全 → 对账 → 导出。左栏：区段、Color By、Filter、总览/链/节点、M2 方法与遮蔽 5/20/50%、仅观测/含补全、M1 审计轴、结果图、Download。图工具条在画布上方。主图可滚轮缩放、拖移、点选；点节点联动右栏、矩阵列和图下气泡轨道。点矩阵行只亮该单倍型路径，再点第二行双色对照。点斜线格补全。对账类别列出位点并可跳回图。PLAY 每 1.5 秒走 C4 总览→链→节点；RESET 停并回总览。快捷键：1/2/3 级别，D 播放，R 复位。
 2. **深链** `/look` `/impute` `/audit` `/results` 打开对应左栏状态（看图 / 补全 / 审计 / 结果）。
 3. **数据** `/data`。点开 `regions.json`、`models/m1.json`、`models/m2.json`、`demo/completion.json`、`openapi.yaml` 看 JSON 预览，复制 Pages 或本机 curl。
 

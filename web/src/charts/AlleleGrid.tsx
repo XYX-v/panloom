@@ -5,30 +5,44 @@ export interface DemoRow {
   masked: string;
 }
 
+export type MatrixView = "observed" | "imputed";
+
 interface Props {
   bubbles: string[];
   rows: DemoRow[];
   selected: string;
+  compare?: string | null;
   onSelect: (id: string) => void;
   selectedColumn?: string | null;
   onSelectColumn?: (id: string | null) => void;
+  onImputeCell?: (hap: string, index: number) => void;
+  filled?: ReadonlySet<string>;
+  viewMode?: MatrixView;
   lang: "zh" | "en";
+}
+
+function cellKey(hap: string, index: number): string {
+  return `${hap}:${index}`;
 }
 
 export function AlleleGrid({
   bubbles,
   rows,
   selected,
+  compare = null,
   onSelect,
   selectedColumn = null,
   onSelectColumn,
+  onImputeCell,
+  filled = new Set(),
+  viewMode = "observed",
   lang,
 }: Props) {
   return (
-    <div className="gridwrap">
+    <div className="gridwrap" data-view={viewMode}>
       <table className="allele">
         <caption className="sr-only">
-          {lang === "zh" ? "观测格与预测格。斜线格是被遮蔽后预测的。" : "Observed versus predicted cells. Hatched cells were masked."}
+          {lang === "zh" ? "观测格与预测格。斜线格是未知或补全。点斜线格补全。" : "Observed versus predicted cells. Hatched cells are unknown or imputed. Click a hatched cell to fill it."}
         </caption>
         <thead>
           <tr>
@@ -50,48 +64,56 @@ export function AlleleGrid({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} className={row.id === selected ? "is-on" : undefined} data-hap={row.id}>
-              <th>
-                <button type="button" className="allele__pick" data-surface="matrix-hap" onClick={() => onSelect(row.id)}>
-                  {row.id}
-                </button>
-              </th>
-              {Array.from(row.observed).map((_, i) => {
-                const observed = row.observed[i] ?? ".";
-                const predicted = row.predicted[i] ?? ".";
-                const masked = row.masked[i] === "1";
-                const match = observed === predicted;
-                const bubble = bubbles[i] ?? "";
-                return (
-                  <td key={`${row.id}-${i}`} className={bubble === selectedColumn ? "is-on" : undefined}>
-                    <button
-                      type="button"
-                      className={[
-                        "cell",
-                        masked ? "cell--pred" : "cell--obs",
-                        masked && !match ? "cell--miss" : "",
-                      ].join(" ")}
-                      data-surface="matrix-cell"
-                      data-bubble={bubble}
-                      title={`${row.id} ${bubble || i}: ${masked ? "pred" : "obs"} ${masked ? predicted : observed}`}
-                      onClick={() => {
-                        onSelect(row.id);
-                        onSelectColumn?.(bubble || null);
-                      }}
-                    >
-                      {masked ? predicted : observed}
-                    </button>
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
+          {rows.map((row) => {
+            const rowClass = row.id === selected ? "is-on" : row.id === compare ? "is-compare" : undefined;
+            return (
+              <tr key={row.id} className={rowClass} data-hap={row.id} data-role={row.id === selected ? "primary" : row.id === compare ? "compare" : undefined}>
+                <th>
+                  <button type="button" className="allele__pick" data-surface="matrix-hap" onClick={() => onSelect(row.id)}>
+                    {row.id}
+                  </button>
+                </th>
+                {Array.from({ length: bubbles.length }).map((_, i) => {
+                  const observed = row.observed[i] ?? ".";
+                  const predicted = row.predicted[i] ?? ".";
+                  const unknown = observed === ".";
+                  const masked = row.masked[i] === "1" || unknown;
+                  const key = cellKey(row.id, i);
+                  const isFilled = filled.has(key);
+                  const showPred = viewMode === "imputed" ? masked : isFilled;
+                  const letter = showPred ? predicted : unknown ? "?" : observed;
+                  const hatched = showPred || (unknown && !isFilled);
+                  const match = observed === predicted || unknown;
+                  const bubble = bubbles[i] ?? "";
+                  return (
+                    <td key={`${row.id}-${i}`} className={bubble === selectedColumn ? "is-on" : undefined}>
+                      <button
+                        type="button"
+                        className={["cell", hatched ? "cell--pred" : "cell--obs", hatched && !match ? "cell--miss" : ""].join(" ")}
+                        data-surface="matrix-cell"
+                        data-bubble={bubble}
+                        data-kind={hatched ? "pred" : "obs"}
+                        data-filled={isFilled ? "1" : "0"}
+                        title={`${row.id} ${bubble || i}: ${hatched ? "pred" : "obs"} ${letter}`}
+                        onClick={() => {
+                          if (hatched) onImputeCell?.(row.id, i);
+                          else onSelect(row.id);
+                          onSelectColumn?.(bubble || null);
+                        }}
+                      >
+                        {letter}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       <p className="legend mono">
         <span className="cell cell--obs">A</span> {lang === "zh" ? "观测" : "observed"}
-        <span className="cell cell--pred">A</span> {lang === "zh" ? "预测（遮蔽）" : "predicted (masked)"}
+        <span className="cell cell--pred">A</span> {lang === "zh" ? "预测 / 未知" : "predicted / unknown"}
         <span className="cell cell--pred cell--miss">A</span> {lang === "zh" ? "预测错" : "mismatch"}
       </p>
     </div>

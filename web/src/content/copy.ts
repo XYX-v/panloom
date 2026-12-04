@@ -39,12 +39,25 @@ export const BENCH = {
   showDetail: { zh: "详情", en: "Detail" },
   matrix: { zh: "等位矩阵", en: "Allele matrix" },
   bars: { zh: "分层条形", en: "Stacked bars" },
+  sites: { zh: "对账位点", en: "Reconcile sites" },
+  observedOnly: { zh: "仅观测", en: "Observed only" },
+  withImpute: { zh: "含补全", en: "With imputation" },
   none: { zh: "未选中。点图上的色块，或点矩阵一列。", en: "Nothing selected. Click a block, or a matrix column." },
+  done: { zh: "已经走完 C4 案例。可再 PLAY 或换区段。", en: "C4 case finished. PLAY again or switch region." },
   limit: {
     zh: "数字只从 JSON 读出。稀有位点注意力 v2 仍输给最近邻。M1 是 HG002 自召回，不是群体覆盖。",
     en: "Numbers come only from JSON. Rare-site attention v2 still loses to NN. M1 is HG002 self-recall, not coverage.",
   },
 } satisfies Record<string, Bilingual>;
+
+export const CASE = {
+  fork: { zh: "看分叉", en: "Fork", prompt: { zh: "现在请：点图上的一个分叉", en: "Now: click a fork on the graph" } },
+  matrix: { zh: "联动矩阵", en: "Link matrix", prompt: { zh: "现在请：看底栏矩阵该列高亮，或再点一列", en: "Now: see that matrix column light up, or click a column" } },
+  compare: { zh: "对照两条单倍型", en: "Compare two", prompt: { zh: "现在请：点矩阵两行，对照两条路径", en: "Now: click two matrix rows to compare haplotypes" } },
+  impute: { zh: "点格补全", en: "Impute a cell", prompt: { zh: "现在请：点一个斜线格补全未知等位", en: "Now: click a hatched cell to impute" } },
+  reconcile: { zh: "对账", en: "Reconcile", prompt: { zh: "现在请：着色选对账，点一类看位点", en: "Now: colour by Reconcile and click a category" } },
+  export: { zh: "导出", en: "Export", prompt: { zh: "现在请：导出 PNG、CSV 或复制复现命令", en: "Now: export PNG, CSV, or copy the command" } },
+} as const;
 
 export const TASKS = {
   graph: {

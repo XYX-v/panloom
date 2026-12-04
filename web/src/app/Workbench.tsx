@@ -1,15 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlleleGrid } from "../charts/AlleleGrid";
+import type { MatrixView } from "../charts/AlleleGrid";
 import { CompareBars } from "../charts/CompareBars";
 import type { BarItem } from "../charts/CompareBars";
 import { GraphCanvas } from "../charts/GraphCanvas";
-import type { GraphHandle, ViewGraph } from "../charts/GraphCanvas";
+import type { GraphHandle, GraphPath, ViewGraph } from "../charts/GraphCanvas";
 import { MaskCurve } from "../charts/MaskCurve";
-import { BENCH, TASKS } from "../content/copy";
+import { BENCH, CASE } from "../content/copy";
 import { acc, count } from "../data/format";
 import { copyText, downloadBlob, toCsv } from "../data/export";
 import { useJson } from "../data/useJson";
-import { bubbleForNode, bubbleMembers, DEMO_MS, DEMO_REGION, DEMO_STEPS, demoFocusId } from "../model/demo";
+import {
+  bubbleForNode,
+  bubbleMembers,
+  cellKey,
+  currentCaseStep,
+  DEMO_MS,
+  DEMO_REGION,
+  DEMO_STEPS,
+  demoFocusId,
+  EMPTY_CASE,
+  hapBubbleNodes,
+  HAP_COLORS,
+  maskPattern,
+  predictRow,
+  type CaseDone,
+  type CaseStep,
+} from "../model/demo";
 import { AppLink } from "./AppLink";
 import { Field, Pills } from "./Explorer";
 import { PATHS } from "./paths";
@@ -18,7 +35,13 @@ import type { MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "./prefs";
 import { useTrial } from "./trial";
 
 type ColorMode = "backbone" | "length" | "occupancy" | "gene" | "reconcile" | "blind" | "confidence";
-type BottomKind = "matrix" | "bars";
+type BottomKind = "matrix" | "bars" | "sites";
+
+const RECONCILE_CATS: { key: string; zh: string; en: string }[] = [
+  { key: "match", zh: "一致", en: "match" },
+  { key: "graph_only", zh: "仅图", en: "graph only" },
+  { key: "linear_only", zh: "仅线性", en: "linear only" },
+];
 type Axis = "freq" | "type";
 type FigKey = "m2" | "m1" | "coverage" | "gene" | "mash" | "undeployed";
 
@@ -141,6 +164,11 @@ export function Workbench() {
   const [zoom, setZoom] = useState<ZoomLevel>("overview");
   const [selected, setSelected] = useState<string | null>(null);
   const [hap, setHap] = useState<string | null>(null);
+  const [hap2, setHap2] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<MatrixView>("observed");
+  const [filled, setFilled] = useState<Set<string>>(() => new Set());
+  const [reconcileCat, setReconcileCat] = useState<string | null>(null);
+  const [caseDone, setCaseDone] = useState<CaseDone>({ ...EMPTY_CASE });
   const [bubble, setBubble] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
   const [playing, setPlaying] = useState(false);
@@ -254,6 +282,16 @@ export function Workbench() {
     };
   }, [region, demo.data, regionM2.data, alleles.data]);
 
+  const displayRows = useMemo(
+    () =>
+      matrix.rows.map((row, index) => ({
+        ...row,
+        predicted: predictRow(matrix.rows, index, method),
+        masked: maskPattern(row.id, row.observed, mask),
+      })),
+    [matrix.rows, method, mask],
+  );
+
   const node = selected ? graph.data?.nodes.find((item) => item.id === selected) : undefined;
   const neighbours = useMemo(() => {
     if (!graph.data || !selected) return { ins: [] as string[], outs: [] as string[] };
@@ -263,43 +301,51 @@ export function Workbench() {
     };
   }, [graph.data, selected]);
 
-  const pathHighlight = useMemo(() => {
-    if (!graph.data || !selected) return null;
-    const forward = new Set<string>([selected]);
-    const backward = new Set<string>([selected]);
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const edge of graph.data.edges) {
-        if (forward.has(edge.from) && !forward.has(edge.to)) {
-          forward.add(edge.to);
-          changed = true;
-        }
-        if (backward.has(edge.to) && !backward.has(edge.from)) {
-          backward.add(edge.from);
-          changed = true;
-        }
-      }
-    }
-    return new Set([...forward, ...backward]);
-  }, [selected, graph.data]);
-
   const bubbleIds = matrix.bubbles;
   const linkedBubble = bubble ?? (selected ? bubbleForNode(bubbleIds, selected) : null);
   const linkedMembers = linkedBubble ? new Set(bubbleMembers(linkedBubble)) : null;
+
+  const hapAlleles = useCallback(
+    (id: string | null) => {
+      if (!id) return "";
+      const row = displayRows.find((item) => item.id === id);
+      if (!row) return "";
+      if (viewMode === "imputed") {
+        return Array.from({ length: row.observed.length })
+          .map((_, i) => (row.masked[i] === "1" || row.observed[i] === "." ? (row.predicted[i] ?? ".") : (row.observed[i] ?? ".")))
+          .join("");
+      }
+      return Array.from({ length: row.observed.length })
+        .map((_, i) => {
+          if (filled.has(cellKey(id, i))) return row.predicted[i] ?? ".";
+          return row.observed[i] ?? ".";
+        })
+        .join("");
+    },
+    [displayRows, filled, viewMode],
+  );
+
+  const graphPaths = useMemo<GraphPath[]>(() => {
+    const out: GraphPath[] = [];
+    if (hap) out.push({ id: hap, color: HAP_COLORS[0], nodes: hapBubbleNodes(bubbleIds, hapAlleles(hap)) });
+    if (hap2) out.push({ id: hap2, color: HAP_COLORS[1], nodes: hapBubbleNodes(bubbleIds, hapAlleles(hap2)) });
+    return out;
+  }, [hap, hap2, bubbleIds, hapAlleles]);
 
   const highlight = useMemo(() => {
     const q = filter.trim().toLowerCase();
     if (q && graph.data) {
       return new Set(graph.data.nodes.filter((item) => item.id.toLowerCase().includes(q)).map((item) => item.id));
     }
-    if (linkedMembers && linkedMembers.size) {
-      const next = new Set(linkedMembers);
-      if (pathHighlight) for (const id of pathHighlight) next.add(id);
+    if (graphPaths.length) {
+      const next = new Set<string>();
+      for (const path of graphPaths) for (const id of path.nodes) next.add(id);
       return next;
     }
-    return pathHighlight;
-  }, [filter, graph.data, linkedMembers, pathHighlight]);
+    if (linkedMembers && linkedMembers.size) return linkedMembers;
+    if (selected) return new Set([selected]);
+    return null;
+  }, [filter, graph.data, graphPaths, linkedMembers, selected]);
 
   const viewWindow = useMemo(() => {
     const g = graph.data;
@@ -322,11 +368,13 @@ export function Workbench() {
   const rareNn = bins?.rare?.nn;
   const rareN = bins?.rare?.n_scored;
   const rareLoses = rareV2 != null && rareNn != null && rareV2 < rareNn;
-  const selectedHap = hap ?? matrix.rows[0]?.id ?? "";
-
   const stopPlay = useCallback(() => {
     setPlaying(false);
     setDemoIndex(0);
+  }, []);
+
+  const markCase = useCallback((step: CaseStep) => {
+    setCaseDone((prev) => (prev[step] ? prev : { ...prev, [step]: true }));
   }, []);
 
   const applyLevel = useCallback(
@@ -355,6 +403,10 @@ export function Workbench() {
     setZoom("overview");
     setSelected(null);
     setBubble(null);
+    setHap(null);
+    setHap2(null);
+    setFilled(new Set());
+    setReconcileCat(null);
   }, [stopPlay]);
 
   useEffect(() => {
@@ -405,15 +457,59 @@ export function Workbench() {
   function onSelectNode(id: string | null) {
     stopPlay();
     setSelected(id);
-    setBubble(id && bubbleIds.length ? bubbleForNode(bubbleIds, id) : null);
+    const nextBubble = id && bubbleIds.length ? bubbleForNode(bubbleIds, id) : null;
+    setBubble(nextBubble);
+    if (id) {
+      markCase("fork");
+      if (nextBubble) markCase("matrix");
+    }
   }
 
   function onSelectColumn(id: string | null) {
     stopPlay();
     setBubble(id);
     const members = id ? bubbleMembers(id) : [];
-    const hit = members.find((member) => graph.data?.nodes.some((node) => node.id === member));
+    const hit = members.find((member) => graph.data?.nodes.some((item) => item.id === member));
     if (hit) setSelected(hit);
+    if (id) {
+      markCase("matrix");
+      if (hit) markCase("fork");
+    }
+  }
+
+  function pickHaplotype(id: string) {
+    stopPlay();
+    if (hap === id) {
+      setHap(null);
+      setHap2(null);
+      return;
+    }
+    if (hap2 === id) {
+      setHap2(null);
+      return;
+    }
+    if (!hap) {
+      setHap(id);
+      return;
+    }
+    setHap2(id);
+    markCase("compare");
+  }
+
+  function onImputeCell(id: string, index: number) {
+    if (hap !== id && hap2 !== id) {
+      if (!hap) setHap(id);
+      else {
+        setHap2(id);
+        markCase("compare");
+      }
+    }
+    setFilled((prev) => {
+      const next = new Set(prev);
+      next.add(cellKey(id, index));
+      return next;
+    });
+    markCase("impute");
   }
 
   function changeRegion(next: RegionId) {
@@ -423,13 +519,42 @@ export function Workbench() {
     setBubble(null);
     setZoom("overview");
     setHap(null);
+    setHap2(null);
+    setFilled(new Set());
+    setReconcileCat(null);
+  }
+
+  function jumpToPos(pos: number) {
+    const hit = graph.data?.nodes.find((item) => item.so != null && pos >= item.so && pos < item.so + item.length);
+    if (hit) {
+      onSelectNode(hit.id);
+      setZoom("node");
+    }
+  }
+
+  function pickReconcile(cat: string) {
+    setColor("reconcile");
+    setReconcileCat(cat);
+    setBottom("sites");
+    setBottomOpen(true);
+    markCase("reconcile");
+  }
+
+  function exportPng() {
+    void graphRef.current?.exportPng();
+    markCase("export");
+  }
+
+  function exportSvg() {
+    graphRef.current?.exportSvg();
+    markCase("export");
   }
 
   function exportCsv() {
-    if (!matrix.rows.length) return;
+    if (!displayRows.length) return;
     const headers = ["haplotype", "bubble", "observed", "predicted", "masked", "match"];
     const rows: Array<Array<string | number>> = [];
-    for (const row of matrix.rows) {
+    for (const row of displayRows) {
       for (let i = 0; i < matrix.bubbles.length; i += 1) {
         const observed = row.observed[i] ?? "";
         const predicted = row.predicted[i] ?? "";
@@ -438,6 +563,13 @@ export function Workbench() {
       }
     }
     downloadBlob(`panloom-${region}-completion.csv`, new Blob([toCsv(headers, rows)], { type: "text/csv" }));
+    markCase("export");
+  }
+
+  async function exportCmd() {
+    const ok = await copyText("python -m panloom eval-m2");
+    setCopied(ok);
+    if (ok) markCase("export");
   }
 
   const coords = graph.data
@@ -509,18 +641,15 @@ export function Workbench() {
   }
 
   const barItems = panel === "audit" ? (axis === "freq" ? freqItems : typeItems) : resultItems;
-  const status =
-    playing
-      ? t(BENCH.playing)
-      : node
-        ? t(TASKS.graph.result)
-            .replace("{nodes}", count(graph.data?.node_count))
-            .replace("{edges}", count(graph.data?.edge_count))
-            .replace("{id}", node.id)
-            .replace("{length}", count(node.length))
-            .replace("{ins}", count(neighbours.ins.length))
-            .replace("{outs}", count(neighbours.outs.length))
-        : t(BENCH.none);
+  const stepNow = currentCaseStep(caseDone);
+  const caseCopy = CASE[stepNow];
+  const allDone = Object.values(caseDone).every(Boolean);
+  const status = playing ? t(BENCH.playing) : allDone ? t(BENCH.done) : lang === "zh" ? caseCopy.prompt.zh : caseCopy.prompt.en;
+  const reconcileSites = (reconcile.data?.records ?? []).filter((rec) => rec.category === reconcileCat).slice(0, 80);
+  const reconcileTotals = reconcile.data?.records?.reduce<Record<string, number>>((accu, rec) => {
+    accu[rec.category] = (accu[rec.category] ?? 0) + 1;
+    return accu;
+  }, {});
 
   return (
     <div
@@ -534,6 +663,14 @@ export function Workbench() {
       data-playing={playing ? "1" : "0"}
       data-selected={selected ?? ""}
       data-bubble={linkedBubble ?? ""}
+      data-hap={hap ?? ""}
+      data-hap2={hap2 ?? ""}
+      data-paths={graphPaths.map((path) => path.id).join(",")}
+      data-pathcount={String(graphPaths.reduce((n, path) => n + path.nodes.length, 0))}
+      data-view={viewMode}
+      data-task={stepNow}
+      data-reconcile={reconcileCat ?? ""}
+      data-filled={String(filled.size)}
     >
       <a className="skip-link" href="#graph-pane">
         {lang === "zh" ? "跳到主图" : "Skip to graph"}
@@ -566,6 +703,25 @@ export function Workbench() {
         </div>
       </header>
 
+      <nav className="bench__tasks" data-surface="task-bar" aria-label={lang === "zh" ? "C4 案例" : "C4 case"}>
+        <ol>
+          {(Object.keys(CASE) as CaseStep[]).map((key, index) => {
+            const item = CASE[key];
+            const done = caseDone[key];
+            const current = !allDone && key === stepNow;
+            return (
+              <li key={key} data-step={key} className={done ? "is-done" : current ? "is-current" : undefined}>
+                <span className="bench__task-n">{done ? "✓" : index + 1}</span>
+                {lang === "zh" ? item.zh : item.en}
+              </li>
+            );
+          })}
+        </ol>
+        <p className="bench__now" data-surface="task-now">
+          {status}
+        </p>
+      </nav>
+
       <aside className="bench__side" aria-label={lang === "zh" ? "控件" : "Controls"}>
         <div className={panel === "look" ? "bench__block is-focus" : "bench__block"} data-block="region">
           <Field label={lang === "zh" ? "区段" : "Region"}>
@@ -589,6 +745,21 @@ export function Workbench() {
             }))}
           />
           {disableReason[color] ? <p className="hint">{disableReason[color]}</p> : null}
+          <div className="reconcile-cats" data-surface="reconcile-cats">
+            {RECONCILE_CATS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={reconcileCat === item.key ? "is-on" : undefined}
+                data-surface="reconcile-cat"
+                data-cat={item.key}
+                onClick={() => pickReconcile(item.key)}
+              >
+                {lang === "zh" ? item.zh : item.en}
+                {reconcileTotals?.[item.key] != null ? ` ${reconcileTotals[item.key]}` : ""}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="bench__block" data-block="filter">
@@ -618,6 +789,7 @@ export function Workbench() {
             onChange={(next: MethodKey) => {
               setMethod(next);
               setPanel("impute");
+              setBottom("matrix");
             }}
             options={METHODS.map((item) => ({ key: item.key, label: lang === "zh" ? item.zh : item.en }))}
           />
@@ -637,6 +809,19 @@ export function Workbench() {
                 : `Rare sites: attention v2 ${acc(rareV2)} loses to NN ${acc(rareNn)} (n=${count(rareN)}).`}
             </p>
           ) : null}
+          <Pills
+            legend={lang === "zh" ? "矩阵" : "Matrix"}
+            value={viewMode}
+            onChange={(next: MatrixView) => {
+              setViewMode(next);
+              setPanel("impute");
+              setBottom("matrix");
+            }}
+            options={[
+              { key: "observed", label: t(BENCH.observedOnly) },
+              { key: "imputed", label: t(BENCH.withImpute) },
+            ]}
+          />
           {masks ? <MaskCurve masks={masks} method={method} maskKey={maskKey} /> : null}
         </div>
 
@@ -680,20 +865,16 @@ export function Workbench() {
         <div className="bench__block" data-block="download">
           <span className="field-label">Download</span>
           <div className="explorer__downloads">
-            <button type="button" className="btn btn--quiet" onClick={() => graphRef.current?.exportPng()}>
+            <button type="button" className="btn btn--quiet" data-surface="export-png" onClick={exportPng}>
               PNG
             </button>
-            <button type="button" className="btn btn--quiet" onClick={() => graphRef.current?.exportSvg()}>
+            <button type="button" className="btn btn--quiet" data-surface="export-svg" onClick={exportSvg}>
               SVG
             </button>
-            <button type="button" className="btn btn--quiet" onClick={exportCsv}>
+            <button type="button" className="btn btn--quiet" data-surface="export-csv" onClick={exportCsv}>
               CSV
             </button>
-            <button
-              type="button"
-              className="btn btn--quiet"
-              onClick={async () => setCopied(await copyText("python -m panloom eval-m2"))}
-            >
+            <button type="button" className="btn btn--quiet" data-surface="export-cmd" onClick={() => void exportCmd()}>
               {copied ? (lang === "zh" ? "已复制" : "Copied") : "eval-m2"}
             </button>
             <AppLink className="btn btn--quiet" to={PATHS.data}>
@@ -704,7 +885,7 @@ export function Workbench() {
       </aside>
 
       <section className="bench__main" id="graph-pane">
-        <div className="bench__zoom">
+        <div className="bench__tools" data-surface="graph-tools">
           <button type="button" className="btn btn--quiet" disabled={!selected} onClick={() => applyLevel("node")}>
             {t(BENCH.zoomSelected)}
           </button>
@@ -721,21 +902,28 @@ export function Workbench() {
             {detailOpen ? t(BENCH.hideDetail) : t(BENCH.showDetail)}
           </button>
         </div>
-        {graph.data ? (
-          <GraphCanvas
-            ref={graphRef}
-            graph={graph.data}
-            selected={selected}
-            onSelect={onSelectNode}
-            tints={tints}
-            risk={activeColor === "blind" ? (m1nodes.data?.nodes ?? null) : null}
-            highlight={highlight}
-            viewWindow={viewWindow}
-            colorMode={activeColor}
-          />
-        ) : (
-          <div className="plate plate--empty skel mono">{graph.error ?? `loading ${graphFile} …`}</div>
-        )}
+        <div className="bench__canvas">
+          {graph.data ? (
+            <GraphCanvas
+              ref={graphRef}
+              graph={graph.data}
+              selected={selected}
+              onSelect={onSelectNode}
+              tints={tints}
+              risk={activeColor === "blind" ? (m1nodes.data?.nodes ?? null) : null}
+              highlight={highlight}
+              viewWindow={viewWindow}
+              colorMode={activeColor}
+              paths={graphPaths}
+              bubbles={bubbleIds}
+              selectedBubble={linkedBubble}
+              onSelectBubble={onSelectColumn}
+              lang={lang}
+            />
+          ) : (
+            <div className="plate plate--empty skel mono">{graph.error ?? `loading ${graphFile} …`}</div>
+          )}
+        </div>
       </section>
 
       <aside className="bench__detail" aria-label={lang === "zh" ? "选中详情" : "Selection"}>
@@ -750,6 +938,7 @@ export function Workbench() {
             </li>
             {gene ? <li>{gene.symbol}</li> : null}
             {linkedBubble ? <li className="mono">{linkedBubble}</li> : null}
+            {hap ? <li className="mono">{hap}{hap2 ? ` / ${hap2}` : ""}</li> : null}
             {pooled != null ? (
               <li>
                 M2 {methodLabel ? (lang === "zh" ? methodLabel.zh : methodLabel.en) : method} {acc(pooled)}
@@ -775,22 +964,41 @@ export function Workbench() {
             options={[
               { key: "matrix", label: t(BENCH.matrix) },
               { key: "bars", label: t(BENCH.bars) },
+              { key: "sites", label: t(BENCH.sites) },
             ]}
           />
         </div>
         {bottom === "matrix" ? (
-          matrix.rows.length ? (
+          displayRows.length ? (
             <AlleleGrid
               bubbles={matrix.bubbles}
-              rows={matrix.rows}
-              selected={selectedHap}
-              onSelect={setHap}
+              rows={displayRows}
+              selected={hap ?? ""}
+              compare={hap2}
+              onSelect={pickHaplotype}
               selectedColumn={linkedBubble}
               onSelectColumn={onSelectColumn}
+              onImputeCell={onImputeCell}
+              filled={filled}
+              viewMode={viewMode}
               lang={lang}
             />
           ) : (
             <div className="plate plate--empty mono">{lang === "zh" ? "这个区段没有矩阵。" : "No matrix for this region."}</div>
+          )
+        ) : bottom === "sites" ? (
+          reconcileSites.length ? (
+            <ul className="site-list" data-surface="reconcile-sites">
+              {reconcileSites.map((rec) => (
+                <li key={`${rec.category}-${rec.pos}`}>
+                  <button type="button" data-surface="reconcile-site" data-pos={String(rec.pos ?? "")} onClick={() => rec.pos != null && jumpToPos(rec.pos)}>
+                    {count(rec.pos)} · {rec.category}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="plate plate--empty mono">{lang === "zh" ? "点一类对账，底栏列出位点。" : "Click a reconcile category to list sites."}</div>
           )
         ) : barItems.length ? (
           <CompareBars items={barItems} selected={panel === "audit" ? axis : fig} ariaLabel={panel === "audit" ? "M1" : fig} />
