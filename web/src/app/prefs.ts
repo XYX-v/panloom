@@ -85,17 +85,46 @@ export function readQuery(): QueryState {
   };
 }
 
-export function writeQuery(state: QueryState): void {
+export function persistPrefs(state: Pick<QueryState, "lang" | "theme">): void {
   if (typeof window === "undefined") return;
-  const url = new URL(window.location.href);
-  url.searchParams.set("region", state.region);
-  url.searchParams.set("method", state.method);
-  url.searchParams.set("mask", state.mask);
-  url.searchParams.set("lang", state.lang);
-  url.searchParams.set("theme", state.theme);
-  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   try {
     window.localStorage.setItem(PREF_KEY, JSON.stringify({ lang: state.lang, theme: state.theme }));
+  } catch {
+    /* private mode */
+  }
+}
+
+const TRIAL_KEY = "panloom.trial.v1";
+
+export interface TrialPersist {
+  skipped: boolean;
+  done: Record<TrialStep, boolean>;
+}
+
+export function readTrial(): TrialPersist {
+  const fallback: TrialPersist = { skipped: false, done: { graph: false, impute: false, audit: false } };
+  if (typeof window === "undefined") return fallback;
+  try {
+    const raw = window.localStorage.getItem(TRIAL_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<TrialPersist>;
+    return {
+      skipped: Boolean(parsed.skipped),
+      done: {
+        graph: Boolean(parsed.done?.graph),
+        impute: Boolean(parsed.done?.impute),
+        audit: Boolean(parsed.done?.audit),
+      },
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeTrial(state: TrialPersist): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(TRIAL_KEY, JSON.stringify(state));
   } catch {
     /* private mode */
   }

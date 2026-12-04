@@ -2,16 +2,19 @@ export type Lang = "zh" | "en";
 export type Bilingual = Record<Lang, string>;
 
 export const HERO = {
-  title: { zh: "泛基因组图，打开就能试", en: "Pangenome graphs you can actually try" },
+  kicker: { zh: "一次可试用的泛基因组图实验", en: "A pangenome-graph experiment you can try" },
+  title: { zh: "把泛基因组图织成可读的东西", en: "Weave a pangenome graph into something readable" },
   lead: {
-    zh: "三分钟走完看图、做补全、看审计。老师只看这一页也能核对方法和局限；同学能改区段、遮蔽和方法，看分数怎么动。",
-    en: "Three minutes: look at a graph, impute a held-out allele, audit a score. Methods and limits stay on the same page.",
+    zh: "请你帮我走完三步——看分叉、做补全、拆分数。也可以直接看发表结果。",
+    en: "Walk three steps with me—look at a fork, impute, take a score apart. Or skip straight to the published results.",
   },
   start: { zh: "开始试用", en: "Let’s do it" },
   skip: { zh: "跳过，直接看结果", en: "Skip, show me the results" },
-  step1: { zh: "看一张真实窗口的图", en: "Look at a real window of the graph" },
-  step2: { zh: "挡住一部分位点做补全", en: "Mask sites and impute them" },
-  step3: { zh: "把分数拆开做审计", en: "Split the score and audit it" },
+} satisfies Record<string, Bilingual>;
+
+export const TRIAL = {
+  progress: { zh: "任务 {n} / 3", en: "Challenge {n} of 3" },
+  undo: { zh: "这一步不能撤销。", en: "This step cannot be undone." },
 } satisfies Record<string, Bilingual>;
 
 export const NAV = {

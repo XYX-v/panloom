@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- 真分页：`react-router-dom` + `BrowserRouter`，`basename` 跟随 Vite `base`（Pages 上 `/panloom/`）。路由：`/` 封面，`/look` `/impute` `/audit` 三任务，`/results` `/data`。构建复制 `index.html` → `404.html`，刷新深链不 404。
+- 封面学 Pudding 交互、视觉仍 OWID：无五段导航，只有词标、中/EN、亮/暗、大标题、开始试用、跳过看结果。开始试用进 `/look`，跳过进 `/results`，不是本页锚点。试用顶栏只有任务 n/3 与跳过；完整站点导航（`<Link>` + `aria-current`）出现在结果/数据页，以及试用结束之后。
+- Playwright 按新路由验收。不改动标签 `v1.0.0` / `v1.1.0` / `v1.1.1`。
+
 ## 1.1.1
 
 - 按 `docs/ui-brief.md` v2 整站重做 app 层：OWID Explorer 壳（左控件 + 右大图 + 图注下载）+ Pudding 试用路径（开始试用 / 跳过 / 进度 / 结论句 / 下一步）。旧工作台功能以控件回来（多区段图、着色、矩阵、对账、E. coli occupancy、模型对比、导出、API 预览），布局不回来。

@@ -1,36 +1,24 @@
 import { HERO } from "../content/copy";
+import { AppLink } from "./AppLink";
+import { PATHS } from "./paths";
 import { useTrial } from "./trial";
 
 export function Hero() {
   const { t, startTrial, skipTrial } = useTrial();
-  const steps = [
-    { n: "1", href: "#task-graph", label: t(HERO.step1) },
-    { n: "2", href: "#task-impute", label: t(HERO.step2) },
-    { n: "3", href: "#task-audit", label: t(HERO.step3) },
-  ];
 
   return (
     <header className="hero" id="top">
       <div className="wrap">
+        <p className="hero__kicker">{t(HERO.kicker)}</p>
         <h1>{t(HERO.title)}</h1>
         <p className="hero__lead">{t(HERO.lead)}</p>
-        <ol className="hero__steps">
-          {steps.map((step) => (
-            <li key={step.href}>
-              <a href={step.href} onClick={startTrial}>
-                <span>{step.n}</span>
-                {step.label}
-              </a>
-            </li>
-          ))}
-        </ol>
         <div className="hero__cta">
-          <a className="btn" href="#task-graph" onClick={startTrial}>
+          <AppLink className="btn" to={PATHS.look} onClick={startTrial} id="cover-start">
             {t(HERO.start)}
-          </a>
-          <a className="btn-link" href="#results" onClick={skipTrial}>
+          </AppLink>
+          <AppLink className="btn-link" to={PATHS.results} onClick={skipTrial}>
             {t(HERO.skip)}
-          </a>
+          </AppLink>
         </div>
       </div>
     </header>

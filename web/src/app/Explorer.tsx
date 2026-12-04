@@ -9,12 +9,13 @@ interface Props {
   downloads?: ReactNode;
   result: ReactNode;
   next?: ReactNode;
+  page?: boolean;
   children: ReactNode;
 }
 
-export function Explorer({ id, title, lead, controls, caption, downloads, result, next, children }: Props) {
+export function Explorer({ id, title, lead, controls, caption, downloads, result, next, page, children }: Props) {
   return (
-    <section className="explorer" id={id}>
+    <section className={page ? "explorer explorer--page" : "explorer"} id={id}>
       <div className="wrap">
         <h2>{title}</h2>
         <p className="lead">{lead}</p>

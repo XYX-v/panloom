@@ -163,6 +163,7 @@ export function Results() {
   return (
     <Explorer
       id="results"
+      page
       title={t(RESULTS.title)}
       lead={t(RESULTS.lead)}
       controls={

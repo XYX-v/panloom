@@ -50,6 +50,7 @@ export function Data() {
   return (
     <Explorer
       id="data"
+      page
       title={t(DATA.title)}
       lead={t(DATA.lead)}
       controls={

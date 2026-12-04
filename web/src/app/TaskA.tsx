@@ -4,7 +4,9 @@ import type { GraphHandle, ViewGraph } from "../charts/GraphCanvas";
 import { TASKS } from "../content/copy";
 import { useJson } from "../data/useJson";
 import { count } from "../data/format";
+import { AppLink } from "./AppLink";
 import { Explorer, Field, Pills } from "./Explorer";
+import { PATHS } from "./paths";
 import { graphAsset, REGIONS } from "./prefs";
 import type { RegionId } from "./prefs";
 import { useTrial } from "./trial";
@@ -204,6 +206,7 @@ export function TaskA() {
   return (
     <Explorer
       id={copy.id}
+      page
       title={t(copy.title)}
       lead={t(copy.lead)}
       controls={
@@ -289,9 +292,9 @@ export function TaskA() {
       result={graph.error ? graph.error : result}
       next={
         done.graph ? (
-          <a className="next" href="#task-impute">
+          <AppLink className="next" to={PATHS.impute}>
             {t(copy.next)} →
-          </a>
+          </AppLink>
         ) : null
       }
     >

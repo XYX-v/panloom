@@ -5,7 +5,9 @@ import { TASKS } from "../content/copy";
 import { acc, count } from "../data/format";
 import { copyText, downloadBlob, toCsv } from "../data/export";
 import { useJson } from "../data/useJson";
+import { AppLink } from "./AppLink";
 import { Explorer, Field, Pills } from "./Explorer";
+import { PATHS } from "./paths";
 import { MASKS, METHODS, REGIONS, maskKeyOf } from "./prefs";
 import type { MaskPct, MethodKey, RegionId } from "./prefs";
 import { useTrial } from "./trial";
@@ -135,6 +137,7 @@ export function TaskB() {
   return (
     <Explorer
       id={copy.id}
+      page
       title={t(copy.title)}
       lead={t(copy.lead)}
       controls={
@@ -215,9 +218,9 @@ export function TaskB() {
       result={demo.error ?? result}
       next={
         done.impute ? (
-          <a className="next" href="#task-audit">
+          <AppLink className="next" to={PATHS.audit}>
             {t(copy.next)} →
-          </a>
+          </AppLink>
         ) : null
       }
     >

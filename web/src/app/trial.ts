@@ -13,9 +13,9 @@ export interface TrialValue {
   setRegion: (region: RegionId) => void;
   setMethod: (method: MethodKey) => void;
   setMask: (mask: MaskPct) => void;
-  started: boolean;
-  now: TrialStep | null;
   done: Record<TrialStep, boolean>;
+  skipped: boolean;
+  finished: boolean;
   startTrial: () => void;
   skipTrial: () => void;
   markDone: (step: TrialStep) => void;

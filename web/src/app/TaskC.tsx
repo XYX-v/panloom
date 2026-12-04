@@ -3,7 +3,9 @@ import { CompareBars } from "../charts/CompareBars";
 import { TASKS } from "../content/copy";
 import { acc } from "../data/format";
 import { useJson } from "../data/useJson";
+import { AppLink } from "./AppLink";
 import { Explorer, Pills } from "./Explorer";
+import { PATHS } from "./paths";
 import { useTrial } from "./trial";
 
 interface M1File {
@@ -76,6 +78,7 @@ export function TaskC() {
   return (
     <Explorer
       id={copy.id}
+      page
       title={t(copy.title)}
       lead={t(copy.lead)}
       controls={
@@ -107,9 +110,9 @@ export function TaskC() {
       result={error ?? result}
       next={
         done.audit ? (
-          <a className="next" href="#results">
+          <AppLink className="next" to={PATHS.results}>
             {t(copy.next)} →
-          </a>
+          </AppLink>
         ) : null
       }
     >

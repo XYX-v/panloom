@@ -1,9 +1,28 @@
+import { copyFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { serviceWorkerPlugin } from "./pwa/vite-plugin-sw.mjs";
 
+function copyIndexTo404() {
+  let root = process.cwd();
+  let outDir = "dist";
+  return {
+    name: "copy-index-to-404",
+    apply: "build",
+    configResolved(config) {
+      root = config.root;
+      outDir = config.build.outDir;
+    },
+    async closeBundle() {
+      const dist = resolve(root, outDir);
+      await copyFile(resolve(dist, "index.html"), resolve(dist, "404.html"));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), serviceWorkerPlugin()],
+  plugins: [react(), serviceWorkerPlugin(), copyIndexTo404()],
   base: process.env.VITE_BASE || "/",
   build: {
     target: "es2022",

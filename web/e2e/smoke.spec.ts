@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("shell", () => {
-  test("renders hero, three explorers, results and data without console errors", async ({ page }) => {
+  test("cover is a single screen without the five-item site nav", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -12,34 +12,73 @@ test.describe("shell", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toContainText("泛基因组图");
     await expect(page.locator(".hero").getByRole("link", { name: "开始试用" })).toBeVisible();
-    await expect(page.getByRole("link", { name: "跳过，直接看结果" })).toBeVisible();
-    for (const id of ["#task-graph", "#task-impute", "#task-audit", "#results", "#data"]) {
-      await expect(page.locator(id)).toHaveCount(1);
+    await expect(page.locator(".hero").getByRole("link", { name: "跳过，直接看结果" })).toBeVisible();
+    await expect(page.getByRole("navigation")).toHaveCount(0);
+    for (const name of ["看图", "做补全", "看审计", "结果", "数据"]) {
+      await expect(page.getByRole("link", { name, exact: true })).toHaveCount(0);
     }
-    const nav = page.getByRole("navigation", { name: "试用任务" });
+    await expect(page.locator("#task-graph")).toHaveCount(0);
+    await expect(page.locator("#task-impute")).toHaveCount(0);
+    await expect(page.locator("#task-audit")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("start trial and skip change the URL to real routes", async ({ page }) => {
+    await page.goto("/");
+    await page.locator(".hero").getByRole("link", { name: "开始试用" }).click();
+    await expect(page).toHaveURL(/\/look(\?|$)/);
+    await expect(page.getByText("任务 1 / 3")).toBeVisible();
+    await expect(page.getByRole("link", { name: "跳过，直接看结果" })).toBeVisible();
+    await expect(page.getByRole("navigation")).toHaveCount(0);
+    await page.getByRole("link", { name: "跳过，直接看结果" }).click();
+    await expect(page).toHaveURL(/\/results(\?|$)/);
+  });
+
+  test("site nav is only on results, data, and after the trial ends", async ({ page }) => {
+    await page.goto("/look");
+    await expect(page.getByRole("navigation", { name: "站点" })).toHaveCount(0);
+    await expect(page.getByText("任务 1 / 3")).toBeVisible();
+
+    await page.goto("/results");
+    const nav = page.getByRole("navigation", { name: "站点" });
+    await expect(nav).toBeVisible();
     await expect(nav).toContainText("看图");
     await expect(nav).toContainText("做补全");
     await expect(nav).toContainText("看审计");
     await expect(nav).toContainText("结果");
     await expect(nav).toContainText("数据");
-    await expect(page.locator("#task-graph .explorer__controls")).toBeVisible();
-    await expect(page.locator("#task-impute .explorer__controls")).toBeVisible();
-    await expect(page.locator("#task-audit .explorer__controls")).toBeVisible();
-    expect(errors).toEqual([]);
+    await expect(nav.getByRole("link", { name: "结果" })).toHaveAttribute("aria-current", "page");
+
+    await page.goto("/data");
+    await expect(page.getByRole("navigation", { name: "站点" }).getByRole("link", { name: "数据" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await page.goto("/");
+    await page.locator(".hero").getByRole("link", { name: "跳过，直接看结果" }).click();
+    await expect(page).toHaveURL(/\/results(\?|$)/);
+    await page.getByRole("navigation", { name: "站点" }).getByRole("link", { name: "看图" }).click();
+    await expect(page).toHaveURL(/\/look(\?|$)/);
+    await expect(page.getByRole("navigation", { name: "站点" })).toBeVisible();
+    await expect(page.getByText("任务 1 / 3")).toHaveCount(0);
   });
 
-  test("start trial and skip jump to the right anchors", async ({ page }) => {
-    await page.goto("/");
-    await page.locator(".hero").getByRole("link", { name: "开始试用" }).click();
-    await expect(page).toHaveURL(/#task-graph/);
-    await expect(page.locator(".progress")).toBeVisible();
-    await page.getByRole("link", { name: "跳过，直接看结果" }).click();
-    await expect(page).toHaveURL(/#results/);
+  test("refreshing a task route keeps the explorer", async ({ page, request }) => {
+    const response = await page.goto("/impute");
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.locator("#task-impute .explorer__controls")).toBeVisible();
+    await expect(page.getByText("任务 2 / 3")).toBeVisible();
+    await page.reload();
+    await expect(page).toHaveURL(/\/impute(\?|$)/);
+    await expect(page.locator("#task-impute .explorer__controls")).toBeVisible();
+    const shell = await request.get("/404.html");
+    expect(shell.ok()).toBeTruthy();
+    expect(await shell.text()).toContain('id="root"');
   });
 
   test("task A region control is an explorer select", async ({ page }) => {
-    await page.goto("/");
-    await page.locator("#task-graph").scrollIntoViewIfNeeded();
+    await page.goto("/look");
     const select = page.locator("#task-graph select");
     await expect(select).toBeVisible();
     await select.selectOption("amy1");
@@ -47,8 +86,7 @@ test.describe("shell", () => {
   });
 
   test("task B switches methods and updates the result line", async ({ page }) => {
-    await page.goto("/");
-    await page.locator("#task-impute").scrollIntoViewIfNeeded();
+    await page.goto("/impute");
     await expect(page.locator("#task-impute .result")).toContainText("注意力 v2");
     await page.locator("#task-impute").getByRole("radio", { name: "最近邻" }).click();
     await expect(page.locator("#task-impute .result")).toContainText("最近邻");
@@ -57,8 +95,7 @@ test.describe("shell", () => {
   });
 
   test("task C switching axis changes the comparison chart", async ({ page }) => {
-    await page.goto("/");
-    await page.locator("#task-audit").scrollIntoViewIfNeeded();
+    await page.goto("/audit");
     const svg = page.locator("#task-audit svg.bars");
     await expect(svg).toBeVisible();
     await expect(svg).toContainText("含频率");
@@ -68,16 +105,14 @@ test.describe("shell", () => {
   });
 
   test("results explorer switches figures", async ({ page }) => {
-    await page.goto("/#results");
-    await page.locator("#results").scrollIntoViewIfNeeded();
+    await page.goto("/results");
     await expect(page.locator("#results .result")).toContainText("稀有");
     await page.locator("#results").getByRole("button", { name: "M1 HG002 自召回" }).click();
     await expect(page.locator("#results .result")).toContainText("自召回");
   });
 
   test("data explorer previews JSON and lists endpoints", async ({ page }) => {
-    await page.goto("/#data");
-    await page.locator("#data").scrollIntoViewIfNeeded();
+    await page.goto("/data");
     await expect(page.locator("#data .json-preview")).toContainText("regions");
     await page.locator("#data").getByRole("button", { name: "models/m2.json" }).click();
     await expect(page.locator("#data .json-preview")).toContainText("attention_v2");
@@ -87,7 +122,7 @@ test.describe("shell", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "切换为英文" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Pangenome graphs");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("pangenome graph");
     await expect(page.locator(".hero").getByRole("link", { name: "Let’s do it" })).toBeVisible();
     await expect(page).toHaveURL(/lang=en/);
   });
@@ -154,7 +189,7 @@ test.describe("shell", () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("泛基因组图");
-    await expect(page.locator("#task-graph")).toHaveCount(1);
+    await expect(page.locator(".hero").getByRole("link", { name: "开始试用" })).toBeVisible();
     await context.setOffline(false);
   });
 });
@@ -164,19 +199,19 @@ test("desktop and mobile screenshots", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
   await page.screenshot({ path: "../docs/screens/desktop-hero.png", fullPage: false });
-  await page.locator("#task-graph").scrollIntoViewIfNeeded();
+  await page.goto("/look");
   await page.screenshot({ path: "../docs/screens/desktop-task-a.png", fullPage: false });
-  await page.locator("#task-impute").scrollIntoViewIfNeeded();
+  await page.goto("/impute");
   await page.screenshot({ path: "../docs/screens/desktop-task-b.png", fullPage: false });
-  await page.locator("#task-audit").scrollIntoViewIfNeeded();
+  await page.goto("/audit");
   await page.screenshot({ path: "../docs/screens/desktop-task-c.png", fullPage: false });
-  await page.locator("#results").scrollIntoViewIfNeeded();
+  await page.goto("/results");
   await page.screenshot({ path: "../docs/screens/desktop-results.png", fullPage: false });
-  await page.locator("#data").scrollIntoViewIfNeeded();
+  await page.goto("/data");
   await page.screenshot({ path: "../docs/screens/desktop-data.png", fullPage: false });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.screenshot({ path: "../docs/screens/mobile-hero.png", fullPage: false });
-  await page.locator("#task-graph").scrollIntoViewIfNeeded();
+  await page.goto("/look");
   await page.screenshot({ path: "../docs/screens/mobile-task-a.png", fullPage: false });
 });
