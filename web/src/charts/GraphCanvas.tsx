@@ -1,12 +1,15 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { downloadBlob } from "../data/export";
 import { BubbleTrack } from "./BubbleTrack";
+import { DiversityTrack, type ColumnStat } from "./DiversityTrack";
+import { GeneTrack, type GeneBlock } from "./GeneTrack";
 import { easeZoom, fitView, lerpView, motionOff, ZOOM_MS, type View } from "./viewMotion";
 
 export interface GraphPath {
   id: string;
   color: string;
   nodes: readonly string[];
+  faint?: boolean;
 }
 
 export interface ViewNode {
@@ -85,6 +88,33 @@ function hatch(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: nu
   ctx.restore();
 }
 
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+function hitNode(graph: ViewGraph, view: View, x: number, y: number, slop = 8): ViewNode | null {
+  let found: ViewNode | null = null;
+  let best = Infinity;
+  for (const node of graph.nodes) {
+    const box = rectOf(node, view);
+    if (x >= box.x - slop && x <= box.x + box.w + slop && y >= box.y - slop && y <= box.y + box.h + slop) {
+      const area = box.w * box.h;
+      if (area < best) {
+        best = area;
+        found = node;
+      }
+    }
+  }
+  return found;
+}
+
 export const GraphCanvas = forwardRef<
   GraphHandle,
   {
@@ -97,10 +127,22 @@ export const GraphCanvas = forwardRef<
     viewWindow?: { start: number; end: number } | null;
     colorMode?: string;
     paths?: GraphPath[] | null;
+    hoverPaths?: GraphPath[] | null;
+    ghostPaths?: GraphPath[] | null;
     bubbles?: string[];
     selectedBubble?: string | null;
     onSelectBubble?: (id: string | null) => void;
+    onHoverBubble?: (id: string | null) => void;
+    hoverBubble?: string | null;
     lang?: "zh" | "en";
+    layout?: "blocks" | "tubes";
+    geneOf?: Record<string, string>;
+    bubbleOf?: Record<string, string>;
+    genes?: readonly GeneBlock[];
+    selectedGene?: string | null;
+    onSelectGene?: (symbol: string) => void;
+    columnStats?: readonly ColumnStat[];
+    onPathActivate?: (id: string) => void;
   }
 >(function GraphCanvas(
   {
@@ -113,10 +155,22 @@ export const GraphCanvas = forwardRef<
     viewWindow = null,
     colorMode = "backbone",
     paths = null,
+    hoverPaths = null,
+    ghostPaths = null,
     bubbles = [],
     selectedBubble = null,
     onSelectBubble,
+    onHoverBubble,
+    hoverBubble = null,
     lang = "zh",
+    layout = "blocks",
+    geneOf = {},
+    bubbleOf = {},
+    genes = [],
+    selectedGene = null,
+    onSelectGene,
+    columnStats = [],
+    onPathActivate,
   },
   ref,
 ) {
@@ -132,9 +186,17 @@ export const GraphCanvas = forwardRef<
   const colorRef = useRef(colorMode);
   const windowRef = useRef(viewWindow);
   const pathsRef = useRef(paths);
+  const hoverPathsRef = useRef(hoverPaths);
+  const ghostPathsRef = useRef(ghostPaths);
+  const layoutRef = useRef(layout);
+  const hoverBubbleRef = useRef(hoverBubble);
+  const geneOfRef = useRef(geneOf);
+  const bubbleOfRef = useRef(bubbleOf);
+  const onPathActivateRef = useRef(onPathActivate);
   const regionRef = useRef(graph.region_id);
   const fittedRef = useRef(false);
   const animRef = useRef<number | null>(null);
+  const [tip, setTip] = useState<{ node: ViewNode; x: number; y: number } | null>(null);
   graphRef.current = graph;
   selectedRef.current = selected;
   tintsRef.current = tints;
@@ -144,6 +206,13 @@ export const GraphCanvas = forwardRef<
   colorRef.current = colorMode;
   windowRef.current = viewWindow;
   pathsRef.current = paths;
+  hoverPathsRef.current = hoverPaths;
+  ghostPathsRef.current = ghostPaths;
+  layoutRef.current = layout;
+  hoverBubbleRef.current = hoverBubble;
+  geneOfRef.current = geneOf;
+  bubbleOfRef.current = bubbleOf;
+  onPathActivateRef.current = onPathActivate;
 
   function palette() {
     return {
@@ -180,6 +249,44 @@ export const GraphCanvas = forwardRef<
     return node.backbone ? colors.navy : colors.link;
   }
 
+  function allPaths(): GraphPath[] {
+    const selectedList = pathsRef.current ?? [];
+    const hover = hoverPathsRef.current ?? [];
+    const ghosts = selectedList.length ? [] : (ghostPathsRef.current ?? []);
+    return [...ghosts.map((path) => ({ ...path, faint: true })), ...hover.map((path) => ({ ...path, faint: true })), ...selectedList];
+  }
+
+  function drawRibbon(
+    ctx: CanvasRenderingContext2D,
+    byId: Map<string, ViewNode>,
+    view: View,
+    path: GraphPath,
+    offset: number,
+  ) {
+    const nodes = path.nodes
+      .map((id) => byId.get(id))
+      .filter((node): node is ViewNode => Boolean(node))
+      .sort((a, b) => originOf(a) - originOf(b));
+    if (nodes.length < 1) return;
+    ctx.strokeStyle = path.color;
+    ctx.lineWidth = path.faint ? 2.5 : 4;
+    ctx.globalAlpha = path.faint ? 0.28 : 0.92;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    nodes.forEach((node, index) => {
+      const box = rectOf(node, view);
+      const x = box.x + box.w / 2;
+      const y = box.y + box.h / 2 + offset;
+      if (index === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.lineCap = "butt";
+    ctx.lineJoin = "miter";
+  }
+
   const draw = () => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
@@ -200,7 +307,9 @@ export const GraphCanvas = forwardRef<
     const view = viewRef.current;
     const current = graphRef.current;
     const byId = new Map(current.nodes.map((node) => [node.id, node]));
-    const pathList = (pathsRef.current ?? []).map((path) => ({ ...path, set: new Set(path.nodes) }));
+    const pathList = allPaths().map((path) => ({ ...path, set: new Set(path.nodes) }));
+    const tubes = layoutRef.current === "tubes";
+    const hoverMembers = hoverBubbleRef.current ? new Set(hoverBubbleRef.current.replace(/^b:/, "").split(".").filter(Boolean)) : null;
     ctx.lineWidth = 1;
     ctx.strokeStyle = colors.edge;
     ctx.globalAlpha = pathList.length ? 0.18 : 1;
@@ -217,22 +326,47 @@ export const GraphCanvas = forwardRef<
     }
     ctx.stroke();
     ctx.globalAlpha = 1;
-    for (const path of pathList) {
-      ctx.strokeStyle = path.color;
-      ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.9;
-      ctx.beginPath();
-      for (const edge of current.edges) {
-        if (!path.set.has(edge.from) || !path.set.has(edge.to)) continue;
-        const from = byId.get(edge.from);
-        const to = byId.get(edge.to);
-        if (!from || !to) continue;
-        const a = rectOf(from, view);
-        const b = rectOf(to, view);
-        ctx.moveTo(a.x + a.w / 2, a.y + a.h / 2);
-        ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
+
+    if (tubes) {
+      pathList.forEach((path, index) => {
+        const offset = (index - (pathList.length - 1) / 2) * 3.2;
+        drawRibbon(ctx, byId, view, path, offset);
+      });
+    } else {
+      for (const path of pathList.filter((item) => !item.faint)) {
+        ctx.strokeStyle = path.color;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        for (const edge of current.edges) {
+          if (!path.set.has(edge.from) || !path.set.has(edge.to)) continue;
+          const from = byId.get(edge.from);
+          const to = byId.get(edge.to);
+          if (!from || !to) continue;
+          const a = rectOf(from, view);
+          const b = rectOf(to, view);
+          ctx.moveTo(a.x + a.w / 2, a.y + a.h / 2);
+          ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
+        }
+        ctx.stroke();
       }
-      ctx.stroke();
+      for (const path of pathList.filter((item) => item.faint)) {
+        ctx.strokeStyle = path.color;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        for (const edge of current.edges) {
+          if (!path.set.has(edge.from) || !path.set.has(edge.to)) continue;
+          const from = byId.get(edge.from);
+          const to = byId.get(edge.to);
+          if (!from || !to) continue;
+          const a = rectOf(from, view);
+          const b = rectOf(to, view);
+          ctx.moveTo(a.x + a.w / 2, a.y + a.h / 2);
+          ctx.lineTo(b.x + b.w / 2, b.y + b.h / 2);
+        }
+        ctx.stroke();
+      }
     }
     ctx.globalAlpha = 1;
     ctx.lineWidth = 1;
@@ -242,10 +376,20 @@ export const GraphCanvas = forwardRef<
     for (const node of current.nodes) {
       const box = rectOf(node, view);
       if (box.x > width || box.x + box.w < 0 || box.y > height || box.y + box.h < 0) continue;
-      const members = pathList.filter((path) => path.set.has(node.id));
-      const faded = pathList.length ? members.length === 0 : lit != null && !lit.has(node.id);
+      const members = pathList.filter((path) => path.set.has(node.id) && !path.faint);
+      const faded = pathList.some((path) => !path.faint)
+        ? members.length === 0
+        : lit != null && !lit.has(node.id);
       ctx.globalAlpha = faded ? 0.16 : 1;
-      if (members.length >= 2) {
+      if (tubes) {
+        ctx.fillStyle = colors.bg;
+        roundRect(ctx, box.x, box.y, box.w, box.h, 4);
+        ctx.fill();
+        ctx.strokeStyle = members[0]?.color ?? fillOf(node, colors);
+        ctx.lineWidth = members.length ? 2 : 1;
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      } else if (members.length >= 2) {
         ctx.fillStyle = members[0]?.color ?? fillOf(node, colors);
         ctx.fillRect(box.x, box.y, box.w / 2, box.h);
         ctx.fillStyle = members[1]?.color ?? colors.gold;
@@ -260,12 +404,17 @@ export const GraphCanvas = forwardRef<
         ctx.strokeStyle = colors.gold;
         ctx.strokeRect(box.x, box.y, box.w, box.h);
       }
+      if (hoverMembers?.has(node.id)) {
+        ctx.strokeStyle = colors.gold;
+        ctx.globalAlpha = 0.85;
+        ctx.strokeRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2);
+      }
       if (node.id === selectedRef.current) {
         ctx.strokeStyle = colors.gold;
         ctx.lineWidth = 2;
         ctx.strokeRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2);
         ctx.lineWidth = 1;
-      } else if (members.length === 1) {
+      } else if (!tubes && members.length === 1) {
         ctx.strokeStyle = members[0]?.color ?? colors.navy;
         ctx.strokeRect(box.x, box.y, box.w, box.h);
       }
@@ -286,8 +435,9 @@ export const GraphCanvas = forwardRef<
       canvas.dataset.sampleX = String(Math.round(sample.x));
       canvas.dataset.sampleY = String(Math.round(sample.y));
     }
-    canvas.dataset.paths = pathList.map((path) => path.id).join(",");
-    canvas.dataset.pathcount = String(pathList.reduce((n, path) => n + path.nodes.length, 0));
+    canvas.dataset.paths = pathList.filter((path) => !path.faint).map((path) => path.id).join(",");
+    canvas.dataset.pathcount = String(pathList.filter((path) => !path.faint).reduce((n, path) => n + path.nodes.length, 0));
+    canvas.dataset.layout = layoutRef.current;
 
     ctx.fillStyle = colors.mute;
     ctx.font = "11px 'IBM Plex Mono', monospace";
@@ -313,7 +463,7 @@ export const GraphCanvas = forwardRef<
     canvas.dataset.scale = view.scaleX.toExponential(4);
   };
 
-  function drawMini(width: number, colors: ReturnType<typeof palette>) {
+  function drawMini(width: number, colors: ReturnType<typeof palette>, draft?: { a: number; b: number }) {
     const mini = miniRef.current;
     if (!mini) return;
     const ratio = window.devicePixelRatio || 1;
@@ -342,8 +492,8 @@ export const GraphCanvas = forwardRef<
     const visW = parent?.clientWidth ?? width;
     const left = (0 - view.panX) / view.scaleX;
     const right = (visW - view.panX) / view.scaleX;
-    const x1 = xOf(left);
-    const x2 = xOf(right);
+    const x1 = draft ? xOf(draft.a) : xOf(left);
+    const x2 = draft ? xOf(draft.b) : xOf(right);
     ctx.strokeStyle = colors.gold;
     ctx.strokeRect(Math.min(x1, x2), 4, Math.max(8, Math.abs(x2 - x1)), 28);
   }
@@ -385,6 +535,40 @@ export const GraphCanvas = forwardRef<
       else animRef.current = null;
     };
     animRef.current = requestAnimationFrame(tick);
+  }
+
+  function bpFromMiniX(clientX: number): number {
+    const mini = miniRef.current;
+    const current = graphRef.current;
+    if (!mini) return current.start;
+    const bounds = mini.getBoundingClientRect();
+    const x = clientX - bounds.left;
+    const span = Math.max(current.end - current.start, 1);
+    const t = Math.max(0, Math.min(1, (x - 4) / Math.max(bounds.width - 8, 1)));
+    return current.start + t * span;
+  }
+
+  function jumpToBp(bp: number) {
+    const canvas = canvasRef.current;
+    const parent = canvas?.parentElement;
+    if (!parent) return;
+    const view = viewRef.current;
+    view.panX = parent.clientWidth / 2 - bp * view.scaleX;
+    draw();
+  }
+
+  function fitBpRange(a: number, b: number) {
+    const canvas = canvasRef.current;
+    const parent = canvas?.parentElement;
+    if (!parent) return;
+    const start = Math.min(a, b);
+    const end = Math.max(a, b);
+    if (end - start < 8) {
+      jumpToBp((start + end) / 2);
+      return;
+    }
+    const maxY = Math.max(1, ...graphRef.current.nodes.map((node) => node.y));
+    applyView(fitView(start, end, maxY, parent.clientWidth, parent.clientHeight), true);
   }
 
   useImperativeHandle(ref, () => ({
@@ -447,41 +631,52 @@ export const GraphCanvas = forwardRef<
       draw();
     };
     let drag: { x: number; y: number; panX: number; panY: number } | null = null;
-    const hit = (clientX: number, clientY: number) => {
-      const bounds = canvas.getBoundingClientRect();
-      const x = clientX - bounds.left;
-      const y = clientY - bounds.top;
-      const view = viewRef.current;
-      let found: string | null = null;
-      let best = Infinity;
-      for (const node of graphRef.current.nodes) {
-        const box = rectOf(node, view);
-        if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) {
-          const area = box.w * box.h;
-          if (area < best) {
-            best = area;
-            found = node.id;
-          }
-        }
-      }
-      onSelectRef.current(found);
-    };
     const onDown = (event: PointerEvent) => {
       cancelAnim();
       drag = { x: event.clientX, y: event.clientY, panX: viewRef.current.panX, panY: viewRef.current.panY };
       canvas.setPointerCapture(event.pointerId);
     };
-    const onMove = (event: PointerEvent) => {
-      if (!drag) return;
-      viewRef.current.panX = drag.panX + event.clientX - drag.x;
-      viewRef.current.panY = drag.panY + event.clientY - drag.y;
-      draw();
+    const hoverAt = (clientX: number, clientY: number) => {
+      const bounds = canvas.getBoundingClientRect();
+      const x = clientX - bounds.left;
+      const y = clientY - bounds.top;
+      const current = graphRef.current;
+      const node =
+        hitNode(current, viewRef.current, x, y) ??
+        current.nodes.find((item) => item.id === selectedRef.current) ??
+        null;
+      setTip((prev) => {
+        if (!node) return prev ? null : prev;
+        if (prev?.node.id === node.id && Math.abs(prev.x - x) < 2 && Math.abs(prev.y - y) < 2) return prev;
+        return { node, x, y };
+      });
+    };
+    const onMove = (event: MouseEvent) => {
+      if (drag) {
+        viewRef.current.panX = drag.panX + event.clientX - drag.x;
+        viewRef.current.panY = drag.panY + event.clientY - drag.y;
+        draw();
+        return;
+      }
+      hoverAt(event.clientX, event.clientY);
     };
     const onUp = (event: PointerEvent) => {
       if (!drag) return;
       const moved = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
       drag = null;
-      if (moved < 4) hit(event.clientX, event.clientY);
+      if (moved < 4) {
+        const bounds = canvas.getBoundingClientRect();
+        const node = hitNode(graphRef.current, viewRef.current, event.clientX - bounds.left, event.clientY - bounds.top);
+        onSelectRef.current(node?.id ?? null);
+      }
+    };
+    const onLeave = () => setTip(null);
+    const onDbl = (event: MouseEvent) => {
+      const bounds = canvas.getBoundingClientRect();
+      const node = hitNode(graphRef.current, viewRef.current, event.clientX - bounds.left, event.clientY - bounds.top);
+      if (!node) return;
+      const hitPath = allPaths().find((path) => path.nodes.includes(node.id) && !path.faint) ?? allPaths().find((path) => path.nodes.includes(node.id));
+      if (hitPath) onPathActivateRef.current?.(hitPath.id);
     };
 
     const onResize = () => {
@@ -499,14 +694,54 @@ export const GraphCanvas = forwardRef<
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("mousemove", onMove);
     canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointerleave", onLeave);
+    canvas.addEventListener("mouseleave", onLeave);
+    canvas.addEventListener("dblclick", onDbl);
     return () => {
       cancelAnim();
       observer.disconnect();
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("mousemove", onMove);
       canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointerleave", onLeave);
+      canvas.removeEventListener("mouseleave", onLeave);
+      canvas.removeEventListener("dblclick", onDbl);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [graph.region_id]);
+
+  useEffect(() => {
+    const mini = miniRef.current;
+    if (!mini) return;
+    let drag: { a: number } | null = null;
+    const onDown = (event: PointerEvent) => {
+      cancelAnim();
+      drag = { a: bpFromMiniX(event.clientX) };
+      mini.setPointerCapture(event.pointerId);
+    };
+    const onMove = (event: PointerEvent) => {
+      if (!drag) return;
+      drawMini(mini.clientWidth || 1, palette(), { a: drag.a, b: bpFromMiniX(event.clientX) });
+    };
+    const onUp = (event: PointerEvent) => {
+      if (!drag) return;
+      const b = bpFromMiniX(event.clientX);
+      const a = drag.a;
+      drag = null;
+      if (Math.abs(b - a) < 200) jumpToBp(b);
+      else fitBpRange(a, b);
+    };
+    mini.addEventListener("pointerdown", onDown);
+    mini.addEventListener("pointermove", onMove);
+    mini.addEventListener("pointerup", onUp);
+    return () => {
+      mini.removeEventListener("pointerdown", onDown);
+      mini.removeEventListener("pointermove", onMove);
+      mini.removeEventListener("pointerup", onUp);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph.region_id]);
@@ -524,15 +759,48 @@ export const GraphCanvas = forwardRef<
   useEffect(() => {
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, tints, risk, highlight, colorMode, paths]);
+  }, [selected, tints, risk, highlight, colorMode, paths, hoverPaths, ghostPaths, layout, hoverBubble]);
+
+  const tracks = Boolean(bubbles.length || genes.length);
+  const gene = tip ? geneOfRef.current[tip.node.id] : undefined;
+  const bubble = tip ? bubbleOfRef.current[tip.node.id] : undefined;
 
   return (
-    <div className="plate" data-track={bubbles.length ? "1" : "0"}>
+    <div className="plate" data-track={tracks ? "1" : "0"} data-layout={layout} data-stack={genes.length ? "full" : bubbles.length ? "bubbles" : "mini"}>
       <div className="graph-stage">
-        <canvas ref={canvasRef} className="graph-canvas" role="img" aria-label={graph.reference} data-graph="sv" data-ready="0" />
+        <canvas ref={canvasRef} className="graph-canvas" role="img" aria-label={graph.reference} data-graph="sv" data-ready="0" data-layout={layout} />
+        {tip ? (
+          <div
+            className="graph-tip"
+            data-surface="graph-tip"
+            style={{ left: Math.min(tip.x + 12, 280), top: Math.max(4, tip.y - 8) }}
+          >
+            <p className="mono">
+              <strong>{tip.node.id}</strong> · {tip.node.length} bp
+            </p>
+            <p>
+              {tip.node.backbone ? (lang === "zh" ? "主干" : "backbone") : lang === "zh" ? "非主干" : "off-backbone"}
+              {tip.node.occupancy != null ? ` · occ=${tip.node.occupancy}` : ""}
+            </p>
+            {gene ? <p>{gene}</p> : null}
+            {bubble ? <p className="mono">{bubble}</p> : null}
+            {tip.node.so != null ? (
+              <p className="mono">
+                {tip.node.so}–{tip.node.so + tip.node.length}
+              </p>
+            ) : null}
+            {tip.node.preview ? <p className="mono graph-tip__seq">{tip.node.preview}</p> : null}
+          </div>
+        ) : null}
       </div>
-      <BubbleTrack bubbles={bubbles} selected={selectedBubble ?? null} onSelect={onSelectBubble ?? (() => undefined)} lang={lang} />
-      <canvas ref={miniRef} className="minimap" aria-hidden="true" />
+      {genes.length ? (
+        <GeneTrack genes={genes} start={graph.start} end={graph.end} selected={selectedGene} onSelect={onSelectGene ?? (() => undefined)} lang={lang} />
+      ) : null}
+      {columnStats.length ? (
+        <DiversityTrack columns={columnStats} selected={selectedBubble} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
+      ) : null}
+      <BubbleTrack bubbles={bubbles} selected={selectedBubble ?? null} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
+      <canvas ref={miniRef} className="minimap" data-surface="minimap" aria-label={lang === "zh" ? "可点总览" : "Clickable minimap"} />
     </div>
   );
 });

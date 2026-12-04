@@ -2,13 +2,20 @@ interface Props {
   bubbles: string[];
   selected: string | null;
   onSelect: (id: string | null) => void;
+  onHover?: (id: string | null) => void;
   lang: "zh" | "en";
 }
 
-export function BubbleTrack({ bubbles, selected, onSelect, lang }: Props) {
+export function BubbleTrack({ bubbles, selected, onSelect, onHover, lang }: Props) {
   if (!bubbles.length) return null;
   return (
-    <div className="bubble-track" data-surface="bubble-track" role="list" aria-label={lang === "zh" ? "气泡轨道" : "Bubble track"}>
+    <div
+      className="bubble-track"
+      data-surface="bubble-track"
+      role="list"
+      aria-label={lang === "zh" ? "气泡轨道" : "Bubble track"}
+      onMouseLeave={() => onHover?.(null)}
+    >
       {bubbles.map((id, index) => (
         <button
           key={id}
@@ -19,6 +26,7 @@ export function BubbleTrack({ bubbles, selected, onSelect, lang }: Props) {
           data-bubble={id}
           title={id}
           aria-pressed={id === selected}
+          onMouseEnter={() => onHover?.(id)}
           onClick={() => onSelect(id === selected ? null : id)}
         >
           <span className="bubble-track__mark" aria-hidden="true" />

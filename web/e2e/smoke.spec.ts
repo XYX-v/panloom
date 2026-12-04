@@ -87,6 +87,8 @@ test.describe("workbench", () => {
     await expect(page.locator("[data-surface=track-bubble].is-on, [data-surface=matrix-col][aria-pressed=true]").first()).toBeVisible();
     await expect(page.locator("[data-step=fork]")).toHaveClass(/is-done/);
 
+    await expect.poll(async () => Number(await bench.getAttribute("data-hap-total"))).toBeGreaterThanOrEqual(100);
+    await page.locator("[data-surface=hap-chip][data-chip=HG002]").click();
     const haps = page.locator("[data-surface=matrix-hap]");
     await expect(haps.first()).toBeVisible();
     await expect.poll(async () => haps.count()).toBeGreaterThan(1);
@@ -123,6 +125,40 @@ test.describe("workbench", () => {
 
     await page.locator("[data-surface=export-csv]").click();
     await expect(page.locator("[data-step=export]")).toHaveClass(/is-done/);
+  });
+
+  test("search, 464 hap matrix, hover tip, tubes, node table, and view URL", async ({ page }) => {
+    await page.goto("/");
+    const bench = page.locator("[data-bench=workbench]");
+    const canvas = page.locator("canvas[data-graph=sv]");
+    await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+    await expect.poll(async () => Number(await bench.getAttribute("data-hap-total"))).toBeGreaterThanOrEqual(100);
+
+    await page.locator("[data-surface=search]").fill("s349695");
+    await page.locator("[data-surface=search]").press("Enter");
+    await expect(bench).toHaveAttribute("data-selected", "s349695");
+
+    await page.locator("[data-surface=hap-filter]").fill("HG002");
+    const haps = page.locator("[data-surface=matrix-hap]");
+    await expect.poll(async () => haps.count()).toBeGreaterThan(1);
+    await haps.nth(0).click();
+    await haps.nth(1).click();
+    await expect(bench).toHaveAttribute("data-hap", "HG002#1");
+    await expect(bench).toHaveAttribute("data-hap2", "HG002#2");
+    await expect(page).toHaveURL(/hap=/);
+
+    await expect.poll(async () => canvas.getAttribute("data-sample-id")).toBeTruthy();
+    const sampleX = Number(await canvas.getAttribute("data-sample-x"));
+    const sampleY = Number(await canvas.getAttribute("data-sample-y"));
+    await canvas.hover({ position: { x: sampleX, y: sampleY } });
+    await expect(page.locator("[data-surface=graph-tip]")).toBeVisible();
+
+    await page.getByRole("radio", { name: "管道" }).click();
+    await expect(bench).toHaveAttribute("data-layout", "tubes");
+
+    await page.getByRole("radio", { name: "节点表" }).click();
+    await page.locator("[data-surface=node-row]").first().click();
+    await expect(bench).not.toHaveAttribute("data-selected", "");
   });
 
   test("deep links land on the workbench with the matching left-column state", async ({ page }) => {

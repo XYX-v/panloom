@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- 工作台按 Nextstrain Auspice / Sequence Tube Map / JBrowse 2 的密度补齐：顶栏 `/` 搜索（节点、单倍型、基因、chr:pos），C4 矩阵用满 `regions/c4.alleles.json` 的 **464** 条单倍型（不再用 12 人 demo 或 `slice(0,16)`），矩阵虚拟行，悬停卡片与路径，Blocks|Tubes 布局，基因/多样性/气泡轨道与可点 minimap，详情按 node|hap|gene 换页，底栏五表，URL 写入 color/hap/hap2/node/bubble/layout/q，快捷键 `/?fjk Esc`，状态栏数字只出 JSON。
+- C4 六步案例条可折叠，逻辑保留。路径仍是气泡成员近似，不是 GBZ walk。Playwright 覆盖搜索跳转、464 行、HG002 对照、悬停 tip、Tubes、节点表、`hap=` URL，以及旧的点节点 / 斜线格 / 观测补全 / 导出。
+
 ## 1.3.1
 
 - 工作台按 C4 作业闭环：顶栏下任务条 1–6（看分叉 / 联动矩阵 / 对照两条单倍型 / 点格补全 / 对账 / 导出），当前步写「现在请：…」，做完打勾。

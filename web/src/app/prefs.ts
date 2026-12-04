@@ -7,6 +7,9 @@ export type MaskPct = "5" | "20" | "50";
 export type TrialStep = "graph" | "impute" | "audit";
 export type PanelId = "look" | "impute" | "audit" | "results";
 export type ZoomLevel = "overview" | "chain" | "node";
+export type LayoutMode = "blocks" | "tubes";
+export type InspectKind = "node" | "hap" | "gene";
+export type ColorMode = "backbone" | "length" | "occupancy" | "gene" | "reconcile" | "blind" | "confidence";
 
 export const REGIONS: { id: RegionId; zh: string; en: string }[] = [
   { id: "c4", zh: "C4", en: "C4" },
@@ -38,11 +41,25 @@ export interface QueryState {
   panel: PanelId;
 }
 
+export interface ViewQuery {
+  color?: ColorMode;
+  hap?: string;
+  hap2?: string;
+  node?: string;
+  bubble?: string;
+  layout?: LayoutMode;
+  q?: string;
+  inspect?: InspectKind;
+}
+
 const PREF_KEY = "panloom.prefs.v2";
 const REGION_IDS = new Set(REGIONS.map((item) => item.id));
 const METHOD_KEYS = new Set(METHODS.map((item) => item.key));
 const MASKS_SET = new Set(MASKS.map((item) => item.pct));
 const PANELS = new Set<PanelId>(["look", "impute", "audit", "results"]);
+const COLORS = new Set<ColorMode>(["backbone", "length", "occupancy", "gene", "reconcile", "blind", "confidence"]);
+const LAYOUTS = new Set<LayoutMode>(["blocks", "tubes"]);
+const INSPECTS = new Set<InspectKind>(["node", "hap", "gene"]);
 
 function isRegion(value: string | null): value is RegionId {
   return Boolean(value && REGION_IDS.has(value as RegionId));
@@ -58,6 +75,36 @@ function isMask(value: string | null): value is MaskPct {
 
 export function isPanel(value: string | null): value is PanelId {
   return Boolean(value && PANELS.has(value as PanelId));
+}
+
+export function isColorMode(value: string | null): value is ColorMode {
+  return Boolean(value && COLORS.has(value as ColorMode));
+}
+
+export function isLayout(value: string | null): value is LayoutMode {
+  return Boolean(value && LAYOUTS.has(value as LayoutMode));
+}
+
+export function isInspect(value: string | null): value is InspectKind {
+  return Boolean(value && INSPECTS.has(value as InspectKind));
+}
+
+export function readViewQuery(query = typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search)): ViewQuery {
+  const hap = query.get("hap");
+  const hap2 = query.get("hap2");
+  const node = query.get("node");
+  const bubble = query.get("bubble");
+  const q = query.get("q");
+  return {
+    color: isColorMode(query.get("color")) ? (query.get("color") as ColorMode) : undefined,
+    hap: hap || undefined,
+    hap2: hap2 || undefined,
+    node: node || undefined,
+    bubble: bubble || undefined,
+    layout: isLayout(query.get("layout")) ? (query.get("layout") as LayoutMode) : undefined,
+    q: q || undefined,
+    inspect: isInspect(query.get("inspect")) ? (query.get("inspect") as InspectKind) : undefined,
+  };
 }
 
 export function readStoredPrefs(): Pick<QueryState, "lang" | "theme"> {

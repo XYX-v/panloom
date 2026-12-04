@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AlleleGrid } from "../charts/AlleleGrid";
 import type { MatrixView } from "../charts/AlleleGrid";
 import { CompareBars } from "../charts/CompareBars";
@@ -27,15 +28,18 @@ import {
   type CaseDone,
   type CaseStep,
 } from "../model/demo";
+import { columnEntropy, columnMissingness, fewestMissing, missingCount, mismatchCells, nDiff, sortHapRows, type HapSort } from "../model/hapStats";
+import { searchHits, type SearchHit } from "../model/search";
 import { AppLink } from "./AppLink";
 import { Field, Pills } from "./Explorer";
+import { Inspector } from "./Inspector";
 import { PATHS } from "./paths";
-import { graphAsset, MASKS, METHODS, REGIONS, maskKeyOf } from "./prefs";
-import type { MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "./prefs";
+import { graphAsset, isColorMode, MASKS, METHODS, readViewQuery, REGIONS, maskKeyOf } from "./prefs";
+import type { ColorMode, InspectKind, LayoutMode, MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "./prefs";
 import { useTrial } from "./trial";
 
-type ColorMode = "backbone" | "length" | "occupancy" | "gene" | "reconcile" | "blind" | "confidence";
-type BottomKind = "matrix" | "bars" | "sites";
+type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "scores";
+type NodeSort = "id" | "bp" | "backbone" | "gene" | "occupancy";
 
 const RECONCILE_CATS: { key: string; zh: string; en: string }[] = [
   { key: "match", zh: "一致", en: "match" },
@@ -56,6 +60,7 @@ const COLORS: { key: ColorMode; zh: string; en: string }[] = [
 ];
 
 const GENE_PALETTE = ["#1d3f66", "#3e6d8a", "#e5a50a", "#b13507", "#5c6573", "#6b8f71", "#8a5a3e"];
+const GHOST_COLORS = ["#1d3f66", "#3e6d8a", "#5c6573", "#6b8f71", "#8a5a3e", "#b13507", "#e5a50a", "#1d2433"];
 const RECONCILE_COLOR: Record<string, string> = {
   match: "#1d3f66",
   graph_only: "#e5a50a",
@@ -71,6 +76,16 @@ const FIGURES: { key: FigKey; zh: string; en: string; src: string }[] = [
   { key: "gene", zh: "E. coli 基因块", en: "E. coli gene-block", src: "models.json" },
   { key: "mash", zh: "E. coli Mash", en: "E. coli Mash", src: "ecoli_mash.json" },
   { key: "undeployed", zh: "未部署 GRU / GNN / hybrid / Mash", en: "Undeployed GRU / GNN / hybrid / Mash", src: "models.json" },
+];
+
+const HELP: { key: string; zh: string; en: string }[] = [
+  { key: "/", zh: "聚焦搜索", en: "Focus search" },
+  { key: "?", zh: "打开快捷键", en: "Open this help" },
+  { key: "1 / 2 / 3", zh: "总览 / 链 / 节点", en: "Overview / chain / node" },
+  { key: "d / r", zh: "PLAY / RESET", en: "PLAY / RESET" },
+  { key: "f", zh: "只保留选中路径", en: "Isolate selected path" },
+  { key: "j / k", zh: "下一条 / 上一条不一致格或对账位点", en: "Next / previous mismatch or reconcile site" },
+  { key: "Esc", zh: "关帮助、关搜索、清悬停", en: "Close help, search, hover" },
 ];
 
 interface GenesFile {
@@ -104,6 +119,7 @@ interface AllelesFile {
   haplotypes?: string[];
   bubble_ids?: string[];
   bubble_calls?: string[];
+  note?: string;
 }
 interface M1Api {
   hg002_v2: {
@@ -157,30 +173,52 @@ function typingTarget(target: EventTarget | null): boolean {
   return el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
 }
 
+function fill(template: { zh: string; en: string }, lang: "zh" | "en", vars: Record<string, string | number>) {
+  return Object.entries(vars).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), lang === "zh" ? template.zh : template.en);
+}
+
 export function Workbench() {
   const { t, lang, theme, setLang, setTheme, region, setRegion, method, setMethod, mask, setMask, panel, setPanel } = useTrial();
+  const [, setSearchParams] = useSearchParams();
+  const view0 = useMemo(readViewQuery, []);
   const graphRef = useRef<GraphHandle>(null);
-  const [color, setColor] = useState<ColorMode>("backbone");
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [color, setColor] = useState<ColorMode>(view0.color ?? "backbone");
   const [zoom, setZoom] = useState<ZoomLevel>("overview");
-  const [selected, setSelected] = useState<string | null>(null);
-  const [hap, setHap] = useState<string | null>(null);
-  const [hap2, setHap2] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(view0.node ?? null);
+  const [hap, setHap] = useState<string | null>(view0.hap ?? null);
+  const [hap2, setHap2] = useState<string | null>(view0.hap2 ?? null);
   const [viewMode, setViewMode] = useState<MatrixView>("observed");
   const [filled, setFilled] = useState<Set<string>>(() => new Set());
   const [reconcileCat, setReconcileCat] = useState<string | null>(null);
   const [caseDone, setCaseDone] = useState<CaseDone>({ ...EMPTY_CASE });
-  const [bubble, setBubble] = useState<string | null>(null);
-  const [filter, setFilter] = useState("");
+  const [bubble, setBubble] = useState<string | null>(view0.bubble ?? null);
+  const [hapFilter, setHapFilter] = useState("");
+  const [hapSort, setHapSort] = useState<HapSort>("id");
+  const [query, setQuery] = useState(view0.q ?? "");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [layout, setLayout] = useState<LayoutMode>(view0.layout ?? "blocks");
+  const [inspect, setInspect] = useState<InspectKind>(view0.inspect ?? "node");
+  const [selectedGene, setSelectedGene] = useState<string | null>(null);
+  const [hoverRow, setHoverRow] = useState<string | null>(null);
+  const [hoverBubble, setHoverBubble] = useState<string | null>(null);
+  const [isolate, setIsolate] = useState(false);
+  const [ghosts, setGhosts] = useState(true);
+  const [help, setHelp] = useState(false);
+  const [caseOpen, setCaseOpen] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [copiedView, setCopiedView] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [demoIndex, setDemoIndex] = useState(0);
   const wide = typeof window === "undefined" || window.matchMedia("(min-width: 901px)").matches;
   const [sideOpen, setSideOpen] = useState(wide);
   const [detailOpen, setDetailOpen] = useState(wide);
   const [bottomOpen, setBottomOpen] = useState(true);
-  const [bottom, setBottom] = useState<BottomKind>(panel === "audit" || panel === "results" ? "bars" : "matrix");
+  const [bottom, setBottom] = useState<BottomKind>(panel === "audit" || panel === "results" ? "scores" : "matrix");
   const [axis, setAxis] = useState<Axis>("freq");
   const [fig, setFig] = useState<FigKey>("m2");
-  const [copied, setCopied] = useState(false);
+  const [nodeSort, setNodeSort] = useState<NodeSort>("id");
+  const jumpIndex = useRef(0);
 
   const graphFile = graphAsset(region);
   const graph = useJson<ViewGraph>(graphFile);
@@ -190,7 +228,7 @@ export function Workbench() {
   const regionM2 = useJson<RegionM2>(`regions/${region}.m2.json`, true);
   const ecoliGenes = useJson<{ examples?: { name: string; nodes?: string[] }[] }>(region === "ecoli" ? "regions/ecoli.json" : "", true);
   const demo = useJson<CompletionFile>("api/demo/completion.json");
-  const alleles = useJson<AllelesFile>(region === "c4" ? "" : `regions/${region}.alleles.json`, true);
+  const alleles = useJson<AllelesFile>(`regions/${region}.alleles.json`, true);
   const v2 = useJson<{ bins: Record<string, Record<string, number>>; masks: Record<string, Record<string, number>> }>("human_m2_attention_v2.json");
   const m1api = useJson<M1Api>("api/models/m1.json");
   const m2api = useJson<M2Api>("api/models/m2.json");
@@ -213,13 +251,13 @@ export function Workbench() {
     if (activeColor === "gene") {
       const map: Record<string, string> = {};
       genes.data?.genes?.forEach((gene, index) => {
-        const fill = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#1d3f66";
-        for (const id of gene.backbone ?? []) map[id] = fill;
+        const fillColor = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#1d3f66";
+        for (const id of gene.backbone ?? []) map[id] = fillColor;
       });
       if (region === "ecoli") {
         ecoliGenes.data?.examples?.forEach((gene, index) => {
-          const fill = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#1d3f66";
-          for (const id of gene.nodes ?? []) map[id] = fill;
+          const fillColor = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#1d3f66";
+          for (const id of gene.nodes ?? []) map[id] = fillColor;
         });
       }
       return Object.keys(map).length ? map : null;
@@ -240,8 +278,8 @@ export function Workbench() {
       regionM2.data.bubble_ids.forEach((bid, i) => {
         const conf = row[i] ?? 0;
         const tval = Math.max(0, Math.min(1, conf));
-        const fill = `rgb(${Math.round(177 + (29 - 177) * tval)}, ${Math.round(53 + (63 - 53) * tval)}, ${Math.round(7 + (102 - 7) * tval)})`;
-        for (const id of bubbleMembers(bid)) map[id] = fill;
+        const fillColor = `rgb(${Math.round(177 + (29 - 177) * tval)}, ${Math.round(53 + (63 - 53) * tval)}, ${Math.round(7 + (102 - 7) * tval)})`;
+        for (const id of bubbleMembers(bid)) map[id] = fillColor;
       });
       return Object.keys(map).length ? map : null;
     }
@@ -249,37 +287,41 @@ export function Workbench() {
   }, [activeColor, graph.data, genes.data, reconcile.data, regionM2.data, ecoliGenes.data, region]);
 
   const matrix = useMemo(() => {
-    if (region === "c4" && demo.data) {
-      return { bubbles: demo.data.bubble_ids, rows: demo.data.individuals, note: demo.data.note };
+    const predById = new Map<string, string>();
+    regionM2.data?.haplotypes?.forEach((id, index) => {
+      const pred = regionM2.data?.bubble_predicted?.[index];
+      if (pred) predById.set(id, pred);
+    });
+    if (region === "c4") {
+      demo.data?.individuals?.forEach((row) => predById.set(row.id, row.predicted));
+    }
+    const ids = alleles.data?.bubble_ids ?? regionM2.data?.bubble_ids ?? [];
+    const haps = alleles.data?.haplotypes ?? regionM2.data?.haplotypes ?? [];
+    const observed = alleles.data?.bubble_calls ?? regionM2.data?.bubble_observed ?? [];
+    if (haps.length && ids.length) {
+      return {
+        bubbles: ids,
+        rows: haps.map((id, index) => {
+          const obs = observed[index] ?? "";
+          return { id, observed: obs, predicted: predById.get(id) ?? obs, masked: "1".repeat(obs.length || ids.length) };
+        }),
+        note: alleles.data?.note ?? regionM2.data?.note ?? "",
+      };
     }
     if (regionM2.data?.examples?.length) {
-      const width = Math.min(40, regionM2.data.examples[0]?.observed.length ?? 0);
+      const width = regionM2.data.examples[0]?.observed.length ?? 0;
       return {
         bubbles: Array.from({ length: width }, (_, i) => String(i + 1)),
         rows: regionM2.data.examples.map((row) => ({
           id: row.name,
-          observed: row.observed.slice(0, width).map(String).join(""),
-          predicted: row.predicted.slice(0, width).map(String).join(""),
+          observed: row.observed.map(String).join(""),
+          predicted: row.predicted.map(String).join(""),
           masked: "1".repeat(width),
         })),
         note: regionM2.data.note ?? "",
       };
     }
-    const ids = regionM2.data?.bubble_ids ?? alleles.data?.bubble_ids ?? [];
-    const haps = (regionM2.data?.haplotypes ?? alleles.data?.haplotypes ?? []).slice(0, 16);
-    const observed = regionM2.data?.bubble_observed ?? alleles.data?.bubble_calls ?? [];
-    const predicted = regionM2.data?.bubble_predicted ?? observed;
-    const masked = regionM2.data?.masked_bubble ?? [];
-    return {
-      bubbles: ids.slice(0, 40),
-      rows: haps.map((id, index) => ({
-        id,
-        observed: observed[index] ?? "",
-        predicted: predicted[index] ?? "",
-        masked: masked[index] ?? "1".repeat(ids.length),
-      })),
-      note: regionM2.data?.note ?? "",
-    };
+    return { bubbles: ids, rows: [] as { id: string; observed: string; predicted: string; masked: string }[], note: regionM2.data?.note ?? "" };
   }, [region, demo.data, regionM2.data, alleles.data]);
 
   const displayRows = useMemo(
@@ -291,6 +333,13 @@ export function Workbench() {
       })),
     [matrix.rows, method, mask],
   );
+
+  const filteredRows = useMemo(() => {
+    const q = hapFilter.trim().toLowerCase();
+    const base = q ? displayRows.filter((row) => row.id.toLowerCase().includes(q)) : displayRows;
+    const ref = hap ? displayRows.find((row) => row.id === hap)?.observed : undefined;
+    return sortHapRows(base, hapSort, ref);
+  }, [displayRows, hapFilter, hapSort, hap]);
 
   const node = selected ? graph.data?.nodes.find((item) => item.id === selected) : undefined;
   const neighbours = useMemo(() => {
@@ -304,6 +353,23 @@ export function Workbench() {
   const bubbleIds = matrix.bubbles;
   const linkedBubble = bubble ?? (selected ? bubbleForNode(bubbleIds, selected) : null);
   const linkedMembers = linkedBubble ? new Set(bubbleMembers(linkedBubble)) : null;
+  const geneOf = useMemo(() => {
+    const map: Record<string, string> = {};
+    genes.data?.genes?.forEach((gene) => {
+      for (const id of gene.backbone ?? []) if (!map[id]) map[id] = gene.symbol;
+    });
+    return map;
+  }, [genes.data]);
+  const bubbleOf = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const id of bubbleIds) for (const member of bubbleMembers(id)) map[member] = id;
+    return map;
+  }, [bubbleIds]);
+  const gene = selectedGene
+    ? genes.data?.genes?.find((item) => item.symbol === selectedGene)
+    : node
+      ? genes.data?.genes?.find((item) => item.backbone?.includes(node.id))
+      : undefined;
 
   const hapAlleles = useCallback(
     (id: string | null) => {
@@ -325,17 +391,38 @@ export function Workbench() {
     [displayRows, filled, viewMode],
   );
 
+  const pathOf = useCallback(
+    (id: string, color: string, faint = false): GraphPath => ({
+      id,
+      color,
+      faint,
+      nodes: hapBubbleNodes(bubbleIds, hapAlleles(id)),
+    }),
+    [bubbleIds, hapAlleles],
+  );
+
   const graphPaths = useMemo<GraphPath[]>(() => {
     const out: GraphPath[] = [];
-    if (hap) out.push({ id: hap, color: HAP_COLORS[0], nodes: hapBubbleNodes(bubbleIds, hapAlleles(hap)) });
-    if (hap2) out.push({ id: hap2, color: HAP_COLORS[1], nodes: hapBubbleNodes(bubbleIds, hapAlleles(hap2)) });
+    if (hap) out.push(pathOf(hap, HAP_COLORS[0]));
+    if (hap2) out.push(pathOf(hap2, HAP_COLORS[1]));
     return out;
-  }, [hap, hap2, bubbleIds, hapAlleles]);
+  }, [hap, hap2, pathOf]);
+
+  const hoverPaths = useMemo<GraphPath[]>(() => {
+    if (!hoverRow || hoverRow === hap || hoverRow === hap2) return [];
+    return [pathOf(hoverRow, "#3e6d8a", true)];
+  }, [hoverRow, hap, hap2, pathOf]);
+
+  const ghostPaths = useMemo<GraphPath[]>(() => {
+    if (layout !== "tubes" || !ghosts || isolate || hap || hap2) return [];
+    return fewestMissing(displayRows, 8).map((row, index) => pathOf(row.id, GHOST_COLORS[index % GHOST_COLORS.length] ?? "#1d3f66", true));
+  }, [layout, ghosts, isolate, hap, hap2, displayRows, pathOf]);
 
   const highlight = useMemo(() => {
-    const q = filter.trim().toLowerCase();
-    if (q && graph.data) {
-      return new Set(graph.data.nodes.filter((item) => item.id.toLowerCase().includes(q)).map((item) => item.id));
+    if (isolate && graphPaths.length) {
+      const next = new Set<string>();
+      for (const path of graphPaths) for (const id of path.nodes) next.add(id);
+      return next;
     }
     if (graphPaths.length) {
       const next = new Set<string>();
@@ -345,7 +432,27 @@ export function Workbench() {
     if (linkedMembers && linkedMembers.size) return linkedMembers;
     if (selected) return new Set([selected]);
     return null;
-  }, [filter, graph.data, graphPaths, linkedMembers, selected]);
+  }, [isolate, graphPaths, linkedMembers, selected]);
+
+  const columnStats = useMemo(
+    () =>
+      matrix.bubbles.map((id, col) => ({
+        id,
+        entropy: columnEntropy(displayRows.map((row) => row.observed), col),
+        missing: columnMissingness(displayRows.map((row) => row.observed), col),
+      })),
+    [matrix.bubbles, displayRows],
+  );
+
+  const hits = useMemo(
+    () =>
+      searchHits(query, {
+        nodes: graph.data?.nodes ?? [],
+        haplotypes: displayRows.map((row) => row.id),
+        genes: genes.data?.genes ?? [],
+      }),
+    [query, graph.data, displayRows, genes.data],
+  );
 
   const viewWindow = useMemo(() => {
     const g = graph.data;
@@ -360,7 +467,6 @@ export function Workbench() {
   }, [graph.data, zoom, node]);
 
   const maskKey = maskKeyOf(mask);
-  const methodLabel = METHODS.find((item) => item.key === method);
   const bins = v2.data?.bins ?? demo.data?.bins;
   const masks = v2.data?.masks ?? demo.data?.masks;
   const pooled = masks?.[maskKey]?.[method] ?? demo.data?.pooled[method];
@@ -407,6 +513,11 @@ export function Workbench() {
     setHap2(null);
     setFilled(new Set());
     setReconcileCat(null);
+    setSelectedGene(null);
+    setHoverRow(null);
+    setHoverBubble(null);
+    setIsolate(false);
+    setQuery("");
   }, [stopPlay]);
 
   useEffect(() => {
@@ -430,35 +541,38 @@ export function Workbench() {
   }, [playing, demoIndex]);
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (typingTarget(event.target)) return;
-      const key = event.key.toLowerCase();
-      if (event.key === "1") applyLevel("overview");
-      else if (event.key === "2") applyLevel("chain");
-      else if (event.key === "3") applyLevel("node");
-      else if (key === "d") {
-        event.preventDefault();
-        if (playing) stopPlay();
-        else startPlay();
-      } else if (key === "r") {
-        event.preventDefault();
-        resetAll();
-      }
+    const next = new URLSearchParams(window.location.search);
+    const values: Record<string, string> = {
+      color: activeColor === "backbone" ? "" : activeColor,
+      hap: hap ?? "",
+      hap2: hap2 ?? "",
+      node: selected ?? "",
+      bubble: linkedBubble ?? "",
+      layout: layout === "blocks" ? "" : layout,
+      q: query,
+      inspect: inspect,
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [applyLevel, playing, resetAll, startPlay, stopPlay]);
-
-  useEffect(() => {
-    if (panel === "impute") setBottom("matrix");
-    if (panel === "audit" || panel === "results") setBottom("bars");
-  }, [panel]);
+    let changed = false;
+    for (const [key, value] of Object.entries(values)) {
+      if (value) {
+        if (next.get(key) !== value) {
+          next.set(key, value);
+          changed = true;
+        }
+      } else if (next.has(key)) {
+        next.delete(key);
+        changed = true;
+      }
+    }
+    if (changed) setSearchParams(next, { replace: true });
+  }, [activeColor, hap, hap2, selected, linkedBubble, layout, query, inspect, setSearchParams]);
 
   function onSelectNode(id: string | null) {
     stopPlay();
     setSelected(id);
     const nextBubble = id && bubbleIds.length ? bubbleForNode(bubbleIds, id) : null;
     setBubble(nextBubble);
+    setInspect("node");
     if (id) {
       markCase("fork");
       if (nextBubble) markCase("matrix");
@@ -479,6 +593,8 @@ export function Workbench() {
 
   function pickHaplotype(id: string) {
     stopPlay();
+    setInspect("hap");
+    setBottom("matrix");
     if (hap === id) {
       setHap(null);
       setHap2(null);
@@ -494,6 +610,41 @@ export function Workbench() {
     }
     setHap2(id);
     markCase("compare");
+  }
+
+  function setReference(id: string) {
+    stopPlay();
+    setInspect("hap");
+    if (hap && hap !== id) {
+      setHap2(hap);
+      markCase("compare");
+    }
+    setHap(id);
+  }
+
+  function jumpHit(hit: SearchHit) {
+    setSearchOpen(false);
+    if (hit.kind === "hap") {
+      stopPlay();
+      setHap(hit.id);
+      setInspect("hap");
+      setHapFilter(hit.id.includes("#") ? (hit.id.split("#")[0] ?? hit.id) : hit.id);
+      return;
+    }
+    if (hit.kind === "gene") {
+      setSelectedGene(hit.id);
+      setColor("gene");
+      const first = genes.data?.genes?.find((item) => item.symbol === hit.id)?.backbone?.[0];
+      if (first) {
+        onSelectNode(first);
+        setZoom("node");
+      }
+      setInspect("gene");
+      return;
+    }
+    onSelectNode(hit.id);
+    setZoom("node");
+    setInspect("node");
   }
 
   function onImputeCell(id: string, index: number) {
@@ -522,6 +673,9 @@ export function Workbench() {
     setHap2(null);
     setFilled(new Set());
     setReconcileCat(null);
+    setSelectedGene(null);
+    setHapFilter("");
+    setQuery("");
   }
 
   function jumpToPos(pos: number) {
@@ -535,7 +689,7 @@ export function Workbench() {
   function pickReconcile(cat: string) {
     setColor("reconcile");
     setReconcileCat(cat);
-    setBottom("sites");
+    setBottom("reconcile");
     setBottomOpen(true);
     markCase("reconcile");
   }
@@ -572,6 +726,79 @@ export function Workbench() {
     if (ok) markCase("export");
   }
 
+  async function copyView() {
+    const ok = await copyText(window.location.href);
+    setCopiedView(ok);
+  }
+
+  function stepMismatch(dir: 1 | -1) {
+    if (bottom === "reconcile") {
+      const sites = (reconcile.data?.records ?? []).filter((rec) => rec.category === reconcileCat && rec.pos != null);
+      if (!sites.length) return;
+      jumpIndex.current = (jumpIndex.current + dir + sites.length) % sites.length;
+      const pos = sites[jumpIndex.current]?.pos;
+      if (pos != null) jumpToPos(pos);
+      return;
+    }
+    const cells = mismatchCells(filteredRows);
+    if (!cells.length) return;
+    jumpIndex.current = (jumpIndex.current + dir + cells.length) % cells.length;
+    const cell = cells[jumpIndex.current];
+    if (!cell) return;
+    pickHaplotype(cell.hap);
+    const bid = matrix.bubbles[cell.col];
+    if (bid) onSelectColumn(bid);
+  }
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setHelp(false);
+        setSearchOpen(false);
+        setHoverRow(null);
+        setHoverBubble(null);
+        searchRef.current?.blur();
+        return;
+      }
+      if (typingTarget(event.target)) return;
+      const key = event.key.toLowerCase();
+      if (event.key === "/") {
+        event.preventDefault();
+        searchRef.current?.focus();
+        setSearchOpen(true);
+      } else if (event.key === "?") {
+        event.preventDefault();
+        setHelp((open) => !open);
+      } else if (event.key === "1") applyLevel("overview");
+      else if (event.key === "2") applyLevel("chain");
+      else if (event.key === "3") applyLevel("node");
+      else if (key === "d") {
+        event.preventDefault();
+        if (playing) stopPlay();
+        else startPlay();
+      } else if (key === "r") {
+        event.preventDefault();
+        resetAll();
+      } else if (key === "f") {
+        event.preventDefault();
+        setIsolate((value) => !value);
+      } else if (key === "j") {
+        event.preventDefault();
+        stepMismatch(1);
+      } else if (key === "k") {
+        event.preventDefault();
+        stepMismatch(-1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [applyLevel, playing, resetAll, startPlay, stopPlay, bottom, reconcileCat, reconcile.data, filteredRows, matrix.bubbles]);
+
+  useEffect(() => {
+    if (panel === "impute") setBottom("matrix");
+    if (panel === "audit" || panel === "results") setBottom("scores");
+  }, [panel]);
+
   const coords = graph.data
     ? `${graph.data.reference} ${count(graph.data.start)}–${count(graph.data.end)}`
     : region.toUpperCase();
@@ -581,7 +808,6 @@ export function Workbench() {
     audit: lang === "zh" ? "看审计" : "Audit",
     results: lang === "zh" ? "结果" : "Results",
   };
-  const gene = node && genes.data?.genes?.find((item) => item.backbone?.includes(node.id));
   const levelLabel = zoom === "overview" ? (lang === "zh" ? "总览" : "Overview") : zoom === "chain" ? (lang === "zh" ? "链" : "Chain") : lang === "zh" ? "节点" : "Node";
 
   const freqItems: BarItem[] = m1api.data
@@ -651,6 +877,51 @@ export function Workbench() {
     return accu;
   }, {});
 
+  const hapInspect = hap
+    ? {
+        id: hap,
+        observed: displayRows.find((row) => row.id === hap)?.observed ?? "",
+        predicted: displayRows.find((row) => row.id === hap)?.predicted ?? "",
+        missing: missingCount(displayRows.find((row) => row.id === hap)?.observed ?? ""),
+        diffs: (() => {
+          const row = displayRows.find((item) => item.id === hap);
+          const other = hap2 ? displayRows.find((item) => item.id === hap2) : undefined;
+          if (!row) return [];
+          const against = other?.observed ?? row.predicted;
+          const out: { col: number; bubble: string; observed: string; predicted: string }[] = [];
+          const width = Math.max(row.observed.length, against.length);
+          for (let col = 0; col < width; col += 1) {
+            const a = row.observed[col] ?? ".";
+            const b = against[col] ?? ".";
+            if (a === "." || b === "." || a === b) continue;
+            out.push({ col, bubble: matrix.bubbles[col] ?? String(col), observed: a, predicted: b });
+          }
+          return out;
+        })(),
+      }
+    : null;
+
+  const nodeRows = useMemo(() => {
+    const list = (graph.data?.nodes ?? []).map((item) => ({
+      id: item.id,
+      bp: item.length,
+      backbone: item.backbone,
+      gene: geneOf[item.id] ?? "",
+      occupancy: item.occupancy ?? null,
+    }));
+    const copy = [...list];
+    copy.sort((a, b) => {
+      if (nodeSort === "bp") return b.bp - a.bp;
+      if (nodeSort === "backbone") return Number(b.backbone) - Number(a.backbone) || a.id.localeCompare(b.id);
+      if (nodeSort === "gene") return a.gene.localeCompare(b.gene) || a.id.localeCompare(b.id);
+      if (nodeSort === "occupancy") return (b.occupancy ?? -1) - (a.occupancy ?? -1);
+      return a.id.localeCompare(b.id);
+    });
+    return copy;
+  }, [graph.data, geneOf, nodeSort]);
+
+  const inspectKind: InspectKind | null = inspect === "hap" && hap ? "hap" : inspect === "gene" && gene ? "gene" : node ? "node" : null;
+
   return (
     <div
       className="bench"
@@ -658,6 +929,7 @@ export function Workbench() {
       data-side={sideOpen ? "on" : "off"}
       data-detail={detailOpen ? "on" : "off"}
       data-bottom={bottomOpen ? "on" : "off"}
+      data-case={caseOpen ? "on" : "off"}
       data-panel={panel}
       data-level={zoom}
       data-playing={playing ? "1" : "0"}
@@ -671,6 +943,9 @@ export function Workbench() {
       data-task={stepNow}
       data-reconcile={reconcileCat ?? ""}
       data-filled={String(filled.size)}
+      data-layout={layout}
+      data-hap-total={String(displayRows.length)}
+      data-inspect={inspectKind ?? ""}
     >
       <a className="skip-link" href="#graph-pane">
         {lang === "zh" ? "跳到主图" : "Skip to graph"}
@@ -679,6 +954,42 @@ export function Workbench() {
         <a className="wordmark" href="#graph-pane">
           Pan<em>Loom</em>
         </a>
+        <div className="search">
+          <input
+            ref={searchRef}
+            data-surface="search"
+            value={query}
+            placeholder={t(BENCH.search)}
+            aria-label={t(BENCH.search)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setSearchOpen(true);
+            }}
+            onFocus={() => setSearchOpen(true)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && hits[0]) {
+                event.preventDefault();
+                jumpHit(hits[0]);
+              }
+              if (event.key === "Escape") {
+                setSearchOpen(false);
+                searchRef.current?.blur();
+              }
+            }}
+          />
+          {searchOpen && query.trim() && hits.length ? (
+            <ul className="search__list" data-surface="search-list">
+              {hits.map((hit) => (
+                <li key={`${hit.kind}-${hit.id}`}>
+                  <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => jumpHit(hit)}>
+                    <span className="mono">{hit.label}</span>
+                    <span className="muted">{hit.kind}{hit.hint ? ` · ${hit.hint}` : ""}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
         <p className="bench__title">
           <strong>{titles[panel]}</strong>
           <span className="mono">
@@ -692,8 +1003,16 @@ export function Workbench() {
           <button type="button" className="btn btn--quiet" onClick={resetAll}>
             {t(BENCH.reset)}
           </button>
+          <button type="button" className="btn btn--quiet" data-surface="copy-view" onClick={() => void copyView()}>
+            {copiedView ? t(BENCH.copiedView) : t(BENCH.copyView)}
+          </button>
         </div>
         <div className="toggles">
+          {!caseOpen ? (
+            <button type="button" className="toggle" data-surface="case-toggle" onClick={() => setCaseOpen(true)}>
+              {t(BENCH.caseShow)}
+            </button>
+          ) : null}
           <button type="button" className="toggle" onClick={() => setLang(lang === "zh" ? "en" : "zh")} aria-pressed={lang === "en"} aria-label={lang === "zh" ? "切换为英文" : "Switch to Chinese"}>
             {lang === "zh" ? "中 / EN" : "EN / 中"}
           </button>
@@ -720,6 +1039,9 @@ export function Workbench() {
         <p className="bench__now" data-surface="task-now">
           {status}
         </p>
+        <button type="button" className="btn btn--quiet" data-surface="case-toggle" onClick={() => setCaseOpen(false)}>
+          {t(BENCH.caseHide)}
+        </button>
       </nav>
 
       <aside className="bench__side" aria-label={lang === "zh" ? "控件" : "Controls"}>
@@ -736,7 +1058,9 @@ export function Workbench() {
           <Pills
             legend={lang === "zh" ? "着色" : "ColorBy"}
             value={activeColor}
-            onChange={setColor}
+            onChange={(next) => {
+              if (isColorMode(next)) setColor(next);
+            }}
             options={COLORS.map((item) => ({
               key: item.key,
               label: lang === "zh" ? item.zh : item.en,
@@ -763,10 +1087,7 @@ export function Workbench() {
         </div>
 
         <div className="bench__block" data-block="filter">
-          <Field label={lang === "zh" ? "Filter / 选中对象" : "Filter / selection"}>
-            <input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder={lang === "zh" ? "节点 id" : "node id"} />
-          </Field>
-          <p className="mono hint">{selected ?? (lang === "zh" ? "未选中" : "none")}</p>
+          <p className="mono hint">{selected ?? hap ?? (lang === "zh" ? "搜 C4A，或点图，或点矩阵一行" : "Search C4A, click graph, or a row")}</p>
         </div>
 
         <div className={panel === "look" ? "bench__block is-focus" : "bench__block"} data-block="zoom">
@@ -832,7 +1153,7 @@ export function Workbench() {
             onChange={(next: Axis) => {
               setAxis(next);
               setPanel("audit");
-              setBottom("bars");
+              setBottom("scores");
             }}
             options={[
               { key: "freq", label: lang === "zh" ? "队列频率" : "Cohort frequency" },
@@ -852,7 +1173,7 @@ export function Workbench() {
                   onClick={() => {
                     setFig(item.key);
                     setPanel("results");
-                    setBottom("bars");
+                    setBottom("scores");
                   }}
                 >
                   {lang === "zh" ? item.zh : item.en}
@@ -886,6 +1207,21 @@ export function Workbench() {
 
       <section className="bench__main" id="graph-pane">
         <div className="bench__tools" data-surface="graph-tools">
+          <Pills
+            legend={lang === "zh" ? "布局" : "Layout"}
+            value={layout}
+            onChange={setLayout}
+            options={[
+              { key: "blocks", label: t(BENCH.blocks) },
+              { key: "tubes", label: t(BENCH.tubes) },
+            ]}
+          />
+          <button type="button" className={ghosts ? "btn btn--quiet is-on" : "btn btn--quiet"} aria-pressed={ghosts} onClick={() => setGhosts((value) => !value)}>
+            {t(BENCH.ghosts)}
+          </button>
+          <button type="button" className={isolate ? "btn btn--quiet is-on" : "btn btn--quiet"} aria-pressed={isolate} onClick={() => setIsolate((value) => !value)}>
+            {t(BENCH.isolate)}
+          </button>
           <button type="button" className="btn btn--quiet" disabled={!selected} onClick={() => applyLevel("node")}>
             {t(BENCH.zoomSelected)}
           </button>
@@ -914,11 +1250,23 @@ export function Workbench() {
               highlight={highlight}
               viewWindow={viewWindow}
               colorMode={activeColor}
-              paths={graphPaths}
+              paths={isolate ? graphPaths : graphPaths}
+              hoverPaths={isolate ? [] : hoverPaths}
+              ghostPaths={isolate ? [] : ghostPaths}
               bubbles={bubbleIds}
               selectedBubble={linkedBubble}
               onSelectBubble={onSelectColumn}
+              onHoverBubble={setHoverBubble}
+              hoverBubble={hoverBubble}
               lang={lang}
+              layout={layout}
+              geneOf={geneOf}
+              bubbleOf={bubbleOf}
+              genes={genes.data?.genes ?? []}
+              selectedGene={selectedGene}
+              onSelectGene={(symbol) => jumpHit({ kind: "gene", id: symbol, label: symbol })}
+              columnStats={columnStats}
+              onPathActivate={setReference}
             />
           ) : (
             <div className="plate plate--empty skel mono">{graph.error ?? `loading ${graphFile} …`}</div>
@@ -926,34 +1274,21 @@ export function Workbench() {
         </div>
       </section>
 
-      <aside className="bench__detail" aria-label={lang === "zh" ? "选中详情" : "Selection"}>
-        <h2>{selected ?? (lang === "zh" ? "未选中" : "No selection")}</h2>
-        {node ? (
-          <ul className="facts">
-            <li>
-              {count(node.length)} bp{node.occupancy != null ? ` · occ=${node.occupancy}` : ""}
-            </li>
-            <li>
-              in {neighbours.ins.length} / out {neighbours.outs.length}
-            </li>
-            {gene ? <li>{gene.symbol}</li> : null}
-            {linkedBubble ? <li className="mono">{linkedBubble}</li> : null}
-            {hap ? <li className="mono">{hap}{hap2 ? ` / ${hap2}` : ""}</li> : null}
-            {pooled != null ? (
-              <li>
-                M2 {methodLabel ? (lang === "zh" ? methodLabel.zh : methodLabel.en) : method} {acc(pooled)}
-              </li>
-            ) : null}
-          </ul>
-        ) : (
-          <p className="hint">{t(BENCH.none)}</p>
-        )}
-        <p className="hint">{t(BENCH.limit)}</p>
-        <p className="hint mono">
-          {graphFile}
-          {graph.data ? ` · ${graph.data.node_count} / ${graph.data.edge_count}` : ""}
-        </p>
-      </aside>
+      <Inspector
+        kind={inspectKind}
+        node={node}
+        hap={hapInspect}
+        gene={gene}
+        neighbours={neighbours}
+        bubble={linkedBubble}
+        compareId={hap2}
+        lang={lang}
+        onJumpNode={(id) => {
+          onSelectNode(id);
+          setZoom("node");
+        }}
+        onJumpCol={onSelectColumn}
+      />
 
       <section className="bench__bottom" aria-label={lang === "zh" ? "第二视图" : "Second view"}>
         <div className="bench__bottom-bar">
@@ -963,30 +1298,135 @@ export function Workbench() {
             onChange={setBottom}
             options={[
               { key: "matrix", label: t(BENCH.matrix) },
-              { key: "bars", label: t(BENCH.bars) },
-              { key: "sites", label: t(BENCH.sites) },
+              { key: "haps", label: t(BENCH.haps) },
+              { key: "nodes", label: t(BENCH.nodes) },
+              { key: "reconcile", label: t(BENCH.sites) },
+              { key: "scores", label: t(BENCH.bars) },
             ]}
           />
         </div>
         {bottom === "matrix" ? (
           displayRows.length ? (
-            <AlleleGrid
-              bubbles={matrix.bubbles}
-              rows={displayRows}
-              selected={hap ?? ""}
-              compare={hap2}
-              onSelect={pickHaplotype}
-              selectedColumn={linkedBubble}
-              onSelectColumn={onSelectColumn}
-              onImputeCell={onImputeCell}
-              filled={filled}
-              viewMode={viewMode}
-              lang={lang}
-            />
+            <div className="matrix-shell">
+              <div className="matrix-tools">
+                <input
+                  data-surface="hap-filter"
+                  value={hapFilter}
+                  onChange={(event) => setHapFilter(event.target.value)}
+                  placeholder={lang === "zh" ? "过滤单倍型" : "Filter haplotype"}
+                  aria-label={lang === "zh" ? "过滤单倍型" : "Filter haplotype"}
+                />
+                <button type="button" className="chip" data-surface="hap-chip" data-chip="HG002" onClick={() => setHapFilter("HG002")}>
+                  HG002
+                </button>
+                <select value={hapSort} onChange={(event) => setHapSort(event.target.value as HapSort)} aria-label={lang === "zh" ? "排序" : "Sort"}>
+                  <option value="id">id</option>
+                  <option value="missing">{lang === "zh" ? "缺失数" : "missing"}</option>
+                  <option value="diff">{lang === "zh" ? "与当前 hap 差异" : "diff vs hap"}</option>
+                </select>
+                <span className="mono hint">{fill(BENCH.shownOf, lang, { n: filteredRows.length, total: displayRows.length })}</span>
+              </div>
+              <AlleleGrid
+                bubbles={matrix.bubbles}
+                rows={filteredRows}
+                selected={hap ?? ""}
+                compare={hap2}
+                onSelect={pickHaplotype}
+                onActivate={setReference}
+                selectedColumn={linkedBubble}
+                onSelectColumn={onSelectColumn}
+                onImputeCell={onImputeCell}
+                filled={filled}
+                viewMode={viewMode}
+                lang={lang}
+                onHoverRow={setHoverRow}
+                onHoverColumn={setHoverBubble}
+              />
+            </div>
           ) : (
             <div className="plate plate--empty mono">{lang === "zh" ? "这个区段没有矩阵。" : "No matrix for this region."}</div>
           )
-        ) : bottom === "sites" ? (
+        ) : bottom === "haps" ? (
+          <div className="tablewrap" data-surface="hap-table">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>
+                    <button type="button" onClick={() => setHapSort("id")}>
+                      id
+                    </button>
+                  </th>
+                  <th>
+                    <button type="button" onClick={() => setHapSort("missing")}>
+                      missing
+                    </button>
+                  </th>
+                  <th>
+                    <button type="button" onClick={() => setHapSort("diff")}>
+                      n_diff
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredRows.slice(0, 80).map((row) => {
+                  const ref = hap ? displayRows.find((item) => item.id === hap)?.observed ?? "" : "";
+                  return (
+                    <tr key={row.id} className={row.id === hap ? "is-on" : row.id === hap2 ? "is-compare" : undefined}>
+                      <td>
+                        <button type="button" className="mono" data-surface="hap-row" onClick={() => pickHaplotype(row.id)}>
+                          {row.id}
+                        </button>
+                      </td>
+                      <td className="mono">{missingCount(row.observed)}</td>
+                      <td className="mono">{hap ? nDiff(row.observed, ref) : "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : bottom === "nodes" ? (
+          <div className="tablewrap" data-surface="node-table">
+            <table className="data-table">
+              <thead>
+                <tr>
+                  {(["id", "bp", "backbone", "gene", "occupancy"] as NodeSort[]).map((key) => (
+                    <th key={key}>
+                      <button type="button" onClick={() => setNodeSort(key)}>
+                        {key}
+                      </button>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {nodeRows.map((row) => (
+                  <tr key={row.id} className={row.id === selected ? "is-on" : undefined}>
+                    <td>
+                      <button
+                        type="button"
+                        className="mono"
+                        data-surface="node-row"
+                        onClick={() => {
+                          onSelectNode(row.id);
+                          setZoom("node");
+                          setBottomOpen(true);
+                        }}
+                      >
+                        {row.id}
+                      </button>
+                    </td>
+                    <td className="mono">{count(row.bp)}</td>
+                    <td>{row.backbone ? "Y" : ""}</td>
+                    <td>{row.gene}</td>
+                    <td className="mono">{row.occupancy ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : bottom === "reconcile" ? (
           reconcileSites.length ? (
             <ul className="site-list" data-surface="reconcile-sites">
               {reconcileSites.map((rec) => (
@@ -1006,9 +1446,39 @@ export function Workbench() {
           <div className="plate plate--empty skel mono">loading bars …</div>
         )}
       </section>
+      <p className="bench__status mono" data-surface="status">
+        {region.toUpperCase()}
+        {graph.data
+          ? ` · ${graph.data.reference} ${count(graph.data.start)}–${count(graph.data.end)} · ${graph.data.node_count} nodes · ${graph.data.edge_count} edges`
+          : ""}
+        {displayRows.length ? ` · ${displayRows.length} hap` : ""}
+        {bubbleIds.length ? ` · ${bubbleIds.length} bubbles` : ""}
+        {node ? ` · selected ${node.id} ${node.length} bp` : ""}
+        {gene ? ` · ${gene.symbol}` : ""}
+        {pooled != null ? ` · M2 ${method} ${acc(pooled)}` : ""}
+        {` · ${t(BENCH.pathNote)}`}
+      </p>
       <p className="live" aria-live="polite">
         {status}
       </p>
+      {help ? (
+        <div className="help" data-surface="help" role="dialog" aria-label={t(BENCH.help)}>
+          <div className="help__panel">
+            <h2>{t(BENCH.help)}</h2>
+            <dl>
+              {HELP.map((item) => (
+                <div key={item.key}>
+                  <dt className="mono">{item.key}</dt>
+                  <dd>{lang === "zh" ? item.zh : item.en}</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" className="btn" onClick={() => setHelp(false)}>
+              Esc
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

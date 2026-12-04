@@ -1,3 +1,5 @@
+import { useMemo, useRef, useState } from "react";
+
 export interface DemoRow {
   id: string;
   observed: string;
@@ -13,17 +15,23 @@ interface Props {
   selected: string;
   compare?: string | null;
   onSelect: (id: string) => void;
+  onActivate?: (id: string) => void;
   selectedColumn?: string | null;
   onSelectColumn?: (id: string | null) => void;
   onImputeCell?: (hap: string, index: number) => void;
   filled?: ReadonlySet<string>;
   viewMode?: MatrixView;
   lang: "zh" | "en";
+  onHoverRow?: (id: string | null) => void;
+  onHoverColumn?: (id: string | null) => void;
 }
 
 function cellKey(hap: string, index: number): string {
   return `${hap}:${index}`;
 }
+
+const ROW_H = 26;
+const OVERSCAN = 8;
 
 export function AlleleGrid({
   bubbles,
@@ -31,22 +39,50 @@ export function AlleleGrid({
   selected,
   compare = null,
   onSelect,
+  onActivate,
   selectedColumn = null,
   onSelectColumn,
   onImputeCell,
   filled = new Set(),
   viewMode = "observed",
   lang,
+  onHoverRow,
+  onHoverColumn,
 }: Props) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const [scrollTop, setScrollTop] = useState(0);
+  const [height, setHeight] = useState(168);
+
+  const windowRows = useMemo(() => {
+    const visible = Math.max(8, Math.ceil(height / ROW_H));
+    const start = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN);
+    const end = Math.min(rows.length, start + visible + OVERSCAN * 2);
+    return { start, end, top: start * ROW_H, bottom: (rows.length - end) * ROW_H };
+  }, [rows.length, scrollTop, height]);
+
+  const slice = rows.slice(windowRows.start, windowRows.end);
+
   return (
-    <div className="gridwrap" data-view={viewMode}>
+    <div
+      className="gridwrap"
+      data-view={viewMode}
+      ref={scroller}
+      onScroll={(event) => {
+        setScrollTop(event.currentTarget.scrollTop);
+        setHeight(event.currentTarget.clientHeight);
+      }}
+      onMouseLeave={() => {
+        onHoverRow?.(null);
+        onHoverColumn?.(null);
+      }}
+    >
       <table className="allele">
         <caption className="sr-only">
           {lang === "zh" ? "观测格与预测格。斜线格是未知或补全。点斜线格补全。" : "Observed versus predicted cells. Hatched cells are unknown or imputed. Click a hatched cell to fill it."}
         </caption>
         <thead>
           <tr>
-            <th>{lang === "zh" ? "个体" : "Haplotype"}</th>
+            <th>{lang === "zh" ? "单倍型" : "Haplotype"}</th>
             {bubbles.map((id, index) => (
               <th key={id} title={id} className={id === selectedColumn ? "is-on" : undefined}>
                 <button
@@ -55,6 +91,7 @@ export function AlleleGrid({
                   data-surface="matrix-col"
                   data-bubble={id}
                   aria-pressed={id === selectedColumn}
+                  onMouseEnter={() => onHoverColumn?.(id)}
                   onClick={() => onSelectColumn?.(id === selectedColumn ? null : id)}
                 >
                   {index + 1}
@@ -64,12 +101,29 @@ export function AlleleGrid({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => {
+          {windowRows.top > 0 ? (
+            <tr aria-hidden="true">
+              <td colSpan={bubbles.length + 1} style={{ height: windowRows.top, padding: 0, border: 0 }} />
+            </tr>
+          ) : null}
+          {slice.map((row) => {
             const rowClass = row.id === selected ? "is-on" : row.id === compare ? "is-compare" : undefined;
             return (
-              <tr key={row.id} className={rowClass} data-hap={row.id} data-role={row.id === selected ? "primary" : row.id === compare ? "compare" : undefined}>
+              <tr
+                key={row.id}
+                className={rowClass}
+                data-hap={row.id}
+                data-role={row.id === selected ? "primary" : row.id === compare ? "compare" : undefined}
+                onMouseEnter={() => onHoverRow?.(row.id)}
+              >
                 <th>
-                  <button type="button" className="allele__pick" data-surface="matrix-hap" onClick={() => onSelect(row.id)}>
+                  <button
+                    type="button"
+                    className="allele__pick"
+                    data-surface="matrix-hap"
+                    onClick={() => onSelect(row.id)}
+                    onDoubleClick={() => onActivate?.(row.id)}
+                  >
                     {row.id}
                   </button>
                 </th>
@@ -95,6 +149,7 @@ export function AlleleGrid({
                         data-kind={hatched ? "pred" : "obs"}
                         data-filled={isFilled ? "1" : "0"}
                         title={`${row.id} ${bubble || i}: ${hatched ? "pred" : "obs"} ${letter}`}
+                        onMouseEnter={() => onHoverColumn?.(bubble || null)}
                         onClick={() => {
                           if (hatched) onImputeCell?.(row.id, i);
                           else onSelect(row.id);
@@ -109,6 +164,11 @@ export function AlleleGrid({
               </tr>
             );
           })}
+          {windowRows.bottom > 0 ? (
+            <tr aria-hidden="true">
+              <td colSpan={bubbles.length + 1} style={{ height: windowRows.bottom, padding: 0, border: 0 }} />
+            </tr>
+          ) : null}
         </tbody>
       </table>
       <p className="legend mono">
