@@ -8,5 +8,5 @@ export function AppLink({ to, ...rest }: LinkProps) {
     typeof to === "string"
       ? { pathname: to, search: location.search }
       : { search: location.search, ...to };
-  return <Link to={dest} {...rest} />;
+  return <Link to={dest} viewTransition {...rest} />;
 }

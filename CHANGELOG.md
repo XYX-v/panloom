@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- 封面动效对齐 Pudding：超大主按钮 0.1s 跟手、跳过链下划线、文字入场、指针带动经纬线、路由用 View Transition 让封面让位给任务（`prefers-reduced-motion` 关掉）。
+
 ## 1.2.0
 
 - 真分页：`react-router-dom` + `BrowserRouter`，`basename` 跟随 Vite `base`（Pages 上 `/panloom/`）。路由：`/` 封面，`/look` `/impute` `/audit` 三任务，`/results` `/data`。构建复制 `index.html` → `404.html`，刷新深链不 404。
