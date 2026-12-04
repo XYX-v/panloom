@@ -167,6 +167,28 @@ class GbzWalkExtractTests(unittest.TestCase):
         self.assertEqual(on_disk.get("sequences"), "dropped_over_size")
         self.assertTrue(all("preview" not in node for node in on_disk["nodes"]))
 
+    def test_shrink_drops_walk_lists_only_after_sequences_if_still_over(self) -> None:
+        payload = {
+            "window": "huge",
+            "status": "obtained",
+            "path_status": "obtained",
+            "nodes": [{"id": "1", "length": 4, "preview": "ACGT"}],
+            "edges": [{"from": "1", "to": "1"}],
+            "paths": [{"name": "thread_0", "nodes": ["1"] * 50}, {"name": "thread_1", "nodes": ["1"] * 50}],
+            "node_count": 1,
+            "edge_count": 1,
+            "path_count": 2,
+            "named_sample_paths": 0,
+        }
+        gbz_walk_extract.shrink_graph_payload(payload, 80)
+        self.assertEqual(payload.get("sequences"), "dropped_over_size")
+        self.assertTrue(all("preview" not in node for node in payload["nodes"]))
+        self.assertEqual(payload.get("walks"), "dropped_over_size")
+        self.assertEqual([path["name"] for path in payload["paths"]], ["thread_0", "thread_1"])
+        self.assertTrue(all("nodes" not in path for path in payload["paths"]))
+        self.assertEqual(payload["path_count"], 2)
+        self.assertEqual(payload["path_status"], "obtained")
+
     def test_missing_gbz_writes_not_obtained_graph_without_invented_walks(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             raw = Path(tmp) / "hprc"

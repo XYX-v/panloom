@@ -249,6 +249,63 @@ def drop_node_previews(payload: dict) -> bool:
     return changed
 
 
+def encoded_graph_bytes(payload: dict) -> int:
+    return len(compact_json(payload).encode("utf-8"))
+
+
+def _path_nodes_as_ints(path: dict) -> bool:
+    nodes = path.get("nodes")
+    if not isinstance(nodes, list) or not nodes:
+        return False
+    ints: list[int] = []
+    for node in nodes:
+        text = str(node)
+        if not text.lstrip("-").isdigit():
+            return False
+        ints.append(int(text))
+    path["nodes"] = ints
+    return True
+
+
+def shrink_graph_payload(payload: dict, limit: int = MAX_OUTPUT_BYTES) -> dict:
+    """Keep walks if they fit. Drop sequences first, then walk lists. Never invent walks."""
+    if encoded_graph_bytes(payload) <= limit:
+        return payload
+    if drop_node_previews(payload):
+        payload["sequences"] = "dropped_over_size"
+        if encoded_graph_bytes(payload) <= limit:
+            return payload
+    compacted = False
+    for path in payload.get("paths") or []:
+        if isinstance(path, dict) and _path_nodes_as_ints(path):
+            compacted = True
+    if compacted:
+        payload["path_node_ids"] = "int"
+        if encoded_graph_bytes(payload) <= limit:
+            return payload
+    slim = []
+    had_walks = False
+    for path in payload.get("paths") or []:
+        if not isinstance(path, dict):
+            continue
+        if path.get("nodes"):
+            had_walks = True
+        row = {"name": path.get("name")}
+        if path.get("sample"):
+            row["sample"] = path["sample"]
+        slim.append(row)
+    payload["paths"] = slim
+    if had_walks:
+        payload["walks"] = "dropped_over_size"
+        payload["walks_note"] = "Path node lists exceeded 20 MB after dropping sequences. Names kept. Walks were not invented."
+    if encoded_graph_bytes(payload) <= limit:
+        return payload
+    payload["nodes"] = []
+    payload["edges"] = []
+    payload["graph_detail"] = "dropped_over_size"
+    return payload
+
+
 def graph_summary(payload: dict) -> dict:
     return {
         "status": payload.get("status"),
@@ -331,13 +388,10 @@ def publish_graph_slice(graph: dict) -> None:
 
 def write_graph_payload(payload: dict) -> dict:
     dest = graph_path(str(payload["window"]))
-    encoded = compact_json(payload)
-    if len(encoded.encode("utf-8")) > MAX_OUTPUT_BYTES and drop_node_previews(payload):
-        payload["sequences"] = "dropped_over_size"
-        encoded = compact_json(payload)
-    dest.write_text(encoded, encoding="utf-8")
-    if dest.stat().st_size > MAX_OUTPUT_BYTES and drop_node_previews(payload):
-        payload["sequences"] = "dropped_over_size"
+    shrink_graph_payload(payload, MAX_OUTPUT_BYTES)
+    dest.write_text(compact_json(payload), encoding="utf-8")
+    if dest.stat().st_size > MAX_OUTPUT_BYTES:
+        shrink_graph_payload(payload, MAX_OUTPUT_BYTES)
         dest.write_text(compact_json(payload), encoding="utf-8")
     publish_graph_slice(payload)
     return payload
@@ -963,9 +1017,8 @@ def drop_oversize_graph_previews(root: Path) -> None:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             continue
-        if drop_node_previews(payload):
-            payload["sequences"] = "dropped_over_size"
-            path.write_text(compact_json(payload), encoding="utf-8")
+        shrink_graph_payload(payload, MAX_OUTPUT_BYTES)
+        path.write_text(compact_json(payload), encoding="utf-8")
     for path in (ROOT / "web" / "public" / "regions").glob("*.gbz.json"):
         if not path.is_file() or path.stat().st_size <= WEB_SLICE_MAX_BYTES:
             continue
@@ -973,9 +1026,11 @@ def drop_oversize_graph_previews(root: Path) -> None:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             continue
-        if drop_node_previews(payload):
-            payload["sequences"] = "dropped_over_size"
+        shrink_graph_payload(payload, WEB_SLICE_MAX_BYTES)
+        if payload.get("nodes") is not None:
             path.write_text(compact_json(payload), encoding="utf-8")
+        else:
+            path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
 def guard_output_size() -> list[dict]:
