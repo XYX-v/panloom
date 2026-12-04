@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T17:18:37Z",
+  "generated_at": "2026-12-04T06:40:28Z",
   "generated_by": "pipeline/gbz_walk_extract.py",
   "window": "c4",
   "chrom": "chr6",
@@ -219,5 +219,15 @@
       ]
     }
   },
-  "status": "obtained"
+  "status": "obtained",
+  "graph": {
+    "status": "obtained",
+    "path_status": "obtained",
+    "node_count": 1921,
+    "edge_count": 1965,
+    "path_count": 434,
+    "named_sample_paths": 0,
+    "slice": "results/human/walks/c4.graph.json",
+    "error": null
+  }
 }

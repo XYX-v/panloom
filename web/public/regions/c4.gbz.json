@@ -33,5 +33,11 @@
     "ratio": 0.867,
     "note": "cohort_max is the highest haplotype_sum among the five GBZ windows in this extract, not a published sample count."
   },
-  "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA."
+  "note": "thread_i is a distinct local GBWT walk from vg chunk -T, not a sample name. CHM13 [start-end] names are subgraph fragments, not haplotypes. Occupancy is on GBZ node ids and is not occupancy of the SV rGFA.",
+  "node_count": 1921,
+  "edge_count": 1965,
+  "named_sample_paths": 0,
+  "path_status": "obtained",
+  "graph_status": "obtained",
+  "graph_slice": "not_copied_over_size"
 }
