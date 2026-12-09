@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.1
+
+- 独立评审共识：浅色占用改成低/中/高色阶，深色 `--navy` 与 `--link` 不再撞色；悬停卡片下移，切主题会重绘。
+- 空详情不再复述同一句；对照标题写成 `hap vs hap2`；点矩阵列会打开节点详情；点 thread 说明这是 GBWT 走法。
+- 顶栏「快捷键」「数据」可见；开关有边框；搜索占位改短；状态条可换行且去掉重复 caveat。
+- 数据页标题改为「发表用 JSON」，去掉「这页本身」和本机 `E:\` 复现命令。数字仍只来自 JSON。web 85、Playwright 23 通过（截图跳过）。
+
 ## 1.10.0
 
 - `panloom serve` 与 GitHub Pages 共用静态 `/api/*.json`。OpenAPI 1.10.0。保留 `/api/health` 与 `results/` 旧路径。

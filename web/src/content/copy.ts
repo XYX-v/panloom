@@ -1,15 +1,20 @@
 export type Lang = "zh" | "en";
 export type Bilingual = Record<Lang, string>;
 
+export const SITE_TITLE = {
+  zh: "PanLoom · C4 泛基因组图工作台",
+  en: "PanLoom · C4 pangenome graph workbench",
+} satisfies Bilingual;
+
 export const HERO = {
-  kicker: { zh: "一次可试用的泛基因组图实验", en: "A pangenome-graph experiment you can try" },
-  title: { zh: "把泛基因组图织成可读的东西", en: "Weave a pangenome graph into something readable" },
+  kicker: { zh: "泛基因组图工作台", en: "Pangenome graph workbench" },
+  title: { zh: "C4 泛基因组图工作台", en: "C4 pangenome graph workbench" },
   lead: {
-    zh: "请你帮我走完三步——看分叉、做补全、拆分数。也可以直接看发表结果。",
-    en: "Walk three steps with me—look at a fork, impute, take a score apart. Or skip straight to the published results.",
+    zh: "在一个窗口上看图、对照单倍型、补全缺失等位、核对接对账。数字只来自 JSON。",
+    en: "One window: graph, haplotype compare, imputation, and reconcile. Numbers come only from JSON.",
   },
-  start: { zh: "开始试用", en: "Let’s do it" },
-  skip: { zh: "跳过，直接看结果", en: "Skip, show me the results" },
+  start: { zh: "打开工作台", en: "Open workbench" },
+  skip: { zh: "看发表数字", en: "Published numbers" },
 } satisfies Record<string, Bilingual>;
 
 export const TRIAL = {
@@ -28,11 +33,11 @@ export const NAV = {
 export const BENCH = {
   play: { zh: "PLAY", en: "PLAY" },
   reset: { zh: "RESET", en: "RESET" },
-  playing: { zh: "正在演示 C4：总览 → 链 → 气泡 → 节点。按 D 或 RESET 停止。", en: "Playing C4: overview → chain → bubble → node. Press D or RESET to stop." },
+  playing: { zh: "正在演示缩放：总览 → 链 → 气泡 → 节点。PLAY 再按一次或 RESET 停止。", en: "Playing zoom: overview → chain → bubble → node. Press PLAY again or RESET to stop." },
   cluster: { zh: "聚类", en: "Cluster" },
   exportSession: { zh: "导出会话", en: "Export session" },
-  zoomSelected: { zh: "ZOOM TO SELECTED", en: "ZOOM TO SELECTED" },
-  resetZoom: { zh: "RESET ZOOM", en: "RESET ZOOM" },
+  zoomSelected: { zh: "缩放到选中", en: "Zoom to selected" },
+  resetZoom: { zh: "复位缩放", en: "Reset zoom" },
   collapse: { zh: "收起左栏", en: "Collapse sidebar" },
   expand: { zh: "展开左栏", en: "Expand sidebar" },
   hideBottom: { zh: "收起底栏", en: "Hide bottom" },
@@ -49,9 +54,11 @@ export const BENCH = {
   layoutRef: { zh: "主干参考", en: "Layout ref" },
   observedOnly: { zh: "仅观测", en: "Observed only" },
   withImpute: { zh: "含补全", en: "With imputation" },
-  none: { zh: "搜 C4A，或点图，或点矩阵一行", en: "Search C4A, or click the graph, or click a matrix row" },
+  none: { zh: "点图上的节点、底栏一行，或搜索 C4A", en: "Click a graph node, a matrix row, or search C4A" },
+  selection: { zh: "选中详情", en: "Selection" },
+  canvasHint: { zh: "拖动画布平移 · 滚轮缩放 · 单击选节点", en: "Drag to pan · wheel to zoom · click a node" },
   done: { zh: "已经走完 C4 案例。可再 PLAY 或换区段。", en: "C4 case finished. PLAY again or switch region." },
-  search: { zh: "搜节点 / 单倍型 / 基因 / chr:pos", en: "Node, haplotype, gene, chr:pos" },
+  search: { zh: "C4A、HG002#1 或 chr:pos", en: "C4A, HG002#1, or chr:pos" },
   copyView: { zh: "复制视图链接", en: "Copy view link" },
   copiedView: { zh: "已复制视图", en: "View copied" },
   isolate: { zh: "只看选中路径", en: "Isolate path" },
@@ -136,34 +143,30 @@ export const TASKS = {
 } as const;
 
 export const RESULTS = {
-  title: { zh: "同一页上的发表数字", en: "The published numbers, on one explorer" },
+  title: { zh: "发表分数", en: "Published scores" },
   lead: {
-    zh: "左侧选一张图。合池、分层、自召回、占用、未部署模型都在这里，数字只从 JSON 读出。",
-    en: "Pick a figure on the left. Pooled scores, bins, self-recall, occupancy, and undeployed models stay here. Every number is from JSON.",
+    zh: "合池、分层、自召回与未部署模型。数字只从 JSON 读出。",
+    en: "Pooled scores, bins, self-recall, and undeployed models. Numbers come only from JSON.",
   },
 } satisfies Record<string, Bilingual>;
 
 export const DATA = {
-  title: { zh: "同一份数字，curl 也能拿到", en: "The same numbers, via curl" },
+  title: { zh: "发表用 JSON", en: "Published JSON" },
   lead: {
-    zh: "静态 JSON，可部署到 GitHub / Gitee Pages。点一个端点看预览，复制 curl 或复现命令。没有上传，没有服务端训练。",
-    en: "Static JSON, deployable to GitHub or Gitee Pages. Open an endpoint, copy curl or the reproduce command. No upload, no server-side training.",
+    zh: "只读静态文件，与工作台同一份数字。点端点预览，复制 Pages 上的 curl。没有上传，没有服务端训练。",
+    en: "Read-only static files, the same numbers as the workbench. Preview an endpoint and copy the Pages curl. No upload, no server-side training.",
   },
 } satisfies Record<string, Bilingual>;
 
 export const COLOPHON = {
-  title: { zh: "这页本身", en: "About this page" },
+  title: { zh: "关于", en: "About" },
   body: {
-    zh: "所有数字从 results/ 与 web/public JSON 读出。图画在 Canvas 与 SVG 上。研究与教学用途，不用于临床决策。",
-    en: "Every number is read from results/ and web/public JSON. Figures are drawn on canvas and SVG. Research and teaching use only; not for clinical decisions.",
+    zh: "数字来自 results/ 与 web/public JSON。研究与教学用途，不能用于临床决策。",
+    en: "Numbers come from results/ and web/public JSON. Research and teaching only; not for clinical decisions.",
   },
 };
 
-export const REPRO_CMD = `Set-Location E:\\生物信息学\\panloom
-python -m panloom eval-m2
-python -m panloom export-demo
-Set-Location web
-npm install
-npm run dev`;
+export const REPRO_CMD = `python -m panloom eval-m2
+python -m panloom export-demo`;
 
 export const PAGES_ORIGIN = "https://xyx-v.github.io/panloom";

@@ -14,7 +14,7 @@ export const COLORS: { key: ColorMode; zh: string; en: string }[] = [
   { key: "confidence", zh: "补全置信", en: "Impute conf." },
 ];
 
-export const GENE_PALETTE = ["#1d3f66", "#3e6d8a", "#e5a50a", "#b13507", "#5c6573", "#6b8f71", "#8a5a3e"];
+export const GENE_PALETTE = ["#1d3f66", "#b13507", "#c47b16", "#2f6f4e", "#8a5a3e", "#5c6573", "#6b8f71"];
 export const GHOST_COLORS = ["#1d3f66", "#3e6d8a", "#5c6573", "#6b8f71", "#8a5a3e", "#b13507", "#e5a50a", "#1d2433"];
 export const RECONCILE_COLOR: Record<string, string> = {
   match: "#1d3f66",
@@ -43,4 +43,6 @@ export const HELP: { key: string; zh: string; en: string }[] = [
   { key: "f", zh: "只保留选中路径", en: "Isolate selected path" },
   { key: "j / k", zh: "下一条 / 上一条不一致格或对账位点", en: "Next / previous mismatch or reconcile site" },
   { key: "Esc", zh: "关帮助、关搜索、清悬停", en: "Close help, search, hover" },
+  { key: "拖动 / 滚轮", zh: "平移画布 / 缩放", en: "Pan canvas / zoom" },
+  { key: "点两行", zh: "第一行主单倍型，第二行对照", en: "First row is hap, second is compare" },
 ];

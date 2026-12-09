@@ -29,6 +29,6 @@ describe("canvas view motion", () => {
     const view = fitView(0, 1000, 3, 1048, 148);
     expect(view.scaleX).toBeCloseTo(1);
     expect(view.panX).toBeCloseTo(24);
-    expect(view.panY).toBe(20);
+    expect(view.panY).toBe(36);
   });
 });

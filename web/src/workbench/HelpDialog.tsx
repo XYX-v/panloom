@@ -18,7 +18,7 @@ export function HelpDialog({ lang, t, onClose }: { lang: Lang; t: TFn; onClose: 
           ))}
         </dl>
         <button type="button" className="btn" onClick={onClose}>
-          Esc
+          {lang === "zh" ? "关闭" : "Close"}
         </button>
       </div>
     </div>

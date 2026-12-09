@@ -36,6 +36,7 @@ export function Inspector({
   compareId,
   geneSymbols,
   m1Score,
+  thread,
   loading,
   error,
   lang,
@@ -51,25 +52,29 @@ export function Inspector({
   compareId?: string | null;
   geneSymbols?: string[];
   m1Score?: number | null;
+  thread?: string | null;
   loading?: boolean;
   error?: string | null;
   lang: "zh" | "en";
   onJumpNode: (id: string) => void;
   onJumpCol: (bubble: string) => void;
 }) {
-  const empty = lang === "zh" ? "搜 C4A，或点图，或点矩阵一行" : "Search C4A, or click the graph, or click a matrix row";
+  const empty = lang === "zh" ? "点图上的节点、底栏一行，或搜索 C4A" : "Click a graph node, a matrix row, or search C4A";
+  const hapTitle =
+    kind === "hap" && hap ? (compareId ? `${hap.id} vs ${compareId}` : hap.id) : null;
   const title =
-    kind === "hap" && hap
-      ? hap.id
-      : kind === "gene" && gene
-        ? gene.symbol
-        : node
-          ? node.id
-          : loading
-            ? lang === "zh"
-              ? "加载中…"
-              : "Loading…"
-            : empty;
+    hapTitle ??
+    (kind === "gene" && gene
+      ? gene.symbol
+      : node
+        ? node.id
+        : loading
+          ? lang === "zh"
+            ? "加载中…"
+            : "Loading…"
+          : lang === "zh"
+            ? "选中详情"
+            : "Selection");
 
   async function copyId(id: string) {
     await copyText(id);
@@ -85,16 +90,18 @@ export function Inspector({
               {lang === "zh" ? "复制 id" : "Copy id"}
             </button>
           </li>
-          <li className="mono">
-            {lang === "zh" ? "观测" : "obs"} {hap.observed}
-          </li>
-          <li className="mono">
-            {lang === "zh" ? "预测" : "pred"} {hap.predicted}
-          </li>
           <li>
             {lang === "zh" ? "缺失" : "missing"} {hap.missing}
           </li>
           {compareId ? <li className="mono">{lang === "zh" ? "对照" : "vs"} {compareId}</li> : null}
+          <li className="mono">
+            {lang === "zh" ? "观测" : "obs"} {hap.observed.slice(0, 24)}
+            {hap.observed.length > 24 ? "…" : ""}
+          </li>
+          <li className="mono">
+            {lang === "zh" ? "预测" : "pred"} {hap.predicted.slice(0, 24)}
+            {hap.predicted.length > 24 ? "…" : ""}
+          </li>
           {hap.diffs.length ? (
             <li>
               {lang === "zh" ? "差异位点" : "diff sites"}
@@ -102,7 +109,9 @@ export function Inspector({
                 {hap.diffs.slice(0, 24).map((diff) => (
                   <li key={`${diff.bubble}-${diff.col}`}>
                     <button type="button" className="mono" onClick={() => onJumpCol(diff.bubble)}>
-                      {diff.col + 1} {diff.observed}→{diff.predicted}
+                      {lang === "zh"
+                        ? `列 ${diff.col + 1} · ${hap.id} ${diff.observed} · ${compareId ?? "pred"} ${diff.predicted}`
+                        : `col ${diff.col + 1} · ${hap.id} ${diff.observed} · ${compareId ?? "pred"} ${diff.predicted}`}
                     </button>
                   </li>
                 ))}
@@ -147,7 +156,7 @@ export function Inspector({
           {node.so != null ? (
             <li className="mono">
               {count(node.so)}–{count(node.so + node.length)}
-              {!node.backbone ? " · interpolated so" : ""}
+                      {!node.backbone ? (lang === "zh" ? " · 插值 so" : " · interpolated so") : ""}
             </li>
           ) : null}
           <li>
@@ -198,6 +207,13 @@ export function Inspector({
         <p className="hint">{lang === "zh" ? `加载失败：${error}` : `Fetch failed: ${error}`}</p>
       ) : loading ? (
         <p className="hint skel">{lang === "zh" ? "加载中…" : "Loading…"}</p>
+      ) : thread ? (
+        <ul className="facts">
+          <li className="mono">{thread}</li>
+          <li className="hint">
+            {lang === "zh" ? "GBWT 走法，不是样本名。SAMPLE 未映射。" : "GBWT walk, not a sample name. SAMPLE not mapped."}
+          </li>
+        </ul>
       ) : (
         <p className="hint">{empty}</p>
       )}

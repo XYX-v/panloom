@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { COLOPHON, NAV } from "../content/copy";
+import { COLOPHON, NAV, SITE_TITLE } from "../content/copy";
 import { I18nContext } from "./i18n";
 import { AppLink } from "./AppLink";
 import { Data } from "./Data";
@@ -111,6 +111,7 @@ function AppInner() {
     const root = document.documentElement;
     root.lang = lang === "en" ? "en" : "zh-CN";
     root.dataset.theme = theme;
+    document.title = lang === "en" ? SITE_TITLE.en : SITE_TITLE.zh;
   }, [lang, theme]);
 
   useEffect(() => {

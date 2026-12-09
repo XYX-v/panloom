@@ -70,8 +70,8 @@ export function Pills<T extends string>({
 }) {
   return (
     <div className="field">
-      <span id={`${legend}-label`}>{legend}</span>
-      <div className="pills" role="radiogroup" aria-labelledby={`${legend}-label`}>
+      <span id={`${legend.replace(/\s+/g, "-")}-label`}>{legend}</span>
+      <div className="pills" role="radiogroup" aria-labelledby={`${legend.replace(/\s+/g, "-")}-label`}>
         {options.map((option) => (
           <button
             key={option.key}

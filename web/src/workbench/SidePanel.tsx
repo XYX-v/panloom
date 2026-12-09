@@ -311,7 +311,7 @@ export function SidePanel({
       </div>
 
       <div className="bench__block" data-block="download">
-        <span className="field-label">Download</span>
+        <span className="field-label">{lang === "zh" ? "导出" : "Export"}</span>
         <div className="explorer__downloads">
           <button type="button" className="btn btn--quiet" data-surface="export-png" onClick={exportPng}>
             PNG

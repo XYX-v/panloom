@@ -52,6 +52,6 @@ export function fitView(
     scaleX,
     scaleY,
     panX: 24 - start * scaleX,
-    panY: 20,
+    panY: 36,
   };
 }

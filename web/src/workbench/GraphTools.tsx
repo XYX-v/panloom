@@ -94,8 +94,8 @@ export function GraphTools({
       <button type="button" className="btn btn--quiet" onClick={() => applyLevel("overview")}>
         {t(BENCH.resetZoom)}
       </button>
-      <button type="button" className="btn btn--quiet" onClick={() => setSideOpen((open) => !open)} aria-pressed={!sideOpen} aria-label={sideOpen ? t(BENCH.collapse) : t(BENCH.expand)}>
-        {sideOpen ? "⟨" : "⟩"}
+      <button type="button" className="btn btn--quiet" onClick={() => setSideOpen((open) => !open)} aria-pressed={!sideOpen}>
+        {sideOpen ? t(BENCH.collapse) : t(BENCH.expand)}
       </button>
       <button type="button" className="btn btn--quiet" onClick={() => setBottomOpen((open) => !open)}>
         {bottomOpen ? t(BENCH.hideBottom) : t(BENCH.showBottom)}
@@ -103,6 +103,7 @@ export function GraphTools({
       <button type="button" className="btn btn--quiet" onClick={() => setDetailOpen((open) => !open)}>
         {detailOpen ? t(BENCH.hideDetail) : t(BENCH.showDetail)}
       </button>
+      <span className="hint">{t(BENCH.canvasHint)}</span>
     </div>
   );
 }

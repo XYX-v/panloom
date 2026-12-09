@@ -614,6 +614,7 @@ export function Workbench() {
       if (hit) {
         setSelected(hit.id);
         setZoom("node");
+        setInspect("node");
         markCase("matrix");
         markCase("fork");
       } else {
@@ -625,7 +626,10 @@ export function Workbench() {
     setBubble(id);
     const members = id ? bubbleMembers(id) : [];
     const hit = members.find((member) => graph.data?.nodes.some((item) => item.id === member));
-    if (hit) setSelected(hit);
+    if (hit) {
+      setSelected(hit);
+      setInspect("node");
+    }
     if (id) {
       markCase("matrix");
       if (hit) markCase("fork");
@@ -1198,6 +1202,7 @@ export function Workbench() {
         setCaseOpen={setCaseOpen}
         setLang={setLang}
         setTheme={setTheme}
+        setHelp={setHelp}
       />
 
       {caseOpen ? (
@@ -1340,6 +1345,7 @@ export function Workbench() {
         neighbours={neighbours}
         bubble={linkedBubble}
         compareId={hap2}
+        thread={thread}
         geneSymbols={overlapGenes.map((item) => item.symbol)}
         m1Score={node && m1nodes.data?.nodes ? (m1nodes.data.nodes[node.id] ?? null) : null}
         loading={graph.loading}

@@ -69,21 +69,21 @@ function rectOf(node: ViewNode, view: View) {
     x: origin * view.scaleX + view.panX,
     y: node.y * view.scaleY + view.panY,
     w: Math.max(node.length * view.scaleX, 2),
-    h: 12,
+    h: 18,
   };
 }
 
-function occupancyFill(occupancy: number, maxOcc: number, navy: string, link: string, mute: string, gold: string): string {
+function occupancyFill(occupancy: number, maxOcc: number, low: string, mid: string, high: string, mute: string): string {
   if (occupancy <= 0) return mute;
   if (maxOcc <= 20) {
-    if (occupancy === 1) return gold;
-    if (occupancy >= 5) return navy;
-    return link;
+    if (occupancy === 1) return low;
+    if (occupancy >= 5) return high;
+    return mid;
   }
   const t = occupancy / maxOcc;
-  if (t <= 0.15) return gold;
-  if (t >= 0.7) return navy;
-  return link;
+  if (t <= 0.15) return low;
+  if (t >= 0.7) return high;
+  return mid;
 }
 
 const MAX_SOLID_PATHS = 2;
@@ -251,7 +251,10 @@ export const GraphCanvas = forwardRef<
       bg: token("--bg", "#ffffff"),
       ink: token("--ink", "#1d2433"),
       madder: token("--madder", "#b13507"),
-      edge: "rgba(29, 63, 102, 0.28)",
+      occLow: token("--occ-low", "#f4e4b2"),
+      occMid: token("--occ-mid", "#c47b16"),
+      occHigh: token("--occ-high", "#1d3f66"),
+      edge: token("--edge", "rgba(29, 63, 102, 0.35)"),
     };
   }
 
@@ -264,14 +267,11 @@ export const GraphCanvas = forwardRef<
       return `rgba(177, 53, 7, ${0.12 + 0.72 * t})`;
     }
     if (colorRef.current === "occupancy" && node.occupancy != null) {
-      return occupancyFill(node.occupancy, occMaxRef.current, colors.navy, colors.link, colors.mute, colors.gold);
+      return occupancyFill(node.occupancy, occMaxRef.current, colors.occLow, colors.occMid, colors.occHigh, colors.mute);
     }
     if (colorRef.current === "length") {
       const t = Math.min(1, Math.log1p(node.length) / Math.log1p(40000));
-      const r = Math.round(208 + (29 - 208) * t);
-      const g = Math.round(208 + (63 - 208) * t);
-      const b = Math.round(208 + (102 - 208) * t);
-      return `rgb(${r}, ${g}, ${b})`;
+      return t < 0.35 ? colors.mute : t < 0.7 ? colors.link : colors.navy;
     }
     return node.backbone ? colors.navy : colors.link;
   }
@@ -486,8 +486,28 @@ export const GraphCanvas = forwardRef<
     canvas.dataset.nodeCount = String(current.node_count);
     canvas.dataset.pathSource = pathSource;
 
+    if (colorRef.current === "occupancy") {
+      const swatches: [string, string][] = [
+        [colors.occLow, "low"],
+        [colors.occMid, "mid"],
+        [colors.occHigh, "high"],
+      ];
+      ctx.font = "12px 'IBM Plex Mono', monospace";
+      ctx.fillStyle = colors.ink;
+      ctx.fillText("occ", 8, 16);
+      swatches.forEach((item, index) => {
+        const x = 40 + index * 44;
+        ctx.fillStyle = item[0];
+        ctx.fillRect(x, 6, 14, 12);
+        ctx.strokeStyle = colors.rule;
+        ctx.strokeRect(x, 6, 14, 12);
+        ctx.fillStyle = colors.mute;
+        ctx.fillText(item[1], x + 16, 16);
+      });
+    }
+
     ctx.fillStyle = colors.mute;
-    ctx.font = "11px 'IBM Plex Mono', monospace";
+    ctx.font = "12px 'IBM Plex Mono', monospace";
     const start = current.start;
     const end = current.end;
     const span = Math.max(end - start, 1);
@@ -502,7 +522,7 @@ export const GraphCanvas = forwardRef<
       ctx.lineTo(x, height - 14);
       ctx.stroke();
       const label = current.region_id === "ecoli" ? `${Math.round(bp / 1000)} kb` : `${(bp / 1_000_000).toFixed(2)} Mb`;
-      ctx.fillText(label, x + 4, height - 6);
+      if (x > 40 && x < width - 48) ctx.fillText(label, x + 4, height - 8);
     }
 
     drawMini(width, colors);
@@ -682,6 +702,7 @@ export const GraphCanvas = forwardRef<
     const onDown = (event: PointerEvent) => {
       cancelAnim();
       drag = { x: event.clientX, y: event.clientY, panX: viewRef.current.panX, panY: viewRef.current.panY };
+      canvas.style.cursor = "grabbing";
       canvas.setPointerCapture(event.pointerId);
     };
     const hoverAt = (clientX: number, clientY: number) => {
@@ -712,6 +733,7 @@ export const GraphCanvas = forwardRef<
       if (!drag) return;
       const moved = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
       drag = null;
+      canvas.style.cursor = "";
       if (moved < 4) {
         const bounds = canvas.getBoundingClientRect();
         const node = hitNode(graphRef.current, viewRef.current, event.clientX - bounds.left, event.clientY - bounds.top);
@@ -809,6 +831,14 @@ export const GraphCanvas = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, tints, risk, highlight, colorMode, paths, hoverPaths, ghostPaths, layout, hoverBubble, graphSource, pathSource, thinEdges]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => draw());
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const tracks = Boolean(bubbles.length || genes.length);
   const gene = tip ? geneOfRef.current[tip.node.id] : undefined;
   const bubble = tip ? bubbleOfRef.current[tip.node.id] : undefined;
@@ -840,7 +870,10 @@ export const GraphCanvas = forwardRef<
           <div
             className="graph-tip"
             data-surface="graph-tip"
-            style={{ left: Math.min(tip.x + 12, 280), top: Math.max(4, tip.y - 8) }}
+            style={{
+              left: Math.max(8, Math.min(tip.x + 12, 420)),
+              top: tip.y < 56 ? tip.y + 22 : Math.max(8, tip.y - 88),
+            }}
           >
             <p className="mono">
               <strong>{tip.node.id}</strong> · {tip.node.length} bp

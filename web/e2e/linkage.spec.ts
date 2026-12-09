@@ -98,7 +98,7 @@ test("gene track is visible and the status bar is not clinical", async ({ page }
   const status = page.locator("[data-surface=status]");
   await expect(status).toBeVisible();
   await expect(status).toContainText(/不能用于临床|not for clinical use/);
-  await expect(status).toContainText("v1.10.0");
+  await expect(status).toContainText("v1.10.1");
   await expect(status).toContainText("MIT");
   await expect(status).toContainText("SAMPLE not mapped");
 });

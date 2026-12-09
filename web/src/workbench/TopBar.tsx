@@ -1,7 +1,9 @@
 import type { RefObject } from "react";
+import { AppLink } from "../app/AppLink";
+import { PATHS } from "../app/paths";
 import type { PanelId, Theme } from "../app/prefs";
 import type { Lang } from "../content/copy";
-import { BENCH } from "../content/copy";
+import { BENCH, NAV } from "../content/copy";
 import type { SearchHit } from "../model/search";
 
 type TFn = (text: Record<Lang, string>) => string;
@@ -31,6 +33,7 @@ export function TopBar({
   setCaseOpen,
   setLang,
   setTheme,
+  setHelp,
 }: {
   lang: Lang;
   theme: Theme;
@@ -56,12 +59,13 @@ export function TopBar({
   setCaseOpen: (open: boolean) => void;
   setLang: (lang: Lang) => void;
   setTheme: (theme: Theme) => void;
+  setHelp: (open: boolean) => void;
 }) {
   return (
     <header className="bench__top">
-      <a className="wordmark" href="#graph-pane">
+      <AppLink className="wordmark" to={PATHS.cover}>
         Pan<em>Loom</em>
-      </a>
+      </AppLink>
       <div className="search">
         <input
           ref={searchRef}
@@ -121,11 +125,17 @@ export function TopBar({
             {t(BENCH.caseShow)}
           </button>
         ) : null}
+        <button type="button" className="toggle" onClick={() => setHelp(true)}>
+          {t(BENCH.help)}
+        </button>
+        <AppLink className="toggle" to={PATHS.data}>
+          {t(NAV.data)}
+        </AppLink>
         <button type="button" className="toggle" onClick={() => setLang(lang === "zh" ? "en" : "zh")} aria-pressed={lang === "en"} aria-label={lang === "zh" ? "切换为英文" : "Switch to Chinese"}>
           {lang === "zh" ? "中 / EN" : "EN / 中"}
         </button>
         <button type="button" className="toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-pressed={theme === "dark"} aria-label={lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}>
-          {theme === "light" ? (lang === "zh" ? "亮" : "Light") : lang === "zh" ? "暗" : "Dark"}
+          {theme === "light" ? (lang === "zh" ? "浅色" : "Light") : lang === "zh" ? "深色" : "Dark"}
         </button>
       </div>
     </header>

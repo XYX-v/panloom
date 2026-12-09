@@ -1,7 +1,7 @@
 {
-  "name": "PanLoom — 把泛基因组图织成可读的东西",
+  "name": "PanLoom · C4 泛基因组图工作台",
   "short_name": "PanLoom",
-  "description": "看图、做补全、看审计。静态科学站，离线可读。",
+  "description": "C4 GBZ 窗口、单倍型矩阵、对账。研究教学用途，不能用于临床。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./",

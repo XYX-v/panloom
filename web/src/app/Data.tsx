@@ -67,8 +67,8 @@ export function Data() {
           </ul>
           <p className="hint">
             {lang === "zh"
-              ? "CLI：python -m panloom eval-m2 打印已发表 M2；python -m panloom export-demo 重写 web/public/api/。"
-              : "CLI: python -m panloom eval-m2 prints published M2; python -m panloom export-demo rewrites web/public/api/."}
+              ? "本机：python -m panloom eval-m2 打印已发表 M2；python -m panloom export-demo 重写 web/public/api/。"
+              : "Local: python -m panloom eval-m2 prints published M2; python -m panloom export-demo rewrites web/public/api/."}
           </p>
         </>
       }
@@ -82,14 +82,14 @@ export function Data() {
             {copied === "local" ? (lang === "zh" ? "已复制" : "Copied") : "curl local"}
           </button>
           <button type="button" className="btn btn--quiet" onClick={() => copy("repro", REPRO_CMD)}>
-            {copied === "repro" ? (lang === "zh" ? "已复制" : "Copied") : lang === "zh" ? "复制复现命令" : "Copy reproduce command"}
+            {copied === "repro" ? (lang === "zh" ? "已复制" : "Copied") : lang === "zh" ? "复制 eval-m2" : "Copy eval-m2"}
           </button>
         </>
       }
       result={
         lang === "zh"
-          ? "静态只读 API。点左侧端点预览 JSON，复制 curl 即可在 Pages 或本机拿到同一份数字。"
-          : "Static read-only API. Open an endpoint, copy curl, and fetch the same JSON from Pages or locally."
+          ? "点左侧端点预览 JSON。curl Pages 对应公开站点。"
+          : "Preview JSON from the list. curl Pages hits the public site."
       }
     >
       <pre className="json-preview">

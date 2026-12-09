@@ -155,7 +155,13 @@ export function BottomPane({
                 placeholder={lang === "zh" ? "过滤单倍型" : "Filter haplotype"}
                 aria-label={lang === "zh" ? "过滤单倍型" : "Filter haplotype"}
               />
-              <button type="button" className="chip" data-surface="hap-chip" data-chip="HG002" onClick={() => setHapFilter("HG002")}>
+              <button
+                type="button"
+                className={hapFilter === "HG002" || hapFilter.startsWith("HG002") ? "chip is-on" : "chip"}
+                data-surface="hap-chip"
+                data-chip="HG002"
+                onClick={() => setHapFilter("HG002")}
+              >
                 HG002
               </button>
               <select value={hapSort} onChange={(event) => setHapSort(event.target.value as HapSort)} aria-label={lang === "zh" ? "排序" : "Sort"} disabled={cluster}>
@@ -311,8 +317,8 @@ export function BottomPane({
           <div className="plate plate--empty mono" data-surface="reconcile-sites">
             {reconcileCat
               ? lang === "zh"
-                ? `此类 listed records 为 0${reconcileTotals?.[reconcileCat] != null ? `（totals=${reconcileTotals[reconcileCat]}）` : "（JSON 可能截断）"}。`
-                : `No listed records for this category${reconcileTotals?.[reconcileCat] != null ? ` (totals=${reconcileTotals[reconcileCat]})` : " (JSON may be clipped)"}.`
+                ? `这一类没有列出的位点${reconcileTotals?.[reconcileCat] != null ? `（JSON 计数 ${reconcileTotals[reconcileCat]}）` : "（JSON 可能截断）"}。`
+                : `No listed sites for this category${reconcileTotals?.[reconcileCat] != null ? ` (JSON total ${reconcileTotals[reconcileCat]})` : " (JSON may be clipped)"}.`
               : lang === "zh"
                 ? "点一类对账，底栏列出位点。"
                 : "Click a reconcile category to list sites."}
@@ -402,7 +408,7 @@ export function BottomPane({
       ) : barItems.length ? (
         <CompareBars items={barItems} selected={panel === "audit" ? axis : fig} ariaLabel={panel === "audit" ? "M1" : fig} />
       ) : (
-        <div className="plate plate--empty skel mono">loading bars …</div>
+        <div className="plate plate--empty skel mono">{t(BENCH.loading)}</div>
       )}
     </section>
   );

@@ -91,14 +91,21 @@
 
 .toggle {
   font-size: var(--step--1);
-  color: var(--text-muted);
-  padding: 6px 8px;
-  transition: color var(--motion) ease, border-color var(--motion) ease;
+  color: var(--text);
+  padding: 6px 10px;
+  min-height: 32px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--bg);
+  text-decoration: none;
+  transition: color var(--motion) ease, border-color var(--motion) ease, background-color var(--motion) ease;
 }
 
 .toggle:hover,
 .toggle[aria-pressed="true"] {
   color: var(--navy);
+  border-color: var(--navy);
+  background: var(--soft);
 }
 
 .btn {
@@ -139,8 +146,15 @@
 }
 
 .btn--quiet:hover {
-  background: transparent;
+  background: var(--soft);
   color: var(--navy);
+  border-color: var(--navy);
+}
+
+.btn--quiet:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: none;
 }
 
 .btn-link {
@@ -493,6 +507,11 @@ html {
     box-shadow var(--motion) ease;
 }
 
+.pill:hover:not(:disabled):not(.is-on) {
+  background: var(--soft);
+  border-color: var(--navy);
+}
+
 .pill.is-on {
   background: var(--navy);
   border-color: var(--navy);
@@ -614,22 +633,24 @@ html {
 .gene-track,
 .div-track {
   position: relative;
-  height: 22px;
+  height: 28px;
   border-top: 1px solid var(--rule);
   background: var(--soft);
+  padding-inline: 8px;
 }
 
 .gene-track__item {
   position: absolute;
-  top: 3px;
-  height: 16px;
+  top: 4px;
+  height: 20px;
+  min-width: 2.5rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: var(--step--1);
   font-family: var(--font-mono);
-  line-height: 16px;
-  padding: 0 4px;
+  line-height: 20px;
+  padding: 0 6px;
   color: var(--btn-fg);
   background: var(--navy);
   border: 0;
@@ -638,7 +659,7 @@ html {
 
 .gene-track__item.is-on {
   background: var(--gold);
-  color: var(--ink);
+  color: #1d2433;
 }
 
 .div-track {
@@ -1230,11 +1251,15 @@ html {
   width: 100%;
   text-align: left;
   font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 3px 6px;
+  font-size: var(--step--1);
+  padding: 6px 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink);
+}
+
+.thread-list button:hover {
+  background: var(--soft);
 }
 
 .thread-list button.is-on {
@@ -1493,7 +1518,7 @@ html {
 .bench__detail h2 {
   font-size: var(--step-1);
   margin-bottom: 8px;
-  word-break: break-all;
+  word-break: break-word;
 }
 
 .facts {
@@ -1577,17 +1602,24 @@ html {
 
 .chip {
   font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 2px 8px;
+  font-size: var(--step--1);
+  padding: 6px 10px;
+  min-height: 32px;
   border: 1px solid var(--rule);
   background: var(--bg);
   color: var(--navy);
 }
 
-.chip:hover,
+.chip:hover {
+  border-color: var(--navy);
+  background: var(--soft);
+}
+
 .chip.is-on,
 .chip[aria-pressed="true"] {
-  border-color: var(--gold);
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--btn-fg);
 }
 
 .tablewrap {
@@ -1628,18 +1660,20 @@ html {
   left: 0;
   right: 0;
   bottom: 0;
-  height: var(--status-h);
+  min-height: var(--status-h);
+  height: auto;
   margin: 0;
-  padding: 0 12px;
+  padding: 6px 16px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  gap: 4px 16px;
+  overflow: visible;
+  white-space: normal;
   border-top: 1px solid var(--rule);
   background: var(--soft);
   color: var(--mute);
-  font-size: 11px;
+  font-size: var(--step--1);
   z-index: 6;
 }
 
