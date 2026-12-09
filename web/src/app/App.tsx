@@ -1,17 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useLayoutEffect } from "react";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { COLOPHON, NAV } from "../content/copy";
-import type { Lang } from "../content/copy";
 import { I18nContext } from "./i18n";
 import { AppLink } from "./AppLink";
 import { Data } from "./Data";
-import { HASH_REDIRECTS, PANEL_BY_PATH, PATHS, SITE_NAV, routePath, routerBasename } from "./paths";
-import { isPanel, persistPrefs, readQuery, readTrial, writeTrial } from "./prefs";
-import type { MaskPct, MethodKey, PanelId, RegionId, Theme, TrialPersist, TrialStep } from "./prefs";
-import { TrialContext, useTrial } from "./trial";
+import { HASH_REDIRECTS, PATHS, SITE_NAV, routePath, routerBasename } from "./paths";
+import type { PanelId } from "./prefs";
+import { useTrial } from "./trial";
+import { UrlSync } from "../session/UrlSync";
+import { useSession } from "../session/store";
 import { Workbench } from "./Workbench";
-
-const QUERY_KEYS = ["region", "method", "mask", "lang", "theme", "panel"] as const;
 
 function HashRedirect() {
   const navigate = useNavigate();
@@ -27,31 +25,13 @@ function HashRedirect() {
   return null;
 }
 
-function QuerySync() {
-  const { region, method, mask, lang, theme, panel } = useTrial();
-  const [, setSearchParams] = useSearchParams();
-
-  useEffect(() => {
-    const next = new URLSearchParams(window.location.search);
-    const values: Record<(typeof QUERY_KEYS)[number], string> = { region, method, mask, lang, theme, panel };
-    let changed = false;
-    for (const key of QUERY_KEYS) {
-      if (next.get(key) !== values[key]) {
-        next.set(key, values[key]);
-        changed = true;
-      }
-    }
-    if (changed) setSearchParams(next, { replace: true });
-    persistPrefs({ lang, theme });
-  }, [region, method, mask, lang, theme, panel, setSearchParams]);
-
-  return null;
-}
-
 function PanelRedirect({ panel }: { panel: PanelId }) {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   if (params.get("panel") !== panel) params.set("panel", panel);
+  useLayoutEffect(() => {
+    useSession.getState().setPanel(panel);
+  }, [panel]);
   return <Navigate to={{ pathname: PATHS.cover, search: `?${params.toString()}` }} replace />;
 }
 
@@ -120,36 +100,18 @@ function DataShell() {
   );
 }
 
-function panelFromPath(): PanelId {
-  if (typeof window === "undefined") return "look";
-  const path = routePath(window.location.pathname);
-  return PANEL_BY_PATH[path] ?? (isPanel(new URLSearchParams(window.location.search).get("panel")) ? (new URLSearchParams(window.location.search).get("panel") as PanelId) : "look");
-}
-
 function AppInner() {
-  const initial = useMemo(readQuery, []);
-  const storedTrial = useMemo(readTrial, []);
-  const [lang, setLang] = useState<Lang>(initial.lang);
-  const [theme, setTheme] = useState<Theme>(initial.theme);
-  const [region, setRegion] = useState<RegionId>(initial.region);
-  const [method, setMethod] = useState<MethodKey>(initial.method);
-  const [mask, setMask] = useState<MaskPct>(initial.mask);
-  const [panel, setPanel] = useState<PanelId>(panelFromPath());
-  const [skipped, setSkipped] = useState(storedTrial.skipped);
-  const [done, setDone] = useState<Record<TrialStep, boolean>>(storedTrial.done);
-
-  const finished = skipped || (done.graph && done.impute && done.audit);
+  const lang = useSession((s) => s.lang);
+  const theme = useSession((s) => s.theme);
+  const setLang = useSession((s) => s.setLang);
+  const t = useTrial().t;
+  const i18n = { lang, setLang, t };
 
   useEffect(() => {
     const root = document.documentElement;
     root.lang = lang === "en" ? "en" : "zh-CN";
     root.dataset.theme = theme;
   }, [lang, theme]);
-
-  useEffect(() => {
-    const snapshot: TrialPersist = { skipped, done };
-    writeTrial(snapshot);
-  }, [skipped, done]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -161,63 +123,21 @@ function AppInner() {
     return () => media.removeEventListener("change", apply);
   }, []);
 
-  const t = useCallback((text: Record<Lang, string>) => text[lang], [lang]);
-  const i18n = useMemo(() => ({ lang, setLang, t }), [lang, t]);
-
-  const startTrial = useCallback(() => {
-    setSkipped(false);
-  }, []);
-
-  const skipTrial = useCallback(() => {
-    setSkipped(true);
-  }, []);
-
-  const markDone = useCallback((step: TrialStep) => {
-    setDone((prev) => ({ ...prev, [step]: true }));
-  }, []);
-
-  const trial = useMemo(
-    () => ({
-      lang,
-      theme,
-      region,
-      method,
-      mask,
-      panel,
-      setLang,
-      setTheme,
-      setRegion,
-      setMethod,
-      setMask,
-      setPanel,
-      done,
-      skipped,
-      finished,
-      startTrial,
-      skipTrial,
-      markDone,
-      t,
-    }),
-    [lang, theme, region, method, mask, panel, done, skipped, finished, startTrial, skipTrial, markDone, t],
-  );
-
   return (
     <I18nContext.Provider value={i18n}>
-      <TrialContext.Provider value={trial}>
-        <QuerySync />
-        <HashRedirect />
-        <Routes>
-          <Route path={PATHS.cover} element={<Workbench />} />
-          <Route path={PATHS.look} element={<PanelRedirect panel="look" />} />
-          <Route path={PATHS.impute} element={<PanelRedirect panel="impute" />} />
-          <Route path={PATHS.audit} element={<PanelRedirect panel="audit" />} />
-          <Route path={PATHS.results} element={<PanelRedirect panel="results" />} />
-          <Route element={<DataShell />}>
-            <Route path={PATHS.data} element={<Data />} />
-          </Route>
-          <Route path="*" element={<Navigate to={PATHS.cover} replace />} />
-        </Routes>
-      </TrialContext.Provider>
+      <UrlSync />
+      <HashRedirect />
+      <Routes>
+        <Route path={PATHS.cover} element={<Workbench />} />
+        <Route path={PATHS.look} element={<PanelRedirect panel="look" />} />
+        <Route path={PATHS.impute} element={<PanelRedirect panel="impute" />} />
+        <Route path={PATHS.audit} element={<PanelRedirect panel="audit" />} />
+        <Route path={PATHS.results} element={<PanelRedirect panel="results" />} />
+        <Route element={<DataShell />}>
+          <Route path={PATHS.data} element={<Data />} />
+        </Route>
+        <Route path="*" element={<Navigate to={PATHS.cover} replace />} />
+      </Routes>
     </I18nContext.Provider>
   );
 }

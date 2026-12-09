@@ -31,10 +31,10 @@ export function GraphTools({
   lang: Lang;
   t: TFn;
   layout: LayoutMode;
-  setLayout: Dispatch<SetStateAction<LayoutMode>>;
+  setLayout: (layout: LayoutMode) => void;
   layoutRef: LayoutRef;
   canSwitchRef: boolean;
-  setLayoutRef: Dispatch<SetStateAction<LayoutRef>>;
+  setLayoutRef: (ref: LayoutRef) => void;
   ghosts: boolean;
   setGhosts: Dispatch<SetStateAction<boolean>>;
   isolate: boolean;

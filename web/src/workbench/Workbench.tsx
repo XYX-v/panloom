@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { CommandPalette, type PaletteCommand } from "../app/CommandPalette";
 import { Inspector } from "../app/Inspector";
-import { defaultGraphKind, graphAsset, hasWalks, readViewQuery, REGIONS, maskKeyOf } from "../app/prefs";
-import type { ColorMode, GraphKind, InspectKind, LayoutMode, LayoutRef, PanelId, RegionId, ZoomLevel } from "../app/prefs";
+import { graphAsset, hasWalks, REGIONS, maskKeyOf } from "../app/prefs";
+import type { ColorMode, InspectKind, PanelId, RegionId, ZoomLevel } from "../app/prefs";
 import { useTrial } from "../app/trial";
+import { useSession } from "../session/store";
 import type { MatrixView } from "../charts/AlleleGrid";
 import type { BarItem } from "../charts/CompareBars";
 import { GraphCanvas } from "../charts/GraphCanvas";
@@ -82,18 +82,33 @@ function typingTarget(target: EventTarget | null): boolean {
 
 export function Workbench() {
   const { t, lang, theme, setLang, setTheme, region, setRegion, method, setMethod, mask, setMask, panel, setPanel } = useTrial();
-  const [, setSearchParams] = useSearchParams();
-  const view0 = useMemo(readViewQuery, []);
+  const color = useSession((s) => s.color);
+  const setColor = useSession((s) => s.setColor);
+  const selected = useSession((s) => s.node);
+  const setSelected = useSession((s) => s.setNode);
+  const hap = useSession((s) => s.hap);
+  const setHap = useSession((s) => s.setHap);
+  const hap2 = useSession((s) => s.hap2);
+  const setHap2 = useSession((s) => s.setHap2);
+  const graphKind = useSession((s) => s.graph);
+  const setGraphKind = useSession((s) => s.setGraph);
+  const layoutRef = useSession((s) => s.ref);
+  const setLayoutRef = useSession((s) => s.setRef);
+  const thread = useSession((s) => s.thread);
+  const setThread = useSession((s) => s.setThread);
+  const bubble = useSession((s) => s.bubble);
+  const setBubble = useSession((s) => s.setBubble);
+  const query = useSession((s) => s.q);
+  const setQuery = useSession((s) => s.setQ);
+  const layout = useSession((s) => s.layout);
+  const setLayout = useSession((s) => s.setLayout);
+  const inspect = useSession((s) => s.inspect);
+  const setInspect = useSession((s) => s.setInspect);
+  const sessionChangeRegion = useSession((s) => s.changeRegion);
+  const resetView = useSession((s) => s.resetView);
   const graphRef = useRef<GraphHandle>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const [color, setColor] = useState<ColorMode>(view0.color ?? "occupancy");
   const [zoom, setZoom] = useState<ZoomLevel>("overview");
-  const [selected, setSelected] = useState<string | null>(view0.node ?? null);
-  const [hap, setHap] = useState<string | null>(view0.hap ?? null);
-  const [hap2, setHap2] = useState<string | null>(view0.hap2 ?? null);
-  const [graphKind, setGraphKind] = useState<GraphKind>(view0.graph ?? defaultGraphKind(region));
-  const [layoutRef, setLayoutRef] = useState<LayoutRef>(view0.ref === "CHM13" ? "CHM13" : "GRCh38");
-  const [thread, setThread] = useState<string | null>(view0.thread ?? null);
   const [thread2, setThread2] = useState<string | null>(null);
   const [threadFilter, setThreadFilter] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -102,15 +117,11 @@ export function Workbench() {
   const [filled, setFilled] = useState<Set<string>>(() => new Set());
   const [reconcileCat, setReconcileCat] = useState<string | null>(null);
   const [caseDone, setCaseDone] = useState<CaseDone>({ ...EMPTY_CASE });
-  const [bubble, setBubble] = useState<string | null>(view0.bubble ?? null);
   const [hapFilter, setHapFilter] = useState("");
   const [hapSort, setHapSort] = useState<HapSort>("id");
   const [cluster, setCluster] = useState(false);
   const [joinColumn, setJoinColumn] = useState<string | null>(null);
-  const [query, setQuery] = useState(view0.q ?? "");
   const [searchOpen, setSearchOpen] = useState(false);
-  const [layout, setLayout] = useState<LayoutMode>(view0.layout ?? "blocks");
-  const [inspect, setInspect] = useState<InspectKind>(view0.inspect ?? "node");
   const [selectedGene, setSelectedGene] = useState<string | null>(null);
   const [hoverRow, setHoverRow] = useState<string | null>(null);
   const [hoverBubble, setHoverBubble] = useState<string | null>(null);
@@ -537,22 +548,17 @@ export function Workbench() {
   const resetAll = useCallback(() => {
     stopPlay();
     setZoom("overview");
-    setSelected(null);
-    setBubble(null);
-    setHap(null);
-    setHap2(null);
+    resetView();
     setFilled(new Set());
     setReconcileCat(null);
     setSelectedGene(null);
     setHoverRow(null);
     setHoverBubble(null);
     setIsolate(false);
-    setQuery("");
-    setThread(null);
     setThread2(null);
     setCluster(false);
     setJoinColumn(null);
-  }, [stopPlay]);
+  }, [stopPlay, resetView]);
 
   useEffect(() => {
     if (!playing || !graph.data || region !== DEMO_REGION) return;
@@ -573,36 +579,6 @@ export function Workbench() {
     }, DEMO_MS);
     return () => window.clearTimeout(timer);
   }, [playing, demoIndex]);
-
-  useEffect(() => {
-    const next = new URLSearchParams(window.location.search);
-    const values: Record<string, string> = {
-      color: activeColor === "occupancy" && usingGbz ? "" : activeColor === "backbone" ? "" : activeColor,
-      hap: hap ?? "",
-      hap2: hap2 ?? "",
-      node: selected ?? "",
-      bubble: linkedBubble ?? "",
-      layout: layout === "blocks" ? "" : layout,
-      q: query,
-      inspect: inspect,
-      graph: usingGbz ? "" : region === "ecoli" ? "" : graphKind,
-      thread: thread ?? "",
-      ref: usingGbz && layoutRef === "CHM13" ? "CHM13" : "",
-    };
-    let changed = false;
-    for (const [key, value] of Object.entries(values)) {
-      if (value) {
-        if (next.get(key) !== value) {
-          next.set(key, value);
-          changed = true;
-        }
-      } else if (next.has(key)) {
-        next.delete(key);
-        changed = true;
-      }
-    }
-    if (changed) setSearchParams(next, { replace: true });
-  }, [activeColor, hap, hap2, selected, linkedBubble, layout, query, inspect, graphKind, thread, usingGbz, region, layoutRef, setSearchParams]);
 
   function onSelectNode(id: string | null) {
     stopPlay();
@@ -758,23 +734,15 @@ export function Workbench() {
 
   function changeRegion(next: RegionId) {
     stopPlay();
-    setRegion(next);
-    setSelected(null);
-    setBubble(null);
+    sessionChangeRegion(next);
     setZoom("overview");
-    setHap(null);
-    setHap2(null);
     setFilled(new Set());
     setReconcileCat(null);
     setSelectedGene(null);
     setHapFilter("");
-    setQuery("");
-    setThread(null);
     setThread2(null);
     setCluster(false);
     setJoinColumn(null);
-    setGraphKind(defaultGraphKind(next));
-    setLayoutRef("GRCh38");
   }
 
   function jumpToPos(pos: number) {
