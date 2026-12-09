@@ -798,6 +798,18 @@ html {
   color: var(--navy);
 }
 
+.cell[data-predicted="1"] {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 3px,
+    color-mix(in srgb, var(--navy) 40%, transparent) 3px 5px
+  ),
+    radial-gradient(circle at 2px 2px, color-mix(in srgb, var(--navy) 55%, transparent) 1px, transparent 1.4px);
+  background-size: auto, 6px 6px;
+  color: var(--navy);
+}
+
 .cell--miss {
   border-color: var(--madder);
   color: var(--madder);
@@ -1057,6 +1069,25 @@ html {
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
+  font-family: var(--font-text);
+}
+
+.bench h1,
+.bench h2,
+.bench h3,
+.bench .wordmark,
+.bench__title strong,
+.bench__detail h2 {
+  font-family: var(--font-text);
+  letter-spacing: 0;
+}
+
+.bench .mono,
+.bench .data-table,
+.bench .allele,
+.bench .seq,
+.bench__status {
+  font-family: var(--font-mono);
 }
 
 .bench p {
@@ -1688,8 +1719,26 @@ html {
   font-size: 11px;
   padding: 2px 8px;
   border: 1px solid var(--rule);
+  border-left-width: 3px;
   background: var(--bg);
   color: var(--navy);
+}
+
+.reconcile-cats button[data-cat="match"] {
+  border-left-color: var(--navy);
+}
+
+.reconcile-cats button[data-cat="graph_only"] {
+  border-left-color: var(--gold);
+}
+
+.reconcile-cats button[data-cat="linear_only"],
+.reconcile-cats button[data-cat="allele_mismatch"] {
+  border-left-color: var(--madder);
+}
+
+.reconcile-cats button[data-cat="incomparable"] {
+  border-left-color: var(--mute);
 }
 
 .reconcile-cats button.is-on {

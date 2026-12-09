@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0
+
+- 工作台词标、控件、表改用 `--font-text` / `--font-mono`，不再用 Playfair Display。色板仍是 `#1d3f66` `#3e6d8a` `#e5a50a` `#b13507`。状态栏可见 `v1.9.0`、MIT、`不能用于临床` / `not for clinical use`，并保留 threads≠haplotypes、join=GRCh38 pos、SAMPLE not mapped。
+- 对账五类按钮：`match` `graph_only` `linear_only` `allele_mismatch` `incomparable`。计数来自 `reconcile.totals`（有则用 totals，禁止手改）。点类过滤底栏；`reason` 有则显示。C4 totals：match 533 / graph_only 597 / linear_only 90 / allele_mismatch 18 / incomparable 0。
+- 导出会话一次下载 HTML、JSON、CSV、BED、GFA、VCF-like、`reproduce.sh`。GFA 只写已加载图的 H/S/L；有走法且 path_count>0 才写 P。VCF 不是基因型 VCF。不编 SAMPLE、不写 AUROC。
+- 详情栏：重叠基因符号、节点 M1 分数（`regions/<id>.m1.json` 的 `nodes[id]`，没有则写「本节点无预计算分数」）、非主干 so 标 interpolated so、单倍型对照 hap2。
+- 含补全矩阵的预测格 `data-predicted=1` 加点斜纹；观测格无该属性。
+- 失败 tab 显示 `n=…`，人类非 match 用 `api/failures.json`（80 条）。基因/多样性/气泡轨道保持可见。
+- OpenAPI 1.9.0。pipeline 201、web 81、Playwright 23 通过（截图 1 跳过）。e2e 在 5192，未动 5173。未编 AMY1/KIR 走法、未编 SAMPLE、未开 40 株 n_neg 关口、未编 CFH wave 等位。
+
 ## 1.8.0
 
 - GBZ 非主干节点 `so` 等于已放置邻接的平均 x（与 x 相同），`backbone` 仍为 false。插值不是 rGFA SO。分叉点可以按 so 对上矩阵列。

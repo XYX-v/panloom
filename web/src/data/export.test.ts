@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { sessionHtml, sessionJson, type SessionSnapshot } from "./export";
+import {
+  RECONCILE_CATS,
+  reproduceSh,
+  sessionHtml,
+  sessionJson,
+  toBed,
+  toGfa,
+  toReconcileVcf,
+  type SessionSnapshot,
+} from "./export";
 
 const snap: SessionSnapshot = {
   region: "c4",
@@ -14,6 +23,17 @@ const snap: SessionSnapshot = {
 };
 
 const limit = "Numbers come only from JSON. Rare-site attention v2 still loses to NN. M1 is HG002 self-recall, not coverage.";
+
+const graph = {
+  region_id: "c4",
+  reference: "GRCh38",
+  path_count: 2,
+  nodes: [
+    { id: "n1", length: 10, so: 100, preview: "ACGT" },
+    { id: "n2", length: 4, so: null, preview: "" },
+  ],
+  edges: [{ from: "n1", to: "n2" }],
+};
 
 describe("session export", () => {
   it("writes snapshot fields into JSON and HTML without invented scores", () => {
@@ -30,8 +50,85 @@ describe("session export", () => {
     expect(html).toContain("163285711");
     expect(html).toContain("attention_v2");
     expect(html).toContain("python -m panloom eval-m2");
+    expect(html).toContain("python -m panloom export --region c4");
     expect(html).toContain(limit);
+    expect(html).toContain("n/a");
     expect(html).not.toMatch(/AUROC/i);
     expect(html).not.toMatch(/0\.99/);
+  });
+
+  it("prints five reconcile category counts when the snapshot has totals", () => {
+    const html = sessionHtml({ ...snap, reconcile_totals: { match: 533, graph_only: 597 } }, limit);
+    expect(html).toContain("533");
+    expect(html).toContain("597");
+    expect(html).toContain("allele_mismatch");
+    expect(html).toContain("incomparable");
+    expect(html).toContain("n/a");
+    expect(html).not.toMatch(/AUROC/i);
+  });
+});
+
+describe("reconcile categories", () => {
+  it("exposes five keys with zh/en labels", () => {
+    expect(RECONCILE_CATS.map((item) => item.key)).toEqual([
+      "match",
+      "graph_only",
+      "linear_only",
+      "allele_mismatch",
+      "incomparable",
+    ]);
+    expect(RECONCILE_CATS.find((item) => item.key === "allele_mismatch")?.zh).toBe("等位不符");
+    expect(RECONCILE_CATS.find((item) => item.key === "incomparable")?.en).toBe("incomparable");
+  });
+});
+
+describe("session bundle strings", () => {
+  it("writes BED coords and an empty header when none exist", () => {
+    expect(toBed([])).toBe("chrom\tstart\tend\tname\n");
+    expect(toBed([{ chrom: "chr6", start: 10, end: 20, name: "C4A" }])).toContain("chr6\t10\t20\tC4A");
+    expect(toBed([{ name: "no-coords" }])).toBe("chrom\tstart\tend\tname\n");
+    expect(toBed([])).not.toMatch(/AUROC/i);
+  });
+
+  it("writes GFA H/S/L and a P line only for a loaded walk", () => {
+    const gfa = toGfa(graph, { name: "thread_0", nodes: ["n1", "n2"] });
+    expect(gfa).toMatch(/^H\t/m);
+    expect(gfa).toContain("S\tn1\tACGT\tLN:i:10\tSO:i:100");
+    expect(gfa).toContain("S\tn2\tN\tLN:i:4");
+    expect(gfa).toContain("L\tn1\t+\tn2\t+\t0M");
+    expect(gfa).toContain("P\tthread_0\tn1+,n2+\t*");
+    expect(gfa).not.toContain("SAMPLE");
+    expect(gfa).not.toMatch(/AUROC/i);
+  });
+
+  it("does not write P lines when path_count is 0 or the walk is missing", () => {
+    const none = toGfa({ ...graph, path_count: 0 }, { name: "thread_0", nodes: ["n1"] });
+    expect(none).not.toMatch(/^P\t/m);
+    expect(none).not.toContain("SAMPLE");
+    const missing = toGfa(graph, null);
+    expect(missing).not.toMatch(/^P\t/m);
+    const empty = toGfa(graph, { name: "thread_0", nodes: [] });
+    expect(empty).not.toMatch(/^P\t/m);
+  });
+
+  it("writes a VCF-like listing with category= and not a genotype header claim", () => {
+    const vcf = toReconcileVcf("chr6", [
+      { pos: 31980245, ref: "C", alt: "G", category: "graph_only" },
+      { category: "match" },
+    ]);
+    expect(vcf).toContain("Not a genotype VCF");
+    expect(vcf).toContain("category=graph_only");
+    expect(vcf).toContain("chr6\t31980245\t.\tC\tG");
+    expect(vcf.split("\n").filter((line) => line && !line.startsWith("#"))).toHaveLength(1);
+    expect(vcf).not.toMatch(/AUROC/i);
+    expect(vcf).not.toContain("SAMPLE");
+  });
+
+  it("writes reproduce.sh with eval-m2 and export --region", () => {
+    const sh = reproduceSh("c4");
+    expect(sh).toContain("python -m panloom eval-m2");
+    expect(sh).toContain("python -m panloom export --region c4");
+    expect(sh).not.toMatch(/AUROC/i);
+    expect(sh).not.toContain("SAMPLE");
   });
 });

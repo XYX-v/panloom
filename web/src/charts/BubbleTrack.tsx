@@ -7,7 +7,6 @@ interface Props {
 }
 
 export function BubbleTrack({ bubbles, selected, onSelect, onHover, lang }: Props) {
-  if (!bubbles.length) return null;
   return (
     <div
       className="bubble-track"

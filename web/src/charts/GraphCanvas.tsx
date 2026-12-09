@@ -818,7 +818,7 @@ export const GraphCanvas = forwardRef<
       className="plate"
       data-track={tracks ? "1" : "0"}
       data-layout={layout}
-      data-stack={genes.length ? "full" : bubbles.length ? "bubbles" : "mini"}
+      data-stack="full"
       data-graph-source={graphSource}
       data-node-count={graph.node_count}
       data-path-source={pathSource}
@@ -860,12 +860,8 @@ export const GraphCanvas = forwardRef<
           </div>
         ) : null}
       </div>
-      {genes.length ? (
-        <GeneTrack genes={genes} start={graph.start} end={graph.end} selected={selectedGene} onSelect={onSelectGene ?? (() => undefined)} lang={lang} />
-      ) : null}
-      {columnStats.length ? (
-        <DiversityTrack columns={columnStats} selected={selectedBubble} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
-      ) : null}
+      <GeneTrack genes={genes} start={graph.start} end={graph.end} selected={selectedGene} onSelect={onSelectGene ?? (() => undefined)} lang={lang} />
+      <DiversityTrack columns={columnStats} selected={selectedBubble} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
       <BubbleTrack bubbles={bubbles} selected={selectedBubble ?? null} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
       <canvas ref={miniRef} className="minimap" data-surface="minimap" aria-label={lang === "zh" ? "可点总览" : "Clickable minimap"} />
     </div>

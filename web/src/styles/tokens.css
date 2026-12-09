@@ -66,6 +66,7 @@
   --font-display: "Playfair Display", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
   --font-text: "Lato", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  /* Workbench chrome uses --font-text / --font-mono. Playfair is for article pages. */
 
   --step--1: 0.8125rem;
   --step-0: 0.9375rem;

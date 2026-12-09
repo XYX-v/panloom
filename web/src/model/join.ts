@@ -83,13 +83,17 @@ export function geneTintsByCoord(
   return map;
 }
 
-export function geneOverlappingNode(genes: readonly CoordGene[], node: CoordNode | null | undefined): CoordGene | undefined {
-  if (!node || node.so == null) return undefined;
-  return genes.find((gene) => {
+export function genesOverlappingNode(genes: readonly CoordGene[], node: CoordNode | null | undefined): CoordGene[] {
+  if (!node || node.so == null) return [];
+  return genes.filter((gene) => {
     if (gene.start == null || gene.end == null) return false;
     const span = geneHalfOpen(gene.start, gene.end);
     return rangesOverlap(node.so!, node.so! + node.length, span.start, span.end);
   });
+}
+
+export function geneOverlappingNode(genes: readonly CoordGene[], node: CoordNode | null | undefined): CoordGene | undefined {
+  return genesOverlappingNode(genes, node)[0];
 }
 
 export function geneNodeIds(nodes: readonly CoordNode[], gene: CoordGene | null | undefined): string[] {

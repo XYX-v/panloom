@@ -1,3 +1,16 @@
+export const APP_VERSION = "v1.9.0";
+export const APP_LICENSE = "MIT";
+
+export const RECONCILE_CATS = [
+  { key: "match", zh: "一致", en: "match" },
+  { key: "graph_only", zh: "仅图", en: "graph only" },
+  { key: "linear_only", zh: "仅线性", en: "linear only" },
+  { key: "allele_mismatch", zh: "等位不符", en: "allele mismatch" },
+  { key: "incomparable", zh: "不可比", en: "incomparable" },
+] as const;
+
+export type ReconcileCatKey = (typeof RECONCILE_CATS)[number]["key"];
+
 export interface SessionSnapshot {
   region: string;
   graph: string;
@@ -8,6 +21,7 @@ export interface SessionSnapshot {
   method: string;
   mask: string;
   url: string;
+  reconcile_totals?: Partial<Record<string, number>> | null;
 }
 
 export function sessionJson(snapshot: SessionSnapshot): string {
@@ -22,16 +36,24 @@ function escapeHtml(text: string): string {
     .replaceAll('"', "&quot;");
 }
 
+function catCount(totals: SessionSnapshot["reconcile_totals"], key: string): string {
+  const n = totals?.[key];
+  return n == null ? "n/a" : String(n);
+}
+
 /** Session HTML uses only snapshot fields plus one honest limit sentence. No invented scores. */
 export function sessionHtml(snapshot: SessionSnapshot, limit: string): string {
   const cell = (key: string, value: string | null) =>
     `<tr><th>${escapeHtml(key)}</th><td>${escapeHtml(value ?? "")}</td></tr>`;
+  const catRows = RECONCILE_CATS.map(
+    (item) => `<tr><td>${escapeHtml(item.key)}</td><td>${escapeHtml(catCount(snapshot.reconcile_totals, item.key))}</td></tr>`,
+  ).join("\n");
   return `<!doctype html>
 <meta charset="utf-8">
 <title>PanLoom ${escapeHtml(snapshot.region)} session</title>
 <style>body{font:16px/1.45 Segoe UI,sans-serif;max-width:40rem;margin:1.5rem auto;color:#1a1713;background:#f6f3eb}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #d4ccbe;padding:4px 8px;text-align:left}th{font-weight:600;width:8rem}pre{background:#fff;padding:8px;overflow:auto}</style>
 <h1>PanLoom ${escapeHtml(snapshot.region)} session</h1>
-<p>Research and teaching only. Not for clinical decisions.</p>
+<p>Research and teaching only. Not for clinical decisions. ${escapeHtml(APP_VERSION)} ${escapeHtml(APP_LICENSE)}.</p>
 <table>
 ${cell("url", snapshot.url)}
 ${cell("region", snapshot.region)}
@@ -43,8 +65,15 @@ ${cell("node", snapshot.node)}
 ${cell("method", snapshot.method)}
 ${cell("mask", snapshot.mask)}
 </table>
+<table>
+<thead><tr><th>category</th><th>n</th></tr></thead>
+<tbody>
+${catRows}
+</tbody>
+</table>
 <p>Reproduce M2 scores from published JSON (no new training):</p>
-<pre>python -m panloom eval-m2</pre>
+<pre>python -m panloom eval-m2
+python -m panloom export --region ${escapeHtml(snapshot.region)}</pre>
 <p>${escapeHtml(limit)}</p>
 `;
 }
@@ -113,6 +142,130 @@ export function toCsv(headers: string[], rows: Array<Array<string | number>>): s
     return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
   return [headers.map(cell).join(","), ...rows.map((row) => row.map(cell).join(","))].join("\n") + "\n";
+}
+
+export function completionCsv(
+  rows: readonly { id: string; observed: string; predicted: string; masked: string }[],
+  bubbles: readonly string[],
+): string {
+  const headers = ["haplotype", "bubble", "observed", "predicted", "masked", "match"];
+  const out: Array<Array<string | number>> = [];
+  for (const row of rows) {
+    for (let i = 0; i < bubbles.length; i += 1) {
+      const observed = row.observed[i] ?? "";
+      const predicted = row.predicted[i] ?? "";
+      const masked = row.masked[i] === "1" ? 1 : 0;
+      out.push([row.id, bubbles[i] ?? String(i), observed, predicted, masked, observed === predicted ? 1 : 0]);
+    }
+  }
+  return toCsv(headers, out);
+}
+
+export interface BedRow {
+  chrom?: string;
+  start?: number;
+  end?: number;
+  name?: string;
+}
+
+/** BED from in-memory gene or bubble coords. Empty header when no coords. */
+export function toBed(rows: readonly BedRow[]): string {
+  const header = "chrom\tstart\tend\tname";
+  const body: string[] = [];
+  for (const row of rows) {
+    if (!row.chrom || row.start == null || row.end == null) continue;
+    if (!Number.isFinite(row.start) || !Number.isFinite(row.end)) continue;
+    body.push(`${row.chrom}\t${Math.trunc(row.start)}\t${Math.trunc(row.end)}\t${row.name ?? "."}`);
+  }
+  return `${header}\n${body.length ? `${body.join("\n")}\n` : ""}`;
+}
+
+export interface GfaNode {
+  id: string;
+  length?: number;
+  so?: number | null;
+  preview?: string;
+}
+
+export interface GfaEdge {
+  from: string;
+  to: string;
+}
+
+export interface GfaWalk {
+  name: string;
+  nodes: readonly string[];
+}
+
+/**
+ * GFA from the already loaded view graph. W/P only when a selected walk is
+ * loaded and path_count > 0. Never invents SAMPLE names. Never writes P when
+ * walks are missing.
+ */
+export function toGfa(
+  graph: {
+    region_id?: string;
+    reference?: string;
+    path_count?: number;
+    nodes: readonly GfaNode[];
+    edges: readonly GfaEdge[];
+  },
+  walk?: GfaWalk | null,
+): string {
+  const lines = ["H\tVN:Z:1.0"];
+  if (graph.reference) lines.push(`H\tRS:Z:${graph.reference}`);
+  if (graph.region_id) lines.push(`H\tRG:Z:${graph.region_id}`);
+  for (const node of graph.nodes) {
+    const seq = (node.preview ?? "").replace(/[\t\n\r]/g, "") || "N";
+    let extra = `\tLN:i:${Math.max(0, Math.trunc(node.length ?? seq.length))}`;
+    if (node.so != null && Number.isFinite(node.so)) extra += `\tSO:i:${Math.trunc(node.so)}`;
+    lines.push(`S\t${node.id}\t${seq}${extra}`);
+  }
+  for (const edge of graph.edges) {
+    lines.push(`L\t${edge.from}\t+\t${edge.to}\t+\t0M`);
+  }
+  const pathCount = graph.path_count ?? 0;
+  if (walk && walk.name && walk.nodes.length && pathCount > 0) {
+    const segs = walk.nodes.map((id) => `${id}+`).join(",");
+    lines.push(`P\t${walk.name}\t${segs}\t*`);
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+export interface ReconcileVcfRecord {
+  pos?: number;
+  ref?: string;
+  alt?: string;
+  category?: string;
+}
+
+/** VCF-like listing of in-memory reconcile records. Not a genotype VCF. */
+export function toReconcileVcf(chrom: string, records: readonly ReconcileVcfRecord[]): string {
+  const lines = [
+    "##fileformat=VCFv4.2",
+    "##source=PanLoom reconcile records. Not a genotype VCF. Not haplotype calls.",
+    '##INFO=<ID=category,Number=1,Type=String,Description="reconcile category from in-memory records">',
+    "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO",
+  ];
+  for (const rec of records) {
+    if (rec.pos == null) continue;
+    const ref = rec.ref || "N";
+    const alt = rec.alt || ".";
+    const cat = rec.category || ".";
+    lines.push(`${chrom}\t${Math.trunc(rec.pos)}\t.\t${ref}\t${alt}\t.\t.\tcategory=${cat}`);
+  }
+  return `${lines.join("\n")}\n`;
+}
+
+export function reproduceSh(region: string): string {
+  return [
+    "#!/usr/bin/env sh",
+    "set -eu",
+    "# Replay published JSON. No new training.",
+    "python -m panloom eval-m2",
+    `python -m panloom export --region ${region}`,
+    "",
+  ].join("\n");
 }
 
 export async function copyText(text: string): Promise<boolean> {

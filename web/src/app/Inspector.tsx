@@ -34,6 +34,10 @@ export function Inspector({
   neighbours,
   bubble,
   compareId,
+  geneSymbols,
+  m1Score,
+  loading,
+  error,
   lang,
   onJumpNode,
   onJumpCol,
@@ -45,10 +49,15 @@ export function Inspector({
   neighbours: { ins: string[]; outs: string[] };
   bubble?: string | null;
   compareId?: string | null;
+  geneSymbols?: string[];
+  m1Score?: number | null;
+  loading?: boolean;
+  error?: string | null;
   lang: "zh" | "en";
   onJumpNode: (id: string) => void;
   onJumpCol: (bubble: string) => void;
 }) {
+  const empty = lang === "zh" ? "搜 C4A，或点图，或点矩阵一行" : "Search C4A, or click the graph, or click a matrix row";
   const title =
     kind === "hap" && hap
       ? hap.id
@@ -56,9 +65,11 @@ export function Inspector({
         ? gene.symbol
         : node
           ? node.id
-          : lang === "zh"
-            ? "搜 C4A，或点图，或点矩阵一行"
-            : "Search C4A, or click the graph, or click a matrix row";
+          : loading
+            ? lang === "zh"
+              ? "加载中…"
+              : "Loading…"
+            : empty;
 
   async function copyId(id: string) {
     await copyText(id);
@@ -136,6 +147,7 @@ export function Inspector({
           {node.so != null ? (
             <li className="mono">
               {count(node.so)}–{count(node.so + node.length)}
+              {!node.backbone ? " · interpolated so" : ""}
             </li>
           ) : null}
           <li>
@@ -170,11 +182,24 @@ export function Inspector({
                 ))
               : "0"}
           </li>
-          {gene ? <li>{gene.symbol}</li> : null}
+          {(geneSymbols ?? []).length ? <li>{(geneSymbols ?? []).join(" · ")}</li> : gene ? <li>{gene.symbol}</li> : null}
+          {m1Score != null ? (
+            <li className="mono" data-surface="m1-score">
+              M1 {m1Score}
+            </li>
+          ) : (
+            <li className="hint" data-surface="m1-score">
+              {lang === "zh" ? "本节点无预计算分数" : "no precomputed score for this node"}
+            </li>
+          )}
           {bubble ? <li className="mono">{bubble}</li> : null}
         </ul>
+      ) : error ? (
+        <p className="hint">{lang === "zh" ? `加载失败：${error}` : `Fetch failed: ${error}`}</p>
+      ) : loading ? (
+        <p className="hint skel">{lang === "zh" ? "加载中…" : "Loading…"}</p>
       ) : (
-        <p className="hint">{lang === "zh" ? "搜 C4A，或点图，或点矩阵一行" : "Search C4A, or click the graph, or click a matrix row"}</p>
+        <p className="hint">{empty}</p>
       )}
     </aside>
   );

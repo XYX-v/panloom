@@ -1,43 +1,57 @@
-# 分块专家评审（v1.7.0 → v1.8.0）
+# 分块专家评审（v1.8.0 → v1.9.0）
 
 作业硬条件保留：单页工作台、≥5 联动视图、URL、导出、M1/M2 诚实数字、中英亮暗、Pages。规格可破。不读 landfall。不编样本名/走法/AUROC。不承诺星数。
 
-v1.8.0 已落地下面每块裁决。未做的写在块末。
+v1.9.0 已落地下面每块裁决。未做的写在块末。
 
-## 1. 图布局（计算基因组）— done
+## 1. 产品经理 — done
 
-**已改：** 非主干 GBZ 节点 `so` 等于已放置邻接平均 x（与 x 相同）。`backbone` 仍为 false。分叉点可按 so 对矩阵。
+工作台能交作业：五类对账、导出会话带 BED/GFA/VCF/`reproduce.sh`、详情栏 M1 有则显示、状态栏许可与免责。
 
-**诚实：** 插值不是 rGFA SO。CHM13 主干上的 so 也不是 GRCh38。
+## 2. 信息架构 — done
 
-## 2. 公开 API（平台）— done
+底状态条 `data-surface=status` 可见 `v1.9.0`、MIT、`不能用于临床` / `not for clinical use`。无新封面。`/data` 仍是 API 预览。
 
-**已改：** `api/regions.json` 每区 `sv` + `gbz`。顶层 node_count 在有 walks 时用 GBZ。C4 `gbz.node_count>=1000`。`pipeline/export_regions_api.py` 从 SV json + walks.json 生成。OpenAPI 1.8.0。
+## 3. 视觉系统 — done
 
-**未做：** AMY1/KIR `walks: dropped_over_size`。`named_sample_paths=0`。
+工作台词标、控件、表用 `--font-text` / `--font-mono`。Playfair 只留文章页。OWID 色板未换。对账五类有 `data-cat` 与短标签。
 
-## 3. 失败案例（科学 QA）— done
+## 4. 对账科学 — done
 
-底栏 **失败** tab。人类非 match 前 80 条；大肠杆菌 examples 带 reason。点 pos → join。`api/failures.json` 脚本拷贝。
+五类按钮都在。计数来自 `reconcile.totals`。点类过滤底栏；点 pos 走 join。`reason` 有则显示。C4 listed records 仍截断，allele_mismatch / incomparable 可能 totals>0 而 listed=0，空态写明。
 
-## 4. 会话 HTML（可复现）— done
+## 5. 会话产物 — done
 
-`export-session` 另写 `panloom-<region>-session.html`：url / region / graph / thread / hap / node / method / eval-m2 / 一句诚实限制。数字只出快照字段。
+浏览器 `export-session` 下载 HTML/JSON/CSV/BED/GFA/VCF-like/`reproduce.sh`。GFA 不编 P；无走法不写 SAMPLE。VCF 声明不是基因型 VCF。
 
-## 5. 参考路径（浏览器）— done
+## 6. 详情栏 — done
 
-`path_names` 含 GRCh38 与 CHM13 时工具行切换 `ref=` 并重布局。没有第二条参考则禁用。
+节点：重叠基因、M1（缺则「本节点无预计算分数」）、非主干 interpolated so。单倍型：hap2 对照 id。人类区没有 `regions/<id>.m1.json`，不编分数。
 
-**诚实：** 矩阵位点仍是 GRCh38 pos。CHM13 布局 so 不能当成 GRCh38。
+## 7. 矩阵 — done
 
-## 6. 气泡表（数据）— done
+含补全下预测格 `data-predicted=1` 加点斜纹。观测格无该属性。矩阵行仍不是 GBZ 路径。
 
-底栏 **气泡** tab：alleles bubble ids + hierarchy.json 根/嵌套。点行 join。未加新虚拟滚动依赖。
+## 8. 轨道 — done
 
-## 7. 测试 — done
+基因 / 多样性 / 气泡轨道保持 `data-surface`，默认可见可点。
 
-vitest：插值 so；regions.json gbz。Playwright 5192：GBZ 矩阵列 `data-selected` 数字 id；失败 tab 可点；`c4.gbz.node_count>=1000`。`@axe-core/playwright` 已装，工作台无 critical。
+## 9. 空态 / 加载 / 错误 — done
 
-## 8. 不做 — 保持
+画布、矩阵、详情、底表：Loading、中英 fetch 失败、空态「搜 C4A…」或诚实无数据。
 
-未换色板、未新封面、未编 AMY1/KIR 走法、未编 SAMPLE、未开 40 株关口、未编 CFH 等位。
+## 10. 失败案例 — done
+
+失败 tab `n=…`。人类非 match 用 `api/failures.json` 80 条。不编 reason。
+
+## 11. 测试 — done
+
+Vitest：export GFA/BED/VCF/sh，五类常量，无 AUROC、无 SAMPLE。Playwright 5192：五类按钮、基因轨道、imputed `data-predicted`、状态条 not clinical、失败 n≥30。未改 5173。
+
+## 12. API 文档 — done
+
+`web/public/api/openapi.yaml` 与生成器 `panloom/static_api.py` 为 1.9.0。`docs/openapi.yaml` 版本同步。
+
+## 13. 不做 — 保持
+
+未编 AMY1/KIR 走法、未编 SAMPLE、未开 40 株 n_neg 关口（仍 277）、未编 CFH wave 等位。未写论文、未填可用性试验。未把 GBZ thread 当样本。未把 CHM13 so 当 GRCh38。

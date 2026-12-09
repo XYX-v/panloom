@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PanLoom
-  version: 0.1.0
+  version: 1.9.0
   description: >
     Local REST view of files already in results/. It does not invent haplotypes,
     scores, or an independent linear callset for human windows.

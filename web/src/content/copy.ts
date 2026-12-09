@@ -68,6 +68,10 @@ export const BENCH = {
   threads: { zh: "GBWT thread", en: "GBWT thread" },
   graphSv: { zh: "SV 示意", en: "SV schematic" },
   graphGbz: { zh: "GBZ 窗口", en: "GBZ window" },
+  loading: { zh: "加载中…", en: "Loading…" },
+  fetchFailed: { zh: "加载失败", en: "Fetch failed" },
+  notClinical: { zh: "不能用于临床", en: "not for clinical use" },
+  noM1: { zh: "本节点无预计算分数", en: "no precomputed score for this node" },
   palette: { zh: "命令面板", en: "Command palette" },
   limit: {
     zh: "数字只从 JSON 读出。稀有位点注意力 v2 仍输给最近邻。M1 是 HG002 自召回，不是群体覆盖。",

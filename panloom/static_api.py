@@ -217,7 +217,7 @@ def _openapi() -> str:
     return """openapi: 3.0.3
 info:
   title: PanLoom static read-only API
-  version: 1.8.0
+  version: 1.9.0
   description: >
     Static JSON copied from results/ and web/public. No upload, no training,
     no live graph construction. Numbers are not typed by hand. Each region

@@ -8,7 +8,7 @@
 
 ## 30 秒试用
 
-打开 [demo](https://xyx-v.github.io/panloom/)。默认是 C4 GBZ 窗口（1921 节点 / 434 thread），占用着色。在左栏点 `thread_0` 看一条真实走法。点矩阵列按 GRCh38 坐标选中 GBZ 节点，而不是把 `HG002#1` 画成路径。Ctrl/Cmd+K 命令面板；`?graph=sv` 对照 35 节点 SV 示意。`?region=mhc-ii` 打开 MHC-II GBZ。导出 PNG、会话 JSON 和会话 HTML。`api/regions.json` 同时给出 SV 与 GBZ 计数。
+打开 [demo](https://xyx-v.github.io/panloom/)。默认是 C4 GBZ 窗口（1921 节点 / 434 thread），占用着色。在左栏点 `thread_0` 看一条真实走法。点矩阵列按 GRCh38 坐标选中 GBZ 节点，而不是把 `HG002#1` 画成路径。Ctrl/Cmd+K 命令面板；`?graph=sv` 对照 35 节点 SV 示意。`?region=mhc-ii` 打开 MHC-II GBZ。对账五类（含等位不符 / 不可比）可点。导出会话一次带走 HTML、JSON、CSV、BED、GFA、VCF-like 与 `reproduce.sh`。`api/regions.json` 同时给出 SV 与 GBZ 计数。
 
 图上的 GBZ 走法叫 `thread_i`，不是样本名。`SAMPLE not mapped`。矩阵行才是 wave VCF 里的 464 条单倍型。
 

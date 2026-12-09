@@ -149,6 +149,7 @@ export function AlleleGrid({
                   const showPred = viewMode === "imputed" ? masked : isFilled;
                   const letter = showPred ? predicted : unknown ? "?" : observed;
                   const hatched = showPred || (unknown && !isFilled);
+                  const predictedCell = viewMode === "imputed" && showPred;
                   const match = observed === predicted || unknown;
                   const bubble = columnBubbles?.[i] || bubbles[i] || "";
                   return (
@@ -169,6 +170,7 @@ export function AlleleGrid({
                         data-surface="matrix-cell"
                         data-bubble={bubble}
                         data-kind={hatched ? "pred" : "obs"}
+                        data-predicted={predictedCell ? "1" : undefined}
                         data-filled={isFilled ? "1" : "0"}
                         title={`${row.id} ${bubble || i}: ${hatched ? "pred" : "obs"} ${letter}`}
                         onMouseEnter={() => onHoverColumn?.(bubble || null)}

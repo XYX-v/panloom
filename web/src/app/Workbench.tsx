@@ -9,7 +9,20 @@ import type { GraphHandle, GraphPath, ViewGraph } from "../charts/GraphCanvas";
 import { MaskCurve } from "../charts/MaskCurve";
 import { BENCH, CASE } from "../content/copy";
 import { acc, count } from "../data/format";
-import { copyText, downloadBlob, sessionHtml, sessionJson, toCsv } from "../data/export";
+import {
+  APP_LICENSE,
+  APP_VERSION,
+  RECONCILE_CATS,
+  completionCsv,
+  copyText,
+  downloadBlob,
+  reproduceSh,
+  sessionHtml,
+  sessionJson,
+  toBed,
+  toGfa,
+  toReconcileVcf,
+} from "../data/export";
 import { useJson } from "../data/useJson";
 import {
   bubbleForNode,
@@ -28,7 +41,7 @@ import {
   type CaseDone,
   type CaseStep,
 } from "../model/demo";
-import { clusterHapRows, columnsCoveredByNode, geneOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
+import { clusterHapRows, columnsCoveredByNode, geneOverlappingNode, genesOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
 import { columnEntropy, columnMissingness, fewestMissing, missingCount, mismatchCells, nDiff, sortHapRows, type HapSort } from "../model/hapStats";
 import { searchHits, type SearchHit } from "../model/search";
 import { packedRefNames, threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
@@ -43,12 +56,6 @@ import { useTrial } from "./trial";
 
 type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "failures" | "bubbles" | "scores";
 type NodeSort = "id" | "bp" | "backbone" | "gene" | "occupancy";
-
-const RECONCILE_CATS: { key: string; zh: string; en: string }[] = [
-  { key: "match", zh: "一致", en: "match" },
-  { key: "graph_only", zh: "仅图", en: "graph only" },
-  { key: "linear_only", zh: "仅线性", en: "linear only" },
-];
 type Axis = "freq" | "type";
 type FigKey = "m2" | "m1" | "coverage" | "gene" | "mash" | "undeployed";
 
@@ -94,10 +101,13 @@ const HELP: { key: string; zh: string; en: string }[] = [
 ];
 
 interface GenesFile {
+  chrom?: string;
+  reference?: string;
   genes?: { symbol: string; backbone?: string[]; start?: number; end?: number }[];
 }
 interface ReconcileFile {
   records?: { category: string; pos?: number; ref?: string; alt?: string; reason?: string }[];
+  totals?: Record<string, number>;
 }
 interface FailureRecord {
   pos?: number;
@@ -265,7 +275,7 @@ export function Workbench() {
   const genes = useJson<GenesFile>(region !== "ecoli" ? `regions/${region}.genes.json` : "", true);
   const reconcile = useJson<ReconcileFile>(`regions/${region}.reconcile.json`, true);
   const failuresDoc = useJson<FailuresFile>("api/failures.json", true);
-  const m1nodes = useJson<RegionM1>(region === "ecoli" ? `regions/${region}.m1.json` : "", true);
+  const m1nodes = useJson<RegionM1>(`regions/${region}.m1.json`, true);
   const regionM2 = useJson<RegionM2>(`regions/${region}.m2.json`, true);
   const ecoliGenes = useJson<{ examples?: { name: string; nodes?: string[] }[] }>(region === "ecoli" ? "regions/ecoli.json" : "", true);
   const demo = useJson<CompletionFile>("api/demo/completion.json");
@@ -447,6 +457,11 @@ export function Workbench() {
         ? geneOverlappingNode(genes.data?.genes ?? [], node)
         : genes.data?.genes?.find((item) => item.backbone?.includes(node.id))
       : undefined;
+  const overlapGenes = node
+    ? usingGbz
+      ? genesOverlappingNode(genes.data?.genes ?? [], node)
+      : (genes.data?.genes ?? []).filter((item) => item.backbone?.includes(node.id))
+    : [];
 
   const highlightColumns = useMemo(() => {
     if (!usingGbz || !node) return joinColumn ? new Set([joinColumn]) : null;
@@ -920,17 +935,7 @@ export function Workbench() {
 
   function exportCsv() {
     if (!displayRows.length) return;
-    const headers = ["haplotype", "bubble", "observed", "predicted", "masked", "match"];
-    const rows: Array<Array<string | number>> = [];
-    for (const row of displayRows) {
-      for (let i = 0; i < matrix.bubbles.length; i += 1) {
-        const observed = row.observed[i] ?? "";
-        const predicted = row.predicted[i] ?? "";
-        const masked = row.masked[i] === "1" ? 1 : 0;
-        rows.push([row.id, matrix.bubbles[i] ?? String(i), observed, predicted, masked, observed === predicted ? 1 : 0]);
-      }
-    }
-    downloadBlob(`panloom-${region}-completion.csv`, new Blob([toCsv(headers, rows)], { type: "text/csv" }));
+    downloadBlob(`panloom-${region}-completion.csv`, new Blob([completionCsv(displayRows, matrix.bubbles)], { type: "text/csv" }));
     markCase("export");
   }
 
@@ -946,6 +951,7 @@ export function Workbench() {
   }
 
   function exportSession() {
+    const totals = reconcile.data?.totals;
     const snapshot = {
       region,
       graph: region === "ecoli" ? "gaf" : usingGbz ? "gbz" : "sv",
@@ -956,12 +962,51 @@ export function Workbench() {
       method,
       mask,
       url: window.location.href,
+      reconcile_totals: totals ?? null,
     };
     downloadBlob(`panloom-${region}-session.json`, new Blob([sessionJson(snapshot)], { type: "application/json" }));
     downloadBlob(
       `panloom-${region}-session.html`,
       new Blob([sessionHtml(snapshot, lang === "zh" ? BENCH.limit.zh : BENCH.limit.en)], { type: "text/html" }),
     );
+    if (displayRows.length) {
+      downloadBlob(`panloom-${region}.csv`, new Blob([completionCsv(displayRows, matrix.bubbles)], { type: "text/csv" }));
+    }
+    const chrom = genes.data?.chrom ?? graph.data?.reference ?? region;
+    const bedRows = (genes.data?.genes ?? [])
+      .filter((gene) => gene.start != null && gene.end != null)
+      .map((gene) => ({ chrom, start: gene.start, end: gene.end, name: gene.symbol }));
+    downloadBlob(`panloom-${region}.bed`, new Blob([toBed(bedRows)], { type: "text/plain" }));
+    if (graph.data) {
+      const selectedWalk = graphPaths[0];
+      const walk =
+        selectedWalk && selectedWalk.nodes.length && (graph.data.path_count ?? 0) > 0
+          ? { name: selectedWalk.id, nodes: selectedWalk.nodes }
+          : null;
+      downloadBlob(
+        `panloom-${region}.gfa`,
+        new Blob(
+          [
+            toGfa(
+              {
+                region_id: graph.data.region_id,
+                reference: graph.data.reference,
+                path_count: graph.data.path_count,
+                nodes: graph.data.nodes,
+                edges: graph.data.edges,
+              },
+              walk,
+            ),
+          ],
+          { type: "text/plain" },
+        ),
+      );
+    }
+    downloadBlob(
+      `panloom-${region}.vcf`,
+      new Blob([toReconcileVcf(chrom, reconcile.data?.records ?? [])], { type: "text/plain" }),
+    );
+    downloadBlob("reproduce.sh", new Blob([reproduceSh(region)], { type: "text/plain" }));
     markCase("export");
   }
 
@@ -1129,10 +1174,12 @@ export function Workbench() {
   const allDone = Object.values(caseDone).every(Boolean);
   const status = playing ? t(BENCH.playing) : allDone ? t(BENCH.done) : lang === "zh" ? caseCopy.prompt.zh : caseCopy.prompt.en;
   const reconcileSites = (reconcile.data?.records ?? []).filter((rec) => rec.category === reconcileCat).slice(0, 80);
-  const reconcileTotals = reconcile.data?.records?.reduce<Record<string, number>>((accu, rec) => {
-    accu[rec.category] = (accu[rec.category] ?? 0) + 1;
-    return accu;
-  }, {});
+  const reconcileTotals =
+    reconcile.data?.totals ??
+    reconcile.data?.records?.reduce<Record<string, number>>((accu, rec) => {
+      accu[rec.category] = (accu[rec.category] ?? 0) + 1;
+      return accu;
+    }, {});
 
   const hapInspect = hap
     ? {
@@ -1189,10 +1236,17 @@ export function Workbench() {
       const block = failuresDoc.data?.regions?.ecoli;
       return [...(block?.records ?? []), ...(block?.m1 ?? [])];
     }
-    const fromReconcile = (reconcile.data?.records ?? []).filter((rec) => rec.category !== "match").slice(0, 80);
-    if (fromReconcile.length) return fromReconcile;
-    return failuresDoc.data?.regions?.[region]?.records ?? [];
+    const regions = failuresDoc.data?.regions ?? {};
+    const own = regions[region]?.records ?? [];
+    const others = Object.entries(regions)
+      .filter(([id]) => id !== region && id !== "ecoli")
+      .flatMap(([id, block]) => (block?.records ?? []).map((rec) => ({ ...rec, strain: rec.strain ?? id })));
+    const fromApi = [...own, ...others].slice(0, 80);
+    if (fromApi.length) return fromApi;
+    return (reconcile.data?.records ?? []).filter((rec) => rec.category !== "match").slice(0, 80);
   })();
+  const matrixBusy = (region !== "ecoli" && sites.loading) || alleles.loading || regionM2.loading || (region === "c4" && demo.loading);
+  const matrixErr = sites.error || alleles.error || regionM2.error;
   const bubbleRows = useMemo(() => {
     const root = new Set(hierarchy.data?.ids?.root ?? []);
     const nested = new Set(hierarchy.data?.ids?.nested ?? []);
@@ -1677,7 +1731,9 @@ export function Workbench() {
               columnStats={columnStats}
             />
           ) : (
-            <div className="plate plate--empty skel mono">{graph.error ?? `loading ${graphFile} …`}</div>
+            <div className={graph.error ? "plate plate--empty mono" : "plate plate--empty skel mono"}>
+              {graph.error ? (lang === "zh" ? `${t(BENCH.fetchFailed)}：${graph.error}` : `${t(BENCH.fetchFailed)}: ${graph.error}`) : t(BENCH.loading)}
+            </div>
           )}
         </div>
       </section>
@@ -1690,6 +1746,10 @@ export function Workbench() {
         neighbours={neighbours}
         bubble={linkedBubble}
         compareId={hap2}
+        geneSymbols={overlapGenes.map((item) => item.symbol)}
+        m1Score={node && m1nodes.data?.nodes ? (m1nodes.data.nodes[node.id] ?? null) : null}
+        loading={graph.loading}
+        error={graph.error}
         lang={lang}
         onJumpNode={(id) => {
           onSelectNode(id);
@@ -1716,7 +1776,11 @@ export function Workbench() {
           />
         </div>
         {bottom === "matrix" ? (
-          displayRows.length ? (
+          matrixBusy ? (
+            <div className="plate plate--empty skel mono">{t(BENCH.loading)}</div>
+          ) : matrixErr ? (
+            <div className="plate plate--empty mono">{lang === "zh" ? `${t(BENCH.fetchFailed)}：${matrixErr}` : `${t(BENCH.fetchFailed)}: ${matrixErr}`}</div>
+          ) : displayRows.length ? (
             <div className="matrix-shell">
               <div className="matrix-tools">
                 <input
@@ -1769,6 +1833,9 @@ export function Workbench() {
             <div className="plate plate--empty mono">{lang === "zh" ? "这个区段没有矩阵。" : "No matrix for this region."}</div>
           )
         ) : bottom === "haps" ? (
+          matrixBusy ? (
+            <div className="plate plate--empty skel mono">{t(BENCH.loading)}</div>
+          ) : filteredRows.length ? (
           <div className="tablewrap" data-surface="hap-table">
             <table className="data-table">
               <thead>
@@ -1808,7 +1875,15 @@ export function Workbench() {
               </tbody>
             </table>
           </div>
+          ) : (
+            <div className="plate plate--empty mono">{t(BENCH.none)}</div>
+          )
         ) : bottom === "nodes" ? (
+          graph.loading ? (
+            <div className="plate plate--empty skel mono">{t(BENCH.loading)}</div>
+          ) : graph.error ? (
+            <div className="plate plate--empty mono">{lang === "zh" ? `${t(BENCH.fetchFailed)}：${graph.error}` : `${t(BENCH.fetchFailed)}: ${graph.error}`}</div>
+          ) : nodeRows.length ? (
           <div className="tablewrap" data-surface="node-table">
             <table className="data-table">
               <thead>
@@ -1848,23 +1923,44 @@ export function Workbench() {
               </tbody>
             </table>
           </div>
+          ) : (
+            <div className="plate plate--empty mono">{t(BENCH.none)}</div>
+          )
         ) : bottom === "reconcile" ? (
-          reconcileSites.length ? (
+          reconcile.loading ? (
+            <div className="plate plate--empty skel mono">{t(BENCH.loading)}</div>
+          ) : reconcile.error ? (
+            <div className="plate plate--empty mono">{lang === "zh" ? `${t(BENCH.fetchFailed)}：${reconcile.error}` : `${t(BENCH.fetchFailed)}: ${reconcile.error}`}</div>
+          ) : reconcileSites.length ? (
             <ul className="site-list" data-surface="reconcile-sites">
               {reconcileSites.map((rec) => (
                 <li key={`${rec.category}-${rec.pos}`}>
                   <button type="button" data-surface="reconcile-site" data-pos={String(rec.pos ?? "")} onClick={() => rec.pos != null && jumpToPos(rec.pos)}>
                     {count(rec.pos)} · {rec.category}
+                    {rec.reason ? ` · ${rec.reason}` : ""}
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="plate plate--empty mono">{lang === "zh" ? "点一类对账，底栏列出位点。" : "Click a reconcile category to list sites."}</div>
+            <div className="plate plate--empty mono" data-surface="reconcile-sites">
+              {reconcileCat
+                ? lang === "zh"
+                  ? `此类 listed records 为 0${reconcileTotals?.[reconcileCat] != null ? `（totals=${reconcileTotals[reconcileCat]}）` : "（JSON 可能截断）"}。`
+                  : `No listed records for this category${reconcileTotals?.[reconcileCat] != null ? ` (totals=${reconcileTotals[reconcileCat]})` : " (JSON may be clipped)"}.`
+                : lang === "zh"
+                  ? "点一类对账，底栏列出位点。"
+                  : "Click a reconcile category to list sites."}
+            </div>
           )
         ) : bottom === "failures" ? (
-          failureRows.length ? (
-            <div className="tablewrap" data-surface="failures">
+          failuresDoc.loading ? (
+            <div className="plate plate--empty skel mono">{t(BENCH.loading)}</div>
+          ) : failuresDoc.error ? (
+            <div className="plate plate--empty mono">{lang === "zh" ? `${t(BENCH.fetchFailed)}：${failuresDoc.error}` : `${t(BENCH.fetchFailed)}: ${failuresDoc.error}`}</div>
+          ) : failureRows.length ? (
+            <div className="tablewrap" data-surface="failures" data-n={String(failureRows.length)}>
+              <p className="mono hint">n={failureRows.length}</p>
               <table className="data-table">
                 <thead>
                   <tr>
@@ -1899,7 +1995,9 @@ export function Workbench() {
               </table>
             </div>
           ) : (
-            <div className="plate plate--empty mono">{lang === "zh" ? "没有非 match 的对账记录。" : "No non-match reconcile records."}</div>
+            <div className="plate plate--empty mono" data-surface="failures" data-n="0">
+              {lang === "zh" ? "没有非 match 的对账记录。" : "No non-match reconcile records."}
+            </div>
           )
         ) : bottom === "bubbles" ? (
           bubbleRows.length ? (
@@ -1943,6 +2041,7 @@ export function Workbench() {
         )}
       </section>
       <p className="bench__status mono" data-surface="status">
+        {`${APP_VERSION} · ${APP_LICENSE} · 不能用于临床 · not for clinical use · `}
         {usingGbz
           ? `GBZ · ${graph.data?.node_count ?? packed.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? packed.data?.path_count ?? 0} threads · ref=${layoutRef} · threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped${layoutRef === "CHM13" ? " · CHM13 layout so is not GRCh38" : ""}`
           : region === "ecoli"
