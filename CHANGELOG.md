@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0
+
+- `panloom serve` 与 GitHub Pages 共用静态 `/api/*.json`。OpenAPI 1.10.0。保留 `/api/health` 与 `results/` 旧路径。
+- 工作台拆到 `web/src/workbench/`。删除未用的 `C4Graph.tsx`、`DataFlow.tsx`。
+- 会话进 Zustand：hydrate 自 URL，`UrlSync` 单向写 query。`useTrial` 读 store。
+- ESLint（typescript-eslint + 经典 react-hooks；Compiler 规则未开）。Playwright 按 workbench / linkage / export 拆文件。CI web 跑 `npm run lint`。
+- 状态栏 `v1.10.0`。web 85、Playwright 23 通过（截图 1 跳过），lint 0 error。e2e 在 5192，未动 5173。未编 AMY1/KIR 走法、未编 SAMPLE、未开 40 株 n_neg 关口、未编 CFH wave 等位。
+
 ## 1.9.0
 
 - 工作台词标、控件、表改用 `--font-text` / `--font-mono`，不再用 Playfair Display。色板仍是 `#1d3f66` `#3e6d8a` `#e5a50a` `#b13507`。状态栏可见 `v1.9.0`、MIT、`不能用于临床` / `not for clinical use`，并保留 threads≠haplotypes、join=GRCh38 pos、SAMPLE not mapped。
