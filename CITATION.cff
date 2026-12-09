@@ -5,8 +5,9 @@ type: software
 authors:
   - name: PanLoom contributors
 license: MIT
-version: 0.1.0
-date-released: 2026-11-18
+version: 1.5.1
+date-released: 2026-12-04
+url: "https://xyx-v.github.io/panloom/"
+repository-code: "https://github.com/XYX-v/panloom"
 abstract: >
-  A pangenome graph workspace. Version 0.1.0 is the empty M0 shell:
-  no graph has been extracted and no model has been trained.
+  A browser workbench that walks haplotypes on a pangenome graph window.

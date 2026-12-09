@@ -4,7 +4,11 @@
 
 研究与教学用途。不用于临床决策。
 
-网站首页 `/` 是 Nextstrain 式全屏工作台：顶栏（PLAY / RESET）、任务条 1–6、可收起左栏控件、主图画满、底栏矩阵或分层条形、右栏选中详情。不是文章，也没有封面。`/look` `/impute` `/audit` `/results` 会重定向进工作台并打开对应左栏状态。`/data` 仍是 API 预览页。筛选可写进 URL：`?region=&method=&mask=&lang=&theme=&panel=`。数字全部来自 `results/` 与 `web/public` JSON。
+## 30 秒试用
+
+打开 [工作台](https://xyx-v.github.io/panloom/)。默认是 C4 窗口、占用着色的 GBZ 图。按 `/` 搜 `C4A` 或一条 thread。点矩阵两行做对照。导出 PNG。
+
+图上的 GBZ 走法是 `thread_i`，不是样本名。矩阵仍是 wave VCF 的 464 条单倍型。首页 `/` 是全屏工作台，没有封面。数字来自 `results/` 与 `web/public` JSON。`/look` `/impute` `/audit` `/results` 会重定向进工作台；`/data` 仍是 API 预览页。筛选可写进 URL：`?region=&method=&mask=&lang=&theme=&panel=`。
 
 ## 本机看网站
 
