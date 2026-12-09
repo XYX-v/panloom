@@ -41,6 +41,26 @@ class CliTest(unittest.TestCase):
             httpd.shutdown()
             httpd.server_close()
 
+    def test_serve_static_api_matches_pages_contract(self) -> None:
+        httpd = serve("127.0.0.1", 0, serve_static=False)
+        port = httpd.server_address[1]
+        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+        thread.start()
+        try:
+            disk = json.loads((ROOT / "web" / "public" / "api" / "regions.json").read_text(encoding="utf-8"))
+            live = json.loads(urlopen(f"http://127.0.0.1:{port}/api/regions.json", timeout=5).read())
+            self.assertEqual(live["regions"][0]["id"], disk["regions"][0]["id"])
+            c4 = next(item for item in live["regions"] if item["id"] == "c4")
+            self.assertGreaterEqual(c4["gbz"]["node_count"], 1000)
+            spec = urlopen(f"http://127.0.0.1:{port}/api/openapi.yaml", timeout=5).read().decode("utf-8")
+            self.assertIn("/api/regions.json", spec)
+            self.assertIn("1.10.0", spec)
+            m2 = json.loads(urlopen(f"http://127.0.0.1:{port}/api/models/m2.json", timeout=5).read())
+            self.assertEqual(m2["deployed_on_figure"], "attention_v2")
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
     def test_eval_m2_reads_published_json(self) -> None:
         self.assertEqual(main(["eval-m2"]), 0)
 
@@ -60,6 +80,12 @@ class CliTest(unittest.TestCase):
         self.assertLess(m2["bins"]["rare"]["attention_v2"], m2["bins"]["rare"]["nn"])
         self.assertTrue(demo["individuals"])
         self.assertTrue((api / "openapi.yaml").is_file())
+        spec = (api / "openapi.yaml").read_text(encoding="utf-8")
+        self.assertIn("/api/regions.json", spec)
+        self.assertIn("127.0.0.1:8088", spec)
+        self.assertIn("1.10.0", spec)
+        docs_spec = (ROOT / "docs" / "openapi.yaml").read_text(encoding="utf-8")
+        self.assertEqual(spec, docs_spec)
 
 
 if __name__ == "__main__":

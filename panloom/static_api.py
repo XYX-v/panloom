@@ -54,7 +54,10 @@ def export_demo(out: Path | None = None) -> Path:
     _dump(dest / "models" / "m1.json", m1)
     _dump(dest / "models" / "m2.json", m2)
     _dump(dest / "demo" / "completion.json", completion)
-    (dest / "openapi.yaml").write_text(_openapi(), encoding="utf-8")
+    spec = _openapi()
+    (dest / "openapi.yaml").write_text(spec, encoding="utf-8")
+    if dest.resolve() == API.resolve():
+        (ROOT / "docs" / "openapi.yaml").write_text(spec, encoding="utf-8")
     return dest
 
 
@@ -216,13 +219,15 @@ def _completion() -> dict:
 def _openapi() -> str:
     return """openapi: 3.0.3
 info:
-  title: PanLoom static read-only API
-  version: 1.9.0
+  title: PanLoom read-only API
+  version: 1.10.0
   description: >
-    Static JSON copied from results/ and web/public. No upload, no training,
-    no live graph construction. Numbers are not typed by hand. Each region
-    has sv and gbz blocks. Top-level node_count is GBZ when a walks slice
-    exists, else SV/GAF. Walks are inline, deferred, dropped_over_size, or none.
+    One contract for GitHub Pages, Vite, and `panloom serve`. Static JSON
+    copied from results/ and web/public. No upload, no training, no live
+    graph construction. Numbers are not typed by hand. Each region has sv
+    and gbz blocks. Top-level node_count is GBZ when a walks slice exists,
+    else SV/GAF. Walks are inline, deferred, dropped_over_size, or none.
+    Paths without .json under /api/regions/{id} are legacy aliases of results/.
 servers:
   - url: https://xyx-v.github.io/panloom
     description: GitHub Pages
@@ -230,7 +235,15 @@ servers:
     description: Vite dev
   - url: http://127.0.0.1:5192
     description: Vite preview
+  - url: http://127.0.0.1:8088
+    description: panloom serve
 paths:
+  /api/health:
+    get:
+      summary: Process is up (panloom serve only)
+      responses:
+        "200":
+          description: ok
   /api/regions.json:
     get:
       summary: Public window SV and GBZ counts
@@ -297,4 +310,48 @@ paths:
       responses:
         "200":
           description: OpenAPI YAML
+  /api/regions:
+    get:
+      summary: Legacy directory list from results/ (id and kind)
+      responses:
+        "200":
+          description: id and kind
+  /api/regions/{id}:
+    get:
+      summary: Legacy region manifest from results/
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: JSON from results
+        "404":
+          description: missing file
+  /api/regions/{id}/reconcile:
+    get:
+      summary: Legacy reconcile.json from results/
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: reconcile.json
+  /api/feasibility:
+    get:
+      summary: Training gates from results/ml_feasibility.json
+      responses:
+        "200":
+          description: ml_feasibility.json
+  /api/reproduce:
+    get:
+      summary: Three literature comparisons
+      responses:
+        "200":
+          description: reproduce.json
 """

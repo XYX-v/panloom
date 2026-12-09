@@ -1,8 +1,13 @@
-"""Serve the figure page and a REST view of files already in results/."""
+"""Serve the figure page and the same read-only JSON as GitHub Pages.
+
+Product contract: files under web/public/api/ at /api/*.
+Legacy aliases under /api/regions/{id}/... still read results/.
+"""
 
 from __future__ import annotations
 
 import json
+import mimetypes
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
@@ -27,8 +32,9 @@ ECOLI_DOCS = {
 
 def make_handler(root: Path, serve_static: bool) -> type[SimpleHTTPRequestHandler]:
     dist = root / "web" / "dist"
+    public_api = root / "web" / "public" / "api"
     results = root / "results"
-    openapi = root / "docs" / "openapi.yaml"
+    docs_openapi = root / "docs" / "openapi.yaml"
 
     class Handler(SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs) -> None:
@@ -42,17 +48,23 @@ def make_handler(root: Path, serve_static: bool) -> type[SimpleHTTPRequestHandle
             if path in ("/api/health", "/api/health/"):
                 self._json(200, {"ok": True, "product": "panloom", "version": _version()})
                 return
-            if path in ("/openapi.yaml", "/api/openapi.yaml"):
-                if not openapi.is_file():
+            if path in ("/openapi.yaml",):
+                openapi = public_api / "openapi.yaml"
+                target = openapi if openapi.is_file() else docs_openapi
+                if not target.is_file():
                     self._json(404, {"error": "openapi.yaml is missing"})
                     return
-                self._bytes(200, openapi.read_bytes(), "application/yaml")
+                self._bytes(200, target.read_bytes(), "application/yaml")
+                return
+            static = _public_api_file(public_api, path)
+            if static is not None:
+                self._bytes(200, static.read_bytes(), _mime(static))
                 return
             if path in ("/api/feasibility", "/api/models/feasibility"):
-                self._file(results / "ml_feasibility.json")
+                self._results_file(results, results / "ml_feasibility.json")
                 return
             if path in ("/api/reproduce",):
-                self._file(results / "reproduce.json")
+                self._results_file(results, results / "reproduce.json")
                 return
             if path in ("/api/regions", "/api/regions/"):
                 self._json(200, _list_regions(results))
@@ -60,8 +72,7 @@ def make_handler(root: Path, serve_static: bool) -> type[SimpleHTTPRequestHandle
             region_payload = _region_path(path)
             if region_payload is not None:
                 ident, name = region_payload
-                target = results / ident / name
-                self._file(target)
+                self._results_file(results, results / ident / name)
                 return
             if serve_static and dist.is_dir():
                 super().do_GET()
@@ -76,8 +87,8 @@ def make_handler(root: Path, serve_static: bool) -> type[SimpleHTTPRequestHandle
             body = json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8")
             self._bytes(code, body, "application/json; charset=utf-8")
 
-        def _file(self, path: Path) -> None:
-            if not _inside(results, path) or not path.is_file():
+        def _results_file(self, results_root: Path, path: Path) -> None:
+            if not _inside(results_root, path) or not path.is_file():
                 self._json(404, {"error": f"{path.name} is not in results/"})
                 return
             self._bytes(200, path.read_bytes(), "application/json; charset=utf-8")
@@ -97,6 +108,27 @@ def serve(host: str, port: int, *, serve_static: bool = True, root: Path | None 
     handler = make_handler(base, serve_static)
     httpd = ThreadingHTTPServer((host, port), handler)
     return httpd
+
+
+def _public_api_file(api_root: Path, path: str) -> Path | None:
+    if not path.startswith("/api/"):
+        return None
+    rel = path[len("/api/") :]
+    if not rel or rel.endswith("/"):
+        return None
+    candidate = (api_root / rel).resolve()
+    if not api_root.is_dir() or not _inside(api_root, candidate) or not candidate.is_file():
+        return None
+    return candidate
+
+
+def _mime(path: Path) -> str:
+    if path.suffix == ".json":
+        return "application/json; charset=utf-8"
+    if path.suffix in {".yaml", ".yml"}:
+        return "application/yaml"
+    guessed, _ = mimetypes.guess_type(path.name)
+    return guessed or "application/octet-stream"
 
 
 def _list_regions(results: Path) -> list[dict[str, str]]:

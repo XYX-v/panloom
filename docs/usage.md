@@ -50,7 +50,7 @@ curl -s http://127.0.0.1:5191/api/models/m2.json
 
 契约在 `web/public/api/openapi.yaml`。这些文件由 `python -m panloom export-demo` 从 `results/` 与 `web/public` 写出，不另算分数。
 
-## 可选本地 REST（旧）
+## 本机 REST（与 Pages 同一契约）
 
 仓库根目录：
 
@@ -60,11 +60,13 @@ python -m panloom serve --port 8088
 ```
 
 ```
-curl http://127.0.0.1:8088/api/health
-curl http://127.0.0.1:8088/api/regions/c4/reconcile
+curl -s http://127.0.0.1:8088/api/health
+curl -s http://127.0.0.1:8088/api/regions.json
+curl -s http://127.0.0.1:8088/api/models/m2.json
+curl -s http://127.0.0.1:8088/api/regions/c4/reconcile
 ```
 
-旧契约在 `docs/openapi.yaml`。
+`/api/*.json` 来自 `web/public/api/`，与 Pages 相同。`/api/regions/{id}/…` 仍是 `results/` 的兼容别名。契约在 `web/public/api/openapi.yaml`（`export-demo` 同步到 `docs/openapi.yaml`）。
 
 ## CLI
 
@@ -72,7 +74,7 @@ curl http://127.0.0.1:8088/api/regions/c4/reconcile
 |---|---|
 | `panloom eval-m2` | 打印已发表的 human M2 attention_v2 分数 |
 | `panloom export-demo` | 写出 `web/public/api/` 静态 JSON |
-| `panloom serve` | 旧 REST；若已有 `web/dist` 也提供图页 |
+| `panloom serve` | 与 Pages 相同的 `/api/*.json`；若已有 `web/dist` 也提供图页 |
 | `panloom build` | 只打印如何重跑切开，不下载 |
 | `panloom reconcile` | 重跑大肠杆菌图侧 vs minimap2 |
 | `panloom train` | 人类 `m1_train` 打开时拟合位点级 M1；大肠杆菌仍是探索 |

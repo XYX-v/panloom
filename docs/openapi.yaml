@@ -1,20 +1,91 @@
 openapi: 3.0.3
 info:
-  title: PanLoom
-  version: 1.9.0
+  title: PanLoom read-only API
+  version: 1.10.0
   description: >
-    Local REST view of files already in results/. It does not invent haplotypes,
-    scores, or an independent linear callset for human windows.
+    One contract for GitHub Pages, Vite, and `panloom serve`. Static JSON
+    copied from results/ and web/public. No upload, no training, no live
+    graph construction. Numbers are not typed by hand. Each region has sv
+    and gbz blocks. Top-level node_count is GBZ when a walks slice exists,
+    else SV/GAF. Walks are inline, deferred, dropped_over_size, or none.
+    Paths without .json under /api/regions/{id} are legacy aliases of results/.
 servers:
+  - url: https://xyx-v.github.io/panloom
+    description: GitHub Pages
+  - url: http://127.0.0.1:5191
+    description: Vite dev
+  - url: http://127.0.0.1:5192
+    description: Vite preview
   - url: http://127.0.0.1:8088
+    description: panloom serve
 paths:
   /api/health:
     get:
-      summary: Process is up
+      summary: Process is up (panloom serve only)
       responses:
         "200":
           description: ok
-  /openapi.yaml:
+  /api/regions.json:
+    get:
+      summary: Public window SV and GBZ counts
+      responses:
+        "200":
+          description: Region list with sv and gbz objects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  regions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        node_count:
+                          type: integer
+                          description: GBZ node_count when walks exist, else SV/GAF
+                        sv:
+                          type: object
+                          properties:
+                            node_count: { type: integer }
+                            edge_count: { type: integer }
+                            path_count: { type: integer }
+                        gbz:
+                          type: object
+                          properties:
+                            node_count: { type: integer }
+                            path_count: { type: integer }
+                            named_sample_paths: { type: integer }
+                            walks:
+                              type: string
+                              enum: [inline, deferred, dropped_over_size, none]
+  /api/failures.json:
+    get:
+      summary: Non-match reconcile records and E. coli failure examples
+      responses:
+        "200":
+          description: Copied from reconcile JSON and results/models examples
+  /api/models/m1.json:
+    get:
+      summary: HG002 M1 scores, indel/SNV split, frequency ablation
+      responses:
+        "200":
+          description: M1 numbers
+  /api/models/m2.json:
+    get:
+      summary: Human M2 attention_v2 pooled, bins, masks, audit
+      responses:
+        "200":
+          description: M2 numbers
+  /api/demo/completion.json:
+    get:
+      summary: C4 held-out bubble preview for a few haplotypes plus pooled scores
+      responses:
+        "200":
+          description: Demo completion table
+  /api/openapi.yaml:
     get:
       summary: This document
       responses:
@@ -22,13 +93,13 @@ paths:
           description: OpenAPI YAML
   /api/regions:
     get:
-      summary: Region directories under results/
+      summary: Legacy directory list from results/ (id and kind)
       responses:
         "200":
           description: id and kind
   /api/regions/{id}:
     get:
-      summary: Region manifest (graph_manifest.json for ecoli)
+      summary: Legacy region manifest from results/
       parameters:
         - in: path
           name: id
@@ -40,23 +111,9 @@ paths:
           description: JSON from results
         "404":
           description: missing file
-  /api/regions/{id}/bubbles:
-    get:
-      summary: Bubble table for a human window
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: bubbles.json
-        "404":
-          description: missing file
   /api/regions/{id}/reconcile:
     get:
-      summary: Reconcile file; human windows stay not_compared
+      summary: Legacy reconcile.json from results/
       parameters:
         - in: path
           name: id
@@ -66,49 +123,9 @@ paths:
       responses:
         "200":
           description: reconcile.json
-  /api/regions/{id}/alleles:
-    get:
-      summary: Allele matrix; haplotype rows are 0 until walks exist
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: alleles.json
-        "404":
-          description: missing file
-  /api/regions/{id}/genes:
-    get:
-      summary: Genes on the window
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: genes.json
-        "404":
-          description: missing file
-  /api/regions/ecoli/pangenome:
-    get:
-      summary: Named-gene core/shell/cloud for the five assemblies
-      responses:
-        "200":
-          description: pangenome.json
   /api/feasibility:
     get:
-      summary: Training gates
-      responses:
-        "200":
-          description: ml_feasibility.json
-  /api/models/feasibility:
-    get:
-      summary: Same file as /api/feasibility
+      summary: Training gates from results/ml_feasibility.json
       responses:
         "200":
           description: ml_feasibility.json
