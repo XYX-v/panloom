@@ -64,7 +64,7 @@ export function TaskA() {
   const [zoom, setZoom] = useState<ZoomLevel>("overview");
   const [selected, setSelected] = useState<string | null>(null);
 
-  const graphFile = graphAsset(region);
+  const graphFile = graphAsset(region, "sv");
   const graph = useJson<ViewGraph>(graphFile);
   const genes = useJson<GenesFile>(color === "gene" && region !== "ecoli" ? `regions/${region}.genes.json` : "", true);
   const reconcile = useJson<ReconcileFile>(color === "reconcile" ? `regions/${region}.reconcile.json` : "", true);

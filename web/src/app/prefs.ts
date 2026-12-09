@@ -10,6 +10,7 @@ export type ZoomLevel = "overview" | "chain" | "node";
 export type LayoutMode = "blocks" | "tubes";
 export type InspectKind = "node" | "hap" | "gene";
 export type ColorMode = "backbone" | "length" | "occupancy" | "gene" | "reconcile" | "blind" | "confidence";
+export type GraphKind = "sv" | "gbz";
 
 export const REGIONS: { id: RegionId; zh: string; en: string }[] = [
   { id: "c4", zh: "C4", en: "C4" },
@@ -51,6 +52,8 @@ export interface ViewQuery {
   layout?: LayoutMode;
   q?: string;
   inspect?: InspectKind;
+  graph?: GraphKind;
+  thread?: string;
 }
 
 const PREF_KEY = "panloom.prefs.v2";
@@ -61,6 +64,7 @@ const PANELS = new Set<PanelId>(["look", "impute", "audit", "results"]);
 const COLORS = new Set<ColorMode>(["backbone", "length", "occupancy", "gene", "reconcile", "blind", "confidence"]);
 const LAYOUTS = new Set<LayoutMode>(["blocks", "tubes"]);
 const INSPECTS = new Set<InspectKind>(["node", "hap", "gene"]);
+const WALKS_IDS = new Set<RegionId>(["c4", "mhc-ii", "amy1", "lpa", "kir", "cfh"]);
 
 function isRegion(value: string | null): value is RegionId {
   return Boolean(value && REGION_IDS.has(value as RegionId));
@@ -90,12 +94,25 @@ export function isInspect(value: string | null): value is InspectKind {
   return Boolean(value && INSPECTS.has(value as InspectKind));
 }
 
+export function isGraphKind(value: string | null): value is GraphKind {
+  return value === "sv" || value === "gbz";
+}
+
+export function hasWalks(region: RegionId): boolean {
+  return WALKS_IDS.has(region);
+}
+
+export function defaultGraphKind(region: RegionId): GraphKind {
+  return hasWalks(region) ? "gbz" : "sv";
+}
+
 export function readViewQuery(query = typeof window === "undefined" ? new URLSearchParams() : new URLSearchParams(window.location.search)): ViewQuery {
   const hap = query.get("hap");
   const hap2 = query.get("hap2");
   const node = query.get("node");
   const bubble = query.get("bubble");
   const q = query.get("q");
+  const thread = query.get("thread");
   return {
     color: isColorMode(query.get("color")) ? (query.get("color") as ColorMode) : undefined,
     hap: hap || undefined,
@@ -105,6 +122,8 @@ export function readViewQuery(query = typeof window === "undefined" ? new URLSea
     layout: isLayout(query.get("layout")) ? (query.get("layout") as LayoutMode) : undefined,
     q: q || undefined,
     inspect: isInspect(query.get("inspect")) ? (query.get("inspect") as InspectKind) : undefined,
+    graph: isGraphKind(query.get("graph")) ? (query.get("graph") as GraphKind) : undefined,
+    thread: thread || undefined,
   };
 }
 
@@ -187,8 +206,10 @@ export function writeTrial(state: TrialPersist): void {
   }
 }
 
-export function graphAsset(region: RegionId): string {
-  return region === "ecoli" ? "regions/ecoli.graph.json" : `regions/${region}.json`;
+export function graphAsset(region: RegionId, graph: GraphKind = defaultGraphKind(region)): string {
+  if (region === "ecoli") return "regions/ecoli.graph.json";
+  if (graph === "gbz" && hasWalks(region)) return `regions/${region}.walks.json`;
+  return `regions/${region}.json`;
 }
 
 export function maskKeyOf(pct: MaskPct): string {

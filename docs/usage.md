@@ -6,9 +6,9 @@
 
 ## 30 秒试用
 
-打开 [工作台](https://xyx-v.github.io/panloom/)。默认是 C4 窗口、占用着色的 GBZ 图。按 `/` 搜 `C4A` 或一条 thread。点矩阵两行做对照。导出 PNG。
+打开 [工作台](https://xyx-v.github.io/panloom/)。默认是 C4 GBZ 窗口（1921 节点 / 434 thread），占用着色。左栏 thread 列表点 `thread_0` 高亮 packed walk。Ctrl/Cmd+K 命令面板。`?graph=sv` 对照 SV 示意。按 `/` 搜节点或基因。点矩阵两行做对照。导出 PNG。
 
-图上的 GBZ 走法是 `thread_i`，不是样本名。矩阵仍是 wave VCF 的 464 条单倍型。首页 `/` 是全屏工作台，没有封面。数字来自 `results/` 与 `web/public` JSON。`/look` `/impute` `/audit` `/results` 会重定向进工作台；`/data` 仍是 API 预览页。筛选可写进 URL：`?region=&method=&mask=&lang=&theme=&panel=`。
+图上的 GBZ 走法是 `thread_i`，不是样本名。矩阵仍是 wave VCF 的 464 条单倍型。首页 `/` 是全屏工作台，没有封面。数字来自 `results/` 与 `web/public` JSON。`/look` `/impute` `/audit` `/results` 会重定向进工作台；`/data` 仍是 API 预览页。筛选可写进 URL：`?region=&method=&mask=&lang=&theme=&panel=&graph=`。
 
 ## 本机看网站
 
@@ -25,7 +25,7 @@ npm run dev
 
 ## 工作台
 
-1. **工作台** `/`。顶栏下任务条走 C4 案例：看分叉 → 联动矩阵 → 对照两条单倍型 → 点格补全 → 对账 → 导出。左栏：区段、Color By、Filter、总览/链/节点、M2 方法与遮蔽 5/20/50%、仅观测/含补全、M1 审计轴、结果图、Download。图工具条在画布上方。主图可滚轮缩放、拖移、点选；点节点联动右栏、矩阵列和图下气泡轨道。点矩阵行只亮该单倍型路径，再点第二行双色对照。点斜线格补全。对账类别列出位点并可跳回图。PLAY 每 1.5 秒走 C4 总览→链→节点；RESET 停并回总览。快捷键：1/2/3 级别，D 播放，R 复位。
+1. **工作台** `/`。默认 GBZ 图。C4 六步案例条默认收起，可再打开。左栏：区段、GBZ/SV、Color By、GBWT thread、总览/链/节点、M2 方法与遮蔽 5/20/50%、仅观测/含补全、M1 审计轴、结果图、Download。点 thread 高亮 packed walk；点矩阵行在未映射样本名时仍用气泡成员（GBZ 节点 ID 对不上时不会假装是走法）。快捷键：Ctrl/Cmd+K 命令面板，`/` 搜索，1/2/3 级别，D 播放，R 复位。
 2. **深链** `/look` `/impute` `/audit` `/results` 打开对应左栏状态（看图 / 补全 / 审计 / 结果）。
 3. **数据** `/data`。点开 `regions.json`、`models/m1.json`、`models/m2.json`、`demo/completion.json`、`openapi.yaml` 看 JSON 预览，复制 Pages 或本机 curl。
 

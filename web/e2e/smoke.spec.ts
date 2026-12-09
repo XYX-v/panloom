@@ -17,8 +17,11 @@ test.describe("workbench", () => {
     await expect(page.getByRole("button", { name: "RESET", exact: true })).toBeVisible();
     await expect(page.locator(".hero")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "开始试用" })).toHaveCount(0);
-    await expect(page.locator("canvas[data-graph=sv]")).toBeVisible();
-    await expect.poll(async () => page.locator("canvas[data-graph=sv]").getAttribute("data-ready")).toBe("1");
+    const canvas = page.locator("canvas.graph-canvas");
+    await expect(canvas).toBeVisible();
+    await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+    await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-graph-source", "gbz");
+    await expect.poll(async () => Number(await page.locator("[data-bench=workbench]").getAttribute("data-node-count"))).toBeGreaterThanOrEqual(1000);
     expect(errors.filter((item) => !item.includes("favicon"))).toEqual([]);
   });
 
@@ -38,7 +41,7 @@ test.describe("workbench", () => {
 
   test("PLAY walks overview to chain and RESET returns", async ({ page }) => {
     await page.goto("/");
-    await expect.poll(async () => page.locator("canvas[data-graph=sv]").getAttribute("data-ready")).toBe("1");
+    await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
     await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-level", "overview");
     await page.getByRole("button", { name: "PLAY" }).click();
     await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-playing", "1");
@@ -51,8 +54,8 @@ test.describe("workbench", () => {
   });
 
   test("graph and matrix stay linked on a column click", async ({ page }) => {
-    await page.goto("/?panel=impute");
-    await expect.poll(async () => page.locator("canvas[data-graph=sv]").getAttribute("data-ready")).toBe("1");
+    await page.goto("/?panel=impute&graph=sv");
+    await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
     const col = page.locator("[data-surface=matrix-col]").first();
     await expect(col).toBeVisible();
     const bubble = await col.getAttribute("data-bubble");
@@ -62,10 +65,12 @@ test.describe("workbench", () => {
   });
 
   test("C4 case: click node, two haplotype paths, impute cell, view toggle, export", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?graph=sv");
     const bench = page.locator("[data-bench=workbench]");
-    const canvas = page.locator("canvas[data-graph=sv]");
+    const canvas = page.locator("canvas.graph-canvas");
     await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+    await expect(bench).toHaveAttribute("data-graph-source", "sv");
+    await page.getByRole("button", { name: "案例" }).click();
     await expect(page.locator("[data-surface=task-bar]")).toBeVisible();
     await expect(page.locator("[data-surface=task-now]")).toContainText("现在请：点图上的一个分叉");
     const tools = page.locator("[data-surface=graph-tools]");
@@ -135,9 +140,9 @@ test.describe("workbench", () => {
   });
 
   test("search, 464 hap matrix, hover tip, tubes, node table, and view URL", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?graph=sv");
     const bench = page.locator("[data-bench=workbench]");
-    const canvas = page.locator("canvas[data-graph=sv]");
+    const canvas = page.locator("canvas.graph-canvas");
     await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
     await expect.poll(async () => Number(await bench.getAttribute("data-hap-total"))).toBeGreaterThanOrEqual(100);
     await expect
@@ -273,17 +278,46 @@ test.describe("workbench", () => {
   });
 });
 
+test("C4 default GBZ window, thread walk, and SV schematic toggle", async ({ page }) => {
+  await page.goto("/");
+  const bench = page.locator("[data-bench=workbench]");
+  const canvas = page.locator("canvas.graph-canvas");
+  await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+  await expect(bench).toHaveAttribute("data-graph-source", "gbz");
+  await expect(canvas).toHaveAttribute("data-graph-source", "gbz");
+  await expect.poll(async () => Number(await bench.getAttribute("data-node-count"))).toBeGreaterThanOrEqual(1000);
+  await expect.poll(async () => Number(await canvas.getAttribute("data-node-count"))).toBeGreaterThanOrEqual(1000);
+  await expect(page.locator("[data-surface=status]")).toContainText("SAMPLE not mapped");
+  await expect(page.locator("[data-surface=thread-picker]")).toBeVisible();
+  await page.locator("[data-surface=thread-row][data-thread=thread_0]").click();
+  await expect(bench).toHaveAttribute("data-thread", "thread_0");
+  await expect.poll(async () => Number(await bench.getAttribute("data-pathcount"))).toBeGreaterThanOrEqual(1);
+  await expect(canvas).toHaveAttribute("data-path-source", "walks");
+
+  await page.keyboard.press("Control+k");
+  await expect(page.locator("[data-surface=command-palette]")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/?graph=sv");
+  await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+  await expect(bench).toHaveAttribute("data-graph-source", "sv");
+  await expect.poll(async () => Number(await bench.getAttribute("data-node-count"))).toBeGreaterThan(20);
+  await expect.poll(async () => Number(await bench.getAttribute("data-node-count"))).toBeLessThan(80);
+  await expect(page.locator("[data-surface=status]")).toContainText("path_count 0");
+});
+
 test("desktop and mobile workbench screenshots", async ({ page }) => {
   test.skip(!process.env.SCREENSHOT, "set SCREENSHOT=1 to write docs/screens");
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  await expect.poll(async () => page.locator("canvas[data-graph=sv]").getAttribute("data-ready")).toBe("1");
+  await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
+  await expect.poll(async () => Number(await page.locator("[data-bench=workbench]").getAttribute("data-node-count"))).toBeGreaterThanOrEqual(1000);
   await page.screenshot({ path: "../docs/screens/desktop-bench.png", fullPage: false });
   await page.getByRole("button", { name: "PLAY" }).click();
   await page.waitForTimeout(1620);
   await page.screenshot({ path: "../docs/screens/desktop-play.png", fullPage: false });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect.poll(async () => page.locator("canvas[data-graph=sv]").getAttribute("data-ready")).toBe("1");
+  await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
   await page.screenshot({ path: "../docs/screens/mobile-bench.png", fullPage: false });
 });

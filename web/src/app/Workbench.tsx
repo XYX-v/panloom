@@ -30,12 +30,14 @@ import {
 } from "../model/demo";
 import { columnEntropy, columnMissingness, fewestMissing, missingCount, mismatchCells, nDiff, sortHapRows, type HapSort } from "../model/hapStats";
 import { searchHits, type SearchHit } from "../model/search";
+import { threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
 import { AppLink } from "./AppLink";
+import { CommandPalette, type PaletteCommand } from "./CommandPalette";
 import { Field, Pills } from "./Explorer";
 import { Inspector } from "./Inspector";
 import { PATHS } from "./paths";
-import { graphAsset, isColorMode, MASKS, METHODS, readViewQuery, REGIONS, maskKeyOf } from "./prefs";
-import type { ColorMode, InspectKind, LayoutMode, MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "./prefs";
+import { defaultGraphKind, graphAsset, hasWalks, isColorMode, isGraphKind, MASKS, METHODS, readViewQuery, REGIONS, maskKeyOf } from "./prefs";
+import type { ColorMode, GraphKind, InspectKind, LayoutMode, MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "./prefs";
 import { useTrial } from "./trial";
 
 type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "scores";
@@ -80,6 +82,7 @@ const FIGURES: { key: FigKey; zh: string; en: string; src: string }[] = [
 
 const HELP: { key: string; zh: string; en: string }[] = [
   { key: "/", zh: "聚焦搜索", en: "Focus search" },
+  { key: "Ctrl/Cmd+K", zh: "命令面板", en: "Command palette" },
   { key: "?", zh: "打开快捷键", en: "Open this help" },
   { key: "1 / 2 / 3", zh: "总览 / 链 / 节点", en: "Overview / chain / node" },
   { key: "d / r", zh: "PLAY / RESET", en: "PLAY / RESET" },
@@ -189,11 +192,17 @@ export function Workbench() {
   const view0 = useMemo(readViewQuery, []);
   const graphRef = useRef<GraphHandle>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const [color, setColor] = useState<ColorMode>(view0.color ?? "backbone");
+  const [color, setColor] = useState<ColorMode>(view0.color ?? "occupancy");
   const [zoom, setZoom] = useState<ZoomLevel>("overview");
   const [selected, setSelected] = useState<string | null>(view0.node ?? null);
   const [hap, setHap] = useState<string | null>(view0.hap ?? null);
   const [hap2, setHap2] = useState<string | null>(view0.hap2 ?? null);
+  const [graphKind, setGraphKind] = useState<GraphKind>(view0.graph ?? defaultGraphKind(region));
+  const [thread, setThread] = useState<string | null>(view0.thread ?? null);
+  const [thread2, setThread2] = useState<string | null>(null);
+  const [threadFilter, setThreadFilter] = useState("");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
   const [viewMode, setViewMode] = useState<MatrixView>("observed");
   const [filled, setFilled] = useState<Set<string>>(() => new Set());
   const [reconcileCat, setReconcileCat] = useState<string | null>(null);
@@ -211,7 +220,7 @@ export function Workbench() {
   const [isolate, setIsolate] = useState(false);
   const [ghosts, setGhosts] = useState(true);
   const [help, setHelp] = useState(false);
-  const [caseOpen, setCaseOpen] = useState(true);
+  const [caseOpen, setCaseOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copiedView, setCopiedView] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -226,8 +235,15 @@ export function Workbench() {
   const [nodeSort, setNodeSort] = useState<NodeSort>("id");
   const jumpIndex = useRef(0);
 
-  const graphFile = graphAsset(region);
-  const graph = useJson<ViewGraph>(graphFile);
+  const usingGbz = region !== "ecoli" && graphKind === "gbz" && hasWalks(region);
+  const graphFile = graphAsset(region, usingGbz ? "gbz" : "sv");
+  const packed = useJson<PackedWalks>(usingGbz ? graphFile : "", true);
+  const pathFile = useJson<PackedPathFile>(usingGbz && packed.data?.paths_asset ? packed.data.paths_asset : "", true);
+  const svGraph = useJson<ViewGraph>(usingGbz ? "" : graphFile);
+  const graph = useMemo(() => {
+    if (usingGbz && packed.data) return { data: walksToViewGraph(packed.data, pathFile.data), error: packed.error, loading: packed.loading };
+    return svGraph;
+  }, [usingGbz, packed.data, packed.error, packed.loading, pathFile.data, svGraph]);
   const genes = useJson<GenesFile>(region !== "ecoli" ? `regions/${region}.genes.json` : "", true);
   const reconcile = useJson<ReconcileFile>(`regions/${region}.reconcile.json`, true);
   const m1nodes = useJson<RegionM1>(region === "ecoli" ? `regions/${region}.m1.json` : "", true);
@@ -246,7 +262,7 @@ export function Workbench() {
 
   const hasOccupancy = Boolean(graph.data?.nodes.some((node) => node.occupancy != null));
   const disableReason: Partial<Record<ColorMode, string>> = {
-    occupancy: hasOccupancy ? undefined : lang === "zh" ? "占用只写在大肠杆菌构图节点上" : "Occupancy exists only on E. coli construction nodes",
+    occupancy: hasOccupancy ? undefined : lang === "zh" ? "占用只写在 GBZ 走法切片或大肠杆菌构图节点上" : "Occupancy exists on GBZ walk slices and E. coli construction nodes",
     blind: region === "ecoli" ? undefined : lang === "zh" ? "没有位点级盲区分数（人类 M1 不按节点着色）" : "No per-node blind-spot scores",
     confidence: region !== "ecoli" ? undefined : lang === "zh" ? "没有 bubble_confidence" : "No bubble_confidence",
   };
@@ -427,6 +443,10 @@ export function Workbench() {
         const walk = graph.data?.paths?.find((path) => path.name === id || path.accession === id);
         if (walk?.nodes?.length) return { id, color, faint, nodes: [...walk.nodes] };
       }
+      if (usingGbz && packed.data) {
+        const nodes = walkByName(packed.data, id, pathFile.data);
+        if (nodes.length) return { id, color, faint, nodes };
+      }
       return {
         id,
         color,
@@ -434,25 +454,36 @@ export function Workbench() {
         nodes: hapBubbleNodes(bubbleIds, hapAlleles(id)),
       };
     },
-    [region, graph.data, bubbleIds, hapAlleles],
+    [region, graph.data, bubbleIds, hapAlleles, usingGbz, packed.data, pathFile.data],
   );
 
   const graphPaths = useMemo<GraphPath[]>(() => {
     const out: GraphPath[] = [];
+    if (usingGbz && thread) out.push(pathOf(thread, HAP_COLORS[0]));
+    if (usingGbz && thread2) out.push(pathOf(thread2, HAP_COLORS[1]));
+    if (out.length) return out.slice(0, 2);
     if (hap) out.push(pathOf(hap, HAP_COLORS[0]));
     if (hap2) out.push(pathOf(hap2, HAP_COLORS[1]));
-    return out;
-  }, [hap, hap2, pathOf]);
+    return out.slice(0, 2);
+  }, [hap, hap2, pathOf, usingGbz, thread, thread2]);
 
   const hoverPaths = useMemo<GraphPath[]>(() => {
+    if (usingGbz && thread) return [];
     if (!hoverRow || hoverRow === hap || hoverRow === hap2) return [];
     return [pathOf(hoverRow, "#3e6d8a", true)];
-  }, [hoverRow, hap, hap2, pathOf]);
+  }, [hoverRow, hap, hap2, pathOf, usingGbz, thread]);
 
   const ghostPaths = useMemo<GraphPath[]>(() => {
-    if (layout !== "tubes" || !ghosts || isolate || hap || hap2) return [];
+    if (layout !== "tubes" || !ghosts || isolate) return [];
+    if (usingGbz) {
+      if (thread || thread2) return [];
+      return threadNames(packed.data)
+        .slice(0, 8)
+        .map((name, index) => pathOf(name, GHOST_COLORS[index % GHOST_COLORS.length] ?? "#1d3f66", true));
+    }
+    if (hap || hap2) return [];
     return fewestMissing(displayRows, 8).map((row, index) => pathOf(row.id, GHOST_COLORS[index % GHOST_COLORS.length] ?? "#1d3f66", true));
-  }, [layout, ghosts, isolate, hap, hap2, displayRows, pathOf]);
+  }, [layout, ghosts, isolate, hap, hap2, displayRows, pathOf, usingGbz, thread, thread2, packed.data]);
 
   const highlight = useMemo(() => {
     if (isolate && graphPaths.length) {
@@ -560,6 +591,8 @@ export function Workbench() {
     setHoverBubble(null);
     setIsolate(false);
     setQuery("");
+    setThread(null);
+    setThread2(null);
   }, [stopPlay]);
 
   useEffect(() => {
@@ -585,7 +618,7 @@ export function Workbench() {
   useEffect(() => {
     const next = new URLSearchParams(window.location.search);
     const values: Record<string, string> = {
-      color: activeColor === "backbone" ? "" : activeColor,
+      color: activeColor === "occupancy" && usingGbz ? "" : activeColor === "backbone" ? "" : activeColor,
       hap: hap ?? "",
       hap2: hap2 ?? "",
       node: selected ?? "",
@@ -593,6 +626,8 @@ export function Workbench() {
       layout: layout === "blocks" ? "" : layout,
       q: query,
       inspect: inspect,
+      graph: usingGbz ? "" : region === "ecoli" ? "" : graphKind,
+      thread: thread ?? "",
     };
     let changed = false;
     for (const [key, value] of Object.entries(values)) {
@@ -607,7 +642,7 @@ export function Workbench() {
       }
     }
     if (changed) setSearchParams(next, { replace: true });
-  }, [activeColor, hap, hap2, selected, linkedBubble, layout, query, inspect, setSearchParams]);
+  }, [activeColor, hap, hap2, selected, linkedBubble, layout, query, inspect, graphKind, thread, usingGbz, region, setSearchParams]);
 
   function onSelectNode(id: string | null) {
     stopPlay();
@@ -631,6 +666,24 @@ export function Workbench() {
       markCase("matrix");
       if (hit) markCase("fork");
     }
+  }
+
+  function pickThread(id: string) {
+    stopPlay();
+    if (thread === id) {
+      setThread(null);
+      setThread2(null);
+      return;
+    }
+    if (thread2 === id) {
+      setThread2(null);
+      return;
+    }
+    if (!thread) {
+      setThread(id);
+      return;
+    }
+    setThread2(id);
   }
 
   function pickHaplotype(id: string) {
@@ -718,6 +771,9 @@ export function Workbench() {
     setSelectedGene(null);
     setHapFilter("");
     setQuery("");
+    setThread(null);
+    setThread2(null);
+    setGraphKind(defaultGraphKind(next));
   }
 
   function jumpToPos(pos: number) {
@@ -797,9 +853,16 @@ export function Workbench() {
       if (event.key === "Escape") {
         setHelp(false);
         setSearchOpen(false);
+        setPaletteOpen(false);
         setHoverRow(null);
         setHoverBubble(null);
         searchRef.current?.blur();
+        return;
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+        setPaletteQuery("");
         return;
       }
       if (typingTarget(event.target)) return;
@@ -963,6 +1026,46 @@ export function Workbench() {
   }, [graph.data, geneOf, nodeSort]);
 
   const inspectKind: InspectKind | null = inspect === "hap" && hap ? "hap" : inspect === "gene" && gene ? "gene" : node ? "node" : null;
+  const graphSource = region === "ecoli" ? "gaf" : usingGbz ? "gbz" : "sv";
+  const pathSource = region === "ecoli" ? "gaf" : usingGbz && (thread || thread2) ? "walks" : "bubble-members";
+  const threads = threadNames(packed.data);
+  const shownThreads = useMemo(() => {
+    const needle = threadFilter.trim().toLowerCase();
+    const list = needle ? threads.filter((name) => name.toLowerCase().includes(needle)) : threads;
+    return list.slice(0, 80);
+  }, [threads, threadFilter]);
+  const paletteCommands: PaletteCommand[] = (() => {
+    const cmds: PaletteCommand[] = [];
+    const needle = paletteQuery.trim().toLowerCase();
+    const nodeHits = (graph.data?.nodes ?? []).filter((item) => !needle || item.id.toLowerCase().includes(needle)).slice(0, 12);
+    for (const item of nodeHits) {
+      cmds.push({
+        id: `node:${item.id}`,
+        group: "node",
+        label: item.id,
+        hint: `${item.length} bp`,
+        run: () => {
+          onSelectNode(item.id);
+          setZoom("node");
+        },
+      });
+    }
+    for (const name of threads.filter((item) => !needle || item.toLowerCase().includes(needle)).slice(0, 12)) {
+      cmds.push({ id: `thread:${name}`, group: "thread", label: name, hint: "GBWT", run: () => pickThread(name) });
+    }
+    for (const item of REGIONS) {
+      cmds.push({ id: `region:${item.id}`, group: "region", label: item.id, run: () => changeRegion(item.id) });
+    }
+    for (const item of COLORS) {
+      cmds.push({ id: `color:${item.key}`, group: "color", label: item.key, run: () => setColor(item.key) });
+    }
+    cmds.push({ id: "graph:gbz", group: "graph", label: "graph=gbz", run: () => setGraphKind("gbz") });
+    cmds.push({ id: "graph:sv", group: "graph", label: "graph=sv", run: () => setGraphKind("sv") });
+    cmds.push({ id: "export:png", group: "export", label: "export PNG", run: exportPng });
+    cmds.push({ id: "export:csv", group: "export", label: "export CSV", run: exportCsv });
+    cmds.push({ id: "export:cmd", group: "export", label: "export eval-m2", run: () => void exportCmd() });
+    return cmds;
+  })();
 
   return (
     <div
@@ -989,6 +1092,10 @@ export function Workbench() {
       data-hap-total={String(displayRows.length)}
       data-site-total={String(matrix.siteCount || 0)}
       data-inspect={inspectKind ?? ""}
+      data-graph-source={graphSource}
+      data-node-count={String(graph.data?.node_count ?? 0)}
+      data-path-source={pathSource}
+      data-thread={thread ?? ""}
     >
       <a className="skip-link" href="#graph-pane">
         {lang === "zh" ? "跳到主图" : "Skip to graph"}
@@ -1065,6 +1172,7 @@ export function Workbench() {
         </div>
       </header>
 
+      {caseOpen ? (
       <nav className="bench__tasks" data-surface="task-bar" aria-label={lang === "zh" ? "C4 案例" : "C4 case"}>
         <ol>
           {(Object.keys(CASE) as CaseStep[]).map((key, index) => {
@@ -1086,6 +1194,7 @@ export function Workbench() {
           {t(BENCH.caseHide)}
         </button>
       </nav>
+      ) : null}
 
       <aside className="bench__side" aria-label={lang === "zh" ? "控件" : "Controls"}>
         <div className={panel === "look" ? "bench__block is-focus" : "bench__block"} data-block="region">
@@ -1098,6 +1207,25 @@ export function Workbench() {
               ))}
             </select>
           </Field>
+          {region !== "ecoli" && hasWalks(region) ? (
+            <Pills
+              legend={lang === "zh" ? "图" : "Graph"}
+              value={graphKind}
+              onChange={(next) => {
+                if (isGraphKind(next)) {
+                  setGraphKind(next);
+                  setSelected(null);
+                  setThread(null);
+                  setThread2(null);
+                  setZoom("overview");
+                }
+              }}
+              options={[
+                { key: "gbz", label: t(BENCH.graphGbz) },
+                { key: "sv", label: t(BENCH.graphSv) },
+              ]}
+            />
+          ) : null}
           <Pills
             legend={lang === "zh" ? "着色" : "ColorBy"}
             value={activeColor}
@@ -1130,7 +1258,33 @@ export function Workbench() {
         </div>
 
         <div className="bench__block" data-block="filter">
-          <p className="mono hint">{selected ?? hap ?? (lang === "zh" ? "搜 C4A，或点图，或点矩阵一行" : "Search C4A, click graph, or a row")}</p>
+          <p className="mono hint">{selected ?? thread ?? hap ?? (lang === "zh" ? "搜 C4A，或点图，或点矩阵一行" : "Search C4A, click graph, or a row")}</p>
+          {usingGbz && threads.length ? (
+            <div data-block="threads">
+              <span className="field-label">{t(BENCH.threads)}</span>
+              <input
+                data-surface="thread-filter"
+                value={threadFilter}
+                onChange={(event) => setThreadFilter(event.target.value)}
+                placeholder="thread_0"
+                aria-label={t(BENCH.threads)}
+              />
+              <div className="thread-list" data-surface="thread-picker">
+                {shownThreads.map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    className={name === thread || name === thread2 ? "is-on" : undefined}
+                    data-surface="thread-row"
+                    data-thread={name}
+                    onClick={() => pickThread(name)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
 
         <div className={panel === "look" ? "bench__block is-focus" : "bench__block"} data-block="zoom">
@@ -1293,9 +1447,11 @@ export function Workbench() {
               highlight={highlight}
               viewWindow={viewWindow}
               colorMode={activeColor}
-              paths={isolate ? graphPaths : graphPaths}
+              paths={graphPaths}
               hoverPaths={isolate ? [] : hoverPaths}
               ghostPaths={isolate ? [] : ghostPaths}
+              graphSource={graphSource}
+              pathSource={pathSource}
               bubbles={bubbleIds}
               selectedBubble={linkedBubble}
               onSelectBubble={onSelectColumn}
@@ -1445,7 +1601,7 @@ export function Workbench() {
                 </tr>
               </thead>
               <tbody>
-                {nodeRows.map((row) => (
+                {nodeRows.slice(0, 400).map((row) => (
                   <tr key={row.id} className={row.id === selected ? "is-on" : undefined}>
                     <td>
                       <button
@@ -1491,21 +1647,31 @@ export function Workbench() {
         )}
       </section>
       <p className="bench__status mono" data-surface="status">
-        {region.toUpperCase()}
-        {graph.data
-          ? ` · ${graph.data.reference} ${count(graph.data.start)}–${count(graph.data.end)} · ${graph.data.node_count} nodes · ${graph.data.edge_count} edges`
-          : ""}
+        {usingGbz
+          ? `GBZ · ${graph.data?.node_count ?? packed.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? packed.data?.path_count ?? 0} threads · SAMPLE not mapped`
+          : region === "ecoli"
+            ? `E. coli · ${graph.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? 0} GAF walks`
+            : `${region.toUpperCase()} · SV · ${graph.data?.node_count ?? 0} nodes · path_count ${graph.data?.path_count ?? 0}`}
+        {graph.data ? ` · ${graph.data.reference} ${count(graph.data.start)}–${count(graph.data.end)}` : ""}
         {displayRows.length ? ` · ${displayRows.length} hap` : ""}
         {matrix.siteCount ? ` · ${matrix.siteCount} sites` : ""}
-        {bubbleIds.length ? ` · ${bubbleIds.length} bubbles` : ""}
+        {thread ? ` · ${thread}` : ""}
         {node ? ` · selected ${node.id} ${node.length} bp` : ""}
         {gene ? ` · ${gene.symbol}` : ""}
         {pooled != null ? ` · M2 ${method} ${acc(pooled)}` : ""}
-        {` · ${t(BENCH.pathNote)}`}
+        {` · ${usingGbz ? t(BENCH.pathNoteGbz) : region === "ecoli" ? t(BENCH.pathNoteEcoli) : t(BENCH.pathNote)}`}
       </p>
       <p className="live" aria-live="polite">
         {status}
       </p>
+      <CommandPalette
+        open={paletteOpen}
+        query={paletteQuery}
+        onQuery={setPaletteQuery}
+        commands={paletteCommands}
+        onClose={() => setPaletteOpen(false)}
+        lang={lang}
+      />
       {help ? (
         <div className="help" data-surface="help" role="dialog" aria-label={t(BENCH.help)}>
           <div className="help__panel">

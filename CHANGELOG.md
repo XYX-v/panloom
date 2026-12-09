@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- 工作台默认打开 C4 GBZ 窗口（1921 节点 / 434 thread），不是 35 节点 SV 示意。`graph=sv|gbz` 可切换。占用是有多少 packed GBWT thread 经过该节点；状态栏写 `SAMPLE not mapped` / `thread_i` 不是样本 ID。`named_sample_paths=0`。
+- `pipeline/pack_walks.py` 把 `results/human/walks/<id>.graph.json` 压成 `web/public/regions/<id>.walks.json`：节点整数下标，路径为下标数组（JSON ints 或更小的 Uint16/Uint32 base64）。C4 未压缩 < 2.5 MB 且带全部走法。CFH / LPA / MHC-II 主文件只带节点+边+占用，走法在按需 `*.walks.paths.json`。AMY1 / KIR 走法仍是 `dropped_over_size`，未编路径。
+- 客户端 `gbzLayout.ts`：主干 path 名字含 GRCh38 或 CHM13 或最长 path，x 为沿主干累计长度，其余点邻接均值 + hop y。Canvas LOD：总览只画节点和边，最多 2 条实线 + 8 条浅带，禁止描 434 条。thread 选择器点 `thread_0` 高亮 packed walk。Ctrl/Cmd+K 命令面板。C4 六步案例条默认收起，逻辑仍在。
+- 大肠杆菌仍是 18 条有序 GAF 走法。人类 SV JSON `path_count` 仍为 0。
+
 ## 1.5.1
 
 - GBZ 窗口子图转 GFA 后解析 S/L 与 P/W，写出 `results/human/walks/<id>.graph.json`（节点 id/length/so/preview≤48 bp，不要全长序列；paths 为节点 id 列表）。thread_i 保持 thread_i。窗口子图 `vg paths --metadata` SAMPLE 为空，`named_sample_paths=0`，未发明样本名。

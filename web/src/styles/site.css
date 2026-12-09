@@ -1125,6 +1125,92 @@ html {
   background: var(--soft);
 }
 
+.palette {
+  position: fixed;
+  inset: 10vh 0 auto;
+  z-index: 40;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.palette__panel {
+  pointer-events: auto;
+  width: min(36rem, calc(100vw - 24px));
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  box-shadow: 0 12px 40px rgba(29, 63, 102, 0.18);
+}
+
+.palette__panel input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.palette__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.palette__list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 7px 12px;
+  text-align: left;
+  font-size: 12px;
+}
+
+.palette__list button:hover,
+.palette__list button:focus-visible {
+  background: var(--soft);
+}
+
+.bench__block input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 4px 6px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.thread-list {
+  display: grid;
+  gap: 4px;
+  max-height: 160px;
+  overflow: auto;
+  margin-top: 6px;
+}
+
+.thread-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+}
+
+.thread-list button.is-on {
+  border-color: var(--gold);
+  background: var(--soft);
+}
+
 .bench__top .wordmark {
   font-size: 1.2rem;
   text-decoration: none;

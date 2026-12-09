@@ -58,6 +58,12 @@ export const BENCH = {
   caseShow: { zh: "案例", en: "Case" },
   shownOf: { zh: "显示 {n} / {total}", en: "Showing {n} / {total}" },
   pathNote: { zh: "路径=气泡成员，非 GBZ walk", en: "path = bubble members, not a GBZ walk" },
+  pathNoteGbz: { zh: "SAMPLE not mapped · thread_i 不是样本 ID", en: "SAMPLE not mapped · thread_i is not a sample ID" },
+  pathNoteEcoli: { zh: "大肠杆菌走法是构图 GAF 有序节点", en: "E. coli walks are ordered construction GAF nodes" },
+  threads: { zh: "GBWT thread", en: "GBWT thread" },
+  graphSv: { zh: "SV 示意", en: "SV schematic" },
+  graphGbz: { zh: "GBZ 窗口", en: "GBZ window" },
+  palette: { zh: "命令面板", en: "Command palette" },
   limit: {
     zh: "数字只从 JSON 读出。稀有位点注意力 v2 仍输给最近邻。M1 是 HG002 自召回，不是群体覆盖。",
     en: "Numbers come only from JSON. Rare-site attention v2 still loses to NN. M1 is HG002 self-recall, not coverage.",

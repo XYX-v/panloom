@@ -65,12 +65,21 @@ function rectOf(node: ViewNode, view: View) {
   };
 }
 
-function occupancyFill(occupancy: number, navy: string, link: string, mute: string, gold: string): string {
+function occupancyFill(occupancy: number, maxOcc: number, navy: string, link: string, mute: string, gold: string): string {
   if (occupancy <= 0) return mute;
-  if (occupancy === 1) return gold;
-  if (occupancy >= 5) return navy;
+  if (maxOcc <= 20) {
+    if (occupancy === 1) return gold;
+    if (occupancy >= 5) return navy;
+    return link;
+  }
+  const t = occupancy / maxOcc;
+  if (t <= 0.15) return gold;
+  if (t >= 0.7) return navy;
   return link;
 }
+
+const MAX_SOLID_PATHS = 2;
+const MAX_FAINT_PATHS = 8;
 
 function hatch(ctx: CanvasRenderingContext2D, box: { x: number; y: number; w: number; h: number }, color: string) {
   ctx.save();
@@ -144,6 +153,8 @@ export const GraphCanvas = forwardRef<
     onSelectGene?: (symbol: string) => void;
     columnStats?: readonly ColumnStat[];
     onPathActivate?: (id: string) => void;
+    graphSource?: "sv" | "gbz" | "gaf";
+    pathSource?: "walks" | "bubble-members" | "gaf";
   }
 >(function GraphCanvas(
   {
@@ -172,6 +183,8 @@ export const GraphCanvas = forwardRef<
     onSelectGene,
     columnStats = [],
     onPathActivate,
+    graphSource = "sv",
+    pathSource = "bubble-members",
   },
   ref,
 ) {
@@ -197,6 +210,7 @@ export const GraphCanvas = forwardRef<
   const regionRef = useRef(graph.region_id);
   const fittedRef = useRef(false);
   const animRef = useRef<number | null>(null);
+  const occMaxRef = useRef(1);
   const [tip, setTip] = useState<{ node: ViewNode; x: number; y: number } | null>(null);
   graphRef.current = graph;
   selectedRef.current = selected;
@@ -238,7 +252,7 @@ export const GraphCanvas = forwardRef<
       return `rgba(177, 53, 7, ${0.12 + 0.72 * t})`;
     }
     if (colorRef.current === "occupancy" && node.occupancy != null) {
-      return occupancyFill(node.occupancy, colors.navy, colors.link, colors.mute, colors.gold);
+      return occupancyFill(node.occupancy, occMaxRef.current, colors.navy, colors.link, colors.mute, colors.gold);
     }
     if (colorRef.current === "length") {
       const t = Math.min(1, Math.log1p(node.length) / Math.log1p(40000));
@@ -251,10 +265,11 @@ export const GraphCanvas = forwardRef<
   }
 
   function allPaths(): GraphPath[] {
-    const selectedList = pathsRef.current ?? [];
-    const hover = hoverPathsRef.current ?? [];
+    const selectedList = (pathsRef.current ?? []).slice(0, MAX_SOLID_PATHS).map((path) => ({ ...path, faint: false }));
+    const hover = (hoverPathsRef.current ?? []).map((path) => ({ ...path, faint: true as const }));
     const ghosts = selectedList.length ? [] : (ghostPathsRef.current ?? []);
-    return [...ghosts.map((path) => ({ ...path, faint: true })), ...hover.map((path) => ({ ...path, faint: true })), ...selectedList];
+    const faint = [...ghosts, ...hover].slice(0, MAX_FAINT_PATHS).map((path) => ({ ...path, faint: true }));
+    return [...faint, ...selectedList];
   }
 
   function drawRibbon(
@@ -264,10 +279,7 @@ export const GraphCanvas = forwardRef<
     path: GraphPath,
     offset: number,
   ) {
-    const nodes = path.nodes
-      .map((id) => byId.get(id))
-      .filter((node): node is ViewNode => Boolean(node))
-      .sort((a, b) => originOf(a) - originOf(b));
+    const nodes = path.nodes.map((id) => byId.get(id)).filter((node): node is ViewNode => Boolean(node));
     if (nodes.length < 1) return;
     ctx.strokeStyle = path.color;
     ctx.lineWidth = path.faint ? 2.5 : 4;
@@ -307,7 +319,9 @@ export const GraphCanvas = forwardRef<
     ctx.fillRect(0, 0, width, height);
     const view = viewRef.current;
     const current = graphRef.current;
+    occMaxRef.current = Math.max(1, ...current.nodes.map((node) => node.occupancy ?? 0));
     const byId = new Map(current.nodes.map((node) => [node.id, node]));
+    const dense = current.nodes.length > 2500;
     const pathList = allPaths().map((path) => ({ ...path, set: new Set(path.nodes) }));
     const tubes = layoutRef.current === "tubes";
     const hoverMembers = hoverBubbleRef.current ? new Set(hoverBubbleRef.current.replace(/^b:/, "").split(".").filter(Boolean)) : null;
@@ -377,6 +391,11 @@ export const GraphCanvas = forwardRef<
     for (const node of current.nodes) {
       const box = rectOf(node, view);
       if (box.x > width || box.x + box.w < 0 || box.y > height || box.y + box.h < 0) continue;
+      if (dense && box.w < 0.45 && node.id !== selectedRef.current) {
+        ctx.fillStyle = fillOf(node, colors);
+        ctx.fillRect(box.x, box.y, Math.max(box.w, 1), 3);
+        continue;
+      }
       const members = pathList.filter((path) => path.set.has(node.id) && !path.faint);
       const faded = pathList.some((path) => !path.faint)
         ? members.length === 0
@@ -439,6 +458,10 @@ export const GraphCanvas = forwardRef<
     canvas.dataset.paths = pathList.filter((path) => !path.faint).map((path) => path.id).join(",");
     canvas.dataset.pathcount = String(pathList.filter((path) => !path.faint).reduce((n, path) => n + path.nodes.length, 0));
     canvas.dataset.layout = layoutRef.current;
+    canvas.dataset.graph = graphSource;
+    canvas.dataset.graphSource = graphSource;
+    canvas.dataset.nodeCount = String(current.node_count);
+    canvas.dataset.pathSource = pathSource;
 
     ctx.fillStyle = colors.mute;
     ctx.font = "11px 'IBM Plex Mono', monospace";
@@ -760,16 +783,35 @@ export const GraphCanvas = forwardRef<
   useEffect(() => {
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, tints, risk, highlight, colorMode, paths, hoverPaths, ghostPaths, layout, hoverBubble]);
+  }, [selected, tints, risk, highlight, colorMode, paths, hoverPaths, ghostPaths, layout, hoverBubble, graphSource, pathSource]);
 
   const tracks = Boolean(bubbles.length || genes.length);
   const gene = tip ? geneOfRef.current[tip.node.id] : undefined;
   const bubble = tip ? bubbleOfRef.current[tip.node.id] : undefined;
 
   return (
-    <div className="plate" data-track={tracks ? "1" : "0"} data-layout={layout} data-stack={genes.length ? "full" : bubbles.length ? "bubbles" : "mini"}>
+    <div
+      className="plate"
+      data-track={tracks ? "1" : "0"}
+      data-layout={layout}
+      data-stack={genes.length ? "full" : bubbles.length ? "bubbles" : "mini"}
+      data-graph-source={graphSource}
+      data-node-count={graph.node_count}
+      data-path-source={pathSource}
+    >
       <div className="graph-stage">
-        <canvas ref={canvasRef} className="graph-canvas" role="img" aria-label={graph.reference} data-graph="sv" data-ready="0" data-layout={layout} />
+        <canvas
+          ref={canvasRef}
+          className="graph-canvas"
+          role="img"
+          aria-label={graph.reference}
+          data-graph={graphSource}
+          data-graph-source={graphSource}
+          data-node-count={graph.node_count}
+          data-path-source={pathSource}
+          data-ready="0"
+          data-layout={layout}
+        />
         {tip ? (
           <div
             className="graph-tip"

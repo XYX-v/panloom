@@ -5,8 +5,8 @@ type: software
 authors:
   - name: PanLoom contributors
 license: MIT
-version: 1.5.1
-date-released: 2026-12-04
+version: 1.6.0
+date-released: 2026-12-09
 url: "https://xyx-v.github.io/panloom/"
 repository-code: "https://github.com/XYX-v/panloom"
 abstract: >
