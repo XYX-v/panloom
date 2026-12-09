@@ -1,0 +1,104 @@
+export type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "failures" | "bubbles" | "scores";
+export type NodeSort = "id" | "bp" | "backbone" | "gene" | "occupancy";
+export type Axis = "freq" | "type";
+export type FigKey = "m2" | "m1" | "coverage" | "gene" | "mash" | "undeployed";
+
+export interface GenesFile {
+  chrom?: string;
+  reference?: string;
+  genes?: { symbol: string; backbone?: string[]; start?: number; end?: number }[];
+}
+export interface ReconcileFile {
+  records?: { category: string; pos?: number; ref?: string; alt?: string; reason?: string }[];
+  totals?: Record<string, number>;
+}
+export interface FailureRecord {
+  pos?: number;
+  category?: string;
+  ref?: string;
+  alt?: string;
+  reason?: string;
+  strain?: string;
+  error?: string;
+}
+export interface FailuresFile {
+  regions?: Record<string, { records?: FailureRecord[]; m1?: FailureRecord[] }>;
+}
+export interface RegionM1 {
+  nodes?: Record<string, number>;
+}
+export interface RegionM2 {
+  bubble_ids?: string[];
+  bubble_confidence?: number[][];
+  haplotypes?: string[];
+  bubble_observed?: string[];
+  bubble_predicted?: string[];
+  masked_bubble?: string[];
+  note?: string;
+  examples?: { name: string; observed: number[]; predicted: number[] }[];
+}
+export interface CompletionFile {
+  bubble_ids: string[];
+  individuals: { id: string; observed: string; predicted: string; masked: string }[];
+  pooled: Record<string, number>;
+  bins: Record<string, Record<string, number>>;
+  masks: Record<string, Record<string, number>>;
+  note: string;
+}
+export interface AllelesFile {
+  haplotypes?: string[];
+  bubble_ids?: string[];
+  bubble_calls?: string[];
+  note?: string;
+}
+export interface SitesFile {
+  haplotypes?: string[];
+  calls?: string[];
+  site_count?: number;
+  sites?: { pos: number; mapping?: string; bubble_ids?: string[] }[];
+}
+export interface M1Api {
+  hg002_v2: {
+    ad: number;
+    indel_gbdt: number;
+    snv_gbdt: number;
+    deployed: string | null;
+    deployed_indel: string | null;
+    deployed_snv: string | null;
+  };
+  cohort_frequency: {
+    with_freq_gbdt: number;
+    minus_freq_gbdt: number;
+    minus_freq_type_snp: number;
+  };
+}
+export interface M2Api {
+  deployed_on_figure: string;
+  pooled: Record<string, number>;
+  bins: Record<string, Record<string, number>>;
+}
+export interface Coverage {
+  pooled: { gbdt: { auroc: number }; majority: { auroc: number }; repeat: { auroc: number } };
+  n_neg: number;
+  ecoli_coverage_train: boolean;
+}
+export interface Mash {
+  mash_non_core: number;
+  mlp_non_core: number;
+  majority_non_core: number;
+  deployed_on_figure: string;
+}
+export interface ScoreMean {
+  accuracy_mean?: number;
+}
+export interface ModelsCard {
+  metrics?: {
+    m2_gene_block?: { mlp?: ScoreMean; majority?: ScoreMean };
+    m1_ablation_auroc?: { gnn?: number | null };
+    human_m2?: { site_block?: Record<string, ScoreMean> };
+  };
+}
+export interface Hybrid {
+  hybrid: number;
+  bins: { rare: { hybrid: number; nn: number } };
+}
