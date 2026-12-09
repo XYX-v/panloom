@@ -55,6 +55,14 @@ function originOf(node: ViewNode): number {
   return node.backbone && node.so != null ? node.so : node.x;
 }
 
+function maxOf(values: readonly number[], fallback = 1): number {
+  let max = fallback;
+  for (const value of values) {
+    if (value > max) max = value;
+  }
+  return max;
+}
+
 function rectOf(node: ViewNode, view: View) {
   const origin = originOf(node);
   return {
@@ -155,6 +163,7 @@ export const GraphCanvas = forwardRef<
     onPathActivate?: (id: string) => void;
     graphSource?: "sv" | "gbz" | "gaf";
     pathSource?: "walks" | "bubble-members" | "gaf";
+    thinEdges?: boolean;
   }
 >(function GraphCanvas(
   {
@@ -185,6 +194,7 @@ export const GraphCanvas = forwardRef<
     onPathActivate,
     graphSource = "sv",
     pathSource = "bubble-members",
+    thinEdges = false,
   },
   ref,
 ) {
@@ -207,6 +217,7 @@ export const GraphCanvas = forwardRef<
   const geneOfRef = useRef(geneOf);
   const bubbleOfRef = useRef(bubbleOf);
   const onPathActivateRef = useRef(onPathActivate);
+  const thinEdgesRef = useRef(thinEdges);
   const regionRef = useRef(graph.region_id);
   const fittedRef = useRef(false);
   const animRef = useRef<number | null>(null);
@@ -228,6 +239,7 @@ export const GraphCanvas = forwardRef<
   geneOfRef.current = geneOf;
   bubbleOfRef.current = bubbleOf;
   onPathActivateRef.current = onPathActivate;
+  thinEdgesRef.current = thinEdges;
 
   function palette() {
     return {
@@ -319,7 +331,7 @@ export const GraphCanvas = forwardRef<
     ctx.fillRect(0, 0, width, height);
     const view = viewRef.current;
     const current = graphRef.current;
-    occMaxRef.current = Math.max(1, ...current.nodes.map((node) => node.occupancy ?? 0));
+    occMaxRef.current = maxOf(current.nodes.map((node) => node.occupancy ?? 0), 1);
     const byId = new Map(current.nodes.map((node) => [node.id, node]));
     const dense = current.nodes.length > 2500;
     const pathList = allPaths().map((path) => ({ ...path, set: new Set(path.nodes) }));
@@ -328,8 +340,18 @@ export const GraphCanvas = forwardRef<
     ctx.lineWidth = 1;
     ctx.strokeStyle = colors.edge;
     ctx.globalAlpha = pathList.length ? 0.18 : 1;
+    const edgeCount = current.edges.length;
+    const stride = thinEdgesRef.current && edgeCount > 4000 ? Math.ceil(edgeCount / 4000) : 1;
+    const near = highlightRef.current;
+    const selectedId = selectedRef.current;
     ctx.beginPath();
-    for (const edge of current.edges) {
+    for (let i = 0; i < edgeCount; i += 1) {
+      const edge = current.edges[i];
+      if (!edge) continue;
+      const adjacent =
+        Boolean(selectedId && (edge.from === selectedId || edge.to === selectedId)) ||
+        Boolean(near && (near.has(edge.from) || near.has(edge.to)));
+      if (!adjacent && stride > 1 && i % stride !== 0) continue;
       const from = byId.get(edge.from);
       const to = byId.get(edge.to);
       if (!from || !to) continue;
@@ -341,6 +363,7 @@ export const GraphCanvas = forwardRef<
     }
     ctx.stroke();
     ctx.globalAlpha = 1;
+    canvas.dataset.edgeStride = String(stride);
 
     if (tubes) {
       pathList.forEach((path, index) => {
@@ -538,7 +561,7 @@ export const GraphCanvas = forwardRef<
     const current = graphRef.current;
     const start = windowRef.current?.start ?? current.start;
     const end = windowRef.current?.end ?? current.end;
-    const maxY = Math.max(1, ...current.nodes.map((node) => node.y));
+    const maxY = maxOf(current.nodes.map((node) => node.y), 1);
     return fitView(start, end, maxY, width, height);
   }
 
@@ -591,7 +614,7 @@ export const GraphCanvas = forwardRef<
       jumpToBp((start + end) / 2);
       return;
     }
-    const maxY = Math.max(1, ...graphRef.current.nodes.map((node) => node.y));
+    const maxY = maxOf(graphRef.current.nodes.map((node) => node.y), 1);
     applyView(fitView(start, end, maxY, parent.clientWidth, parent.clientHeight), true);
   }
 
@@ -608,17 +631,18 @@ export const GraphCanvas = forwardRef<
       const H = 420;
       const start = graph.start;
       const span = Math.max(graph.end - start, 1);
-      const maxY = Math.max(1, ...graph.nodes.map((n) => n.y));
+      const maxY = maxOf(graph.nodes.map((n) => n.y), 1);
       const sx = (W - 48) / span;
       const sy = Math.min(28, (H - 48) / (maxY + 2));
       const xOf = (bp: number) => 24 + (bp - start) * sx;
+      const byId = new Map(graph.nodes.map((n) => [n.id, n]));
       const parts = [
         `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">`,
         `<rect width="${W}" height="${H}" fill="${colors.bg}"/>`,
       ];
       for (const edge of graph.edges) {
-        const from = graph.nodes.find((n) => n.id === edge.from);
-        const to = graph.nodes.find((n) => n.id === edge.to);
+        const from = byId.get(edge.from);
+        const to = byId.get(edge.to);
         if (!from || !to) continue;
         parts.push(
           `<line x1="${xOf(originOf(from))}" y1="${from.y * sy + 20}" x2="${xOf(originOf(to))}" y2="${to.y * sy + 20}" stroke="${colors.link}" stroke-opacity="0.35"/>`,
@@ -783,7 +807,7 @@ export const GraphCanvas = forwardRef<
   useEffect(() => {
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, tints, risk, highlight, colorMode, paths, hoverPaths, ghostPaths, layout, hoverBubble, graphSource, pathSource]);
+  }, [selected, tints, risk, highlight, colorMode, paths, hoverPaths, ghostPaths, layout, hoverBubble, graphSource, pathSource, thinEdges]);
 
   const tracks = Boolean(bubbles.length || genes.length);
   const gene = tip ? geneOfRef.current[tip.node.id] : undefined;

@@ -6,7 +6,11 @@ export type MethodKey = "majority" | "nn" | "attention_v2";
 export type MaskPct = "5" | "20" | "50";
 export type TrialStep = "graph" | "impute" | "audit";
 export type PanelId = "look" | "impute" | "audit" | "results";
-export type ZoomLevel = "overview" | "chain" | "node";
+export type ZoomLevel = "overview" | "chain" | "bubble" | "node";
+
+export function isZoomLevel(value: string | null): value is ZoomLevel {
+  return value === "overview" || value === "chain" || value === "bubble" || value === "node";
+}
 export type LayoutMode = "blocks" | "tubes";
 export type InspectKind = "node" | "hap" | "gene";
 export type ColorMode = "backbone" | "length" | "occupancy" | "gene" | "reconcile" | "blind" | "confidence";

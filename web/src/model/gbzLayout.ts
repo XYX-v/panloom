@@ -59,12 +59,13 @@ export function layoutGbz(
     adj.get(edge.to)?.push(edge.from);
   }
 
+  const byId = new Map(nodes.map((node) => [node.id, node]));
   const placed = new Map<string, { x: number; y: number }>();
   let cursor = origin;
   const seenBackbone = new Set<string>();
   for (const id of backboneOrder) {
     if (seenBackbone.has(id)) continue;
-    const node = nodes.find((item) => item.id === id);
+    const node = byId.get(id);
     if (!node) continue;
     placed.set(id, { x: cursor, y: 0 });
     cursor += node.length;
@@ -106,14 +107,15 @@ export function layoutGbz(
   }
 
   return nodes.map((node) => {
+    const onBackbone = backbone.has(node.id);
     const point = placed.get(node.id) ?? { x: origin, y: depth.get(node.id) ?? 1 };
     return {
       ...node,
       x: point.x,
       y: point.y,
-      so: null,
+      so: onBackbone ? point.x : null,
       sr: null,
-      backbone: backbone.has(node.id),
+      backbone: onBackbone,
     };
   });
 }

@@ -278,6 +278,46 @@ test.describe("workbench", () => {
   });
 });
 
+test("C4 GBZ click a matrix column selects a numeric GBZ node", async ({ page }) => {
+  await page.goto("/");
+  const bench = page.locator("[data-bench=workbench]");
+  const canvas = page.locator("canvas.graph-canvas");
+  await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+  await expect(bench).toHaveAttribute("data-graph-source", "gbz");
+  await expect(bench).toHaveAttribute("data-join", "pos");
+  const col = page.locator("[data-surface=matrix-col]").first();
+  await expect(col).toBeVisible();
+  await col.click();
+  await expect
+    .poll(async () => bench.getAttribute("data-selected"), { timeout: 15_000 })
+    .toMatch(/^\d+$/);
+});
+
+test("MHC-II GBZ opens with >=1000 nodes and a thread walk loads", async ({ page }) => {
+  await page.goto("/?region=mhc-ii");
+  const bench = page.locator("[data-bench=workbench]");
+  const canvas = page.locator("canvas.graph-canvas");
+  await expect.poll(async () => canvas.getAttribute("data-ready"), { timeout: 60_000 }).toBe("1");
+  await expect.poll(async () => Number(await bench.getAttribute("data-node-count")), { timeout: 60_000 }).toBeGreaterThanOrEqual(1000);
+  await expect(page.locator("[data-surface=thread-picker]")).toBeVisible();
+  await page.locator("[data-surface=thread-row][data-thread=thread_0]").click();
+  await expect(bench).toHaveAttribute("data-thread", "thread_0");
+  await expect.poll(async () => Number(await bench.getAttribute("data-pathcount")), { timeout: 60_000 }).toBeGreaterThanOrEqual(1);
+  await expect(canvas).toHaveAttribute("data-path-source", "walks");
+});
+
+test("export-session exists and graph=sv still has about 35 nodes", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-surface=export-session]")).toBeVisible();
+  await page.goto("/?graph=sv");
+  const bench = page.locator("[data-bench=workbench]");
+  const canvas = page.locator("canvas.graph-canvas");
+  await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+  await expect(bench).toHaveAttribute("data-graph-source", "sv");
+  await expect.poll(async () => Number(await bench.getAttribute("data-node-count"))).toBeGreaterThan(20);
+  await expect.poll(async () => Number(await bench.getAttribute("data-node-count"))).toBeLessThan(80);
+});
+
 test("C4 default GBZ window, thread walk, and SV schematic toggle", async ({ page }) => {
   await page.goto("/");
   const bench = page.locator("[data-bench=workbench]");

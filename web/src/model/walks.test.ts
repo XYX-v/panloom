@@ -39,6 +39,8 @@ describe("walks pack/unpack", () => {
     expect(view.node_count).toBe(3);
     expect(view.nodes[0]?.backbone).toBe(true);
     expect(view.nodes[0]?.x).toBe(100);
+    expect(view.nodes[0]?.so).toBe(100);
+    expect(view.nodes[1]?.so).toBe(110);
     expect(toy.named_sample_paths).toBe(0);
   });
 
@@ -54,7 +56,11 @@ describe("walks pack/unpack", () => {
     expect(unpacked.nodes).toHaveLength(packed.node_count);
     const view = walksToViewGraph(packed);
     expect(view.nodes).toHaveLength(packed.node_count);
-    expect(view.nodes.every((node) => node.so == null)).toBe(true);
+    const backbone = view.nodes.filter((node) => node.backbone);
+    expect(backbone.length).toBeGreaterThan(0);
+    expect(backbone.every((node) => node.so != null)).toBe(true);
+    expect(Math.min(...backbone.map((node) => node.so!))).toBe(packed.start);
+    expect(view.nodes.filter((node) => !node.backbone).every((node) => node.so == null)).toBe(true);
     expect(view.path_count).toBe(packed.path_count);
   });
 });

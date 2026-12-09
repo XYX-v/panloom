@@ -36,9 +36,10 @@ describe("gbzLayout", () => {
     const placed = layoutGbz(nodes, edges, paths, 0);
     const byId = Object.fromEntries(placed.map((node) => [node.id, node]));
     expect(placed).toHaveLength(5);
-    expect(byId.n1).toMatchObject({ x: 0, y: 0, backbone: true, so: null });
-    expect(byId.n2).toMatchObject({ x: 10, y: 0, backbone: true });
-    expect(byId.n3).toMatchObject({ x: 15, y: 0, backbone: true });
+    expect(byId.n1).toMatchObject({ x: 0, y: 0, backbone: true, so: 0 });
+    expect(byId.n2).toMatchObject({ x: 10, y: 0, backbone: true, so: 10 });
+    expect(byId.n3).toMatchObject({ x: 15, y: 0, backbone: true, so: 15 });
+    expect(byId.n4?.so).toBeNull();
     expect(byId.n4?.backbone).toBe(false);
     expect(byId.n5?.backbone).toBe(false);
     expect(byId.n4?.y).toBe(1);

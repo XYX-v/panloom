@@ -18,6 +18,7 @@ interface Props {
   onSelect: (id: string) => void;
   onActivate?: (id: string) => void;
   selectedColumn?: string | null;
+  highlightColumns?: ReadonlySet<string> | null;
   onSelectColumn?: (id: string | null) => void;
   onImputeCell?: (hap: string, index: number) => void;
   filled?: ReadonlySet<string>;
@@ -43,6 +44,7 @@ export function AlleleGrid({
   onSelect,
   onActivate,
   selectedColumn = null,
+  highlightColumns = null,
   onSelectColumn,
   onImputeCell,
   filled = new Set(),
@@ -87,7 +89,11 @@ export function AlleleGrid({
             <th>{lang === "zh" ? "单倍型" : "Haplotype"}</th>
             {bubbles.map((id, index) => {
               const linked = columnBubbles?.[index] || id;
-              const on = id === selectedColumn || (linked ? linked === selectedColumn : false);
+              const on =
+                id === selectedColumn ||
+                (linked ? linked === selectedColumn : false) ||
+                Boolean(highlightColumns?.has(id)) ||
+                Boolean(linked && highlightColumns?.has(linked));
               return (
               <th key={id} title={id} className={on ? "is-on" : undefined}>
                 <button
@@ -146,7 +152,17 @@ export function AlleleGrid({
                   const match = observed === predicted || unknown;
                   const bubble = columnBubbles?.[i] || bubbles[i] || "";
                   return (
-                    <td key={`${row.id}-${i}`} className={bubble === selectedColumn || bubbles[i] === selectedColumn ? "is-on" : undefined}>
+                    <td
+                      key={`${row.id}-${i}`}
+                      className={
+                        bubble === selectedColumn ||
+                        bubbles[i] === selectedColumn ||
+                        Boolean(bubble && highlightColumns?.has(bubble)) ||
+                        Boolean(bubbles[i] && highlightColumns?.has(bubbles[i] ?? ""))
+                          ? "is-on"
+                          : undefined
+                      }
+                    >
                       <button
                         type="button"
                         className={["cell", hatched ? "cell--pred" : "cell--obs", hatched && !match ? "cell--miss" : ""].join(" ")}

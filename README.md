@@ -8,7 +8,7 @@
 
 ## 30 秒试用
 
-打开 [demo](https://xyx-v.github.io/panloom/)。默认是 C4 GBZ 窗口（1921 节点 / 434 thread），占用着色。在左栏点 `thread_0` 看一条真实走法。Ctrl/Cmd+K 命令面板；`?graph=sv` 对照 35 节点 SV 示意。点矩阵两行做 464 单倍型对照。导出 PNG。
+打开 [demo](https://xyx-v.github.io/panloom/)。默认是 C4 GBZ 窗口（1921 节点 / 434 thread），占用着色。在左栏点 `thread_0` 看一条真实走法。点矩阵列按 GRCh38 坐标选中 GBZ 节点，而不是把 `HG002#1` 画成路径。Ctrl/Cmd+K 命令面板；`?graph=sv` 对照 35 节点 SV 示意。`?region=mhc-ii` 打开 MHC-II GBZ。导出 PNG 或会话 JSON。
 
 图上的 GBZ 走法叫 `thread_i`，不是样本名。`SAMPLE not mapped`。矩阵行才是 wave VCF 里的 464 条单倍型。
 

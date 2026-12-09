@@ -1554,6 +1554,7 @@ html {
 }
 
 .chip:hover,
+.chip.is-on,
 .chip[aria-pressed="true"] {
   border-color: var(--gold);
 }

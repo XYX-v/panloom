@@ -1,9 +1,10 @@
 export const DEMO_REGION = "c4";
 export const DEMO_MS = 1500;
 
-export const DEMO_STEPS: readonly { region: string; level: "overview" | "chain" | "node" }[] = [
+export const DEMO_STEPS: readonly { region: string; level: "overview" | "chain" | "bubble" | "node" }[] = [
   { region: DEMO_REGION, level: "overview" },
   { region: DEMO_REGION, level: "chain" },
+  { region: DEMO_REGION, level: "bubble" },
   { region: DEMO_REGION, level: "node" },
 ];
 

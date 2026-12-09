@@ -9,7 +9,7 @@ import type { GraphHandle, GraphPath, ViewGraph } from "../charts/GraphCanvas";
 import { MaskCurve } from "../charts/MaskCurve";
 import { BENCH, CASE } from "../content/copy";
 import { acc, count } from "../data/format";
-import { copyText, downloadBlob, toCsv } from "../data/export";
+import { copyText, downloadBlob, sessionJson, toCsv } from "../data/export";
 import { useJson } from "../data/useJson";
 import {
   bubbleForNode,
@@ -28,6 +28,7 @@ import {
   type CaseDone,
   type CaseStep,
 } from "../model/demo";
+import { clusterHapRows, columnsCoveredByNode, geneOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
 import { columnEntropy, columnMissingness, fewestMissing, missingCount, mismatchCells, nDiff, sortHapRows, type HapSort } from "../model/hapStats";
 import { searchHits, type SearchHit } from "../model/search";
 import { threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
@@ -85,6 +86,7 @@ const HELP: { key: string; zh: string; en: string }[] = [
   { key: "Ctrl/Cmd+K", zh: "命令面板", en: "Command palette" },
   { key: "?", zh: "打开快捷键", en: "Open this help" },
   { key: "1 / 2 / 3", zh: "总览 / 链 / 节点", en: "Overview / chain / node" },
+  { key: "4", zh: "气泡（嵌套气泡或 GBZ 邻域）", en: "Bubble (nested members, or GBZ pad)" },
   { key: "d / r", zh: "PLAY / RESET", en: "PLAY / RESET" },
   { key: "f", zh: "只保留选中路径", en: "Isolate selected path" },
   { key: "j / k", zh: "下一条 / 上一条不一致格或对账位点", en: "Next / previous mismatch or reconcile site" },
@@ -210,6 +212,8 @@ export function Workbench() {
   const [bubble, setBubble] = useState<string | null>(view0.bubble ?? null);
   const [hapFilter, setHapFilter] = useState("");
   const [hapSort, setHapSort] = useState<HapSort>("id");
+  const [cluster, setCluster] = useState(false);
+  const [joinColumn, setJoinColumn] = useState<string | null>(null);
   const [query, setQuery] = useState(view0.q ?? "");
   const [searchOpen, setSearchOpen] = useState(false);
   const [layout, setLayout] = useState<LayoutMode>(view0.layout ?? "blocks");
@@ -239,6 +243,7 @@ export function Workbench() {
   const graphFile = graphAsset(region, usingGbz ? "gbz" : "sv");
   const packed = useJson<PackedWalks>(usingGbz ? graphFile : "", true);
   const pathFile = useJson<PackedPathFile>(usingGbz && packed.data?.paths_asset ? packed.data.paths_asset : "", true);
+  const hierarchy = useJson<{ ids?: { nested?: string[]; root?: string[] } }>(region !== "ecoli" ? `regions/${region}.hierarchy.json` : "", true);
   const svGraph = useJson<ViewGraph>(usingGbz ? "" : graphFile);
   const graph = useMemo(() => {
     if (usingGbz && packed.data) return { data: walksToViewGraph(packed.data, pathFile.data), error: packed.error, loading: packed.loading };
@@ -272,6 +277,10 @@ export function Workbench() {
     const g = graph.data;
     if (!g) return null;
     if (activeColor === "gene") {
+      if (usingGbz) {
+        const map = geneTintsByCoord(g.nodes, genes.data?.genes ?? [], GENE_PALETTE);
+        return Object.keys(map).length ? map : null;
+      }
       const map: Record<string, string> = {};
       genes.data?.genes?.forEach((gene, index) => {
         const fillColor = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#1d3f66";
@@ -307,7 +316,7 @@ export function Workbench() {
       return Object.keys(map).length ? map : null;
     }
     return null;
-  }, [activeColor, graph.data, genes.data, reconcile.data, regionM2.data, ecoliGenes.data, region]);
+  }, [activeColor, graph.data, genes.data, reconcile.data, regionM2.data, ecoliGenes.data, region, usingGbz]);
 
   const graphBubbles = alleles.data?.bubble_ids ?? regionM2.data?.bubble_ids ?? [];
   const matrix = useMemo(() => {
@@ -382,8 +391,9 @@ export function Workbench() {
     const q = hapFilter.trim().toLowerCase();
     const base = q ? displayRows.filter((row) => row.id.toLowerCase().includes(q)) : displayRows;
     const ref = hap ? displayRows.find((row) => row.id === hap)?.observed : undefined;
+    if (cluster && ref != null) return clusterHapRows(base, ref, 64);
     return sortHapRows(base, hapSort, ref);
-  }, [displayRows, hapFilter, hapSort, hap]);
+  }, [displayRows, hapFilter, hapSort, hap, cluster]);
 
   const node = selected ? graph.data?.nodes.find((item) => item.id === selected) : undefined;
   const neighbours = useMemo(() => {
@@ -399,11 +409,18 @@ export function Workbench() {
   const linkedMembers = linkedBubble ? new Set(bubbleMembers(linkedBubble)) : null;
   const geneOf = useMemo(() => {
     const map: Record<string, string> = {};
+    if (usingGbz && graph.data) {
+      for (const item of graph.data.nodes) {
+        const hit = geneOverlappingNode(genes.data?.genes ?? [], item);
+        if (hit) map[item.id] = hit.symbol;
+      }
+      return map;
+    }
     genes.data?.genes?.forEach((gene) => {
       for (const id of gene.backbone ?? []) if (!map[id]) map[id] = gene.symbol;
     });
     return map;
-  }, [genes.data]);
+  }, [genes.data, usingGbz, graph.data]);
   const bubbleOf = useMemo(() => {
     const map: Record<string, string> = {};
     for (const id of bubbleIds) for (const member of bubbleMembers(id)) map[member] = id;
@@ -412,8 +429,25 @@ export function Workbench() {
   const gene = selectedGene
     ? genes.data?.genes?.find((item) => item.symbol === selectedGene)
     : node
-      ? genes.data?.genes?.find((item) => item.backbone?.includes(node.id))
+      ? usingGbz
+        ? geneOverlappingNode(genes.data?.genes ?? [], node)
+        : genes.data?.genes?.find((item) => item.backbone?.includes(node.id))
       : undefined;
+
+  const highlightColumns = useMemo(() => {
+    if (!usingGbz || !node) return joinColumn ? new Set([joinColumn]) : null;
+    const cols = columnsCoveredByNode(sites.data?.sites ?? [], node);
+    if (!cols.length && !joinColumn) return null;
+    const next = new Set<string>();
+    if (joinColumn) next.add(joinColumn);
+    for (const i of cols) {
+      const key = matrix.bubbles[i];
+      if (key) next.add(key);
+      const linked = matrix.columnBubbles[i];
+      if (linked) next.add(linked);
+    }
+    return next;
+  }, [usingGbz, node, sites.data, matrix.bubbles, matrix.columnBubbles, joinColumn]);
 
   const hapAlleles = useCallback(
     (id: string | null) => {
@@ -443,9 +477,9 @@ export function Workbench() {
         const walk = graph.data?.paths?.find((path) => path.name === id || path.accession === id);
         if (walk?.nodes?.length) return { id, color, faint, nodes: [...walk.nodes] };
       }
-      if (usingGbz && packed.data) {
-        const nodes = walkByName(packed.data, id, pathFile.data);
-        if (nodes.length) return { id, color, faint, nodes };
+      if (usingGbz) {
+        const nodes = packed.data ? walkByName(packed.data, id, pathFile.data) : [];
+        return { id, color, faint, nodes };
       }
       return {
         id,
@@ -459,19 +493,27 @@ export function Workbench() {
 
   const graphPaths = useMemo<GraphPath[]>(() => {
     const out: GraphPath[] = [];
-    if (usingGbz && thread) out.push(pathOf(thread, HAP_COLORS[0]));
-    if (usingGbz && thread2) out.push(pathOf(thread2, HAP_COLORS[1]));
-    if (out.length) return out.slice(0, 2);
+    if (usingGbz) {
+      if (thread) {
+        const walk = pathOf(thread, HAP_COLORS[0]);
+        if (walk.nodes.length) out.push(walk);
+      }
+      if (thread2) {
+        const walk = pathOf(thread2, HAP_COLORS[1]);
+        if (walk.nodes.length) out.push(walk);
+      }
+      return out.slice(0, 2);
+    }
     if (hap) out.push(pathOf(hap, HAP_COLORS[0]));
     if (hap2) out.push(pathOf(hap2, HAP_COLORS[1]));
     return out.slice(0, 2);
   }, [hap, hap2, pathOf, usingGbz, thread, thread2]);
 
   const hoverPaths = useMemo<GraphPath[]>(() => {
-    if (usingGbz && thread) return [];
+    if (usingGbz) return [];
     if (!hoverRow || hoverRow === hap || hoverRow === hap2) return [];
     return [pathOf(hoverRow, "#3e6d8a", true)];
-  }, [hoverRow, hap, hap2, pathOf, usingGbz, thread]);
+  }, [hoverRow, hap, hap2, pathOf, usingGbz]);
 
   const ghostPaths = useMemo<GraphPath[]>(() => {
     if (layout !== "tubes" || !ghosts || isolate) return [];
@@ -530,14 +572,30 @@ export function Workbench() {
   const viewWindow = useMemo(() => {
     const g = graph.data;
     if (!g) return null;
-    if (zoom === "overview" || !node) return { start: g.start, end: g.end };
+    if (zoom === "overview") return { start: g.start, end: g.end };
+    if (zoom === "bubble" && !usingGbz) {
+      const nested = hierarchy.data?.ids?.nested ?? [];
+      const focus = (linkedBubble && nested.includes(linkedBubble) ? linkedBubble : null) ?? nested[0] ?? linkedBubble;
+      const members = focus ? bubbleMembers(focus) : [];
+      const boxes = g.nodes.filter((item) => members.includes(item.id));
+      if (boxes.length) {
+        const start = Math.min(...boxes.map((item) => item.so ?? item.x));
+        const end = Math.max(...boxes.map((item) => (item.so ?? item.x) + item.length));
+        const pad = Math.max(200, Math.floor((end - start) * 0.2));
+        return {
+          start: Math.max(g.start, Math.floor(start - pad)),
+          end: Math.min(g.end, Math.ceil(end + pad)),
+        };
+      }
+    }
+    if (!node) return { start: g.start, end: g.end };
     const origin = node.so ?? node.x;
     const pad = zoom === "node" ? Math.max(node.length * 4, g.region_id === "ecoli" ? 8000 : 4000) : g.region_id === "ecoli" ? 120000 : 40000;
     return {
       start: Math.max(g.start, Math.floor(origin - pad)),
       end: Math.min(g.end, Math.ceil(origin + node.length + pad)),
     };
-  }, [graph.data, zoom, node]);
+  }, [graph.data, zoom, node, usingGbz, hierarchy.data, linkedBubble]);
 
   const maskKey = maskKeyOf(mask);
   const bins = v2.data?.bins ?? demo.data?.bins;
@@ -593,6 +651,8 @@ export function Workbench() {
     setQuery("");
     setThread(null);
     setThread2(null);
+    setCluster(false);
+    setJoinColumn(null);
   }, [stopPlay]);
 
   useEffect(() => {
@@ -647,8 +707,20 @@ export function Workbench() {
   function onSelectNode(id: string | null) {
     stopPlay();
     setSelected(id);
+    if (usingGbz) {
+      setBubble(null);
+      const hit = id ? graph.data?.nodes.find((item) => item.id === id) : undefined;
+      const cols = columnsCoveredByNode(sites.data?.sites ?? [], hit);
+      const key = cols[0] != null ? (matrix.bubbles[cols[0]] ?? null) : null;
+      setJoinColumn(key);
+      setInspect("node");
+      if (id) markCase("fork");
+      if (cols.length) markCase("matrix");
+      return;
+    }
     const nextBubble = id && bubbleIds.length ? bubbleForNode(bubbleIds, id) : null;
     setBubble(nextBubble);
+    setJoinColumn(null);
     setInspect("node");
     if (id) {
       markCase("fork");
@@ -658,6 +730,22 @@ export function Workbench() {
 
   function onSelectColumn(id: string | null) {
     stopPlay();
+    setJoinColumn(id);
+    if (usingGbz) {
+      setBubble(null);
+      const pos = posFromColumnId(id, sites.data?.sites ?? []);
+      const hit = pos != null ? nodeCoveringPos(graph.data?.nodes ?? [], pos) : null;
+      if (hit) {
+        setSelected(hit.id);
+        setZoom("node");
+        markCase("matrix");
+        markCase("fork");
+      } else {
+        setSelected(null);
+        if (id) markCase("matrix");
+      }
+      return;
+    }
     setBubble(id);
     const members = id ? bubbleMembers(id) : [];
     const hit = members.find((member) => graph.data?.nodes.some((item) => item.id === member));
@@ -729,10 +817,20 @@ export function Workbench() {
     if (hit.kind === "gene") {
       setSelectedGene(hit.id);
       setColor("gene");
-      const first = genes.data?.genes?.find((item) => item.symbol === hit.id)?.backbone?.[0];
-      if (first) {
-        onSelectNode(first);
-        setZoom("node");
+      const item = genes.data?.genes?.find((g) => g.symbol === hit.id);
+      if (usingGbz) {
+        const pos = item?.start;
+        const cover = pos != null ? nodeCoveringPos(graph.data?.nodes ?? [], pos) : null;
+        if (cover) {
+          onSelectNode(cover.id);
+          setZoom("node");
+        }
+      } else {
+        const first = item?.backbone?.[0];
+        if (first) {
+          onSelectNode(first);
+          setZoom("node");
+        }
       }
       setInspect("gene");
       return;
@@ -773,11 +871,13 @@ export function Workbench() {
     setQuery("");
     setThread(null);
     setThread2(null);
+    setCluster(false);
+    setJoinColumn(null);
     setGraphKind(defaultGraphKind(next));
   }
 
   function jumpToPos(pos: number) {
-    const hit = graph.data?.nodes.find((item) => item.so != null && pos >= item.so && pos < item.so + item.length);
+    const hit = nodeCoveringPos(graph.data?.nodes ?? [], pos);
     if (hit) {
       onSelectNode(hit.id);
       setZoom("node");
@@ -829,6 +929,22 @@ export function Workbench() {
     setCopiedView(ok);
   }
 
+  function exportSession() {
+    const body = sessionJson({
+      region,
+      graph: region === "ecoli" ? "gaf" : usingGbz ? "gbz" : "sv",
+      thread,
+      hap,
+      hap2,
+      node: selected,
+      method,
+      mask,
+      url: window.location.href,
+    });
+    downloadBlob(`panloom-${region}-session.json`, new Blob([body], { type: "application/json" }));
+    markCase("export");
+  }
+
   function stepMismatch(dir: 1 | -1) {
     if (bottom === "reconcile") {
       const sites = (reconcile.data?.records ?? []).filter((rec) => rec.category === reconcileCat && rec.pos != null);
@@ -877,6 +993,7 @@ export function Workbench() {
       } else if (event.key === "1") applyLevel("overview");
       else if (event.key === "2") applyLevel("chain");
       else if (event.key === "3") applyLevel("node");
+      else if (event.key === "4") applyLevel("bubble");
       else if (key === "d") {
         event.preventDefault();
         if (playing) stopPlay();
@@ -913,7 +1030,22 @@ export function Workbench() {
     audit: lang === "zh" ? "看审计" : "Audit",
     results: lang === "zh" ? "结果" : "Results",
   };
-  const levelLabel = zoom === "overview" ? (lang === "zh" ? "总览" : "Overview") : zoom === "chain" ? (lang === "zh" ? "链" : "Chain") : lang === "zh" ? "节点" : "Node";
+  const levelLabel =
+    zoom === "overview"
+      ? lang === "zh"
+        ? "总览"
+        : "Overview"
+      : zoom === "chain"
+        ? lang === "zh"
+          ? "链"
+          : "Chain"
+        : zoom === "bubble"
+          ? lang === "zh"
+            ? "气泡"
+            : "Bubble"
+          : lang === "zh"
+            ? "节点"
+            : "Node";
 
   const freqItems: BarItem[] = m1api.data
     ? [
@@ -1027,7 +1159,8 @@ export function Workbench() {
 
   const inspectKind: InspectKind | null = inspect === "hap" && hap ? "hap" : inspect === "gene" && gene ? "gene" : node ? "node" : null;
   const graphSource = region === "ecoli" ? "gaf" : usingGbz ? "gbz" : "sv";
-  const pathSource = region === "ecoli" ? "gaf" : usingGbz && (thread || thread2) ? "walks" : "bubble-members";
+  const pathSource = region === "ecoli" ? "gaf" : usingGbz ? "walks" : "bubble-members";
+  const joinMode = usingGbz || matrix.siteCount ? "pos" : "bubble";
   const threads = threadNames(packed.data);
   const shownThreads = useMemo(() => {
     const needle = threadFilter.trim().toLowerCase();
@@ -1063,6 +1196,7 @@ export function Workbench() {
     cmds.push({ id: "graph:sv", group: "graph", label: "graph=sv", run: () => setGraphKind("sv") });
     cmds.push({ id: "export:png", group: "export", label: "export PNG", run: exportPng });
     cmds.push({ id: "export:csv", group: "export", label: "export CSV", run: exportCsv });
+    cmds.push({ id: "export:session", group: "export", label: "export session", run: exportSession });
     cmds.push({ id: "export:cmd", group: "export", label: "export eval-m2", run: () => void exportCmd() });
     return cmds;
   })();
@@ -1096,6 +1230,8 @@ export function Workbench() {
       data-node-count={String(graph.data?.node_count ?? 0)}
       data-path-source={pathSource}
       data-thread={thread ?? ""}
+      data-join={joinMode}
+      data-cluster={cluster ? "1" : "0"}
     >
       <a className="skip-link" href="#graph-pane">
         {lang === "zh" ? "跳到主图" : "Skip to graph"}
@@ -1295,6 +1431,7 @@ export function Workbench() {
             options={[
               { key: "overview", label: lang === "zh" ? "总览" : "Overview" },
               { key: "chain", label: lang === "zh" ? "链" : "Chain" },
+              { key: "bubble", label: lang === "zh" ? "气泡" : "Bubble" },
               { key: "node", label: lang === "zh" ? "节点" : "Node" },
             ]}
           />
@@ -1392,6 +1529,9 @@ export function Workbench() {
             <button type="button" className="btn btn--quiet" data-surface="export-csv" onClick={exportCsv}>
               CSV
             </button>
+            <button type="button" className="btn btn--quiet" data-surface="export-session" onClick={exportSession}>
+              {t(BENCH.exportSession)}
+            </button>
             <button type="button" className="btn btn--quiet" data-surface="export-cmd" onClick={() => void exportCmd()}>
               {copied ? (lang === "zh" ? "已复制" : "Copied") : "eval-m2"}
             </button>
@@ -1452,6 +1592,8 @@ export function Workbench() {
               ghostPaths={isolate ? [] : ghostPaths}
               graphSource={graphSource}
               pathSource={pathSource}
+              thinEdges={zoom === "overview" && (graph.data.edge_count ?? graph.data.edges.length) > 4000}
+              onPathActivate={usingGbz ? pickThread : setReference}
               bubbles={bubbleIds}
               selectedBubble={linkedBubble}
               onSelectBubble={onSelectColumn}
@@ -1465,7 +1607,6 @@ export function Workbench() {
               selectedGene={selectedGene}
               onSelectGene={(symbol) => jumpHit({ kind: "gene", id: symbol, label: symbol })}
               columnStats={columnStats}
-              onPathActivate={setReference}
             />
           ) : (
             <div className="plate plate--empty skel mono">{graph.error ?? `loading ${graphFile} …`}</div>
@@ -1518,11 +1659,21 @@ export function Workbench() {
                 <button type="button" className="chip" data-surface="hap-chip" data-chip="HG002" onClick={() => setHapFilter("HG002")}>
                   HG002
                 </button>
-                <select value={hapSort} onChange={(event) => setHapSort(event.target.value as HapSort)} aria-label={lang === "zh" ? "排序" : "Sort"}>
+                <select value={hapSort} onChange={(event) => setHapSort(event.target.value as HapSort)} aria-label={lang === "zh" ? "排序" : "Sort"} disabled={cluster}>
                   <option value="id">id</option>
                   <option value="missing">{lang === "zh" ? "缺失数" : "missing"}</option>
                   <option value="diff">{lang === "zh" ? "与当前 hap 差异" : "diff vs hap"}</option>
                 </select>
+                <button
+                  type="button"
+                  className={cluster ? "chip is-on" : "chip"}
+                  data-surface="cluster"
+                  aria-pressed={cluster}
+                  disabled={!hap}
+                  onClick={() => setCluster((value) => !value)}
+                >
+                  {t(BENCH.cluster)}
+                </button>
                 <span className="mono hint">{fill(BENCH.shownOf, lang, { n: filteredRows.length, total: displayRows.length })}</span>
               </div>
               <AlleleGrid
@@ -1533,7 +1684,8 @@ export function Workbench() {
                 compare={hap2}
                 onSelect={pickHaplotype}
                 onActivate={setReference}
-                selectedColumn={linkedBubble}
+                selectedColumn={usingGbz ? joinColumn : linkedBubble}
+                highlightColumns={highlightColumns}
                 onSelectColumn={onSelectColumn}
                 onImputeCell={onImputeCell}
                 filled={filled}
@@ -1648,7 +1800,7 @@ export function Workbench() {
       </section>
       <p className="bench__status mono" data-surface="status">
         {usingGbz
-          ? `GBZ · ${graph.data?.node_count ?? packed.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? packed.data?.path_count ?? 0} threads · SAMPLE not mapped`
+          ? `GBZ · ${graph.data?.node_count ?? packed.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? packed.data?.path_count ?? 0} threads · threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped`
           : region === "ecoli"
             ? `E. coli · ${graph.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? 0} GAF walks`
             : `${region.toUpperCase()} · SV · ${graph.data?.node_count ?? 0} nodes · path_count ${graph.data?.path_count ?? 0}`}

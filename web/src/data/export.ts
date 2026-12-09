@@ -1,3 +1,19 @@
+export interface SessionSnapshot {
+  region: string;
+  graph: string;
+  thread: string | null;
+  hap: string | null;
+  hap2: string | null;
+  node: string | null;
+  method: string;
+  mask: string;
+  url: string;
+}
+
+export function sessionJson(snapshot: SessionSnapshot): string {
+  return `${JSON.stringify(snapshot, null, 2)}\n`;
+}
+
 export function downloadBlob(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0
+
+- 坐标联结：`thread_i` 走 GBZ 图，`HG002#1` 走矩阵。禁止把矩阵行画成 GBZ 路径。点矩阵列或基因按 GRCh38 `pos` 选中覆盖该位点的 GBZ 节点（整数 id）并缩放到 node；点 GBZ 节点高亮 `pos ∈ [so, so+length)` 的矩阵列。Gene ColorBy 在 GBZ 上按基因 start–end 与节点 so 重叠着色，不用 `gene.backbone` 的 SV id。状态栏 `threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped`。`data-join=pos`、`data-thread`、`data-hap` 分开。
+- MHC-II GBZ 默认可开（20729 节点）。点 `thread_0` 加载 `paths_asset` 并画出 packed walk。总览边数>4000 时抽稀（每 N 条画 1 条），选中后再画邻接。未编 AMY1/KIR 走法。
+- 矩阵可按与当前 hap 的 Hamming（最多抽样 64 列）聚类排序，开关 Cluster，仍虚拟滚动 464 行。补全仍是浏览器众数/NN + 预计算气泡 M2，没有 per-site attention 格子。
+- 缩放四级：overview / chain / bubble / node。SV 的 bubble 级聚焦 `bubbles.hierarchy.json` 嵌套成员；GBZ 的 bubble 级与 chain 一样垫在选中节点周围。PLAY 走四级。快捷键 1/2/3 仍是总览/链/节点，4 是气泡。
+- 导出会话 JSON（region, graph, thread, hap, hap2, node, method, mask, url）。保留 PNG/CSV/eval-m2。不写假 GFA 走法。
+- 删除未路由的 `Hero.tsx` `CoverField.tsx` `Chapter.tsx` `TaskA/B/C.tsx` `Results.tsx` 与 `content/chapters.ts`。保留 Explorer Field/Pills 与 Data.tsx。
+
 ## 1.6.0
 
 - 工作台默认打开 C4 GBZ 窗口（1921 节点 / 434 thread），不是 35 节点 SV 示意。`graph=sv|gbz` 可切换。占用是有多少 packed GBWT thread 经过该节点；状态栏写 `SAMPLE not mapped` / `thread_i` 不是样本 ID。`named_sample_paths=0`。

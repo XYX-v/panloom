@@ -25,7 +25,7 @@ npm run dev
 
 ## 工作台
 
-1. **工作台** `/`。默认 GBZ 图。C4 六步案例条默认收起，可再打开。左栏：区段、GBZ/SV、Color By、GBWT thread、总览/链/节点、M2 方法与遮蔽 5/20/50%、仅观测/含补全、M1 审计轴、结果图、Download。点 thread 高亮 packed walk；点矩阵行在未映射样本名时仍用气泡成员（GBZ 节点 ID 对不上时不会假装是走法）。快捷键：Ctrl/Cmd+K 命令面板，`/` 搜索，1/2/3 级别，D 播放，R 复位。
+1. **工作台** `/`。默认 GBZ 图。C4 六步案例条默认收起，可再打开。左栏：区段、GBZ/SV、Color By、GBWT thread、总览/链/气泡/节点、M2 方法与遮蔽 5/20/50%、仅观测/含补全、M1 审计轴、结果图、Download。点 thread 高亮 packed walk。点矩阵列按 GRCh38 pos 选中覆盖该位点的 GBZ 节点；矩阵行是单倍型，不是 GBZ 路径。快捷键：Ctrl/Cmd+K 命令面板，`/` 搜索，1/2/3 总览/链/节点，4 气泡，D 播放，R 复位。导出会话 JSON。
 2. **深链** `/look` `/impute` `/audit` `/results` 打开对应左栏状态（看图 / 补全 / 审计 / 结果）。
 3. **数据** `/data`。点开 `regions.json`、`models/m1.json`、`models/m2.json`、`demo/completion.json`、`openapi.yaml` 看 JSON 预览，复制 Pages 或本机 curl。
 

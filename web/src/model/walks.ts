@@ -60,6 +60,7 @@ function decodeBlob(payload: string | number[] | undefined, enc: PathEnc | undef
 }
 
 const indexCache = new WeakMap<object, number[][]>();
+const concatCache = new WeakMap<object, number[]>();
 
 export function unpackPathIndices(packed: PackedWalks, extra?: PackedPathFile | null): number[][] {
   const cacheKey = extra ?? packed;
@@ -113,13 +114,33 @@ export function unpackWalks(packed: PackedWalks, extra?: PackedPathFile | null):
   return { nodes: packed.nodes, edges, paths, pathNames: names };
 }
 
+function concatIndices(packed: PackedWalks, extra?: PackedPathFile | null): number[] {
+  const block = extra ?? packed;
+  const cached = concatCache.get(block);
+  if (cached) return cached;
+  const width = extra?.index_width ?? packed.index_width ?? 16;
+  const enc = block.path_enc ?? packed.path_enc;
+  const concat = decodeBlob(block.path_blob, enc, width);
+  concatCache.set(block, concat);
+  return concat;
+}
+
 export function walkByName(packed: PackedWalks, name: string, extra?: PackedPathFile | null): string[] {
   const names = packed.path_names ?? [];
   const index = names.indexOf(name);
   if (index < 0) return [];
   const ids = packed.nodes.map((node) => node.id);
-  const lists = unpackPathIndices(packed, extra);
-  return (lists[index] ?? []).map((idx) => ids[idx]).filter((id): id is string => Boolean(id));
+  const block = extra ?? packed;
+  let indices: number[] = [];
+  if (block.path_blob != null && block.path_off?.length) {
+    const concat = concatIndices(packed, extra);
+    const start = block.path_off[index] ?? concat.length;
+    const end = block.path_off[index + 1] ?? concat.length;
+    indices = concat.slice(start, end);
+  } else {
+    indices = unpackPathIndices(packed, extra)[index] ?? [];
+  }
+  return indices.map((idx) => ids[idx]).filter((id): id is string => Boolean(id));
 }
 
 export function walksToViewGraph(packed: PackedWalks, extra?: PackedPathFile | null): ViewGraph {
