@@ -39,12 +39,30 @@ describe("gbzLayout", () => {
     expect(byId.n1).toMatchObject({ x: 0, y: 0, backbone: true, so: 0 });
     expect(byId.n2).toMatchObject({ x: 10, y: 0, backbone: true, so: 10 });
     expect(byId.n3).toMatchObject({ x: 15, y: 0, backbone: true, so: 15 });
-    expect(byId.n4?.so).toBeNull();
+    expect(byId.n4?.so).not.toBeNull();
+    expect(byId.n4?.so).toBe(byId.n4?.x);
     expect(byId.n4?.backbone).toBe(false);
+    expect(byId.n5?.so).not.toBeNull();
+    expect(byId.n5?.so).toBe(byId.n5?.x);
     expect(byId.n5?.backbone).toBe(false);
     expect(byId.n4?.y).toBe(1);
     expect(byId.n5?.y).toBe(2);
     expect(byId.n4?.x).toBeCloseTo(10, 5);
     expect(byId.n5?.x).toBeCloseTo(10, 5);
+  });
+
+  it("can prefer a CHM13 path as the layout backbone", () => {
+    const chm = [
+      { name: "GRCh38#0#chr6:1-23", nodes: ["n1", "n2", "n3"] },
+      { name: "CHM13#0#chr6:1-18", nodes: ["n1", "n4", "n5"] },
+    ];
+    expect(pickBackbonePath(chm)?.name).toBe("GRCh38#0#chr6:1-23");
+    expect(pickBackbonePath(chm, "CHM13")?.name).toBe("CHM13#0#chr6:1-18");
+    const placed = layoutGbz(nodes, edges, chm, 0, "CHM13");
+    const byId = Object.fromEntries(placed.map((node) => [node.id, node]));
+    expect(byId.n1).toMatchObject({ backbone: true, so: 0 });
+    expect(byId.n4).toMatchObject({ backbone: true, so: 10 });
+    expect(byId.n2?.backbone).toBe(false);
+    expect(byId.n2?.so).toBe(byId.n2?.x);
   });
 });

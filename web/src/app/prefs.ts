@@ -15,6 +15,7 @@ export type LayoutMode = "blocks" | "tubes";
 export type InspectKind = "node" | "hap" | "gene";
 export type ColorMode = "backbone" | "length" | "occupancy" | "gene" | "reconcile" | "blind" | "confidence";
 export type GraphKind = "sv" | "gbz";
+export type LayoutRef = "GRCh38" | "CHM13";
 
 export const REGIONS: { id: RegionId; zh: string; en: string }[] = [
   { id: "c4", zh: "C4", en: "C4" },
@@ -58,6 +59,7 @@ export interface ViewQuery {
   inspect?: InspectKind;
   graph?: GraphKind;
   thread?: string;
+  ref?: LayoutRef;
 }
 
 const PREF_KEY = "panloom.prefs.v2";
@@ -102,6 +104,10 @@ export function isGraphKind(value: string | null): value is GraphKind {
   return value === "sv" || value === "gbz";
 }
 
+export function isLayoutRef(value: string | null): value is LayoutRef {
+  return value === "GRCh38" || value === "CHM13";
+}
+
 export function hasWalks(region: RegionId): boolean {
   return WALKS_IDS.has(region);
 }
@@ -117,6 +123,7 @@ export function readViewQuery(query = typeof window === "undefined" ? new URLSea
   const bubble = query.get("bubble");
   const q = query.get("q");
   const thread = query.get("thread");
+  const ref = query.get("ref");
   return {
     color: isColorMode(query.get("color")) ? (query.get("color") as ColorMode) : undefined,
     hap: hap || undefined,
@@ -128,6 +135,7 @@ export function readViewQuery(query = typeof window === "undefined" ? new URLSea
     inspect: isInspect(query.get("inspect")) ? (query.get("inspect") as InspectKind) : undefined,
     graph: isGraphKind(query.get("graph")) ? (query.get("graph") as GraphKind) : undefined,
     thread: thread || undefined,
+    ref: isLayoutRef(ref) ? ref : undefined,
   };
 }
 

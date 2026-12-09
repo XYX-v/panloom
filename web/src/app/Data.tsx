@@ -7,6 +7,7 @@ import { useTrial } from "./trial";
 
 const ENDPOINTS = [
   { path: "api/regions.json", label: "regions.json" },
+  { path: "api/failures.json", label: "failures.json" },
   { path: "api/models/m1.json", label: "models/m1.json" },
   { path: "api/models/m2.json", label: "models/m2.json" },
   { path: "api/demo/completion.json", label: "demo/completion.json" },

@@ -143,19 +143,52 @@ export function walkByName(packed: PackedWalks, name: string, extra?: PackedPath
   return indices.map((idx) => ids[idx]).filter((id): id is string => Boolean(id));
 }
 
-export function walksToViewGraph(packed: PackedWalks, extra?: PackedPathFile | null): ViewGraph {
+export function packedRefNames(names: readonly string[]): { grch38: boolean; chm13: boolean; both: boolean } {
+  const grch38 = names.some((name) => name.includes("GRCh38"));
+  const chm13 = names.some((name) => name.includes("CHM13"));
+  return { grch38, chm13, both: grch38 && chm13 };
+}
+
+/** Longest packed path whose name contains the preferred reference. */
+export function pickPackedBackboneName(packed: PackedWalks, extra?: PackedPathFile | null, prefer?: string | null): string {
+  const names = packed.path_names ?? [];
+  if (!names.length) return packed.reference ?? "";
+  const offs = extra?.path_off ?? packed.path_off;
+  const lengthOf = (index: number): number => {
+    if (!offs?.length) return 0;
+    return (offs[index + 1] ?? 0) - (offs[index] ?? 0);
+  };
+  const needles = prefer === "CHM13" ? (["CHM13", "GRCh38"] as const) : (["GRCh38", "CHM13"] as const);
+  for (const needle of needles) {
+    let best = -1;
+    let bestLen = -1;
+    for (let i = 0; i < names.length; i += 1) {
+      if (!names[i]?.includes(needle)) continue;
+      const n = lengthOf(i);
+      if (n > bestLen) {
+        best = i;
+        bestLen = n;
+      }
+    }
+    if (best >= 0 && bestLen > 0) return names[best] ?? "";
+    const named = names.find((name) => name.includes(needle));
+    if (named) return named;
+  }
+  return names[0] ?? packed.reference ?? "";
+}
+
+export function walksToViewGraph(packed: PackedWalks, extra?: PackedPathFile | null, prefer?: string | null): ViewGraph {
   const ids = packed.nodes.map((node) => node.id);
   const edges = packed.edges.map((edge) => {
     if (Array.isArray(edge)) return { from: ids[edge[0]] ?? "", to: ids[edge[1]] ?? "" };
     return { from: ids[edge.from] ?? "", to: ids[edge.to] ?? "" };
   });
   const names = packed.path_names ?? [];
-  const backboneName =
-    names.find((name) => name.includes("GRCh38")) ?? names.find((name) => name.includes("CHM13")) ?? names[0] ?? packed.reference ?? "";
+  const backboneName = pickPackedBackboneName(packed, extra, prefer);
   const backboneNodes = backboneName ? walkByName(packed, backboneName, extra) : [];
   const layoutPaths: LayoutPath[] = backboneName ? [{ name: backboneName, nodes: backboneNodes }] : [];
-  const placed = layoutGbz(packed.nodes, edges, layoutPaths, packed.start ?? 0);
-  const backbonePath = pickBackbonePath(layoutPaths);
+  const placed = layoutGbz(packed.nodes, edges, layoutPaths, packed.start ?? 0, prefer);
+  const backbonePath = pickBackbonePath(layoutPaths, prefer);
   const nodes: ViewNode[] = placed.map((node) => ({
     id: node.id,
     length: node.length,

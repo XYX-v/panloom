@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.0
+
+- GBZ 非主干节点 `so` 等于已放置邻接的平均 x（与 x 相同），`backbone` 仍为 false。插值不是 rGFA SO。分叉点可以按 so 对上矩阵列。
+- `api/regions.json` 每区有 `sv{node_count,edge_count,path_count}` 与 `gbz{node_count,path_count,named_sample_paths,walks: inline|deferred|dropped_over_size|none}`。顶层 `node_count` 在有 walks 切片时用 GBZ。C4 GBZ 节点数 ≥1000，不再把 35 当成产品默认。由 `pipeline/export_regions_api.py` 从 SV json + walks.json 生成，禁止手改。OpenAPI 同步。`api/failures.json` 由脚本从对账与 `results/models` examples 拷出。
+- 工作台底栏 **失败** tab：人类非 match 对账前 80 条（pos、category、ref/alt）；大肠杆菌用 reconcile/m1 examples（含 reason）。点 pos 走 join。`data-surface=failures`。
+- 底栏 **气泡** tab：bubble ids + `hierarchy.json` 根/嵌套。点行走 SV 成员或 pos join。
+- 导出会话同时下载 `panloom-<region>-session.html`：url、region、graph、thread、hap、node、method、`python -m panloom eval-m2`、一句诚实限制。不写假数字。
+- `path_names` 同时含 GRCh38 与 CHM13 时，工具行可切换 `ref=` 写入 URL 并重布局；否则禁用。CHM13 布局 so 不是 GRCh38。
+- 轨道按钮不再用 `role=listitem` + `aria-pressed`（axe critical）。pipeline 201、web 74、Playwright 20 通过。e2e 在 5192，未动 5173。
+- 未换色板、未编 AMY1/KIR 走法、未编 SAMPLE、未开 40 株关口、未编 CFH 等位。
+
 ## 1.7.0
 
 - 坐标联结：`thread_i` 走 GBZ 图，`HG002#1` 走矩阵。禁止把矩阵行画成 GBZ 路径。点矩阵列或基因按 GRCh38 `pos` 选中覆盖该位点的 GBZ 节点（整数 id）并缩放到 node；点 GBZ 节点高亮 `pos ∈ [so, so+length)` 的矩阵列。Gene ColorBy 在 GBZ 上按基因 start–end 与节点 so 重叠着色，不用 `gene.backbone` 的 SV id。状态栏 `threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped`。`data-join=pos`、`data-thread`、`data-hap` 分开。

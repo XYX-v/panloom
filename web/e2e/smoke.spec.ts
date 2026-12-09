@@ -346,6 +346,48 @@ test("C4 default GBZ window, thread walk, and SV schematic toggle", async ({ pag
   await expect(page.locator("[data-surface=status]")).toContainText("path_count 0");
 });
 
+test("failures tab is clickable and joins by pos", async ({ page }) => {
+  await page.goto("/");
+  const bench = page.locator("[data-bench=workbench]");
+  const canvas = page.locator("canvas.graph-canvas");
+  await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
+  await page.getByRole("radio", { name: "失败" }).click();
+  const row = page.locator("[data-surface=failure-row]").first();
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect.poll(async () => bench.getAttribute("data-selected") ?? "").not.toBe("");
+});
+
+test("api/regions.json C4 gbz.node_count is at least 1000", async ({ request }) => {
+  const response = await request.get("/api/regions.json");
+  expect(response.ok()).toBeTruthy();
+  const body = (await response.json()) as {
+    regions: { id: string; gbz?: { node_count: number } }[];
+  };
+  const c4 = body.regions.find((item) => item.id === "c4");
+  expect(c4?.gbz?.node_count ?? 0).toBeGreaterThanOrEqual(1000);
+});
+
+test.describe("axe", () => {
+  test.use({ serviceWorkers: "block" });
+  test("workbench has no axe critical violations", async ({ page }) => {
+    let AxeBuilder: (typeof import("@axe-core/playwright"))["default"] | null = null;
+    try {
+      AxeBuilder = (await import("@axe-core/playwright")).default;
+    } catch {
+      test.skip(true, "@axe-core/playwright not installed");
+      return;
+    }
+    await page.goto("/");
+    await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
+    await expect.poll(async () => Number(await page.locator("[data-bench=workbench]").getAttribute("data-node-count"))).toBeGreaterThanOrEqual(1000);
+    await expect(page).toHaveURL(/region=c4/);
+    await page.waitForTimeout(500);
+    const results = await new AxeBuilder({ page }).include("[data-bench=workbench]").setLegacyMode(true).analyze();
+    expect(results.violations.filter((item) => item.impact === "critical")).toEqual([]);
+  });
+});
+
 test("desktop and mobile workbench screenshots", async ({ page }) => {
   test.skip(!process.env.SCREENSHOT, "set SCREENSHOT=1 to write docs/screens");
   await page.setViewportSize({ width: 1280, height: 800 });

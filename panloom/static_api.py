@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "web" / "public"
 API = PUBLIC / "api"
 RESULTS = ROOT / "results"
+PIPELINE = ROOT / "pipeline"
+if str(PIPELINE) not in sys.path:
+    sys.path.insert(0, str(PIPELINE))
 
 PREFERRED_HAPS = [
     "HG002#1",
@@ -39,12 +43,14 @@ def export_demo(out: Path | None = None) -> Path:
     dest = out or API
     dest.mkdir(parents=True, exist_ok=True)
 
-    regions = _regions()
+    from export_regions_api import write_failures, write_regions
+
+    write_regions(dest / "regions.json")
+    write_failures(dest / "failures.json")
     m1 = _m1()
     m2 = _m2()
     completion = _completion()
 
-    _dump(dest / "regions.json", regions)
     _dump(dest / "models" / "m1.json", m1)
     _dump(dest / "models" / "m2.json", m2)
     _dump(dest / "demo" / "completion.json", completion)
@@ -68,44 +74,6 @@ def eval_m2() -> dict:
         "bins": v2.get("bins") or (site.get("attention_v2") or {}).get("bins"),
         "paired_vs_nn": v2.get("paired_vs_nn"),
         "note": v2.get("note"),
-    }
-
-
-def _regions() -> dict:
-    ids = ["c4", "mhc-ii", "amy1", "lpa", "kir", "cfh"]
-    items = []
-    for rid in ids:
-        graph_path = PUBLIC / "regions" / f"{rid}.json"
-        if not graph_path.is_file():
-            continue
-        graph = _load(PUBLIC / "regions" / f"{rid}.json")
-        items.append(
-            {
-                "id": rid,
-                "reference": graph.get("reference"),
-                "start": graph.get("start"),
-                "end": graph.get("end"),
-                "node_count": graph.get("node_count"),
-                "edge_count": graph.get("edge_count"),
-                "backbone_count": graph.get("backbone_count"),
-                "path_count": graph.get("path_count"),
-            }
-        )
-    ecoli = _load(PUBLIC / "regions" / "ecoli.json")
-    graph = ecoli.get("graph") or {}
-    items.append(
-        {
-            "id": "ecoli",
-            "reference": "NC_000913.3",
-            "node_count": graph.get("node_count"),
-            "edge_count": graph.get("edge_count"),
-            "n_strains": len(ecoli.get("strains") or []),
-            "named_gene_count": ecoli.get("named_gene_count"),
-        }
-    )
-    return {
-        "generated_from": ["web/public/regions/*.json"],
-        "regions": items,
     }
 
 
@@ -249,10 +217,12 @@ def _openapi() -> str:
     return """openapi: 3.0.3
 info:
   title: PanLoom static read-only API
-  version: 1.1.0
+  version: 1.8.0
   description: >
     Static JSON copied from results/ and web/public. No upload, no training,
-    no live graph construction. Numbers are not typed by hand.
+    no live graph construction. Numbers are not typed by hand. Each region
+    has sv and gbz blocks. Top-level node_count is GBZ when a walks slice
+    exists, else SV/GAF. Walks are inline, deferred, dropped_over_size, or none.
 servers:
   - url: https://xyx-v.github.io/panloom
     description: GitHub Pages
@@ -263,10 +233,46 @@ servers:
 paths:
   /api/regions.json:
     get:
-      summary: Public window node/edge counts
+      summary: Public window SV and GBZ counts
       responses:
         "200":
-          description: Region list
+          description: Region list with sv and gbz objects
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  regions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        node_count:
+                          type: integer
+                          description: GBZ node_count when walks exist, else SV/GAF
+                        sv:
+                          type: object
+                          properties:
+                            node_count: { type: integer }
+                            edge_count: { type: integer }
+                            path_count: { type: integer }
+                        gbz:
+                          type: object
+                          properties:
+                            node_count: { type: integer }
+                            path_count: { type: integer }
+                            named_sample_paths: { type: integer }
+                            walks:
+                              type: string
+                              enum: [inline, deferred, dropped_over_size, none]
+  /api/failures.json:
+    get:
+      summary: Non-match reconcile records and E. coli failure examples
+      responses:
+        "200":
+          description: Copied from reconcile JSON and results/models examples
   /api/models/m1.json:
     get:
       summary: HG002 M1 scores, indel/SNV split, frequency ablation

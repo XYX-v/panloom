@@ -12,7 +12,7 @@ export function BubbleTrack({ bubbles, selected, onSelect, onHover, lang }: Prop
     <div
       className="bubble-track"
       data-surface="bubble-track"
-      role="list"
+      role="group"
       aria-label={lang === "zh" ? "气泡轨道" : "Bubble track"}
       onMouseLeave={() => onHover?.(null)}
     >
@@ -20,7 +20,6 @@ export function BubbleTrack({ bubbles, selected, onSelect, onHover, lang }: Prop
         <button
           key={id}
           type="button"
-          role="listitem"
           className={id === selected ? "bubble-track__item is-on" : "bubble-track__item"}
           data-surface="track-bubble"
           data-bubble={id}

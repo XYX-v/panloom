@@ -40,4 +40,27 @@ describe("static api", () => {
     expect(api.hg002_v2.snv_gbdt).toBe(src.snv_gbdt);
     expect(api.hg002_v2.note).toContain("self-recall");
   });
+
+  it("publishes C4 GBZ counts instead of the 35-node SV schematic", () => {
+    const api = JSON.parse(readFileSync(join(root, "web/public/api/regions.json"), "utf8")) as {
+      regions: {
+        id: string;
+        node_count: number;
+        sv: { node_count: number; path_count: number };
+        gbz: { node_count: number; path_count: number; named_sample_paths: number; walks: string };
+      }[];
+    };
+    const c4 = api.regions.find((item) => item.id === "c4");
+    expect(c4).toBeTruthy();
+    expect(c4?.gbz.node_count).toBeGreaterThanOrEqual(1000);
+    expect(c4?.sv.node_count).toBe(35);
+    expect(c4?.sv.path_count).toBe(0);
+    expect(c4?.node_count).toBe(c4?.gbz.node_count);
+    expect(c4?.gbz.walks).toBe("inline");
+    expect(c4?.gbz.named_sample_paths).toBe(0);
+    const amy1 = api.regions.find((item) => item.id === "amy1");
+    expect(amy1?.gbz.walks).toBe("dropped_over_size");
+    const ecoli = api.regions.find((item) => item.id === "ecoli");
+    expect(ecoli?.gbz.walks).toBe("none");
+  });
 });

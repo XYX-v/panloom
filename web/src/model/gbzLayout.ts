@@ -25,10 +25,11 @@ export interface PlacedNode extends LayoutNode {
   backbone: boolean;
 }
 
-export function pickBackbonePath<T extends LayoutPath>(paths: readonly T[]): T | null {
+export function pickBackbonePath<T extends LayoutPath>(paths: readonly T[], prefer?: string | null): T | null {
   const withNodes = paths.filter((path) => path.nodes.length);
   if (!withNodes.length) return null;
-  for (const needle of ["GRCh38", "CHM13"] as const) {
+  const needles = prefer === "CHM13" ? (["CHM13", "GRCh38"] as const) : (["GRCh38", "CHM13"] as const);
+  for (const needle of needles) {
     const hits = withNodes.filter((path) => path.name.includes(needle));
     if (hits.length) {
       return hits.reduce((best, path) => (path.nodes.length > best.nodes.length ? path : best));
@@ -42,14 +43,17 @@ export function pickBackbonePath<T extends LayoutPath>(paths: readonly T[]): T |
  * chosen path (GRCh38, else CHM13, else longest). Other nodes take the mean
  * x of already placed neighbours; y is graph hop distance from the backbone.
  * Same idea as pipeline/extract_window.py, without rGFA SO.
+ * Off-backbone so equals placed x (mean of placed neighbours). That
+ * interpolated so is not an rGFA SO tag. backbone stays false.
  */
 export function layoutGbz(
   nodes: readonly LayoutNode[],
   edges: readonly LayoutEdge[],
   paths: readonly LayoutPath[],
   origin = 0,
+  prefer?: string | null,
 ): PlacedNode[] {
-  const backbonePath = pickBackbonePath(paths);
+  const backbonePath = pickBackbonePath(paths, prefer);
   const backboneOrder = backbonePath?.nodes ?? [];
   const backbone = new Set(backboneOrder);
   const adj = new Map<string, string[]>();
@@ -113,7 +117,7 @@ export function layoutGbz(
       ...node,
       x: point.x,
       y: point.y,
-      so: onBackbone ? point.x : null,
+      so: point.x,
       sr: null,
       backbone: onBackbone,
     };

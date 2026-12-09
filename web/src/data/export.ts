@@ -14,6 +14,41 @@ export function sessionJson(snapshot: SessionSnapshot): string {
   return `${JSON.stringify(snapshot, null, 2)}\n`;
 }
 
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+/** Session HTML uses only snapshot fields plus one honest limit sentence. No invented scores. */
+export function sessionHtml(snapshot: SessionSnapshot, limit: string): string {
+  const cell = (key: string, value: string | null) =>
+    `<tr><th>${escapeHtml(key)}</th><td>${escapeHtml(value ?? "")}</td></tr>`;
+  return `<!doctype html>
+<meta charset="utf-8">
+<title>PanLoom ${escapeHtml(snapshot.region)} session</title>
+<style>body{font:16px/1.45 Segoe UI,sans-serif;max-width:40rem;margin:1.5rem auto;color:#1a1713;background:#f6f3eb}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #d4ccbe;padding:4px 8px;text-align:left}th{font-weight:600;width:8rem}pre{background:#fff;padding:8px;overflow:auto}</style>
+<h1>PanLoom ${escapeHtml(snapshot.region)} session</h1>
+<p>Research and teaching only. Not for clinical decisions.</p>
+<table>
+${cell("url", snapshot.url)}
+${cell("region", snapshot.region)}
+${cell("graph", snapshot.graph)}
+${cell("thread", snapshot.thread)}
+${cell("hap", snapshot.hap)}
+${cell("hap2", snapshot.hap2)}
+${cell("node", snapshot.node)}
+${cell("method", snapshot.method)}
+${cell("mask", snapshot.mask)}
+</table>
+<p>Reproduce M2 scores from published JSON (no new training):</p>
+<pre>python -m panloom eval-m2</pre>
+<p>${escapeHtml(limit)}</p>
+`;
+}
+
 export function downloadBlob(filename: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

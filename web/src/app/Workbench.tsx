@@ -9,7 +9,7 @@ import type { GraphHandle, GraphPath, ViewGraph } from "../charts/GraphCanvas";
 import { MaskCurve } from "../charts/MaskCurve";
 import { BENCH, CASE } from "../content/copy";
 import { acc, count } from "../data/format";
-import { copyText, downloadBlob, sessionJson, toCsv } from "../data/export";
+import { copyText, downloadBlob, sessionHtml, sessionJson, toCsv } from "../data/export";
 import { useJson } from "../data/useJson";
 import {
   bubbleForNode,
@@ -31,17 +31,17 @@ import {
 import { clusterHapRows, columnsCoveredByNode, geneOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
 import { columnEntropy, columnMissingness, fewestMissing, missingCount, mismatchCells, nDiff, sortHapRows, type HapSort } from "../model/hapStats";
 import { searchHits, type SearchHit } from "../model/search";
-import { threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
+import { packedRefNames, threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
 import { AppLink } from "./AppLink";
 import { CommandPalette, type PaletteCommand } from "./CommandPalette";
 import { Field, Pills } from "./Explorer";
 import { Inspector } from "./Inspector";
 import { PATHS } from "./paths";
-import { defaultGraphKind, graphAsset, hasWalks, isColorMode, isGraphKind, MASKS, METHODS, readViewQuery, REGIONS, maskKeyOf } from "./prefs";
-import type { ColorMode, GraphKind, InspectKind, LayoutMode, MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "./prefs";
+import { defaultGraphKind, graphAsset, hasWalks, isColorMode, isGraphKind, isLayoutRef, MASKS, METHODS, readViewQuery, REGIONS, maskKeyOf } from "./prefs";
+import type { ColorMode, GraphKind, InspectKind, LayoutMode, LayoutRef, MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "./prefs";
 import { useTrial } from "./trial";
 
-type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "scores";
+type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "failures" | "bubbles" | "scores";
 type NodeSort = "id" | "bp" | "backbone" | "gene" | "occupancy";
 
 const RECONCILE_CATS: { key: string; zh: string; en: string }[] = [
@@ -97,7 +97,19 @@ interface GenesFile {
   genes?: { symbol: string; backbone?: string[]; start?: number; end?: number }[];
 }
 interface ReconcileFile {
-  records?: { category: string; pos?: number }[];
+  records?: { category: string; pos?: number; ref?: string; alt?: string; reason?: string }[];
+}
+interface FailureRecord {
+  pos?: number;
+  category?: string;
+  ref?: string;
+  alt?: string;
+  reason?: string;
+  strain?: string;
+  error?: string;
+}
+interface FailuresFile {
+  regions?: Record<string, { records?: FailureRecord[]; m1?: FailureRecord[] }>;
 }
 interface RegionM1 {
   nodes?: Record<string, number>;
@@ -200,6 +212,7 @@ export function Workbench() {
   const [hap, setHap] = useState<string | null>(view0.hap ?? null);
   const [hap2, setHap2] = useState<string | null>(view0.hap2 ?? null);
   const [graphKind, setGraphKind] = useState<GraphKind>(view0.graph ?? defaultGraphKind(region));
+  const [layoutRef, setLayoutRef] = useState<LayoutRef>(view0.ref === "CHM13" ? "CHM13" : "GRCh38");
   const [thread, setThread] = useState<string | null>(view0.thread ?? null);
   const [thread2, setThread2] = useState<string | null>(null);
   const [threadFilter, setThreadFilter] = useState("");
@@ -246,11 +259,12 @@ export function Workbench() {
   const hierarchy = useJson<{ ids?: { nested?: string[]; root?: string[] } }>(region !== "ecoli" ? `regions/${region}.hierarchy.json` : "", true);
   const svGraph = useJson<ViewGraph>(usingGbz ? "" : graphFile);
   const graph = useMemo(() => {
-    if (usingGbz && packed.data) return { data: walksToViewGraph(packed.data, pathFile.data), error: packed.error, loading: packed.loading };
+    if (usingGbz && packed.data) return { data: walksToViewGraph(packed.data, pathFile.data, layoutRef), error: packed.error, loading: packed.loading };
     return svGraph;
-  }, [usingGbz, packed.data, packed.error, packed.loading, pathFile.data, svGraph]);
+  }, [usingGbz, packed.data, packed.error, packed.loading, pathFile.data, svGraph, layoutRef]);
   const genes = useJson<GenesFile>(region !== "ecoli" ? `regions/${region}.genes.json` : "", true);
   const reconcile = useJson<ReconcileFile>(`regions/${region}.reconcile.json`, true);
+  const failuresDoc = useJson<FailuresFile>("api/failures.json", true);
   const m1nodes = useJson<RegionM1>(region === "ecoli" ? `regions/${region}.m1.json` : "", true);
   const regionM2 = useJson<RegionM2>(`regions/${region}.m2.json`, true);
   const ecoliGenes = useJson<{ examples?: { name: string; nodes?: string[] }[] }>(region === "ecoli" ? "regions/ecoli.json" : "", true);
@@ -688,6 +702,7 @@ export function Workbench() {
       inspect: inspect,
       graph: usingGbz ? "" : region === "ecoli" ? "" : graphKind,
       thread: thread ?? "",
+      ref: usingGbz && layoutRef === "CHM13" ? "CHM13" : "",
     };
     let changed = false;
     for (const [key, value] of Object.entries(values)) {
@@ -702,7 +717,7 @@ export function Workbench() {
       }
     }
     if (changed) setSearchParams(next, { replace: true });
-  }, [activeColor, hap, hap2, selected, linkedBubble, layout, query, inspect, graphKind, thread, usingGbz, region, setSearchParams]);
+  }, [activeColor, hap, hap2, selected, linkedBubble, layout, query, inspect, graphKind, thread, usingGbz, region, layoutRef, setSearchParams]);
 
   function onSelectNode(id: string | null) {
     stopPlay();
@@ -874,6 +889,7 @@ export function Workbench() {
     setCluster(false);
     setJoinColumn(null);
     setGraphKind(defaultGraphKind(next));
+    setLayoutRef("GRCh38");
   }
 
   function jumpToPos(pos: number) {
@@ -930,7 +946,7 @@ export function Workbench() {
   }
 
   function exportSession() {
-    const body = sessionJson({
+    const snapshot = {
       region,
       graph: region === "ecoli" ? "gaf" : usingGbz ? "gbz" : "sv",
       thread,
@@ -940,8 +956,12 @@ export function Workbench() {
       method,
       mask,
       url: window.location.href,
-    });
-    downloadBlob(`panloom-${region}-session.json`, new Blob([body], { type: "application/json" }));
+    };
+    downloadBlob(`panloom-${region}-session.json`, new Blob([sessionJson(snapshot)], { type: "application/json" }));
+    downloadBlob(
+      `panloom-${region}-session.html`,
+      new Blob([sessionHtml(snapshot, lang === "zh" ? BENCH.limit.zh : BENCH.limit.en)], { type: "text/html" }),
+    );
     markCase("export");
   }
 
@@ -1162,6 +1182,26 @@ export function Workbench() {
   const pathSource = region === "ecoli" ? "gaf" : usingGbz ? "walks" : "bubble-members";
   const joinMode = usingGbz || matrix.siteCount ? "pos" : "bubble";
   const threads = threadNames(packed.data);
+  const refNames = packedRefNames(packed.data?.path_names ?? []);
+  const canSwitchRef = usingGbz && refNames.both;
+  const failureRows: FailureRecord[] = (() => {
+    if (region === "ecoli") {
+      const block = failuresDoc.data?.regions?.ecoli;
+      return [...(block?.records ?? []), ...(block?.m1 ?? [])];
+    }
+    const fromReconcile = (reconcile.data?.records ?? []).filter((rec) => rec.category !== "match").slice(0, 80);
+    if (fromReconcile.length) return fromReconcile;
+    return failuresDoc.data?.regions?.[region]?.records ?? [];
+  })();
+  const bubbleRows = useMemo(() => {
+    const root = new Set(hierarchy.data?.ids?.root ?? []);
+    const nested = new Set(hierarchy.data?.ids?.nested ?? []);
+    return graphBubbles.map((id) => ({
+      id,
+      kind: nested.has(id) ? "nested" : root.has(id) ? "root" : "other",
+      members: bubbleMembers(id).length,
+    }));
+  }, [graphBubbles, hierarchy.data]);
   const shownThreads = useMemo(() => {
     const needle = threadFilter.trim().toLowerCase();
     const list = needle ? threads.filter((name) => name.toLowerCase().includes(needle)) : threads;
@@ -1194,6 +1234,10 @@ export function Workbench() {
     }
     cmds.push({ id: "graph:gbz", group: "graph", label: "graph=gbz", run: () => setGraphKind("gbz") });
     cmds.push({ id: "graph:sv", group: "graph", label: "graph=sv", run: () => setGraphKind("sv") });
+    if (canSwitchRef) {
+      cmds.push({ id: "ref:GRCh38", group: "ref", label: "ref=GRCh38", run: () => setLayoutRef("GRCh38") });
+      cmds.push({ id: "ref:CHM13", group: "ref", label: "ref=CHM13", run: () => setLayoutRef("CHM13") });
+    }
     cmds.push({ id: "export:png", group: "export", label: "export PNG", run: exportPng });
     cmds.push({ id: "export:csv", group: "export", label: "export CSV", run: exportCsv });
     cmds.push({ id: "export:session", group: "export", label: "export session", run: exportSession });
@@ -1232,6 +1276,7 @@ export function Workbench() {
       data-thread={thread ?? ""}
       data-join={joinMode}
       data-cluster={cluster ? "1" : "0"}
+      data-ref={usingGbz ? layoutRef : ""}
     >
       <a className="skip-link" href="#graph-pane">
         {lang === "zh" ? "跳到主图" : "Skip to graph"}
@@ -1553,6 +1598,29 @@ export function Workbench() {
               { key: "tubes", label: t(BENCH.tubes) },
             ]}
           />
+          <span data-surface="layout-ref">
+            <Pills
+              legend={t(BENCH.layoutRef)}
+              value={layoutRef}
+              onChange={(next) => {
+                if (isLayoutRef(next) && canSwitchRef) setLayoutRef(next);
+              }}
+              options={[
+                {
+                  key: "GRCh38",
+                  label: "GRCh38",
+                  disabled: !canSwitchRef,
+                  title: canSwitchRef ? undefined : lang === "zh" ? "path_names 没有第二条参考" : "path_names has no second reference",
+                },
+                {
+                  key: "CHM13",
+                  label: "CHM13",
+                  disabled: !canSwitchRef,
+                  title: canSwitchRef ? undefined : lang === "zh" ? "path_names 没有第二条参考" : "path_names has no second reference",
+                },
+              ]}
+            />
+          </span>
           <button type="button" className={ghosts ? "btn btn--quiet is-on" : "btn btn--quiet"} aria-pressed={ghosts} onClick={() => setGhosts((value) => !value)}>
             {t(BENCH.ghosts)}
           </button>
@@ -1641,6 +1709,8 @@ export function Workbench() {
               { key: "haps", label: t(BENCH.haps) },
               { key: "nodes", label: t(BENCH.nodes) },
               { key: "reconcile", label: t(BENCH.sites) },
+              { key: "failures", label: t(BENCH.failures) },
+              { key: "bubbles", label: t(BENCH.bubbles) },
               { key: "scores", label: t(BENCH.bars) },
             ]}
           />
@@ -1792,6 +1862,80 @@ export function Workbench() {
           ) : (
             <div className="plate plate--empty mono">{lang === "zh" ? "点一类对账，底栏列出位点。" : "Click a reconcile category to list sites."}</div>
           )
+        ) : bottom === "failures" ? (
+          failureRows.length ? (
+            <div className="tablewrap" data-surface="failures">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>pos</th>
+                    <th>category</th>
+                    <th>ref</th>
+                    <th>alt</th>
+                    <th>reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {failureRows.map((rec, index) => (
+                    <tr key={`${rec.category}-${rec.pos}-${index}`}>
+                      <td>
+                        <button
+                          type="button"
+                          className="mono"
+                          data-surface="failure-row"
+                          data-pos={String(rec.pos ?? "")}
+                          onClick={() => rec.pos != null && jumpToPos(rec.pos)}
+                        >
+                          {rec.pos ?? "—"}
+                        </button>
+                      </td>
+                      <td>{rec.category ?? ""}</td>
+                      <td className="mono">{rec.ref ?? ""}</td>
+                      <td className="mono">{rec.alt ?? ""}</td>
+                      <td>{rec.reason ?? rec.strain ?? rec.error ?? ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="plate plate--empty mono">{lang === "zh" ? "没有非 match 的对账记录。" : "No non-match reconcile records."}</div>
+          )
+        ) : bottom === "bubbles" ? (
+          bubbleRows.length ? (
+            <div className="tablewrap" data-surface="bubbles">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>id</th>
+                    <th>{lang === "zh" ? "层级" : "kind"}</th>
+                    <th>members</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bubbleRows.map((row) => (
+                    <tr key={row.id} className={row.id === linkedBubble ? "is-on" : undefined}>
+                      <td>
+                        <button
+                          type="button"
+                          className="mono"
+                          data-surface="bubble-row"
+                          data-bubble={row.id}
+                          onClick={() => onSelectColumn(row.id)}
+                        >
+                          {row.id}
+                        </button>
+                      </td>
+                      <td>{row.kind}</td>
+                      <td className="mono">{row.members}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="plate plate--empty mono">{lang === "zh" ? "这个区段没有气泡 id。" : "No bubble ids for this region."}</div>
+          )
         ) : barItems.length ? (
           <CompareBars items={barItems} selected={panel === "audit" ? axis : fig} ariaLabel={panel === "audit" ? "M1" : fig} />
         ) : (
@@ -1800,7 +1944,7 @@ export function Workbench() {
       </section>
       <p className="bench__status mono" data-surface="status">
         {usingGbz
-          ? `GBZ · ${graph.data?.node_count ?? packed.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? packed.data?.path_count ?? 0} threads · threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped`
+          ? `GBZ · ${graph.data?.node_count ?? packed.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? packed.data?.path_count ?? 0} threads · ref=${layoutRef} · threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped${layoutRef === "CHM13" ? " · CHM13 layout so is not GRCh38" : ""}`
           : region === "ecoli"
             ? `E. coli · ${graph.data?.node_count ?? 0} nodes · ${graph.data?.path_count ?? 0} GAF walks`
             : `${region.toUpperCase()} · SV · ${graph.data?.node_count ?? 0} nodes · path_count ${graph.data?.path_count ?? 0}`}

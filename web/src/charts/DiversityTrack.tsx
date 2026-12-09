@@ -22,7 +22,7 @@ export function DiversityTrack({
     <div
       className="div-track"
       data-surface="div-track"
-      role="list"
+      role="group"
       aria-label={lang === "zh" ? "多样性轨道" : "Diversity track"}
       onMouseLeave={() => onHover?.(null)}
     >
@@ -32,7 +32,6 @@ export function DiversityTrack({
           <button
             key={col.id}
             type="button"
-            role="listitem"
             className={col.id === selected ? "div-track__bar is-on" : "div-track__bar"}
             data-surface="div-bar"
             data-bubble={col.id}

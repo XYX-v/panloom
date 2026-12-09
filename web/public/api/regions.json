@@ -1,67 +1,147 @@
 {
   "generated_from": [
-    "web/public/regions/*.json"
+    "web/public/regions/c4.json",
+    "web/public/regions/mhc-ii.json",
+    "web/public/regions/amy1.json",
+    "web/public/regions/lpa.json",
+    "web/public/regions/kir.json",
+    "web/public/regions/cfh.json",
+    "web/public/regions/c4.walks.json",
+    "web/public/regions/mhc-ii.walks.json",
+    "web/public/regions/amy1.walks.json",
+    "web/public/regions/lpa.walks.json",
+    "web/public/regions/kir.walks.json",
+    "web/public/regions/cfh.walks.json",
+    "web/public/regions/ecoli.json",
+    "web/public/regions/ecoli.graph.json"
   ],
+  "note": "Top-level node_count/path_count are GBZ when a walks slice exists, else SV/GAF. sv and gbz are separate. interpolated layout so is not an rGFA SO. named_sample_paths are copied, not invented.",
   "regions": [
     {
       "id": "c4",
       "reference": "GRCh38#0#chr6",
       "start": 31980000,
       "end": 32050000,
-      "node_count": 35,
-      "edge_count": 47,
+      "node_count": 1921,
+      "edge_count": 1965,
       "backbone_count": 13,
-      "path_count": 0
+      "path_count": 434,
+      "sv": {
+        "node_count": 35,
+        "edge_count": 47,
+        "path_count": 0
+      },
+      "gbz": {
+        "node_count": 1921,
+        "path_count": 434,
+        "named_sample_paths": 0,
+        "walks": "inline"
+      }
     },
     {
       "id": "mhc-ii",
       "reference": "GRCh38#0#chr6",
       "start": 32510000,
       "end": 32600000,
-      "node_count": 295,
-      "edge_count": 398,
+      "node_count": 20729,
+      "edge_count": 21392,
       "backbone_count": 165,
-      "path_count": 0
+      "path_count": 4516,
+      "sv": {
+        "node_count": 295,
+        "edge_count": 398,
+        "path_count": 0
+      },
+      "gbz": {
+        "node_count": 20729,
+        "path_count": 4516,
+        "named_sample_paths": 0,
+        "walks": "deferred"
+      }
     },
     {
       "id": "amy1",
       "reference": "GRCh38#0#chr1",
       "start": 103690000,
       "end": 103780000,
-      "node_count": 70,
-      "edge_count": 97,
+      "node_count": 7585,
+      "edge_count": 7894,
       "backbone_count": 20,
-      "path_count": 0
+      "path_count": 624,
+      "sv": {
+        "node_count": 70,
+        "edge_count": 97,
+        "path_count": 0
+      },
+      "gbz": {
+        "node_count": 7585,
+        "path_count": 624,
+        "named_sample_paths": 0,
+        "walks": "dropped_over_size"
+      }
     },
     {
       "id": "lpa",
       "reference": "GRCh38#0#chr6",
       "start": 160525000,
       "end": 160655000,
-      "node_count": 55,
-      "edge_count": 78,
+      "node_count": 6432,
+      "edge_count": 6684,
       "backbone_count": 34,
-      "path_count": 0
+      "path_count": 896,
+      "sv": {
+        "node_count": 55,
+        "edge_count": 78,
+        "path_count": 0
+      },
+      "gbz": {
+        "node_count": 6432,
+        "path_count": 896,
+        "named_sample_paths": 0,
+        "walks": "deferred"
+      }
     },
     {
       "id": "kir",
       "reference": "GRCh38#0#chr19",
       "start": 54750000,
       "end": 54840000,
-      "node_count": 206,
-      "edge_count": 283,
+      "node_count": 10981,
+      "edge_count": 11194,
       "backbone_count": 83,
-      "path_count": 0
+      "path_count": 760,
+      "sv": {
+        "node_count": 206,
+        "edge_count": 283,
+        "path_count": 0
+      },
+      "gbz": {
+        "node_count": 10981,
+        "path_count": 760,
+        "named_sample_paths": 0,
+        "walks": "dropped_over_size"
+      }
     },
     {
       "id": "cfh",
       "reference": "GRCh38#0#chr1",
       "start": 196740001,
       "end": 196850000,
-      "node_count": 30,
-      "edge_count": 41,
+      "node_count": 4804,
+      "edge_count": 4997,
       "backbone_count": 19,
-      "path_count": 0
+      "path_count": 519,
+      "sv": {
+        "node_count": 30,
+        "edge_count": 41,
+        "path_count": 0
+      },
+      "gbz": {
+        "node_count": 4804,
+        "path_count": 519,
+        "named_sample_paths": 0,
+        "walks": "deferred"
+      }
     },
     {
       "id": "ecoli",
@@ -69,7 +149,18 @@
       "node_count": 6315,
       "edge_count": 8749,
       "n_strains": 18,
-      "named_gene_count": 22114
+      "named_gene_count": 22114,
+      "sv": {
+        "node_count": 6315,
+        "edge_count": 8749,
+        "path_count": 18
+      },
+      "gbz": {
+        "node_count": 0,
+        "path_count": 0,
+        "named_sample_paths": 0,
+        "walks": "none"
+      }
     }
   ]
 }

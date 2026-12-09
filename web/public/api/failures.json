@@ -1,0 +1,1181 @@
+{
+  "generated_from": [
+    "web/public/regions/*.reconcile.json",
+    "results/models/reconcile_failures.json",
+    "results/models/m1_failures.json"
+  ],
+  "note": "Human rows are non-match reconcile records (first 80). E. coli rows are scripted examples with reason. No invented alleles.",
+  "regions": {
+    "c4": {
+      "source": "web/public/regions/c4.reconcile.json",
+      "records": [
+        {
+          "pos": 31980245,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "G"
+        },
+        {
+          "pos": 31980314,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "C"
+        },
+        {
+          "pos": 31980378,
+          "category": "linear_only",
+          "ref": "C",
+          "alt": "A"
+        },
+        {
+          "pos": 31980424,
+          "category": "linear_only",
+          "ref": "T",
+          "alt": "A"
+        },
+        {
+          "pos": 31980425,
+          "category": "linear_only",
+          "ref": "C",
+          "alt": "T"
+        },
+        {
+          "pos": 31980631,
+          "category": "linear_only",
+          "ref": "T",
+          "alt": "G"
+        },
+        {
+          "pos": 31980696,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 31981114,
+          "category": "linear_only",
+          "ref": "A",
+          "alt": "T"
+        },
+        {
+          "pos": 31981325,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 31981344,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 31981348,
+          "category": "linear_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 31982031,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "G"
+        },
+        {
+          "pos": 31982208,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 31982222,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 31982289,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "G"
+        },
+        {
+          "pos": 31982426,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "G"
+        },
+        {
+          "pos": 31982470,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        },
+        {
+          "pos": 31982485,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        },
+        {
+          "pos": 31982688,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        }
+      ]
+    },
+    "mhc-ii": {
+      "source": "web/public/regions/mhc-ii.reconcile.json",
+      "records": [
+        {
+          "pos": 32510384,
+          "category": "linear_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 32510424,
+          "category": "linear_only",
+          "ref": "C",
+          "alt": "G"
+        },
+        {
+          "pos": 32510428,
+          "category": "linear_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 32510443,
+          "category": "linear_only",
+          "ref": "TA",
+          "alt": "T"
+        },
+        {
+          "pos": 32510458,
+          "category": "linear_only",
+          "ref": "A",
+          "alt": "G"
+        },
+        {
+          "pos": 32510530,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        },
+        {
+          "pos": 32510648,
+          "category": "linear_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 32510928,
+          "category": "allele_mismatch",
+          "ref": "TG",
+          "alt": "CA"
+        },
+        {
+          "pos": 32510928,
+          "category": "allele_mismatch",
+          "ref": "TG",
+          "alt": "CG"
+        },
+        {
+          "pos": 32511064,
+          "category": "graph_only",
+          "ref": "CT",
+          "alt": "TC"
+        },
+        {
+          "pos": 32511117,
+          "category": "allele_mismatch",
+          "ref": "AA",
+          "alt": "GA"
+        },
+        {
+          "pos": 32511117,
+          "category": "allele_mismatch",
+          "ref": "AA",
+          "alt": "GG"
+        }
+      ]
+    },
+    "amy1": {
+      "source": "web/public/regions/amy1.reconcile.json",
+      "records": [
+        {
+          "pos": 103690129,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "T"
+        },
+        {
+          "pos": 103690157,
+          "category": "linear_only",
+          "ref": "A",
+          "alt": "AT"
+        },
+        {
+          "pos": 103690159,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "A"
+        },
+        {
+          "pos": 103690321,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "A"
+        },
+        {
+          "pos": 103690432,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "G"
+        },
+        {
+          "pos": 103690504,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 103690529,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "C"
+        },
+        {
+          "pos": 103690563,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 103690601,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 103690686,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "TG"
+        },
+        {
+          "pos": 103690703,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 103690742,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 103690766,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 103690774,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 103690895,
+          "category": "linear_only",
+          "ref": "A",
+          "alt": "G"
+        },
+        {
+          "pos": 103691026,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "T"
+        },
+        {
+          "pos": 103691058,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 103691139,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "G"
+        },
+        {
+          "pos": 103691149,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 103691151,
+          "category": "graph_only",
+          "ref": "AC",
+          "alt": "A"
+        },
+        {
+          "pos": 103691196,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 103691341,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 103691351,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "G"
+        },
+        {
+          "pos": 103691408,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "T"
+        },
+        {
+          "pos": 103691414,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "TTATCATAGAA"
+        },
+        {
+          "pos": 103691507,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "C"
+        },
+        {
+          "pos": 103691528,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        },
+        {
+          "pos": 103691557,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "T"
+        },
+        {
+          "pos": 103691569,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 103691747,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "GAT"
+        },
+        {
+          "pos": 103691759,
+          "category": "graph_only",
+          "ref": "TAC",
+          "alt": "T"
+        },
+        {
+          "pos": 103691762,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "G"
+        },
+        {
+          "pos": 103691803,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        }
+      ]
+    },
+    "lpa": {
+      "source": "web/public/regions/lpa.reconcile.json",
+      "records": [
+        {
+          "pos": 160525175,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "T"
+        },
+        {
+          "pos": 160525303,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "G"
+        },
+        {
+          "pos": 160525311,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 160525500,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        },
+        {
+          "pos": 160525588,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "G"
+        },
+        {
+          "pos": 160525721,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        },
+        {
+          "pos": 160525801,
+          "category": "linear_only",
+          "ref": "A",
+          "alt": "ATTT"
+        },
+        {
+          "pos": 160525832,
+          "category": "graph_only",
+          "ref": "CCT",
+          "alt": "C"
+        },
+        {
+          "pos": 160525835,
+          "category": "allele_mismatch",
+          "ref": "CTGTGTG",
+          "alt": "CTGTGTGTG"
+        },
+        {
+          "pos": 160525835,
+          "category": "allele_mismatch",
+          "ref": "CTGTGTG",
+          "alt": "CTGTGTGTGTG"
+        },
+        {
+          "pos": 160525835,
+          "category": "allele_mismatch",
+          "ref": "CTGTGTG",
+          "alt": "CTGTGTGTGTGTG"
+        },
+        {
+          "pos": 160525835,
+          "category": "allele_mismatch",
+          "ref": "CTGTGTG",
+          "alt": "CTGTGTGTGTGTGTG"
+        },
+        {
+          "pos": 160525835,
+          "category": "allele_mismatch",
+          "ref": "CTGTGTG",
+          "alt": "N:17"
+        },
+        {
+          "pos": 160525835,
+          "category": "allele_mismatch",
+          "ref": "CTGTGTG",
+          "alt": "N:19"
+        },
+        {
+          "pos": 160525835,
+          "category": "allele_mismatch",
+          "ref": "CTGTGTG",
+          "alt": "N:21"
+        },
+        {
+          "pos": 160525835,
+          "category": "graph_only",
+          "ref": "CTGTGTG",
+          "alt": "CTG"
+        },
+        {
+          "pos": 160525835,
+          "category": "graph_only",
+          "ref": "CTGTGTG",
+          "alt": "CTGTG"
+        },
+        {
+          "pos": 160525877,
+          "category": "linear_only",
+          "ref": "CAT",
+          "alt": "C"
+        },
+        {
+          "pos": 160526205,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "C"
+        },
+        {
+          "pos": 160526778,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "A"
+        },
+        {
+          "pos": 160526944,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 160526985,
+          "category": "graph_only",
+          "ref": "GC",
+          "alt": "AA"
+        },
+        {
+          "pos": 160527032,
+          "category": "graph_only",
+          "ref": "TC",
+          "alt": "T"
+        },
+        {
+          "pos": 160527355,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "C"
+        }
+      ]
+    },
+    "kir": {
+      "source": "web/public/regions/kir.reconcile.json",
+      "records": [
+        {
+          "pos": 54749713,
+          "category": "allele_mismatch",
+          "ref": "N:1599",
+          "alt": "N:1599"
+        },
+        {
+          "pos": 54749713,
+          "category": "allele_mismatch",
+          "ref": "N:1599",
+          "alt": "N:65"
+        },
+        {
+          "pos": 54749713,
+          "category": "allele_mismatch",
+          "ref": "N:1599",
+          "alt": "N:1599"
+        },
+        {
+          "pos": 54750010,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "G"
+        },
+        {
+          "pos": 54750049,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "T"
+        },
+        {
+          "pos": 54750066,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 54750153,
+          "category": "graph_only",
+          "ref": "CAA",
+          "alt": "C"
+        },
+        {
+          "pos": 54750153,
+          "category": "graph_only",
+          "ref": "CAA",
+          "alt": "G"
+        },
+        {
+          "pos": 54750153,
+          "category": "graph_only",
+          "ref": "CAA",
+          "alt": "GAA"
+        },
+        {
+          "pos": 54750202,
+          "category": "graph_only",
+          "ref": "A",
+          "alt": "G"
+        },
+        {
+          "pos": 54750241,
+          "category": "allele_mismatch",
+          "ref": "CAT",
+          "alt": "TTC"
+        },
+        {
+          "pos": 54750243,
+          "category": "linear_only",
+          "ref": "T",
+          "alt": "C"
+        },
+        {
+          "pos": 54750271,
+          "category": "graph_only",
+          "ref": "T",
+          "alt": "G"
+        },
+        {
+          "pos": 54750278,
+          "category": "graph_only",
+          "ref": "C",
+          "alt": "G"
+        },
+        {
+          "pos": 54750282,
+          "category": "graph_only",
+          "ref": "G",
+          "alt": "A"
+        },
+        {
+          "pos": 54750288,
+          "category": "allele_mismatch",
+          "ref": "TG",
+          "alt": "CG"
+        }
+      ]
+    },
+    "cfh": {
+      "source": "web/public/regions/cfh.reconcile.json",
+      "records": []
+    },
+    "ecoli": {
+      "source": "results/models/reconcile_failures.json",
+      "m1_source": "results/models/m1_failures.json",
+      "records": [
+        {
+          "pos": 19796,
+          "category": "graph_only",
+          "ref": "N:768",
+          "alt": "N:6506",
+          "reason": "minigraph --call allele not in minimap2 cs alleles; overlaps K-12 mobile_genetic_element insertion sequence:IS1A",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 226,
+          "category": "linear_only",
+          "ref": "",
+          "alt": "N:18",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 111424,
+          "category": "allele_mismatch",
+          "ref": "N:126",
+          "alt": "GCGTGTGTAT",
+          "reason": "overlapping graph and linear alleles, different sequence",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 34697,
+          "category": "graph_only",
+          "ref": "N:70",
+          "alt": "N:103",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 302,
+          "category": "linear_only",
+          "ref": "T",
+          "alt": "",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 192631,
+          "category": "allele_mismatch",
+          "ref": "N:145",
+          "alt": "ATC",
+          "reason": "overlapping graph and linear alleles, different sequence",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 50312,
+          "category": "graph_only",
+          "ref": "N:87",
+          "alt": "N:648",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 21299,
+          "category": "linear_only",
+          "ref": "",
+          "alt": "CCATGA",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 257908,
+          "category": "allele_mismatch",
+          "ref": "N:782",
+          "alt": "AGTGCG",
+          "reason": "overlapping graph and linear alleles, different sequence; overlaps K-12 mobile_genetic_element insertion sequence:IS1I",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 75646,
+          "category": "graph_only",
+          "ref": "ATGGATCCGGT",
+          "alt": "N:1020",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 25715,
+          "category": "linear_only",
+          "ref": "N:20",
+          "alt": "",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 349586,
+          "category": "allele_mismatch",
+          "ref": "N:287",
+          "alt": "GTTGTATT",
+          "reason": "overlapping graph and linear alleles, different sequence",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 77554,
+          "category": "graph_only",
+          "ref": "N:1319",
+          "alt": "N:98",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 25766,
+          "category": "linear_only",
+          "ref": "N:18",
+          "alt": "",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 367581,
+          "category": "allele_mismatch",
+          "ref": "N:7781",
+          "alt": "N:9203",
+          "reason": "overlapping graph and linear alleles, different sequence",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 127736,
+          "category": "graph_only",
+          "ref": "N:147",
+          "alt": "N:30",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 25805,
+          "category": "linear_only",
+          "ref": "",
+          "alt": "C",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 377430,
+          "category": "allele_mismatch",
+          "ref": "N:99",
+          "alt": "A",
+          "reason": "overlapping graph and linear alleles, different sequence",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 147938,
+          "category": "graph_only",
+          "ref": "",
+          "alt": "N:203",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 34112,
+          "category": "linear_only",
+          "ref": "T",
+          "alt": "",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 408596,
+          "category": "allele_mismatch",
+          "ref": "N:20",
+          "alt": "N:1954",
+          "reason": "overlapping graph and linear alleles, different sequence",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 149615,
+          "category": "graph_only",
+          "ref": "N:7691",
+          "alt": "N:7422",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 42113,
+          "category": "linear_only",
+          "ref": "",
+          "alt": "C",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 411076,
+          "category": "allele_mismatch",
+          "ref": "N:102",
+          "alt": "",
+          "reason": "overlapping graph and linear alleles, different sequence",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 173446,
+          "category": "graph_only",
+          "ref": "N:155",
+          "alt": "N:32",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 42144,
+          "category": "linear_only",
+          "ref": "",
+          "alt": "TGTTA",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 438150,
+          "category": "allele_mismatch",
+          "ref": "N:126",
+          "alt": "C",
+          "reason": "overlapping graph and linear alleles, different sequence",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 184237,
+          "category": "graph_only",
+          "ref": "N:851",
+          "alt": "N:138",
+          "reason": "minigraph --call allele not in minimap2 cs alleles",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 42164,
+          "category": "linear_only",
+          "ref": "",
+          "alt": "A",
+          "reason": "minimap2 indel/MNV not in minigraph --call",
+          "strain": "Sakai"
+        },
+        {
+          "pos": 564802,
+          "category": "allele_mismatch",
+          "ref": "N:21310",
+          "alt": "TCTTCTTT",
+          "reason": "overlapping graph and linear alleles, different sequence; overlaps K-12 mobile_genetic_element insertion sequence:IS3C",
+          "strain": "Sakai"
+        }
+      ],
+      "m1": [
+        {
+          "pos": 4056453,
+          "category": "uncovered",
+          "ref": "ACAGATAGCTGACAAACTTCACGTTGGAGAGCGACTCACC…",
+          "alt": "",
+          "reason": "uncovered deletion scored below 0.5",
+          "strain": "IAI39",
+          "error": "fn"
+        },
+        {
+          "pos": 4295985,
+          "category": "match",
+          "ref": "GCCAGACAGCGCAATAGCCTGATTTAGCGTGATTTTGTAG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "EDL933",
+          "error": "fp"
+        },
+        {
+          "pos": 4295985,
+          "category": "match",
+          "ref": "GCCAGACAGCGCAATAGCCTGATTTAGCGTGATTTTGTAG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "TW14359",
+          "error": "fp"
+        },
+        {
+          "pos": 1610667,
+          "category": "match",
+          "ref": "TTTAGTGTTTTCACAATGGGTTCCCTTCTGATTAGTCATA…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "ED1a",
+          "error": "fp"
+        },
+        {
+          "pos": 1031620,
+          "category": "match",
+          "ref": "",
+          "alt": "TTATCTGGCGGAAGCGCAGAGATTCGAACTCTGGAACCCT…",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "EDL933",
+          "error": "fp"
+        },
+        {
+          "pos": 4249332,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "AAGGTGCTTGCGCCGCATCCGGCAACCAATGCCTGATGCG…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "UTI89",
+          "error": "fn"
+        },
+        {
+          "pos": 4249332,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "AAGGTGCTTGCGCCGCATCCGGCAACCAATGCCTGATGCG…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "APEC O1",
+          "error": "fn"
+        },
+        {
+          "pos": 344170,
+          "category": "uncovered",
+          "ref": "ATCGCGATGATATCATTAAAAGCTCCGCACAATAATTTGA…",
+          "alt": "",
+          "reason": "uncovered deletion scored below 0.5",
+          "strain": "CFT073",
+          "error": "fn"
+        },
+        {
+          "pos": 4249332,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "AAGGTGCTTGCGCCGCATCCGGCAACCAATGCCTGATGCG…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "E2348/69",
+          "error": "fn"
+        },
+        {
+          "pos": 4249332,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "AAGGTGCTTGCGCCGCATCCGGCAACCAATGCCTGATGCG…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "ED1a",
+          "error": "fn"
+        },
+        {
+          "pos": 4249332,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "AAGGTGCTTGCGCCGCATCCGGCAACCAATGCCTGATGCG…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "SE15",
+          "error": "fn"
+        },
+        {
+          "pos": 3556244,
+          "category": "uncovered",
+          "ref": "GCGCGGCACACCAGCTAATAGAACTTCTCCACGCATCTGC…",
+          "alt": "",
+          "reason": "uncovered long deletion scored below 0.5; span alone is not the label",
+          "strain": "SE15",
+          "error": "fn"
+        },
+        {
+          "pos": 411103,
+          "category": "uncovered",
+          "ref": "TATCAGGCCTACAAAAGGTGCCAGAACCGTAGGCCGGATA…",
+          "alt": "",
+          "reason": "uncovered deletion scored below 0.5",
+          "strain": "E2348/69",
+          "error": "fn"
+        },
+        {
+          "pos": 15389,
+          "category": "uncovered",
+          "ref": "CCATAAGCGCTAACTTAAGGGTTGTGGTATTACGCCTGAT…",
+          "alt": "",
+          "reason": "uncovered long deletion scored below 0.5; span alone is not the label",
+          "strain": "536",
+          "error": "fn"
+        },
+        {
+          "pos": 15389,
+          "category": "uncovered",
+          "ref": "CCATAAGCGCTAACTTAAGGGTTGTGGTATTACGCCTGAT…",
+          "alt": "",
+          "reason": "uncovered long deletion scored below 0.5; span alone is not the label",
+          "strain": "UTI89",
+          "error": "fn"
+        },
+        {
+          "pos": 15389,
+          "category": "uncovered",
+          "ref": "CCATAAGCGCTAACTTAAGGGTTGTGGTATTACGCCTGAT…",
+          "alt": "",
+          "reason": "uncovered long deletion scored below 0.5; span alone is not the label",
+          "strain": "APEC O1",
+          "error": "fn"
+        },
+        {
+          "pos": 15389,
+          "category": "uncovered",
+          "ref": "CCATAAGCGCTAACTTAAGGGTTGTGGTATTACGCCTGAT…",
+          "alt": "",
+          "reason": "uncovered long deletion scored below 0.5; span alone is not the label",
+          "strain": "ED1a",
+          "error": "fn"
+        },
+        {
+          "pos": 780901,
+          "category": "match",
+          "ref": "ATCCTGCACGACCCACCAGTTTTAACATCGAAGACAGATG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "Sakai",
+          "error": "fp"
+        },
+        {
+          "pos": 780901,
+          "category": "match",
+          "ref": "ATCCTGCACGACCCACCAGTTTTAACATCGAAGACAGATG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "CFT073",
+          "error": "fp"
+        },
+        {
+          "pos": 780901,
+          "category": "match",
+          "ref": "ATCCTGCACGACCCACCAGTTTTAACATCGAAGACAGATG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "E2348/69",
+          "error": "fp"
+        },
+        {
+          "pos": 253042,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "AGCATAACCCTGAGAGATCCCCTCATAATTTCCCCAAAAC…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "55989",
+          "error": "fn"
+        },
+        {
+          "pos": 377368,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "CTTGTATTATCCCTCCAGTGCAGAGAAAATCGGCCAGTTT…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "HS",
+          "error": "fn"
+        },
+        {
+          "pos": 780901,
+          "category": "match",
+          "ref": "ATCCTGCACGACCCACCAGTTTTAACATCGAAGACAGATG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "IAI39",
+          "error": "fp"
+        },
+        {
+          "pos": 780901,
+          "category": "match",
+          "ref": "ATCCTGCACGACCCACCAGTTTTAACATCGAAGACAGATG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "536",
+          "error": "fp"
+        },
+        {
+          "pos": 780901,
+          "category": "match",
+          "ref": "ATCCTGCACGACCCACCAGTTTTAACATCGAAGACAGATG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "UTI89",
+          "error": "fp"
+        },
+        {
+          "pos": 780901,
+          "category": "match",
+          "ref": "ATCCTGCACGACCCACCAGTTTTAACATCGAAGACAGATG…",
+          "alt": "",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "APEC O1",
+          "error": "fp"
+        },
+        {
+          "pos": 2857137,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "TTAGTATTTCATCATTGATTAATATAGCTTTTTTATTGAA…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "536",
+          "error": "fn"
+        },
+        {
+          "pos": 3756624,
+          "category": "match",
+          "ref": "",
+          "alt": "GCGGATAATGCGCGAAGTACACGGCTTGCTGGTCATTAAT…",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "TW14359",
+          "error": "fp"
+        },
+        {
+          "pos": 937246,
+          "category": "uncovered",
+          "ref": "",
+          "alt": "CCCTGCATCCAGCACACCGCCAGCAACACATTTTTCGGGT…",
+          "reason": "uncovered insertion scored below 0.5; occupancy or length did not override the type/length mix",
+          "strain": "IAI39",
+          "error": "fn"
+        },
+        {
+          "pos": 3303374,
+          "category": "match",
+          "ref": "",
+          "alt": "ATGCTCGTCATACTTCAAGTTGCATGTGCTGCATCTGCAT…",
+          "reason": "type_indicator: insertion/deletion/substitution flag pushes p above 0.5 while the event is match",
+          "strain": "55989",
+          "error": "fp"
+        }
+      ]
+    }
+  }
+}

@@ -21,7 +21,7 @@ export function GeneTrack({
 }) {
   const span = Math.max(end - start, 1);
   return (
-    <div className="gene-track" data-surface="gene-track" role="list" aria-label={lang === "zh" ? "基因轨道" : "Gene track"}>
+    <div className="gene-track" data-surface="gene-track" role="group" aria-label={lang === "zh" ? "基因轨道" : "Gene track"}>
       {genes.map((gene) => {
         const a = gene.start ?? start;
         const b = gene.end ?? a + 1;
@@ -33,7 +33,6 @@ export function GeneTrack({
           <button
             key={gene.symbol}
             type="button"
-            role="listitem"
             className={gene.symbol === selected ? "gene-track__item is-on" : "gene-track__item"}
             data-surface="gene-block"
             data-gene={gene.symbol}

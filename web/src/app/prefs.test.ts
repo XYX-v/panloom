@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultGraphKind, graphAsset, isZoomLevel } from "./prefs";
+import { defaultGraphKind, graphAsset, isLayoutRef, isZoomLevel } from "./prefs";
 
 describe("graphAsset", () => {
   it("defaults C4 to the packed GBZ walks slice", () => {
@@ -12,6 +12,14 @@ describe("graphAsset", () => {
   it("keeps E. coli on the GAF graph", () => {
     expect(graphAsset("ecoli")).toBe("regions/ecoli.graph.json");
     expect(graphAsset("ecoli", "gbz")).toBe("regions/ecoli.graph.json");
+  });
+});
+
+describe("layout ref", () => {
+  it("accepts GRCh38 and CHM13 only", () => {
+    expect(isLayoutRef("GRCh38")).toBe(true);
+    expect(isLayoutRef("CHM13")).toBe(true);
+    expect(isLayoutRef("hg38")).toBe(false);
   });
 });
 
