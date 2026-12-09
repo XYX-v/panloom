@@ -86,7 +86,7 @@ describe("haplotype alleles stay unknown without a walk", () => {
         bubble_observed: string[];
         method: string;
         note: string;
-      } | null = null;
+      } | null;
       try {
         preview = JSON.parse(readFileSync(previewPath, "utf8"));
       } catch {

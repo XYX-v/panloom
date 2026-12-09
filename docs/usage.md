@@ -18,6 +18,7 @@
 Set-Location E:\生物信息学\panloom\web
 npm install
 npm test
+npm run lint
 npm run dev
 ```
 

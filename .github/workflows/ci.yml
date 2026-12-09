@@ -29,6 +29,7 @@ jobs:
           node-version: "20"
       - run: npm ci
       - run: npm test
+      - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run build
       - run: npx playwright install --with-deps chromium

@@ -131,7 +131,7 @@ export function walkByName(packed: PackedWalks, name: string, extra?: PackedPath
   if (index < 0) return [];
   const ids = packed.nodes.map((node) => node.id);
   const block = extra ?? packed;
-  let indices: number[] = [];
+  let indices: number[];
   if (block.path_blob != null && block.path_off?.length) {
     const concat = concatIndices(packed, extra);
     const start = block.path_off[index] ?? concat.length;

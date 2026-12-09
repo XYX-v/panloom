@@ -2,6 +2,7 @@
 
 test:
 	npm test --prefix web
+	npm run lint --prefix web
 	D:\Anaconda\python.exe -m unittest discover -s pipeline -p "test_*.py"
 
 reproduce:
