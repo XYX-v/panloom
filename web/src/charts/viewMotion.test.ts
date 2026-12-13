@@ -29,6 +29,13 @@ describe("canvas view motion", () => {
     const view = fitView(0, 1000, 3, 1048, 148);
     expect(view.scaleX).toBeCloseTo(1);
     expect(view.panX).toBeCloseTo(24);
-    expect(view.panY).toBe(36);
+    expect(view.panY).toBe(16);
+    expect(view.scaleY).toBeCloseTo(104 / 4.2, 5);
+  });
+
+  it("spreads lanes to fill a tall canvas", () => {
+    const view = fitView(0, 1000, 3, 1048, 520);
+    expect(view.scaleY).toBeGreaterThan(80);
+    expect(view.panY).toBe(16);
   });
 });

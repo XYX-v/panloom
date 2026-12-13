@@ -1,5 +1,4 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Pills } from "../app/Explorer";
 import type { ZoomLevel } from "../app/prefs";
 import { AlleleGrid } from "../charts/AlleleGrid";
 import type { DemoRow, MatrixView } from "../charts/AlleleGrid";
@@ -10,11 +9,21 @@ import { BENCH } from "../content/copy";
 import { count } from "../data/format";
 import { missingCount, nDiff, type HapSort } from "../model/hapStats";
 import type { BottomKind, FailureRecord, NodeSort } from "./types";
+import { Icon } from "./ui/Icon";
+import { Kbd } from "./ui/Kbd";
+import { MenuButton, type MenuItem } from "./ui/Menu";
+import { Tabs, type TabItem } from "./ui/Tabs";
+import { useBenchUi } from "./ui/benchUi";
 
 type TFn = (text: Record<Lang, string>) => string;
 
 function fill(template: { zh: string; en: string }, lang: "zh" | "en", vars: Record<string, string | number>) {
   return Object.entries(vars).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), lang === "zh" ? template.zh : template.en);
+}
+
+function reconcileSum(totals?: Record<string, number>): number {
+  if (!totals) return 0;
+  return Object.values(totals).reduce((sum, n) => sum + n, 0);
 }
 
 export function BottomPane({
@@ -44,6 +53,7 @@ export function BottomPane({
   onImputeCell,
   filled,
   viewMode,
+  setViewMode,
   setHoverRow,
   setHoverBubble,
   matrix,
@@ -53,7 +63,6 @@ export function BottomPane({
   selected,
   onSelectNode,
   setZoom,
-  setBottomOpen,
   setNodeSort,
   reconcileLoading,
   reconcileError,
@@ -69,6 +78,7 @@ export function BottomPane({
   panel,
   axis,
   fig,
+  stepMismatch,
 }: {
   lang: Lang;
   t: TFn;
@@ -96,6 +106,7 @@ export function BottomPane({
   onImputeCell: (id: string, index: number) => void;
   filled: Set<string>;
   viewMode: MatrixView;
+  setViewMode: (mode: MatrixView) => void;
   setHoverRow: (id: string | null) => void;
   setHoverBubble: (id: string | null) => void;
   matrix: { bubbles: string[]; columnBubbles: string[] };
@@ -105,7 +116,6 @@ export function BottomPane({
   selected: string | null;
   onSelectNode: (id: string | null) => void;
   setZoom: (level: ZoomLevel) => void;
-  setBottomOpen: (open: boolean) => void;
   setNodeSort: (sort: NodeSort) => void;
   reconcileLoading: boolean;
   reconcileError?: string | null;
@@ -121,25 +131,59 @@ export function BottomPane({
   panel: string;
   axis: string;
   fig: string;
+  stepMismatch: (dir: 1 | -1) => void;
 }) {
+  const dockOpen = useBenchUi((s) => s.dockOpen);
+  const dockMax = useBenchUi((s) => s.dockMax);
+  const setDockOpen = useBenchUi((s) => s.setDockOpen);
+  const setDockMax = useBenchUi((s) => s.setDockMax);
+
+  const hapCount = displayRows.length;
+  const cols = matrix.bubbles.length;
+  const tabs: TabItem[] = [
+    { key: "matrix", label: t(BENCH.matrix), icon: "grid", badge: hapCount && cols ? `${hapCount}×${cols}` : hapCount || undefined },
+    { key: "haps", label: lang === "zh" ? "单倍型" : "Haps", icon: "dna", badge: hapCount || undefined },
+    { key: "nodes", label: lang === "zh" ? "节点" : "Nodes", icon: "list", badge: nodeRows.length || undefined },
+    { key: "reconcile", label: t(BENCH.sites), icon: "shield", badge: reconcileSum(reconcileTotals) || undefined },
+    { key: "failures", label: t(BENCH.failures), icon: "warn", badge: failureRows.length || undefined },
+    { key: "bubbles", label: t(BENCH.bubbles), icon: "layers", badge: bubbleRows.length || undefined },
+    { key: "scores", label: t(BENCH.bars), icon: "model", badge: barItems.length || undefined },
+  ];
+
+  function onTab(key: string) {
+    setBottom(key as BottomKind);
+    setDockOpen(true);
+  }
+
   return (
     <section className="bench__bottom" aria-label={lang === "zh" ? "第二视图" : "Second view"}>
-      <div className="bench__bottom-bar">
-        <Pills
-          legend={lang === "zh" ? "底栏" : "Bottom"}
-          value={bottom}
-          onChange={setBottom}
-          options={[
-            { key: "matrix", label: t(BENCH.matrix) },
-            { key: "haps", label: t(BENCH.haps) },
-            { key: "nodes", label: t(BENCH.nodes) },
-            { key: "reconcile", label: t(BENCH.sites) },
-            { key: "failures", label: t(BENCH.failures) },
-            { key: "bubbles", label: t(BENCH.bubbles) },
-            { key: "scores", label: t(BENCH.bars) },
-          ]}
-        />
+      <div
+        className="bench__bottom-bar"
+        onDoubleClick={() => setDockMax(!dockMax)}
+      >
+        <Tabs variant="line" size="sm" value={bottom} onChange={onTab} items={tabs} />
+        <div className="bench__dock-actions">
+          <button
+            type="button"
+            className="wb-icon-btn"
+            aria-label={dockMax ? (lang === "zh" ? "还原" : "Restore") : lang === "zh" ? "最大化" : "Maximize"}
+            title={dockMax ? (lang === "zh" ? "还原" : "Restore") : lang === "zh" ? "最大化" : "Maximize"}
+            onClick={() => setDockMax(!dockMax)}
+          >
+            <Icon name={dockMax ? "restore" : "maximize"} />
+          </button>
+          <button
+            type="button"
+            className="wb-icon-btn"
+            aria-label={dockOpen ? (lang === "zh" ? "折叠底栏" : "Collapse dock") : lang === "zh" ? "展开底栏" : "Expand dock"}
+            title={dockOpen ? t(BENCH.hideBottom) : t(BENCH.showBottom)}
+            onClick={() => setDockOpen(!dockOpen)}
+          >
+            <Icon name={dockOpen ? "chevron-down" : "chevron-up"} />
+          </button>
+        </div>
       </div>
+      <div className="bench__bottom-body">
       {bottom === "matrix" ? (
         matrixBusy ? (
           <div className="plate plate--empty skel mono">{t(BENCH.loading)}</div>
@@ -164,22 +208,119 @@ export function BottomPane({
               >
                 HG002
               </button>
-              <select value={hapSort} onChange={(event) => setHapSort(event.target.value as HapSort)} aria-label={lang === "zh" ? "排序" : "Sort"} disabled={cluster}>
-                <option value="id">id</option>
-                <option value="missing">{lang === "zh" ? "缺失数" : "missing"}</option>
-                <option value="diff">{lang === "zh" ? "与当前 hap 差异" : "diff vs hap"}</option>
-              </select>
-              <button
-                type="button"
-                className={cluster ? "chip is-on" : "chip"}
-                data-surface="cluster"
-                aria-pressed={cluster}
-                disabled={!hap}
-                onClick={() => setCluster((value) => !value)}
-              >
-                {t(BENCH.cluster)}
+              <div className="matrix-tools__secondary">
+                <select value={hapSort} onChange={(event) => setHapSort(event.target.value as HapSort)} aria-label={lang === "zh" ? "排序" : "Sort"} disabled={cluster}>
+                  <option value="id">id</option>
+                  <option value="missing">{lang === "zh" ? "缺失数" : "missing"}</option>
+                  <option value="diff">{lang === "zh" ? "与当前 hap 差异" : "diff vs hap"}</option>
+                </select>
+                <button
+                  type="button"
+                  className={cluster ? "chip is-on" : "chip"}
+                  data-surface="cluster"
+                  aria-pressed={cluster}
+                  disabled={!hap}
+                  onClick={() => setCluster((value) => !value)}
+                >
+                  {t(BENCH.cluster)}
+                </button>
+                <select
+                  value={hap ?? ""}
+                  onChange={(event) => {
+                    const id = event.target.value;
+                    if (id) setReference(id);
+                  }}
+                  aria-label={lang === "zh" ? "参考单倍型" : "Reference haplotype"}
+                >
+                  <option value="">{lang === "zh" ? "参考 hap" : "Ref hap"}</option>
+                  {filteredRows.slice(0, 80).map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.id}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={viewMode}
+                  onChange={(event) => setViewMode(event.target.value as MatrixView)}
+                  aria-label={lang === "zh" ? "矩阵视图" : "Matrix view"}
+                >
+                  <option value="observed">{t(BENCH.observedOnly)}</option>
+                  <option value="imputed">{t(BENCH.withImpute)}</option>
+                </select>
+                <span className="mono hint">{fill(BENCH.shownOf, lang, { n: filteredRows.length, total: displayRows.length })}</span>
+              </div>
+              <div className="matrix-tools__overflow">
+                <MenuButton
+                  label={lang === "zh" ? "更多" : "More"}
+                  icon="more"
+                  align="end"
+                  items={
+                    [
+                      { key: "id", label: "id", onSelect: () => setHapSort("id") },
+                      { key: "missing", label: lang === "zh" ? "缺失数" : "missing", onSelect: () => setHapSort("missing") },
+                      { key: "diff", label: lang === "zh" ? "与当前 hap 差异" : "diff vs hap", onSelect: () => setHapSort("diff") },
+                      { key: "cluster", label: t(BENCH.cluster), icon: "cluster", disabled: !hap, onSelect: () => setCluster((value) => !value) },
+                      { key: "obs", label: t(BENCH.observedOnly), onSelect: () => setViewMode("observed") },
+                      { key: "imp", label: t(BENCH.withImpute), onSelect: () => setViewMode("imputed") },
+                    ] satisfies MenuItem[]
+                  }
+                />
+              </div>
+              <button type="button" className="chip" onClick={() => stepMismatch(-1)} aria-label={lang === "zh" ? "上一处不一致" : "Previous mismatch"}>
+                {lang === "zh" ? "上一处" : "Prev"}
               </button>
-              <span className="mono hint">{fill(BENCH.shownOf, lang, { n: filteredRows.length, total: displayRows.length })}</span>
+              <button type="button" className="chip" onClick={() => stepMismatch(1)} aria-label={lang === "zh" ? "下一处不一致" : "Next mismatch"}>
+                {lang === "zh" ? "下一处" : "Next"}
+              </button>
+              <span className="mono hint matrix-tools__jk">
+                <Kbd>J</Kbd>
+                <Kbd>K</Kbd>
+              </span>
+              <div className="matrix-legend matrix-legend--full" aria-hidden="true">
+                <span className="matrix-legend__chip">
+                  <span className="cell cell--obs">0</span>
+                  {lang === "zh" ? "等位 0" : "allele 0"}
+                </span>
+                <span className="matrix-legend__chip">
+                  <span className="cell cell--obs">1</span>
+                  {lang === "zh" ? "等位 1" : "allele 1"}
+                </span>
+                <span className="matrix-legend__chip">
+                  <span className="cell">.</span>
+                  {lang === "zh" ? "缺失" : "missing"}
+                </span>
+                <span className="matrix-legend__chip">
+                  <span className="cell cell--pred">·</span>
+                  {lang === "zh" ? "补全" : "imputed"}
+                </span>
+              </div>
+              <details className="matrix-legend-pop">
+                <summary className="matrix-legend-pop__btn" title={lang === "zh" ? "图例" : "Legend"}>
+                  <span className="cell cell--obs">0</span>
+                  <span className="cell cell--obs">1</span>
+                  <span className="cell">.</span>
+                  <span className="cell cell--pred">·</span>
+                  <span className="sr-only">{lang === "zh" ? "图例" : "Legend"}</span>
+                </summary>
+                <div className="matrix-legend matrix-legend--pop">
+                  <span className="matrix-legend__chip">
+                    <span className="cell cell--obs">0</span>
+                    {lang === "zh" ? "等位 0" : "allele 0"}
+                  </span>
+                  <span className="matrix-legend__chip">
+                    <span className="cell cell--obs">1</span>
+                    {lang === "zh" ? "等位 1" : "allele 1"}
+                  </span>
+                  <span className="matrix-legend__chip">
+                    <span className="cell">.</span>
+                    {lang === "zh" ? "缺失" : "missing"}
+                  </span>
+                  <span className="matrix-legend__chip">
+                    <span className="cell cell--pred">·</span>
+                    {lang === "zh" ? "补全" : "imputed"}
+                  </span>
+                </div>
+              </details>
             </div>
             <AlleleGrid
               bubbles={matrix.bubbles}
@@ -279,7 +420,7 @@ export function BottomPane({
                       onClick={() => {
                         onSelectNode(row.id);
                         setZoom("node");
-                        setBottomOpen(true);
+                        setDockOpen(true);
                       }}
                     >
                       {row.id}
@@ -410,6 +551,7 @@ export function BottomPane({
       ) : (
         <div className="plate plate--empty skel mono">{t(BENCH.loading)}</div>
       )}
+      </div>
     </section>
   );
 }

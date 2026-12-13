@@ -1,15 +1,23 @@
-import { AppLink } from "../app/AppLink";
-import { Field, Pills } from "../app/Explorer";
-import { PATHS } from "../app/paths";
-import { hasWalks, isColorMode, isGraphKind, MASKS, METHODS, REGIONS } from "../app/prefs";
-import type { ColorMode, GraphKind, MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "../app/prefs";
+import type { ColorMode, GraphKind, LayoutRef, MaskPct, MethodKey, PanelId, RegionId, ZoomLevel } from "../app/prefs";
 import type { MatrixView } from "../charts/AlleleGrid";
-import { MaskCurve } from "../charts/MaskCurve";
 import type { Lang } from "../content/copy";
 import { BENCH } from "../content/copy";
-import { acc, count } from "../data/format";
-import { COLORS, FIGURES, RECONCILE_CATS } from "./constants";
+import type { CaseDone, CaseStep } from "../model/demo";
+import type { HapSort } from "../model/hapStats";
+import { ActivityRail } from "./rail/ActivityRail";
+import { AuditSection } from "./rail/AuditSection";
+import { DataSection } from "./rail/DataSection";
+import { ExportSection } from "./rail/ExportSection";
+import { HapsSection } from "./rail/HapsSection";
+import { LayersSection } from "./rail/LayersSection";
+import { ModelsSection } from "./rail/ModelsSection";
+import { railLabel } from "./rail/meta";
+import { TasksSection } from "./rail/TasksSection";
 import type { Axis, BottomKind, FigKey } from "./types";
+import { useBenchUi } from "./ui/benchUi";
+import { Icon } from "./ui/Icon";
+
+export { ActivityRail };
 
 type TFn = (text: Record<Lang, string>) => string;
 
@@ -32,16 +40,25 @@ export function SidePanel({
   reconcileCat,
   pickReconcile,
   reconcileTotals,
-  selected,
   thread,
   thread2,
   hap,
+  hap2,
   usingGbz,
   threads,
   threadFilter,
   setThreadFilter,
-  shownThreads,
   pickThread,
+  pickHaplotype,
+  setHap,
+  setHap2,
+  hapRows,
+  hapFilter,
+  setHapFilter,
+  hapSort,
+  setHapSort,
+  cluster,
+  setCluster,
   zoom,
   applyLevel,
   method,
@@ -62,12 +79,31 @@ export function SidePanel({
   setAxis,
   fig,
   setFig,
+  figDeployed,
   exportPng,
   exportSvg,
   exportCsv,
   exportSession,
   exportCmd,
+  copyView,
   copied,
+  copiedView,
+  layoutRef,
+  setLayoutRef,
+  canSwitchRef,
+  graphStats,
+  hapCount,
+  siteCount,
+  caseDone,
+  stepNow,
+  allDone,
+  status,
+  onStartFork,
+  onStartCompare,
+  onStartReconcile,
+  onResetCase,
+  jumpToPos,
+  reconcileSites,
 }: {
   lang: Lang;
   t: TFn;
@@ -87,16 +123,25 @@ export function SidePanel({
   reconcileCat: string | null;
   pickReconcile: (cat: string) => void;
   reconcileTotals?: Record<string, number>;
-  selected: string | null;
   thread: string | null;
   thread2: string | null;
   hap: string | null;
+  hap2: string | null;
   usingGbz: boolean;
   threads: string[];
   threadFilter: string;
   setThreadFilter: (value: string) => void;
-  shownThreads: string[];
   pickThread: (id: string) => void;
+  pickHaplotype: (id: string) => void;
+  setHap: (id: string | null) => void;
+  setHap2: (id: string | null) => void;
+  hapRows: { id: string; missing: number }[];
+  hapFilter: string;
+  setHapFilter: (value: string) => void;
+  hapSort: HapSort;
+  setHapSort: (sort: HapSort) => void;
+  cluster: boolean;
+  setCluster: (value: boolean) => void;
   zoom: ZoomLevel;
   applyLevel: (level: ZoomLevel) => void;
   method: MethodKey;
@@ -117,221 +162,169 @@ export function SidePanel({
   setAxis: (axis: Axis) => void;
   fig: FigKey;
   setFig: (fig: FigKey) => void;
+  figDeployed: Partial<Record<FigKey, boolean>>;
   exportPng: () => void;
   exportSvg: () => void;
   exportCsv: () => void;
   exportSession: () => void;
-  exportCmd: () => void;
+  exportCmd: () => void | Promise<void>;
+  copyView: () => void | Promise<void>;
   copied: boolean;
+  copiedView?: boolean;
+  layoutRef: LayoutRef;
+  setLayoutRef: (ref: LayoutRef) => void;
+  canSwitchRef: boolean;
+  graphStats: { nodes?: number; edges?: number; paths?: number; reference?: string; start?: number; end?: number };
+  hapCount: number;
+  siteCount: number;
+  caseDone: CaseDone;
+  stepNow: CaseStep;
+  allDone: boolean;
+  status: string;
+  onStartFork: () => void;
+  onStartCompare: () => void;
+  onStartReconcile: () => void;
+  onResetCase: () => void;
+  jumpToPos: (pos: number) => void;
+  reconcileSites: { pos?: number; ref?: string; alt?: string; category?: string }[];
 }) {
+  const rail = useBenchUi((s) => s.rail);
+  const setSideOpen = useBenchUi((s) => s.setSideOpen);
+  const title = railLabel(rail, lang);
+
   return (
-    <aside className="bench__side" aria-label={lang === "zh" ? "控件" : "Controls"}>
-      <div className={panel === "look" ? "bench__block is-focus" : "bench__block"} data-block="region">
-        <Field label={lang === "zh" ? "区段" : "Region"}>
-          <select value={region} onChange={(event) => changeRegion(event.target.value as RegionId)}>
-            {REGIONS.map((item) => (
-              <option key={item.id} value={item.id}>
-                {lang === "zh" ? item.zh : item.en}
-              </option>
-            ))}
-          </select>
-        </Field>
-        {region !== "ecoli" && hasWalks(region) ? (
-          <Pills
-            legend={lang === "zh" ? "图" : "Graph"}
-            value={graphKind}
-            onChange={(next) => {
-              if (isGraphKind(next)) {
-                setGraphKind(next);
-                setSelected(null);
-                setThread(null);
-                setThread2(null);
-                setZoom("overview");
-              }
-            }}
-            options={[
-              { key: "gbz", label: t(BENCH.graphGbz) },
-              { key: "sv", label: t(BENCH.graphSv) },
-            ]}
+    <aside className="bench__side wb-side" aria-label={title}>
+      <header className="wb-side__head">
+        <h2 className="wb-side__title">{title}</h2>
+        <button type="button" className="wb-icon-btn" aria-label={t(BENCH.collapse)} onClick={() => setSideOpen(false)}>
+          <Icon name="panel-left" size={16} />
+        </button>
+      </header>
+      <div className="wb-side__body">
+        {rail === "tasks" ? (
+          <TasksSection
+            lang={lang}
+            t={t}
+            caseDone={caseDone}
+            stepNow={stepNow}
+            allDone={allDone}
+            status={status}
+            onStartFork={onStartFork}
+            onStartCompare={onStartCompare}
+            onStartReconcile={onStartReconcile}
+            onResetCase={onResetCase}
           />
         ) : null}
-        <Pills
-          legend={lang === "zh" ? "着色" : "ColorBy"}
-          value={activeColor}
-          onChange={(next) => {
-            if (isColorMode(next)) setColor(next);
-          }}
-          options={COLORS.map((item) => ({
-            key: item.key,
-            label: lang === "zh" ? item.zh : item.en,
-            disabled: Boolean(disableReason[item.key]),
-            title: disableReason[item.key],
-          }))}
-        />
-        {disableReason[color] ? <p className="hint">{disableReason[color]}</p> : null}
-        <div className="reconcile-cats" data-surface="reconcile-cats">
-          {RECONCILE_CATS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              className={reconcileCat === item.key ? "is-on" : undefined}
-              data-surface="reconcile-cat"
-              data-cat={item.key}
-              onClick={() => pickReconcile(item.key)}
-            >
-              {lang === "zh" ? item.zh : item.en}
-              {reconcileTotals?.[item.key] != null ? ` ${reconcileTotals[item.key]}` : ""}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="bench__block" data-block="filter">
-        <p className="mono hint">{selected ?? thread ?? hap ?? (lang === "zh" ? "搜 C4A，或点图，或点矩阵一行" : "Search C4A, click graph, or a row")}</p>
-        {usingGbz && threads.length ? (
-          <div data-block="threads">
-            <span className="field-label">{t(BENCH.threads)}</span>
-            <input
-              data-surface="thread-filter"
-              value={threadFilter}
-              onChange={(event) => setThreadFilter(event.target.value)}
-              placeholder="thread_0"
-              aria-label={t(BENCH.threads)}
-            />
-            <div className="thread-list" data-surface="thread-picker">
-              {shownThreads.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  className={name === thread || name === thread2 ? "is-on" : undefined}
-                  data-surface="thread-row"
-                  data-thread={name}
-                  onClick={() => pickThread(name)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          </div>
+        {rail === "data" ? (
+          <DataSection
+            lang={lang}
+            t={t}
+            region={region}
+            changeRegion={changeRegion}
+            graphKind={graphKind}
+            setGraphKind={setGraphKind}
+            setSelected={setSelected}
+            setThread={setThread}
+            setThread2={setThread2}
+            setZoom={setZoom}
+            layoutRef={layoutRef}
+            setLayoutRef={setLayoutRef}
+            canSwitchRef={canSwitchRef}
+            graphStats={graphStats}
+            hapCount={hapCount}
+            siteCount={siteCount}
+          />
         ) : null}
-      </div>
-
-      <div className={panel === "look" ? "bench__block is-focus" : "bench__block"} data-block="zoom">
-        <Pills
-          legend={lang === "zh" ? "级别" : "Zoom"}
-          value={zoom}
-          onChange={(level) => applyLevel(level)}
-          options={[
-            { key: "overview", label: lang === "zh" ? "总览" : "Overview" },
-            { key: "chain", label: lang === "zh" ? "链" : "Chain" },
-            { key: "bubble", label: lang === "zh" ? "气泡" : "Bubble" },
-            { key: "node", label: lang === "zh" ? "节点" : "Node" },
-          ]}
-        />
-      </div>
-
-      <div className={panel === "impute" ? "bench__block is-focus" : "bench__block"} data-block="impute">
-        <Pills
-          legend={lang === "zh" ? "M2 方法" : "M2 method"}
-          value={method}
-          onChange={(next: MethodKey) => {
-            setMethod(next);
-            setPanel("impute");
-            setBottom("matrix");
-          }}
-          options={METHODS.map((item) => ({ key: item.key, label: lang === "zh" ? item.zh : item.en }))}
-        />
-        <Pills
-          legend={lang === "zh" ? "遮蔽" : "Mask"}
-          value={mask}
-          onChange={(next: MaskPct) => {
-            setMask(next);
-            setPanel("impute");
-          }}
-          options={MASKS.map((item) => ({ key: item.pct, label: `${item.pct}%` }))}
-        />
-        {rareLoses ? (
-          <p className="warn hint">
-            {lang === "zh"
-              ? `稀有位点注意力 v2 ${acc(rareV2)} 输给最近邻 ${acc(rareNn)}（n=${count(rareN)}）。`
-              : `Rare sites: attention v2 ${acc(rareV2)} loses to NN ${acc(rareNn)} (n=${count(rareN)}).`}
-          </p>
+        {rail === "layers" ? (
+          <LayersSection
+            lang={lang}
+            t={t}
+            activeColor={activeColor}
+            setColor={setColor}
+            disableReason={disableReason}
+            color={color}
+            zoom={zoom}
+            applyLevel={applyLevel}
+          />
         ) : null}
-        <Pills
-          legend={lang === "zh" ? "矩阵" : "Matrix"}
-          value={viewMode}
-          onChange={(next: MatrixView) => {
-            setViewMode(next);
-            setPanel("impute");
-            setBottom("matrix");
-          }}
-          options={[
-            { key: "observed", label: t(BENCH.observedOnly) },
-            { key: "imputed", label: t(BENCH.withImpute) },
-          ]}
-        />
-        {masks ? <MaskCurve masks={masks} method={method} maskKey={maskKey} /> : null}
-      </div>
-
-      <div className={panel === "audit" ? "bench__block is-focus" : "bench__block"} data-block="audit">
-        <Pills
-          legend={lang === "zh" ? "M1 审计轴" : "M1 audit axis"}
-          value={axis}
-          onChange={(next: Axis) => {
-            setAxis(next);
-            setPanel("audit");
-            setBottom("scores");
-          }}
-          options={[
-            { key: "freq", label: lang === "zh" ? "队列频率" : "Cohort frequency" },
-            { key: "type", label: "indel / SNV" },
-          ]}
-        />
-      </div>
-
-      <div className={panel === "results" ? "bench__block is-focus" : "bench__block"} data-block="results">
-        <span className="field-label">{lang === "zh" ? "结果图" : "Result figure"}</span>
-        <ul className="endpoints">
-          {FIGURES.map((item) => (
-            <li key={item.key}>
-              <button
-                type="button"
-                className={item.key === fig ? "is-on" : undefined}
-                onClick={() => {
-                  setFig(item.key);
-                  setPanel("results");
-                  setBottom("scores");
-                }}
-              >
-                {lang === "zh" ? item.zh : item.en}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <div className="bench__block" data-block="download">
-        <span className="field-label">{lang === "zh" ? "导出" : "Export"}</span>
-        <div className="explorer__downloads">
-          <button type="button" className="btn btn--quiet" data-surface="export-png" onClick={exportPng}>
-            PNG
-          </button>
-          <button type="button" className="btn btn--quiet" data-surface="export-svg" onClick={exportSvg}>
-            SVG
-          </button>
-          <button type="button" className="btn btn--quiet" data-surface="export-csv" onClick={exportCsv}>
-            CSV
-          </button>
-          <button type="button" className="btn btn--quiet" data-surface="export-session" onClick={exportSession}>
-            {t(BENCH.exportSession)}
-          </button>
-          <button type="button" className="btn btn--quiet" data-surface="export-cmd" onClick={() => void exportCmd()}>
-            {copied ? (lang === "zh" ? "已复制" : "Copied") : "eval-m2"}
-          </button>
-          <AppLink className="btn btn--quiet" to={PATHS.data}>
-            API
-          </AppLink>
-        </div>
+        {rail === "haps" ? (
+          <HapsSection
+            lang={lang}
+            t={t}
+            usingGbz={usingGbz}
+            threads={threads}
+            threadFilter={threadFilter}
+            setThreadFilter={setThreadFilter}
+            thread={thread}
+            thread2={thread2}
+            hap={hap}
+            hap2={hap2}
+            hapRows={hapRows}
+            hapFilter={hapFilter}
+            setHapFilter={setHapFilter}
+            hapSort={hapSort}
+            setHapSort={setHapSort}
+            cluster={cluster}
+            setCluster={setCluster}
+            pickThread={pickThread}
+            pickHaplotype={pickHaplotype}
+            setThread={setThread}
+            setThread2={setThread2}
+            setHap={setHap}
+            setHap2={setHap2}
+          />
+        ) : null}
+        {rail === "models" ? (
+          <ModelsSection
+            lang={lang}
+            t={t}
+            panel={panel}
+            method={method}
+            setMethod={setMethod}
+            setPanel={setPanel}
+            setBottom={setBottom}
+            mask={mask}
+            setMask={setMask}
+            rareLoses={rareLoses}
+            rareV2={rareV2}
+            rareNn={rareNn}
+            rareN={rareN}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            masks={masks}
+            maskKey={maskKey}
+            axis={axis}
+            setAxis={setAxis}
+            fig={fig}
+            setFig={setFig}
+            figDeployed={figDeployed}
+          />
+        ) : null}
+        {rail === "audit" ? (
+          <AuditSection
+            lang={lang}
+            reconcileCat={reconcileCat}
+            pickReconcile={pickReconcile}
+            reconcileTotals={reconcileTotals}
+            reconcileSites={reconcileSites}
+            jumpToPos={jumpToPos}
+          />
+        ) : null}
+        {rail === "export" ? (
+          <ExportSection
+            lang={lang}
+            t={t}
+            region={region}
+            exportPng={exportPng}
+            exportSvg={exportSvg}
+            exportCsv={exportCsv}
+            exportSession={exportSession}
+            exportCmd={exportCmd}
+            copyView={copyView}
+            copied={copied}
+            copiedView={copiedView ?? false}
+          />
+        ) : null}
       </div>
     </aside>
   );

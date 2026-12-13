@@ -1,8 +1,15 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { downloadBlob } from "../data/export";
+import { copyText, downloadBlob } from "../data/export";
+import { CanvasOverlay } from "../workbench/CanvasOverlay";
+import { MiniMap, type MiniMapHandle } from "../workbench/MiniMap";
+import { ContextMenu, type MenuItem } from "../workbench/ui/Menu";
+import { toast } from "../workbench/ui/toast";
+import { useBenchUi } from "../workbench/ui/benchUi";
+import { useLayerStore } from "../workbench/ui/layerStore";
 import { BubbleTrack } from "./BubbleTrack";
 import { DiversityTrack, type ColumnStat } from "./DiversityTrack";
 import { GeneTrack, type GeneBlock } from "./GeneTrack";
+import { clampScale, panXToCenter, placeTip } from "./minimapMath";
 import { easeZoom, fitView, lerpView, motionOff, ZOOM_MS, type View } from "./viewMotion";
 
 export interface GraphPath {
@@ -44,6 +51,11 @@ export interface ViewGraph {
 export interface GraphHandle {
   exportPng: () => Promise<void>;
   exportSvg: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
+  fit: () => void;
+  zoomToSelected: () => void;
+  panTo: (bp: number, animate?: boolean) => void;
 }
 
 function token(name: string, fallback: string): string {
@@ -63,13 +75,17 @@ function maxOf(values: readonly number[], fallback = 1): number {
   return max;
 }
 
+function nodeH(view: View): number {
+  return Math.max(6, view.scaleY * 0.62);
+}
+
 function rectOf(node: ViewNode, view: View) {
   const origin = originOf(node);
   return {
     x: origin * view.scaleX + view.panX,
     y: node.y * view.scaleY + view.panY,
     w: Math.max(node.length * view.scaleX, 2),
-    h: 18,
+    h: nodeH(view),
   };
 }
 
@@ -115,6 +131,10 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.arcTo(x, y + h, x, y, radius);
   ctx.arcTo(x, y, x + w, y, radius);
   ctx.closePath();
+}
+
+function pathThrough(paths: GraphPath[], nodeId: string): GraphPath | null {
+  return paths.find((path) => !path.faint && path.nodes.includes(nodeId)) ?? paths.find((path) => path.nodes.includes(nodeId)) ?? null;
 }
 
 function hitNode(graph: ViewGraph, view: View, x: number, y: number, slop = 8): ViewNode | null {
@@ -164,6 +184,8 @@ export const GraphCanvas = forwardRef<
     graphSource?: "sv" | "gbz" | "gaf";
     pathSource?: "walks" | "bubble-members" | "gaf";
     thinEdges?: boolean;
+    onPickA?: (id: string) => void;
+    onPickB?: (id: string) => void;
   }
 >(function GraphCanvas(
   {
@@ -195,11 +217,20 @@ export const GraphCanvas = forwardRef<
     graphSource = "sv",
     pathSource = "bubble-members",
     thinEdges = false,
+    onPickA,
+    onPickB,
   },
   ref,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const miniRef = useRef<HTMLCanvasElement>(null);
+  const miniHandle = useRef<MiniMapHandle>(null);
+  const showMinimap = useLayerStore((s) => s.showMinimap);
+  const showGenes = useLayerStore((s) => s.showGenes);
+  const showBubbles = useLayerStore((s) => s.showBubbles);
+  const showDiversity = useLayerStore((s) => s.showDiversity);
+  const layerGhosts = useLayerStore((s) => s.ghosts);
+  const layerIsolate = useLayerStore((s) => s.isolate);
+  const addMark = useBenchUi((s) => s.addMark);
   const viewRef = useRef<View>({ panX: 24, panY: 20, scaleX: 1, scaleY: 16 });
   const graphRef = useRef(graph);
   const selectedRef = useRef(selected);
@@ -222,7 +253,18 @@ export const GraphCanvas = forwardRef<
   const fittedRef = useRef(false);
   const animRef = useRef<number | null>(null);
   const occMaxRef = useRef(1);
-  const [tip, setTip] = useState<{ node: ViewNode; x: number; y: number } | null>(null);
+  const hoverIdRef = useRef<string | null>(null);
+  const pulseAtRef = useRef(0);
+  const pulseRafRef = useRef<number | null>(null);
+  const onPickARef = useRef(onPickA);
+  const onPickBRef = useRef(onPickB);
+  const [tip, setTip] = useState<{ node: ViewNode; left: number; top: number } | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; node: ViewNode; path: GraphPath | null } | null>(null);
+  const [hitSample, setHitSample] = useState<{ id: string; x: number; y: number } | null>(null);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const samplePubRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const readyPubRef = useRef(false);
+  const pointerHoverRef = useRef<(event: MouseEvent) => void>(() => undefined);
   graphRef.current = graph;
   selectedRef.current = selected;
   tintsRef.current = tints;
@@ -232,14 +274,16 @@ export const GraphCanvas = forwardRef<
   colorRef.current = colorMode;
   windowRef.current = viewWindow;
   pathsRef.current = paths;
-  hoverPathsRef.current = hoverPaths;
-  ghostPathsRef.current = ghostPaths;
+  hoverPathsRef.current = layerIsolate ? [] : hoverPaths;
+  ghostPathsRef.current = layerGhosts && !layerIsolate ? ghostPaths : [];
   layoutRef.current = layout;
   hoverBubbleRef.current = hoverBubble;
   geneOfRef.current = geneOf;
   bubbleOfRef.current = bubbleOf;
   onPathActivateRef.current = onPathActivate;
   thinEdgesRef.current = thinEdges;
+  onPickARef.current = onPickA;
+  onPickBRef.current = onPickB;
 
   function palette() {
     return {
@@ -294,7 +338,7 @@ export const GraphCanvas = forwardRef<
     const nodes = path.nodes.map((id) => byId.get(id)).filter((node): node is ViewNode => Boolean(node));
     if (nodes.length < 1) return;
     ctx.strokeStyle = path.color;
-    ctx.lineWidth = path.faint ? 2.5 : 4;
+    ctx.lineWidth = path.faint ? Math.max(2, nodeH(view) * 0.12) : Math.max(4, nodeH(view) * 0.18);
     ctx.globalAlpha = path.faint ? 0.28 : 0.92;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -367,7 +411,7 @@ export const GraphCanvas = forwardRef<
 
     if (tubes) {
       pathList.forEach((path, index) => {
-        const offset = (index - (pathList.length - 1) / 2) * 3.2;
+        const offset = (index - (pathList.length - 1) / 2) * Math.max(3.2, nodeH(view) * 0.14);
         drawRibbon(ctx, byId, view, path, offset);
       });
     } else {
@@ -411,12 +455,24 @@ export const GraphCanvas = forwardRef<
 
     const lit = highlightRef.current;
     let sample: { id: string; x: number; y: number; backbone: boolean; area: number } | null = null;
+    const noteSample = (node: ViewNode, box: { x: number; y: number; w: number; h: number }) => {
+      const cx = box.x + box.w / 2;
+      const cy = box.y + box.h / 2;
+      if (cx < 0 || cx > width || cy < 0 || cy > height) return;
+      const area = box.w * box.h;
+      const betterFork = sample?.backbone && !node.backbone;
+      const smaller = sample != null && node.backbone === sample.backbone && area < sample.area;
+      if (!sample || betterFork || smaller) {
+        sample = { id: node.id, x: cx, y: cy, backbone: node.backbone, area };
+      }
+    };
     for (const node of current.nodes) {
       const box = rectOf(node, view);
       if (box.x > width || box.x + box.w < 0 || box.y > height || box.y + box.h < 0) continue;
+      noteSample(node, box);
       if (dense && box.w < 0.45 && node.id !== selectedRef.current) {
         ctx.fillStyle = fillOf(node, colors);
-        ctx.fillRect(box.x, box.y, Math.max(box.w, 1), 3);
+        ctx.fillRect(box.x, box.y, Math.max(box.w, 1), Math.max(2, Math.min(box.h, 5)));
         continue;
       }
       const members = pathList.filter((path) => path.set.has(node.id) && !path.faint);
@@ -447,36 +503,61 @@ export const GraphCanvas = forwardRef<
         ctx.strokeStyle = colors.gold;
         ctx.strokeRect(box.x, box.y, box.w, box.h);
       }
-      if (hoverMembers?.has(node.id)) {
+      if (hoverMembers?.has(node.id) || node.id === hoverIdRef.current) {
         ctx.strokeStyle = colors.gold;
-        ctx.globalAlpha = 0.85;
-        ctx.strokeRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2);
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(box.x - 1.5, box.y - 1.5, box.w + 3, box.h + 3);
+        ctx.lineWidth = 1;
       }
       if (node.id === selectedRef.current) {
         ctx.strokeStyle = colors.gold;
         ctx.lineWidth = 2;
         ctx.strokeRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2);
+        const pulseT = (performance.now() - pulseAtRef.current) / 600;
+        if (pulseT >= 0 && pulseT < 1 && !motionOff()) {
+          ctx.globalAlpha = 0.85 * (1 - pulseT);
+          ctx.lineWidth = 2 + 3 * pulseT;
+          const grow = 2 + 6 * pulseT;
+          ctx.strokeRect(box.x - grow, box.y - grow, box.w + grow * 2, box.h + grow * 2);
+        }
         ctx.lineWidth = 1;
       } else if (!tubes && members.length === 1) {
         ctx.strokeStyle = members[0]?.color ?? colors.navy;
         ctx.strokeRect(box.x, box.y, box.w, box.h);
       }
-      ctx.globalAlpha = 1;
-      const cx = box.x + box.w / 2;
-      const cy = box.y + box.h / 2;
-      if (cx >= 0 && cx <= width && cy >= 0 && cy <= height) {
-        const area = box.w * box.h;
-        const betterFork = sample?.backbone && !node.backbone;
-        const smaller = sample != null && node.backbone === sample.backbone && area < sample.area;
-        if (!sample || betterFork || smaller) {
-          sample = { id: node.id, x: cx, y: cy, backbone: node.backbone, area };
+      if (box.w >= 56) {
+        ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
+        const label = node.id;
+        if (ctx.measureText(label).width + 6 <= box.w) {
+          ctx.fillStyle = node.backbone ? colors.bg : colors.ink;
+          ctx.fillText(label, box.x + 3, box.y + Math.min(box.h - 4, Math.max(12, box.h * 0.62)));
         }
       }
+      ctx.globalAlpha = 1;
     }
-    if (sample) {
-      canvas.dataset.sampleId = sample.id;
-      canvas.dataset.sampleX = String(Math.round(sample.x));
-      canvas.dataset.sampleY = String(Math.round(sample.y));
+    if (!sample && current.nodes.length) {
+      const fallback =
+        current.nodes.find((item) => item.id === selectedRef.current) ??
+        current.nodes.find((item) => !item.backbone) ??
+        current.nodes[0];
+      if (fallback) {
+        const box = rectOf(fallback, view);
+        const x = Math.min(Math.max(Math.round(box.x + box.w / 2), 4), Math.max(width - 4, 4));
+        const y = Math.min(Math.max(Math.round(box.y + box.h / 2), 4), Math.max(height - 4, 4));
+        sample = { id: fallback.id, x, y, backbone: fallback.backbone, area: box.w * box.h };
+      }
+    }
+    const nextHit = sample ? { id: sample.id, x: Math.round(sample.x), y: Math.round(sample.y) } : null;
+    if (nextHit) {
+      canvas.dataset.sampleId = nextHit.id;
+      canvas.dataset.sampleX = String(nextHit.x);
+      canvas.dataset.sampleY = String(nextHit.y);
+      const prevHit = samplePubRef.current;
+      if (prevHit?.id !== nextHit.id || prevHit.x !== nextHit.x || prevHit.y !== nextHit.y) {
+        samplePubRef.current = nextHit;
+        setHitSample(nextHit);
+      }
     }
     canvas.dataset.paths = pathList.filter((path) => !path.faint).map((path) => path.id).join(",");
     canvas.dataset.pathcount = String(pathList.filter((path) => !path.faint).reduce((n, path) => n + path.nodes.length, 0));
@@ -486,28 +567,8 @@ export const GraphCanvas = forwardRef<
     canvas.dataset.nodeCount = String(current.node_count);
     canvas.dataset.pathSource = pathSource;
 
-    if (colorRef.current === "occupancy") {
-      const swatches: [string, string][] = [
-        [colors.occLow, "low"],
-        [colors.occMid, "mid"],
-        [colors.occHigh, "high"],
-      ];
-      ctx.font = "12px 'IBM Plex Mono', monospace";
-      ctx.fillStyle = colors.ink;
-      ctx.fillText("occ", 8, 16);
-      swatches.forEach((item, index) => {
-        const x = 40 + index * 44;
-        ctx.fillStyle = item[0];
-        ctx.fillRect(x, 6, 14, 12);
-        ctx.strokeStyle = colors.rule;
-        ctx.strokeRect(x, 6, 14, 12);
-        ctx.fillStyle = colors.mute;
-        ctx.fillText(item[1], x + 16, 16);
-      });
-    }
-
     ctx.fillStyle = colors.mute;
-    ctx.font = "12px 'IBM Plex Mono', monospace";
+    ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
     const start = current.start;
     const end = current.end;
     const span = Math.max(end - start, 1);
@@ -525,45 +586,14 @@ export const GraphCanvas = forwardRef<
       if (x > 40 && x < width - 48) ctx.fillText(label, x + 4, height - 8);
     }
 
-    drawMini(width, colors);
+    miniHandle.current?.redraw(view, width);
     canvas.dataset.ready = "1";
     canvas.dataset.scale = view.scaleX.toExponential(4);
-  };
-
-  function drawMini(width: number, colors: ReturnType<typeof palette>, draft?: { a: number; b: number }) {
-    const mini = miniRef.current;
-    if (!mini) return;
-    const ratio = window.devicePixelRatio || 1;
-    const height = 36;
-    mini.width = Math.max(1, Math.floor(width * ratio));
-    mini.height = Math.max(1, Math.floor(height * ratio));
-    mini.style.width = `${width}px`;
-    mini.style.height = `${height}px`;
-    const ctx = mini.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.fillStyle = colors.bg;
-    ctx.fillRect(0, 0, width, height);
-    const current = graphRef.current;
-    const span = Math.max(current.end - current.start, 1);
-    const xOf = (bp: number) => ((bp - current.start) / span) * (width - 8) + 4;
-    ctx.fillStyle = colors.navy;
-    for (const node of current.nodes) {
-      if (!node.backbone) continue;
-      const x = xOf(originOf(node));
-      const w = Math.max((node.length / span) * (width - 8), 1);
-      ctx.fillRect(x, 12, w, 6);
+    if (!readyPubRef.current) {
+      readyPubRef.current = true;
+      setCanvasReady(true);
     }
-    const view = viewRef.current;
-    const parent = canvasRef.current?.parentElement;
-    const visW = parent?.clientWidth ?? width;
-    const left = (0 - view.panX) / view.scaleX;
-    const right = (visW - view.panX) / view.scaleX;
-    const x1 = draft ? xOf(draft.a) : xOf(left);
-    const x2 = draft ? xOf(draft.b) : xOf(right);
-    ctx.strokeStyle = colors.gold;
-    ctx.strokeRect(Math.min(x1, x2), 4, Math.max(8, Math.abs(x2 - x1)), 28);
-  }
+  };
 
   function cancelAnim() {
     if (animRef.current == null) return;
@@ -604,38 +634,40 @@ export const GraphCanvas = forwardRef<
     animRef.current = requestAnimationFrame(tick);
   }
 
-  function bpFromMiniX(clientX: number): number {
-    const mini = miniRef.current;
-    const current = graphRef.current;
-    if (!mini) return current.start;
-    const bounds = mini.getBoundingClientRect();
-    const x = clientX - bounds.left;
-    const span = Math.max(current.end - current.start, 1);
-    const t = Math.max(0, Math.min(1, (x - 4) / Math.max(bounds.width - 8, 1)));
-    return current.start + t * span;
+  function panToBp(bp: number, animate = true) {
+    const parent = canvasRef.current?.parentElement;
+    if (!parent) return;
+    const next = { ...viewRef.current, panX: panXToCenter(bp, viewRef.current.scaleX, parent.clientWidth) };
+    applyView(next, animate);
   }
 
-  function jumpToBp(bp: number) {
-    const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
+  function zoomBy(factor: number) {
+    const parent = canvasRef.current?.parentElement;
     if (!parent) return;
     const view = viewRef.current;
-    view.panX = parent.clientWidth / 2 - bp * view.scaleX;
-    draw();
+    const x = parent.clientWidth / 2;
+    const world = (x - view.panX) / view.scaleX;
+    const scaleX = clampScale(view.scaleX * factor);
+    applyView({ ...view, scaleX, panX: x - world * scaleX }, true);
   }
 
-  function fitBpRange(a: number, b: number) {
-    const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
-    if (!parent) return;
-    const start = Math.min(a, b);
-    const end = Math.max(a, b);
-    if (end - start < 8) {
-      jumpToBp((start + end) / 2);
+  function fitNow() {
+    const next = targetView();
+    if (next) applyView(next, true);
+  }
+
+  function zoomSelectedNode() {
+    const parent = canvasRef.current?.parentElement;
+    const id = selectedRef.current;
+    const node = id ? graphRef.current.nodes.find((item) => item.id === id) : null;
+    if (!parent || !node) {
+      fitNow();
       return;
     }
-    const maxY = maxOf(graphRef.current.nodes.map((node) => node.y), 1);
-    applyView(fitView(start, end, maxY, parent.clientWidth, parent.clientHeight), true);
+    const origin = originOf(node);
+    const pad = Math.max(node.length * 4, graphRef.current.region_id === "ecoli" ? 8000 : 4000);
+    const maxY = maxOf(graphRef.current.nodes.map((item) => item.y), 1);
+    applyView(fitView(origin - pad, origin + node.length + pad, maxY, parent.clientWidth, parent.clientHeight), true);
   }
 
   useImperativeHandle(ref, () => ({
@@ -677,6 +709,21 @@ export const GraphCanvas = forwardRef<
       const svg = parts.join("");
       downloadBlob(`panloom-${graph.region_id}.svg`, new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${svg}`], { type: "image/svg+xml" }));
     },
+    zoomIn() {
+      zoomBy(1.25);
+    },
+    zoomOut() {
+      zoomBy(1 / 1.25);
+    },
+    fit() {
+      fitNow();
+    },
+    zoomToSelected() {
+      zoomSelectedNode();
+    },
+    panTo(bp, animate = true) {
+      panToBp(bp, animate);
+    },
   }));
 
   useEffect(() => {
@@ -694,30 +741,37 @@ export const GraphCanvas = forwardRef<
       const x = event.clientX - bounds.left;
       const world = (x - view.panX) / view.scaleX;
       const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12;
-      view.scaleX = Math.min(Math.max(view.scaleX * factor, 1e-9), 40);
+      view.scaleX = clampScale(view.scaleX * factor);
       view.panX = x - world * view.scaleX;
       draw();
     };
     let drag: { x: number; y: number; panX: number; panY: number } | null = null;
     const onDown = (event: PointerEvent) => {
+      if (event.button !== 0) return;
       cancelAnim();
       drag = { x: event.clientX, y: event.clientY, panX: viewRef.current.panX, panY: viewRef.current.panY };
-      canvas.style.cursor = "grabbing";
+      canvas.classList.add("is-grabbing");
+      canvas.classList.remove("is-over");
       canvas.setPointerCapture(event.pointerId);
     };
-    const hoverAt = (clientX: number, clientY: number) => {
-      const bounds = canvas.getBoundingClientRect();
-      const x = clientX - bounds.left;
-      const y = clientY - bounds.top;
-      const current = graphRef.current;
-      const node =
-        hitNode(current, viewRef.current, x, y) ??
-        current.nodes.find((item) => item.id === selectedRef.current) ??
-        null;
+    const hoverAt = (x: number, y: number, viewW: number, viewH: number) => {
+      let node = hitNode(graphRef.current, viewRef.current, x, y, 16);
+      const snap = samplePubRef.current;
+      if (!node && snap && Math.hypot(x - snap.x, y - snap.y) <= 20) {
+        node = graphRef.current.nodes.find((item) => item.id === snap.id) ?? null;
+      }
+      const nextId = node?.id ?? null;
+      if (hoverIdRef.current !== nextId) {
+        hoverIdRef.current = nextId;
+        canvas.classList.toggle("is-over", Boolean(nextId));
+        if (nextId) draw();
+      }
       setTip((prev) => {
-        if (!node) return prev ? null : prev;
-        if (prev?.node.id === node.id && Math.abs(prev.x - x) < 2 && Math.abs(prev.y - y) < 2) return prev;
-        return { node, x, y };
+        if (!node) return prev;
+        const box = rectOf(node, viewRef.current);
+        const pos = placeTip(box, 220, 92, viewW, viewH);
+        if (prev?.node.id === node.id && Math.abs(prev.left - pos.left) < 2 && Math.abs(prev.top - pos.top) < 2) return prev;
+        return { node, left: pos.left, top: pos.top };
       });
     };
     const onMove = (event: MouseEvent) => {
@@ -727,20 +781,86 @@ export const GraphCanvas = forwardRef<
         draw();
         return;
       }
-      hoverAt(event.clientX, event.clientY);
+      const bounds = canvas.getBoundingClientRect();
+      const fromCanvas = event.target === canvas || canvas.contains(event.target as Node);
+      const x = fromCanvas && Number.isFinite(event.offsetX) ? event.offsetX : event.clientX - bounds.left;
+      const y = fromCanvas && Number.isFinite(event.offsetY) ? event.offsetY : event.clientY - bounds.top;
+      const inside = x >= 0 && y >= 0 && x <= bounds.width && y <= bounds.height;
+      if (!inside) return;
+      hoverAt(x, y, bounds.width, bounds.height);
     };
+    pointerHoverRef.current = onMove;
     const onUp = (event: PointerEvent) => {
       if (!drag) return;
       const moved = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
       drag = null;
-      canvas.style.cursor = "";
+      canvas.classList.remove("is-grabbing");
       if (moved < 4) {
         const bounds = canvas.getBoundingClientRect();
         const node = hitNode(graphRef.current, viewRef.current, event.clientX - bounds.left, event.clientY - bounds.top);
         onSelectRef.current(node?.id ?? null);
       }
+      onMove(event);
     };
-    const onLeave = () => setTip(null);
+    const onLeave = (event: MouseEvent) => {
+      if (event.clientX < 2 && event.clientY < 2) return;
+      const next = event.relatedTarget;
+      if (next instanceof Node && canvas.parentElement?.contains(next)) return;
+      const bounds = canvas.getBoundingClientRect();
+      if (
+        event.clientX >= bounds.left &&
+        event.clientX <= bounds.right &&
+        event.clientY >= bounds.top &&
+        event.clientY <= bounds.bottom
+      ) {
+        return;
+      }
+      hoverIdRef.current = null;
+      canvas.classList.remove("is-over", "is-grabbing");
+      setTip(null);
+      draw();
+    };
+    const onContext = (event: MouseEvent) => {
+      event.preventDefault();
+      const bounds = canvas.getBoundingClientRect();
+      const node = hitNode(graphRef.current, viewRef.current, event.clientX - bounds.left, event.clientY - bounds.top);
+      if (!node) {
+        setMenu(null);
+        return;
+      }
+      onSelectRef.current(node.id);
+      setMenu({ x: event.clientX, y: event.clientY, node, path: pathThrough(allPaths(), node.id) });
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.target !== canvas) return;
+      const view = viewRef.current;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        view.panX += 48;
+        draw();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        view.panX -= 48;
+        draw();
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        view.panY += 32;
+        draw();
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        view.panY -= 32;
+        draw();
+      } else if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        zoomBy(1.25);
+      } else if (event.key === "-" || event.key === "_") {
+        event.preventDefault();
+        zoomBy(1 / 1.25);
+      } else if (event.key === "0") {
+        event.preventDefault();
+        fitNow();
+      }
+    };
     const onDbl = (event: MouseEvent) => {
       const bounds = canvas.getBoundingClientRect();
       const node = hitNode(graphRef.current, viewRef.current, event.clientX - bounds.left, event.clientY - bounds.top);
@@ -769,6 +889,10 @@ export const GraphCanvas = forwardRef<
     canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("mouseleave", onLeave);
     canvas.addEventListener("dblclick", onDbl);
+    canvas.addEventListener("contextmenu", onContext);
+    canvas.addEventListener("keydown", onKey);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelAnim();
       observer.disconnect();
@@ -780,41 +904,36 @@ export const GraphCanvas = forwardRef<
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("mouseleave", onLeave);
       canvas.removeEventListener("dblclick", onDbl);
+      canvas.removeEventListener("contextmenu", onContext);
+      canvas.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("pointermove", onMove);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph.region_id]);
 
   useEffect(() => {
-    const mini = miniRef.current;
-    if (!mini) return;
-    let drag: { a: number } | null = null;
-    const onDown = (event: PointerEvent) => {
-      cancelAnim();
-      drag = { a: bpFromMiniX(event.clientX) };
-      mini.setPointerCapture(event.pointerId);
+    if (!selected) return;
+    pulseAtRef.current = performance.now();
+    if (motionOff()) {
+      draw();
+      return;
+    }
+    const tick = () => {
+      draw();
+      if (performance.now() - pulseAtRef.current < 600) {
+        pulseRafRef.current = requestAnimationFrame(tick);
+      } else {
+        pulseRafRef.current = null;
+      }
     };
-    const onMove = (event: PointerEvent) => {
-      if (!drag) return;
-      drawMini(mini.clientWidth || 1, palette(), { a: drag.a, b: bpFromMiniX(event.clientX) });
-    };
-    const onUp = (event: PointerEvent) => {
-      if (!drag) return;
-      const b = bpFromMiniX(event.clientX);
-      const a = drag.a;
-      drag = null;
-      if (Math.abs(b - a) < 200) jumpToBp(b);
-      else fitBpRange(a, b);
-    };
-    mini.addEventListener("pointerdown", onDown);
-    mini.addEventListener("pointermove", onMove);
-    mini.addEventListener("pointerup", onUp);
+    pulseRafRef.current = requestAnimationFrame(tick);
     return () => {
-      mini.removeEventListener("pointerdown", onDown);
-      mini.removeEventListener("pointermove", onMove);
-      mini.removeEventListener("pointerup", onUp);
+      if (pulseRafRef.current != null) cancelAnimationFrame(pulseRafRef.current);
+      pulseRafRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [graph.region_id]);
+  }, [selected]);
 
   useEffect(() => {
     const next = targetView();
@@ -829,7 +948,7 @@ export const GraphCanvas = forwardRef<
   useEffect(() => {
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, tints, risk, highlight, colorMode, paths, hoverPaths, ghostPaths, layout, hoverBubble, graphSource, pathSource, thinEdges]);
+  }, [selected, tints, risk, highlight, colorMode, paths, hoverPaths, ghostPaths, layout, hoverBubble, graphSource, pathSource, thinEdges, layerGhosts, layerIsolate, showMinimap]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -839,47 +958,132 @@ export const GraphCanvas = forwardRef<
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const tracks = Boolean(bubbles.length || genes.length);
+  const geneOn = showGenes;
+  const divOn = showDiversity;
+  const bubbleOn = showBubbles;
+  const tracks = Boolean((geneOn && genes.length) || (bubbleOn && bubbles.length) || (divOn && columnStats.length));
+  const stack = geneOn && divOn && bubbleOn;
   const gene = tip ? geneOfRef.current[tip.node.id] : undefined;
   const bubble = tip ? bubbleOfRef.current[tip.node.id] : undefined;
+  const zh = lang === "zh";
+  const menuItems: MenuItem[] = menu
+    ? [
+        {
+          key: "pick-a",
+          label: zh ? "选为 A" : "Set as A",
+          icon: "flag",
+          disabled: !menu.path,
+          onSelect: () => {
+            if (menu.path) onPickARef.current?.(menu.path.id);
+          },
+        },
+        {
+          key: "pick-b",
+          label: zh ? "选为 B" : "Set as B",
+          icon: "flag",
+          disabled: !menu.path,
+          onSelect: () => {
+            if (menu.path) onPickBRef.current?.(menu.path.id);
+          },
+        },
+        { key: "sep-1", label: "", separator: true },
+        {
+          key: "zoom",
+          label: zh ? "缩放到此节点" : "Zoom to node",
+          icon: "target",
+          onSelect: () => {
+            onSelectRef.current(menu.node.id);
+            zoomSelectedNode();
+          },
+        },
+        {
+          key: "copy",
+          label: zh ? "复制节点 ID" : "Copy node ID",
+          icon: "copy",
+          onSelect: () => {
+            void copyText(menu.node.id).then((ok) => {
+              toast(ok ? (zh ? `已复制 ${menu.node.id}` : `Copied ${menu.node.id}`) : zh ? "复制失败" : "Copy failed", ok ? "ok" : "warn");
+            });
+          },
+        },
+        {
+          key: "matrix",
+          label: zh ? "在矩阵中定位" : "Locate in matrix",
+          icon: "grid",
+          disabled: !bubbleOfRef.current[menu.node.id],
+          onSelect: () => {
+            const col = bubbleOfRef.current[menu.node.id];
+            if (col) onSelectBubble?.(col);
+          },
+        },
+        {
+          key: "mark",
+          label: zh ? "加书签" : "Bookmark",
+          icon: "bookmark",
+          onSelect: () => {
+            addMark({ kind: "node", id: menu.node.id, label: menu.node.id });
+            toast(zh ? `已加书签 ${menu.node.id}` : `Bookmarked ${menu.node.id}`, "ok");
+          },
+        },
+      ]
+    : [];
 
   return (
     <div
       className="plate"
       data-track={tracks ? "1" : "0"}
       data-layout={layout}
-      data-stack="full"
+      data-stack={stack ? "full" : undefined}
+      data-minimap={showMinimap ? "1" : "0"}
       data-graph-source={graphSource}
       data-node-count={graph.node_count}
       data-path-source={pathSource}
     >
+      {showMinimap ? (
+        <div className="wb-minimap-row">
+          <MiniMap
+            ref={miniHandle}
+            graph={graph}
+            genes={geneOn ? genes : []}
+            lang={lang}
+            onCenter={(bp) => panToBp(bp, true)}
+            onPanDelta={(delta) => {
+              viewRef.current.panX -= delta * viewRef.current.scaleX;
+              draw();
+            }}
+          />
+        </div>
+      ) : null}
       <div className="graph-stage">
         <canvas
           ref={canvasRef}
           className="graph-canvas"
           role="img"
+          tabIndex={0}
           aria-label={graph.reference}
           data-graph={graphSource}
           data-graph-source={graphSource}
           data-node-count={graph.node_count}
           data-path-source={pathSource}
-          data-ready="0"
+          data-ready={canvasReady ? "1" : "0"}
           data-layout={layout}
+          data-sample-id={hitSample?.id}
+          data-sample-x={hitSample ? String(hitSample.x) : undefined}
+          data-sample-y={hitSample ? String(hitSample.y) : undefined}
+          onMouseMove={(event) => pointerHoverRef.current(event.nativeEvent)}
+          onPointerMove={(event) => pointerHoverRef.current(event.nativeEvent)}
         />
         {tip ? (
           <div
             className="graph-tip"
             data-surface="graph-tip"
-            style={{
-              left: Math.max(8, Math.min(tip.x + 12, 420)),
-              top: tip.y < 56 ? tip.y + 22 : Math.max(8, tip.y - 88),
-            }}
+            style={{ left: tip.left, top: tip.top }}
           >
             <p className="mono">
               <strong>{tip.node.id}</strong> · {tip.node.length} bp
             </p>
             <p>
-              {tip.node.backbone ? (lang === "zh" ? "主干" : "backbone") : lang === "zh" ? "非主干" : "off-backbone"}
+              {tip.node.backbone ? (zh ? "主干" : "backbone") : zh ? "非主干" : "off-backbone"}
               {tip.node.occupancy != null ? ` · occ=${tip.node.occupancy}` : ""}
             </p>
             {gene ? <p>{gene}</p> : null}
@@ -892,11 +1096,32 @@ export const GraphCanvas = forwardRef<
             {tip.node.preview ? <p className="mono graph-tip__seq">{tip.node.preview}</p> : null}
           </div>
         ) : null}
+        <CanvasOverlay
+          colorMode={colorMode}
+          genes={genes}
+          lang={lang}
+          onZoomIn={() => zoomBy(1.25)}
+          onZoomOut={() => zoomBy(1 / 1.25)}
+          onFit={fitNow}
+        />
+        {menu ? (
+          <ContextMenu
+            x={menu.x}
+            y={menu.y}
+            items={menuItems}
+            onClose={() => setMenu(null)}
+          />
+        ) : null}
       </div>
-      <GeneTrack genes={genes} start={graph.start} end={graph.end} selected={selectedGene} onSelect={onSelectGene ?? (() => undefined)} lang={lang} />
-      <DiversityTrack columns={columnStats} selected={selectedBubble} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
-      <BubbleTrack bubbles={bubbles} selected={selectedBubble ?? null} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
-      <canvas ref={miniRef} className="minimap" data-surface="minimap" aria-label={lang === "zh" ? "可点总览" : "Clickable minimap"} />
+      {geneOn ? (
+        <GeneTrack genes={genes} start={graph.start} end={graph.end} selected={selectedGene} onSelect={onSelectGene ?? (() => undefined)} lang={lang} />
+      ) : null}
+      {divOn ? (
+        <DiversityTrack columns={columnStats} selected={selectedBubble} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
+      ) : null}
+      {bubbleOn ? (
+        <BubbleTrack bubbles={bubbles} selected={selectedBubble ?? null} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />
+      ) : null}
     </div>
   );
 });

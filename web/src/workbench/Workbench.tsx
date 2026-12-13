@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CommandPalette, type PaletteCommand } from "../app/CommandPalette";
 import { Inspector } from "../app/Inspector";
 import { graphAsset, hasWalks, REGIONS, maskKeyOf } from "../app/prefs";
@@ -40,18 +40,22 @@ import {
   type CaseDone,
   type CaseStep,
 } from "../model/demo";
-import { clusterHapRows, columnsCoveredByNode, geneOverlappingNode, genesOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
+import { clusterHapRows, columnsCoveredByNode, geneNodeIds, geneOverlappingNode, genesOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
+import { alleleDistribution, isMissingAllele } from "../model/compare";
 import { columnEntropy, columnMissingness, fewestMissing, missingCount, mismatchCells, sortHapRows, type HapSort } from "../model/hapStats";
 import { searchHits, type SearchHit } from "../model/search";
 import { packedRefNames, threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
+import { REGIONS as REGION_WINDOWS } from "../model/catalog";
 import { BottomPane } from "./BottomPane";
-import { CaseBar } from "./CaseBar";
 import { COLORS, GENE_PALETTE, GHOST_COLORS, RECONCILE_COLOR } from "./constants";
 import { GraphTools } from "./GraphTools";
 import { HelpDialog } from "./HelpDialog";
+import { ActivityRail } from "./rail/ActivityRail";
 import { SidePanel } from "./SidePanel";
 import { StatusBar } from "./StatusBar";
-import { TopBar } from "./TopBar";
+import { TopBar, type RegionOption } from "./TopBar";
+import { WelcomeCard } from "./WelcomeCard";
+import { Splitter, ToastHost, toast, useBenchUi, useLayerStore, usePanelSize, type RailSection } from "./ui";
 import type {
   AllelesFile,
   Axis,
@@ -79,6 +83,24 @@ function typingTarget(target: EventTarget | null): boolean {
   if (!el) return false;
   return el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable;
 }
+
+function formatMb(chrom: string, start?: number, end?: number): string {
+  if (start == null || end == null) return chrom;
+  return `${chrom}:${(start / 1e6).toFixed(2)}–${(end / 1e6).toFixed(2)} Mb`;
+}
+
+function chromOf(reference?: string, fallback?: string): string {
+  if (fallback) return fallback;
+  const hit = reference?.match(/chr[\w]+/i);
+  return hit?.[0] ?? "";
+}
+
+const WORKFLOW_RAIL: Record<PanelId, RailSection> = {
+  look: "layers",
+  impute: "models",
+  audit: "audit",
+  results: "models",
+};
 
 export function Workbench() {
   const { t, lang, theme, setLang, setTheme, region, setRegion, method, setMethod, mask, setMask, panel, setPanel } = useTrial();
@@ -125,18 +147,29 @@ export function Workbench() {
   const [selectedGene, setSelectedGene] = useState<string | null>(null);
   const [hoverRow, setHoverRow] = useState<string | null>(null);
   const [hoverBubble, setHoverBubble] = useState<string | null>(null);
-  const [isolate, setIsolate] = useState(false);
-  const [ghosts, setGhosts] = useState(true);
+  const isolate = useLayerStore((s) => s.isolate);
+  const setIsolate = useLayerStore((s) => s.setIsolate);
+  const ghosts = useLayerStore((s) => s.ghosts);
+  const setGhosts = useLayerStore((s) => s.setGhosts);
   const [help, setHelp] = useState(false);
-  const [caseOpen, setCaseOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [copiedView, setCopiedView] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [demoIndex, setDemoIndex] = useState(0);
-  const wide = typeof window === "undefined" || window.matchMedia("(min-width: 901px)").matches;
-  const [sideOpen, setSideOpen] = useState(wide);
-  const [detailOpen, setDetailOpen] = useState(wide);
-  const [bottomOpen, setBottomOpen] = useState(true);
+  const sideOpen = useBenchUi((s) => s.sideOpen);
+  const inspectorOpen = useBenchUi((s) => s.inspectorOpen);
+  const dockOpen = useBenchUi((s) => s.dockOpen);
+  const dockMax = useBenchUi((s) => s.dockMax);
+  const welcomed = useBenchUi((s) => s.welcomed);
+  const setSideOpen = useBenchUi((s) => s.setSideOpen);
+  const setInspectorOpen = useBenchUi((s) => s.setInspectorOpen);
+  const setDockOpen = useBenchUi((s) => s.setDockOpen);
+  const openRail = useBenchUi((s) => s.openRail);
+  const setWelcomed = useBenchUi((s) => s.setWelcomed);
+  const [sideW, setSideW] = usePanelSize("side", 288, 220, 420);
+  const [inspectW, setInspectW] = usePanelSize("inspect", 360, 280, 520);
+  const [dockH, setDockH] = usePanelSize("dock", 280, 160, 900);
+  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches);
+  const [vpH, setVpH] = useState(() => (typeof window !== "undefined" ? window.innerHeight : 800));
   const [bottom, setBottom] = useState<BottomKind>(panel === "audit" || panel === "results" ? "scores" : "matrix");
   const [axis, setAxis] = useState<Axis>("freq");
   const [fig, setFig] = useState<FigKey>("m2");
@@ -169,6 +202,32 @@ export function Workbench() {
   const mash = useJson<Mash>("ecoli_mash.json");
   const models = useJson<ModelsCard>("models.json");
   const hybrid = useJson<Hybrid>("human_m2_hybrid.json");
+  const regionCatalog = useJson<{
+    regions?: { id: string; reference?: string; start?: number; end?: number; node_count?: number; path_count?: number }[];
+  }>("api/regions.json", true);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 899px)");
+    const onMq = () => setNarrow(mq.matches);
+    const onResize = () => setVpH(window.innerHeight);
+    mq.addEventListener("change", onMq);
+    window.addEventListener("resize", onResize);
+    return () => {
+      mq.removeEventListener("change", onMq);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!narrow) return;
+    setSideOpen(false);
+    setInspectorOpen(false);
+  }, [narrow, setSideOpen, setInspectorOpen]);
+
+  useEffect(() => {
+    if (narrow || welcomed) return;
+    openRail("tasks");
+  }, [narrow, welcomed, openRail]);
 
   const hasOccupancy = Boolean(graph.data?.nodes.some((node) => node.occupancy != null));
   const disableReason: Partial<Record<ColorMode, string>> = {
@@ -542,8 +601,8 @@ export function Workbench() {
     setDemoIndex(0);
     setZoom("overview");
     setPlaying(true);
-    setBottomOpen(true);
-  }, [setPanel, setRegion]);
+    setDockOpen(true);
+  }, [setPanel, setRegion, setDockOpen]);
 
   const resetAll = useCallback(() => {
     stopPlay();
@@ -558,7 +617,8 @@ export function Workbench() {
     setThread2(null);
     setCluster(false);
     setJoinColumn(null);
-  }, [stopPlay, resetView]);
+    toast(lang === "zh" ? "视图已重置" : "View reset", "ok");
+  }, [stopPlay, resetView, lang]);
 
   useEffect(() => {
     if (!playing || !graph.data || region !== DEMO_REGION) return;
@@ -747,6 +807,8 @@ export function Workbench() {
     setThread2(null);
     setCluster(false);
     setJoinColumn(null);
+    const label = REGIONS.find((item) => item.id === next)?.[lang] ?? next.toUpperCase();
+    toast(lang === "zh" ? `已切换到 ${label}` : `Switched to ${label}`, "ok");
   }
 
   function jumpToPos(pos: number) {
@@ -761,35 +823,44 @@ export function Workbench() {
     setColor("reconcile");
     setReconcileCat(cat);
     setBottom("reconcile");
-    setBottomOpen(true);
+    setDockOpen(true);
     markCase("reconcile");
   }
 
   function exportPng() {
     void graphRef.current?.exportPng();
     markCase("export");
+    toast(lang === "zh" ? "已导出 PNG" : "Exported PNG", "ok");
   }
 
   function exportSvg() {
     graphRef.current?.exportSvg();
     markCase("export");
+    toast(lang === "zh" ? "已导出 SVG" : "Exported SVG", "ok");
   }
 
   function exportCsv() {
-    if (!displayRows.length) return;
+    if (!displayRows.length) {
+      toast(lang === "zh" ? "没有矩阵可导出" : "No matrix to export", "warn");
+      return;
+    }
     downloadBlob(`panloom-${region}-completion.csv`, new Blob([completionCsv(displayRows, matrix.bubbles)], { type: "text/csv" }));
     markCase("export");
+    toast(lang === "zh" ? "已导出 CSV" : "Exported CSV", "ok");
   }
 
   async function exportCmd() {
     const ok = await copyText("python -m panloom eval-m2");
     setCopied(ok);
-    if (ok) markCase("export");
+    if (ok) {
+      markCase("export");
+      toast(lang === "zh" ? "已复制 eval-m2 命令" : "Copied eval-m2 command", "ok");
+    }
   }
 
   async function copyView() {
     const ok = await copyText(window.location.href);
-    setCopiedView(ok);
+    if (ok) toast(lang === "zh" ? "已复制链接" : "Link copied", "ok");
   }
 
   function exportSession() {
@@ -850,6 +921,7 @@ export function Workbench() {
     );
     downloadBlob("reproduce.sh", new Blob([reproduceSh(region)], { type: "text/plain" }));
     markCase("export");
+    toast(lang === "zh" ? "已导出会话包" : "Exported session pack", "ok");
   }
 
   function stepMismatch(dir: 1 | -1) {
@@ -899,8 +971,8 @@ export function Workbench() {
         setHelp((open) => !open);
       } else if (event.key === "1") applyLevel("overview");
       else if (event.key === "2") applyLevel("chain");
-      else if (event.key === "3") applyLevel("node");
-      else if (event.key === "4") applyLevel("bubble");
+      else if (event.key === "3") applyLevel("bubble");
+      else if (event.key === "4") applyLevel("node");
       else if (key === "d") {
         event.preventDefault();
         if (playing) stopPlay();
@@ -924,35 +996,66 @@ export function Workbench() {
   }, [applyLevel, playing, resetAll, startPlay, stopPlay, bottom, reconcileCat, reconcile.data, filteredRows, matrix.bubbles]);
 
   useEffect(() => {
-    if (panel === "impute") setBottom("matrix");
+    if (panel === "look" || panel === "impute") setBottom("matrix");
     if (panel === "audit" || panel === "results") setBottom("scores");
   }, [panel]);
+
+  useEffect(() => {
+    if (welcomed || query || selected || hap || thread) return;
+    const pane = document.getElementById("graph-pane");
+    const onFirst = () => setWelcomed(true);
+    pane?.addEventListener("pointerdown", onFirst);
+    return () => pane?.removeEventListener("pointerdown", onFirst);
+  }, [welcomed, query, selected, hap, thread, setWelcomed]);
 
   const coords = graph.data
     ? `${graph.data.reference} ${count(graph.data.start)}–${count(graph.data.end)}`
     : region.toUpperCase();
   const titles: Record<PanelId, string> = {
     look: lang === "zh" ? "看图" : "Look",
-    impute: lang === "zh" ? "做补全" : "Impute",
-    audit: lang === "zh" ? "看审计" : "Audit",
+    impute: lang === "zh" ? "补全" : "Impute",
+    audit: lang === "zh" ? "审计" : "Audit",
     results: lang === "zh" ? "结果" : "Results",
   };
-  const levelLabel =
-    zoom === "overview"
-      ? lang === "zh"
-        ? "总览"
-        : "Overview"
-      : zoom === "chain"
-        ? lang === "zh"
-          ? "链"
-          : "Chain"
-        : zoom === "bubble"
-          ? lang === "zh"
-            ? "气泡"
-            : "Bubble"
-          : lang === "zh"
-            ? "节点"
-            : "Node";
+
+  function onWorkflow(next: PanelId) {
+    setPanel(next);
+    const want = WORKFLOW_RAIL[next];
+    const ui = useBenchUi.getState();
+    ui.openRail(want);
+    if (next === "look" || next === "impute") setBottom("matrix");
+    else setBottom("scores");
+    ui.setDockOpen(true);
+  }
+
+  function jumpQuery(q: string) {
+    setQuery(q);
+    const next = searchHits(q, {
+      nodes: graph.data?.nodes ?? [],
+      haplotypes: displayRows.map((row) => row.id),
+      genes: genes.data?.genes ?? [],
+    });
+    if (next[0]) jumpHit(next[0]);
+  }
+
+  const regionItems: RegionOption[] = REGIONS.map((item) => {
+    const row = regionCatalog.data?.regions?.find((entry) => entry.id === item.id);
+    const win = REGION_WINDOWS.find((entry) => entry.id === item.id);
+    const chrom = chromOf(row?.reference, win?.chrom);
+    const start = row?.start ?? win?.start;
+    const end = row?.end ?? win?.end;
+    const coordsHint = formatMb(chrom, start, end) || row?.reference || item[lang];
+    const nodes = item.id === region ? (graph.data?.node_count ?? row?.node_count) : row?.node_count;
+    const haps = item.id === region && displayRows.length ? displayRows.length : undefined;
+    const parts = [
+      nodes != null ? `${count(nodes)} n` : "",
+      haps != null ? `${count(haps)} hap` : row?.path_count ? `${count(row.path_count)} th` : "",
+    ].filter(Boolean);
+    return { id: item.id, label: item[lang], coords: coordsHint, stats: parts.join(" · ") || undefined };
+  });
+
+  const sessionJump = Boolean(query || selected || hap || thread);
+  const showWelcome = !welcomed && !sessionJump;
 
   const freqItems: BarItem[] = m1api.data
     ? [
@@ -1039,7 +1142,7 @@ export function Workbench() {
           for (let col = 0; col < width; col += 1) {
             const a = row.observed[col] ?? ".";
             const b = against[col] ?? ".";
-            if (a === "." || b === "." || a === b) continue;
+            if (isMissingAllele(a) || isMissingAllele(b) || a === b) continue;
             out.push({ col, bubble: matrix.bubbles[col] ?? String(col), observed: a, predicted: b });
           }
           return out;
@@ -1071,6 +1174,21 @@ export function Workbench() {
   const pathSource = region === "ecoli" ? "gaf" : usingGbz ? "walks" : "bubble-members";
   const joinMode = usingGbz || matrix.siteCount ? "pos" : "bubble";
   const threads = threadNames(packed.data);
+  const inspectOptions = usingGbz ? threads : displayRows.map((row) => row.id);
+  const inspectA = usingGbz ? thread : hap;
+  const inspectB = usingGbz ? thread2 : hap2;
+  const inspectObservedA = displayRows.find((row) => row.id === inspectA)?.observed ?? "";
+  const inspectObservedB = displayRows.find((row) => row.id === inspectB)?.observed ?? "";
+  const inspectColumn = (() => {
+    const colId = joinColumn ?? linkedBubble;
+    if (!colId) return null;
+    const idx = matrix.bubbles.indexOf(colId);
+    if (idx < 0) return null;
+    const alleles = alleleDistribution(displayRows.map((row) => row.observed), idx);
+    return alleles.length ? { id: colId, alleles } : null;
+  })();
+  const inspectGeneNodes = gene ? geneNodeIds(graph.data?.nodes ?? [], gene) : [];
+  const geneOverlapCount = inspectGeneNodes.length || ((gene as { backbone?: string[] } | undefined)?.backbone?.length ?? 0);
   const refNames = packedRefNames(packed.data?.path_names ?? []);
   const canSwitchRef = usingGbz && refNames.both;
   const failureRows: FailureRecord[] = (() => {
@@ -1098,11 +1216,40 @@ export function Workbench() {
       members: bubbleMembers(id).length,
     }));
   }, [graphBubbles, hierarchy.data]);
-  const shownThreads = useMemo(() => {
-    const needle = threadFilter.trim().toLowerCase();
-    const list = needle ? threads.filter((name) => name.toLowerCase().includes(needle)) : threads;
-    return list.slice(0, 80);
-  }, [threads, threadFilter]);
+  function runTrySearch(q: string): boolean {
+    if (!graph.data) return false;
+    if (q === "s349695") {
+      const forks = graph.data.nodes.filter((item) => !item.backbone).map((item) => item.id);
+      const focus = demoFocusId(forks) ?? forks[0];
+      if (focus) {
+        onSelectNode(focus);
+        setZoom("node");
+        return true;
+      }
+    }
+    setQuery(q);
+    const next = searchHits(q, {
+      nodes: graph.data.nodes,
+      haplotypes: displayRows.map((row) => row.id),
+      genes: genes.data?.genes ?? [],
+    });
+    if (next[0]) jumpHit(next[0]);
+    return true;
+  }
+  const [pendingTry, setPendingTry] = useState<string | null>(null);
+  function trySearch(q: string) {
+    if (!runTrySearch(q)) {
+      setQuery(q);
+      setPendingTry(q);
+    }
+  }
+  useEffect(() => {
+    if (pendingTry && graph.data && displayRows.length) {
+      setPendingTry(null);
+      runTrySearch(pendingTry);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingTry, graph.data, displayRows.length]);
   const paletteCommands: PaletteCommand[] = (() => {
     const cmds: PaletteCommand[] = [];
     const needle = paletteQuery.trim().toLowerCase();
@@ -1141,14 +1288,77 @@ export function Workbench() {
     return cmds;
   })();
 
+  const hapRows = useMemo(
+    () => displayRows.map((row) => ({ id: row.id, missing: missingCount(row.observed) })),
+    [displayRows],
+  );
+  const graphStats = {
+    nodes: graph.data?.node_count,
+    edges: graph.data?.edge_count,
+    paths: graph.data?.path_count,
+    reference: graph.data?.reference,
+    start: graph.data?.start,
+    end: graph.data?.end,
+  };
+  const figDeployed: Partial<Record<FigKey, boolean>> = {
+    m2: true,
+    m1: false,
+    coverage: Boolean(coverage.data?.ecoli_coverage_train),
+    gene: true,
+    mash: false,
+    undeployed: false,
+  };
+
+  function startForkTask() {
+    const nodes = graph.data?.nodes ?? [];
+    const forks = nodes.filter((item) => !item.backbone).map((item) => item.id);
+    const id = demoFocusId(forks) ?? forks[0] ?? nodes[0]?.id ?? null;
+    if (!id) return;
+    setSelected(id);
+    setZoom("node");
+    setInspect("node");
+    setPanel("look");
+    markCase("fork");
+  }
+
+  function startCompareTask() {
+    if (usingGbz) {
+      if (threads[0]) setThread(threads[0]);
+      if (threads[1]) setThread2(threads[1]);
+      return;
+    }
+    const a = displayRows.find((row) => row.id === "HG002#1")?.id ?? displayRows[0]?.id ?? null;
+    const b = displayRows.find((row) => row.id === "HG002#2")?.id ?? displayRows[1]?.id ?? null;
+    if (a) setHap(a);
+    if (b && b !== a) {
+      setHap2(b);
+      markCase("compare");
+    }
+    setInspect("hap");
+  }
+
+  function startReconcileTask() {
+    pickReconcile("graph_only");
+  }
+
+  const dockMaxPx = Math.max(160, Math.floor(vpH * 0.7));
+  const benchStyle = {
+    "--side-w": narrow ? "0px" : sideOpen ? `${sideW}px` : "0px",
+    "--detail-w": narrow ? "0px" : inspectorOpen ? `${inspectW}px` : "0px",
+    ...(dockOpen && !dockMax ? { "--dock-h": `${Math.min(dockH, dockMaxPx)}px` } : {}),
+  } as CSSProperties;
+
   return (
     <div
       className="bench"
       data-bench="workbench"
       data-side={sideOpen ? "on" : "off"}
-      data-detail={detailOpen ? "on" : "off"}
-      data-bottom={bottomOpen ? "on" : "off"}
-      data-case={caseOpen ? "on" : "off"}
+      data-detail={inspectorOpen ? "on" : "off"}
+      data-bottom={dockOpen ? "on" : "off"}
+      data-dock-max={dockMax ? "1" : "0"}
+      data-case="off"
+      data-narrow={narrow ? "1" : "0"}
+      style={benchStyle}
       data-panel={panel}
       data-level={zoom}
       data-playing={playing ? "1" : "0"}
@@ -1183,38 +1393,49 @@ export function Workbench() {
         t={t}
         panel={panel}
         titles={titles}
-        levelLabel={levelLabel}
-        coords={coords}
+        region={region}
+        regionItems={regionItems}
         query={query}
         searchRef={searchRef}
         searchOpen={searchOpen}
         hits={hits}
         playing={playing}
-        copiedView={copiedView}
-        caseOpen={caseOpen}
         setQuery={setQuery}
         setSearchOpen={setSearchOpen}
         jumpHit={jumpHit}
+        jumpQuery={jumpQuery}
         startPlay={startPlay}
         stopPlay={stopPlay}
         resetAll={resetAll}
         copyView={copyView}
-        setCaseOpen={setCaseOpen}
         setLang={setLang}
         setTheme={setTheme}
         setHelp={setHelp}
+        onWorkflow={onWorkflow}
+        changeRegion={changeRegion}
+        exportPng={exportPng}
+        exportSvg={exportSvg}
+        exportCsv={exportCsv}
+        exportSession={exportSession}
+        exportCmd={exportCmd}
+        sideOpen={sideOpen}
+        inspectorOpen={inspectorOpen}
+        onToggleSide={() => setSideOpen(!sideOpen)}
+        onToggleInspector={() => setInspectorOpen(!inspectorOpen)}
       />
 
-      {caseOpen ? (
-      <CaseBar
-        lang={lang}
-        t={t}
-        caseDone={caseDone}
-        stepNow={stepNow}
-        allDone={allDone}
-        status={status}
-        onHide={() => setCaseOpen(false)}
-      />
+      <ActivityRail lang={lang} />
+
+      {narrow && (sideOpen || inspectorOpen) ? (
+        <button
+          type="button"
+          className="bench__scrim"
+          aria-label={lang === "zh" ? "关闭面板" : "Close panel"}
+          onClick={() => {
+            setSideOpen(false);
+            setInspectorOpen(false);
+          }}
+        />
       ) : null}
 
       <SidePanel
@@ -1236,16 +1457,25 @@ export function Workbench() {
         reconcileCat={reconcileCat}
         pickReconcile={pickReconcile}
         reconcileTotals={reconcileTotals}
-        selected={selected}
         thread={thread}
         thread2={thread2}
         hap={hap}
+        hap2={hap2}
         usingGbz={usingGbz}
         threads={threads}
         threadFilter={threadFilter}
         setThreadFilter={setThreadFilter}
-        shownThreads={shownThreads}
         pickThread={pickThread}
+        pickHaplotype={pickHaplotype}
+        setHap={setHap}
+        setHap2={setHap2}
+        hapRows={hapRows}
+        hapFilter={hapFilter}
+        setHapFilter={setHapFilter}
+        hapSort={hapSort}
+        setHapSort={setHapSort}
+        cluster={cluster}
+        setCluster={setCluster}
         zoom={zoom}
         applyLevel={applyLevel}
         method={method}
@@ -1266,13 +1496,35 @@ export function Workbench() {
         setAxis={setAxis}
         fig={fig}
         setFig={setFig}
+        figDeployed={figDeployed}
         exportPng={exportPng}
         exportSvg={exportSvg}
-        exportSession={exportSession}
         exportCsv={exportCsv}
+        exportSession={exportSession}
         exportCmd={exportCmd}
+        copyView={copyView}
         copied={copied}
+        layoutRef={layoutRef}
+        setLayoutRef={setLayoutRef}
+        canSwitchRef={canSwitchRef}
+        graphStats={graphStats}
+        hapCount={displayRows.length}
+        siteCount={matrix.siteCount}
+        caseDone={caseDone}
+        stepNow={stepNow}
+        allDone={allDone}
+        status={status}
+        onStartFork={startForkTask}
+        onStartCompare={startCompareTask}
+        onStartReconcile={startReconcileTask}
+        onResetCase={() => setCaseDone({ ...EMPTY_CASE })}
+        jumpToPos={jumpToPos}
+        reconcileSites={reconcileSites}
       />
+
+      {!narrow && sideOpen ? (
+        <Splitter name="side" axis="x" value={sideW} onChange={setSideW} min={220} max={420} resetValue={288} />
+      ) : null}
 
       <section className="bench__main" id="graph-pane">
         <GraphTools
@@ -1289,12 +1541,14 @@ export function Workbench() {
           setIsolate={setIsolate}
           selected={selected}
           applyLevel={applyLevel}
-          sideOpen={sideOpen}
-          setSideOpen={setSideOpen}
-          bottomOpen={bottomOpen}
-          setBottomOpen={setBottomOpen}
-          detailOpen={detailOpen}
-          setDetailOpen={setDetailOpen}
+          coords={coords}
+          viewWindow={viewWindow}
+          zoom={zoom}
+          onZoomIn={() => graphRef.current?.zoomIn()}
+          onZoomOut={() => graphRef.current?.zoomOut()}
+          onFit={() => graphRef.current?.fit()}
+          onZoomSelected={() => graphRef.current?.zoomToSelected()}
+          onReset={() => graphRef.current?.fit()}
         />
         <div className="bench__canvas">
           {graph.data ? (
@@ -1315,6 +1569,26 @@ export function Workbench() {
               pathSource={pathSource}
               thinEdges={zoom === "overview" && (graph.data.edge_count ?? graph.data.edges.length) > 4000}
               onPathActivate={usingGbz ? pickThread : setReference}
+              onPickA={(id) => {
+                if (usingGbz) {
+                  stopPlay();
+                  setThread(id);
+                } else {
+                  setReference(id);
+                }
+              }}
+              onPickB={(id) => {
+                if (usingGbz) {
+                  stopPlay();
+                  setThread2(id);
+                } else {
+                  stopPlay();
+                  setInspect("hap");
+                  setBottom("matrix");
+                  setHap2(id);
+                  if (hap && hap !== id) markCase("compare");
+                }
+              }}
               bubbles={bubbleIds}
               selectedBubble={linkedBubble}
               onSelectBubble={onSelectColumn}
@@ -1334,8 +1608,94 @@ export function Workbench() {
               {graph.error ? (lang === "zh" ? `${t(BENCH.fetchFailed)}：${graph.error}` : `${t(BENCH.fetchFailed)}: ${graph.error}`) : t(BENCH.loading)}
             </div>
           )}
+          {showWelcome ? (
+            <WelcomeCard
+              lang={lang}
+              onTryC4A={() => {
+                jumpQuery("C4A");
+                setWelcomed(true);
+              }}
+              onTour={() => {
+                openRail("tasks");
+                setWelcomed(true);
+              }}
+              onHelp={() => {
+                setHelp(true);
+                setWelcomed(true);
+              }}
+              onDismiss={() => setWelcomed(true)}
+            />
+          ) : null}
         </div>
+        <Splitter
+          name="dock"
+          axis="y"
+          reverse
+          value={Math.min(dockH, dockMaxPx)}
+          onChange={setDockH}
+          min={160}
+          max={dockMaxPx}
+          resetValue={280}
+        />
+        <BottomPane
+          lang={lang}
+          t={t}
+          bottom={bottom}
+          setBottom={setBottom}
+          matrixBusy={matrixBusy}
+          matrixErr={matrixErr}
+          displayRows={displayRows}
+          filteredRows={filteredRows}
+          hapFilter={hapFilter}
+          setHapFilter={setHapFilter}
+          hapSort={hapSort}
+          setHapSort={setHapSort}
+          cluster={cluster}
+          setCluster={setCluster}
+          hap={hap}
+          hap2={hap2}
+          pickHaplotype={pickHaplotype}
+          setReference={setReference}
+          usingGbz={usingGbz}
+          joinColumn={joinColumn}
+          linkedBubble={linkedBubble}
+          highlightColumns={highlightColumns}
+          onSelectColumn={onSelectColumn}
+          onImputeCell={onImputeCell}
+          filled={filled}
+          viewMode={viewMode}
+          setViewMode={setViewMode}
+          setHoverRow={setHoverRow}
+          setHoverBubble={setHoverBubble}
+          matrix={matrix}
+          graphLoading={graph.loading}
+          graphError={graph.error}
+          nodeRows={nodeRows}
+          selected={selected}
+          onSelectNode={onSelectNode}
+          setZoom={setZoom}
+          setNodeSort={setNodeSort}
+          reconcileLoading={reconcile.loading}
+          reconcileError={reconcile.error}
+          reconcileSites={reconcileSites}
+          jumpToPos={jumpToPos}
+          reconcileCat={reconcileCat}
+          reconcileTotals={reconcileTotals}
+          failuresLoading={failuresDoc.loading}
+          failuresError={failuresDoc.error}
+          failureRows={failureRows}
+          bubbleRows={bubbleRows}
+          barItems={barItems}
+          panel={panel}
+          axis={axis}
+          fig={fig}
+          stepMismatch={stepMismatch}
+        />
       </section>
+
+      {!narrow && inspectorOpen ? (
+        <Splitter name="inspect" axis="x" reverse value={inspectW} onChange={setInspectW} min={280} max={520} resetValue={360} />
+      ) : null}
 
       <Inspector
         kind={inspectKind}
@@ -1351,65 +1711,94 @@ export function Workbench() {
         loading={graph.loading}
         error={graph.error}
         lang={lang}
+        usingGbz={usingGbz}
+        options={inspectOptions}
+        a={inspectA}
+        b={inspectB}
+        observedA={inspectObservedA}
+        observedB={inspectObservedB}
+        columnIds={matrix.bubbles}
+        genes={genes.data?.genes ?? []}
+        selectedGene={selectedGene}
+        overlapCount={geneOverlapCount}
+        geneNodes={inspectGeneNodes}
+        column={inspectColumn}
         onJumpNode={(id) => {
           onSelectNode(id);
           setZoom("node");
         }}
         onJumpCol={onSelectColumn}
-      />
-
-      <BottomPane
-        lang={lang}
-        t={t}
-        bottom={bottom}
-        setBottom={setBottom}
-        matrixBusy={matrixBusy}
-        matrixErr={matrixErr}
-        displayRows={displayRows}
-        filteredRows={filteredRows}
-        hapFilter={hapFilter}
-        setHapFilter={setHapFilter}
-        hapSort={hapSort}
-        setHapSort={setHapSort}
-        cluster={cluster}
-        setCluster={setCluster}
-        hap={hap}
-        hap2={hap2}
-        pickHaplotype={pickHaplotype}
-        setReference={setReference}
-        usingGbz={usingGbz}
-        joinColumn={joinColumn}
-        linkedBubble={linkedBubble}
-        highlightColumns={highlightColumns}
-        onSelectColumn={onSelectColumn}
-        onImputeCell={onImputeCell}
-        filled={filled}
-        viewMode={viewMode}
-        setHoverRow={setHoverRow}
-        setHoverBubble={setHoverBubble}
-        matrix={matrix}
-        graphLoading={graph.loading}
-        graphError={graph.error}
-        nodeRows={nodeRows}
-        selected={selected}
-        onSelectNode={onSelectNode}
-        setZoom={setZoom}
-        setBottomOpen={setBottomOpen}
-        setNodeSort={setNodeSort}
-        reconcileLoading={reconcile.loading}
-        reconcileError={reconcile.error}
-        reconcileSites={reconcileSites}
-        jumpToPos={jumpToPos}
-        reconcileCat={reconcileCat}
-        reconcileTotals={reconcileTotals}
-        failuresLoading={failuresDoc.loading}
-        failuresError={failuresDoc.error}
-        failureRows={failureRows}
-        bubbleRows={bubbleRows}
-        barItems={barItems}
-        panel={panel}
-        axis={axis}
-        fig={fig}
+        onJumpGene={(symbol) => jumpHit({ kind: "gene", id: symbol, label: symbol })}
+        onJumpHap={(id) => {
+          if (usingGbz) setThread(id);
+          else setReference(id);
+        }}
+        onTrySearch={trySearch}
+        onZoomNode={() => {
+          if (selected) setZoom("node");
+        }}
+        onLocateMatrix={() => {
+          setBottom("matrix");
+          setDockOpen(true);
+        }}
+        onSetA={(id) => {
+          if (usingGbz) {
+            setThread(id);
+            if (thread2 === id) setThread2(null);
+          } else {
+            setReference(id);
+          }
+        }}
+        onSetB={(id) => {
+          if (usingGbz) {
+            if (!thread) setThread(id);
+            else if (thread !== id) setThread2(id);
+          } else if (!hap) {
+            setHap(id);
+            setInspect("hap");
+          } else if (hap !== id) {
+            setHap2(id);
+            setInspect("hap");
+          }
+        }}
+        onChangeA={(id) => {
+          if (usingGbz) {
+            setThread(id);
+            if (id && thread2 === id) setThread2(null);
+          } else {
+            setHap(id);
+            setInspect("hap");
+            if (id && hap2 === id) setHap2(null);
+          }
+        }}
+        onChangeB={(id) => {
+          if (usingGbz) {
+            setThread2(id);
+            if (id && thread === id) setThread(null);
+          } else {
+            setHap2(id);
+            setInspect("hap");
+            if (id && hap === id) setHap(null);
+          }
+        }}
+        onSwap={() => {
+          if (usingGbz) {
+            setThread(thread2);
+            setThread2(thread);
+          } else {
+            setHap(hap2);
+            setHap2(hap);
+          }
+        }}
+        onClear={() => {
+          if (usingGbz) {
+            setThread(null);
+            setThread2(null);
+          } else {
+            setHap(null);
+            setHap2(null);
+          }
+        }}
       />
       <StatusBar
         lang={lang}
@@ -1423,10 +1812,15 @@ export function Workbench() {
         thread={thread}
         node={node}
         gene={gene}
+        hap={hap}
         pooled={pooled}
         method={method}
+        m2Deployed={m2api.data?.deployed_on_figure === method}
+        inspectorOpen={inspectorOpen}
+        onToggleInspector={() => setInspectorOpen(!inspectorOpen)}
         t={t}
       />
+      <ToastHost lang={lang} />
       <p className="live" aria-live="polite">
         {status}
       </p>

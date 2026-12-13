@@ -1,15 +1,89 @@
-import type { Dispatch, SetStateAction } from "react";
-import { Pills } from "../app/Explorer";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { isLayoutRef } from "../app/prefs";
 import type { LayoutMode, LayoutRef, ZoomLevel } from "../app/prefs";
 import type { Lang } from "../content/copy";
 import { BENCH } from "../content/copy";
+import { count } from "../data/format";
+import { Icon } from "./ui/Icon";
+import { Kbd } from "./ui/Kbd";
+import { MenuButton, type MenuItem } from "./ui/Menu";
+import { useLayerStore } from "./ui/layerStore";
 
 type TFn = (text: Record<Lang, string>) => string;
+
+const HINT_KEY = "panloom.bench.canvasHint";
+
+function readHint(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.localStorage.getItem(HINT_KEY) !== "0";
+}
+
+function Segment<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (key: T) => void;
+  options: { key: T; label: string; hint?: string; disabled?: boolean; title?: string }[];
+}) {
+  return (
+    <div className="wb-seg" role="radiogroup" aria-label={label}>
+      {options.map((option) => (
+        <button
+          key={option.key}
+          type="button"
+          role="radio"
+          className={option.key === value ? "wb-seg__btn is-on" : "wb-seg__btn"}
+          aria-checked={option.key === value}
+          disabled={option.disabled}
+          title={option.title ?? (option.hint ? `${option.label} (${option.hint})` : option.label)}
+          onClick={() => onChange(option.key)}
+        >
+          <span>{option.label}</span>
+          {option.hint ? <Kbd>{option.hint}</Kbd> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function IconToggle({
+  pressed,
+  title,
+  label,
+  icon,
+  onClick,
+  disabled,
+}: {
+  pressed?: boolean;
+  title: string;
+  label: string;
+  icon: Parameters<typeof Icon>[0]["name"];
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      className={pressed ? "wb-icon-btn is-on" : "wb-icon-btn"}
+      aria-pressed={pressed}
+      aria-label={label}
+      title={title}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <Icon name={icon} />
+    </button>
+  );
+}
 
 export function GraphTools({
   lang,
   t,
+  zoom = "overview",
   layout,
   setLayout,
   layoutRef,
@@ -21,15 +95,17 @@ export function GraphTools({
   setIsolate,
   selected,
   applyLevel,
-  sideOpen,
-  setSideOpen,
-  bottomOpen,
-  setBottomOpen,
-  detailOpen,
-  setDetailOpen,
+  coords,
+  viewWindow,
+  onZoomIn,
+  onZoomOut,
+  onFit,
+  onZoomSelected,
+  onReset,
 }: {
   lang: Lang;
   t: TFn;
+  zoom?: ZoomLevel;
   layout: LayoutMode;
   setLayout: (layout: LayoutMode) => void;
   layoutRef: LayoutRef;
@@ -41,69 +117,192 @@ export function GraphTools({
   setIsolate: Dispatch<SetStateAction<boolean>>;
   selected: string | null;
   applyLevel: (level: ZoomLevel) => void;
-  sideOpen: boolean;
-  setSideOpen: Dispatch<SetStateAction<boolean>>;
-  bottomOpen: boolean;
-  setBottomOpen: Dispatch<SetStateAction<boolean>>;
-  detailOpen: boolean;
-  setDetailOpen: Dispatch<SetStateAction<boolean>>;
+  coords?: string;
+  viewWindow?: { start: number; end: number } | null;
+  onZoomIn?: () => void;
+  onZoomOut?: () => void;
+  onFit?: () => void;
+  onZoomSelected?: () => void;
+  onReset?: () => void;
 }) {
+  const zh = lang === "zh";
+  const legend = useLayerStore((s) => s.showLegend);
+  const setShowLegend = useLayerStore((s) => s.setShowLegend);
+  const [hint, setHint] = useState(readHint);
+
+  const windowText =
+    viewWindow != null
+      ? zh
+        ? `窗口 ${count(viewWindow.start)}–${count(viewWindow.end)}`
+        : `win ${count(viewWindow.start)}–${count(viewWindow.end)}`
+      : "";
+
+  const moreItems: MenuItem[] = [
+    {
+      key: "zoom-sel",
+      label: t(BENCH.zoomSelected),
+      icon: "target",
+      disabled: !selected,
+      onSelect: () => {
+        applyLevel("node");
+        onZoomSelected?.();
+      },
+    },
+    {
+      key: "reset",
+      label: t(BENCH.resetZoom),
+      icon: "undo",
+      onSelect: () => {
+        applyLevel("overview");
+        onReset?.();
+      },
+    },
+    { key: "sep", label: "", separator: true },
+    {
+      key: "isolate",
+      label: isolate ? (zh ? "取消只看选中" : "Show all paths") : t(BENCH.isolate),
+      icon: "filter",
+      onSelect: () => setIsolate((value) => !value),
+    },
+    {
+      key: "ghosts",
+      label: ghosts ? (zh ? "隐藏淡影路径" : "Hide ghost paths") : t(BENCH.ghosts),
+      icon: "layers",
+      onSelect: () => setGhosts((value) => !value),
+    },
+    {
+      key: "legend",
+      label: legend ? (zh ? "隐藏图例" : "Hide legend") : zh ? "图例" : "Legend",
+      icon: "list",
+      onSelect: () => setShowLegend(!legend),
+    },
+  ];
+
   return (
-    <div className="bench__tools" data-surface="graph-tools">
-      <Pills
-        legend={lang === "zh" ? "布局" : "Layout"}
-        value={layout}
-        onChange={setLayout}
-        options={[
-          { key: "blocks", label: t(BENCH.blocks) },
-          { key: "tubes", label: t(BENCH.tubes) },
-        ]}
-      />
-      <span data-surface="layout-ref">
-        <Pills
-          legend={t(BENCH.layoutRef)}
-          value={layoutRef}
-          onChange={(next) => {
-            if (isLayoutRef(next) && canSwitchRef) setLayoutRef(next);
-          }}
+    <div className="bench__tools wb-viewbar" data-surface="graph-tools">
+      <div className="wb-viewbar__main">
+        <Segment
+          label={zh ? "缩放级别" : "Zoom level"}
+          value={zoom}
+          onChange={applyLevel}
           options={[
-            {
-              key: "GRCh38",
-              label: "GRCh38",
-              disabled: !canSwitchRef,
-              title: canSwitchRef ? undefined : lang === "zh" ? "path_names 没有第二条参考" : "path_names has no second reference",
-            },
-            {
-              key: "CHM13",
-              label: "CHM13",
-              disabled: !canSwitchRef,
-              title: canSwitchRef ? undefined : lang === "zh" ? "path_names 没有第二条参考" : "path_names has no second reference",
-            },
+            { key: "overview", label: zh ? "总览" : "Overview", hint: "1" },
+            { key: "chain", label: zh ? "链" : "Chain", hint: "2" },
+            { key: "bubble", label: zh ? "气泡" : "Bubble", hint: "3" },
+            { key: "node", label: zh ? "节点" : "Node", hint: "4" },
           ]}
         />
-      </span>
-      <button type="button" className={ghosts ? "btn btn--quiet is-on" : "btn btn--quiet"} aria-pressed={ghosts} onClick={() => setGhosts((value) => !value)}>
-        {t(BENCH.ghosts)}
-      </button>
-      <button type="button" className={isolate ? "btn btn--quiet is-on" : "btn btn--quiet"} aria-pressed={isolate} onClick={() => setIsolate((value) => !value)}>
-        {t(BENCH.isolate)}
-      </button>
-      <button type="button" className="btn btn--quiet" disabled={!selected} onClick={() => applyLevel("node")}>
-        {t(BENCH.zoomSelected)}
-      </button>
-      <button type="button" className="btn btn--quiet" onClick={() => applyLevel("overview")}>
-        {t(BENCH.resetZoom)}
-      </button>
-      <button type="button" className="btn btn--quiet" onClick={() => setSideOpen((open) => !open)} aria-pressed={!sideOpen}>
-        {sideOpen ? t(BENCH.collapse) : t(BENCH.expand)}
-      </button>
-      <button type="button" className="btn btn--quiet" onClick={() => setBottomOpen((open) => !open)}>
-        {bottomOpen ? t(BENCH.hideBottom) : t(BENCH.showBottom)}
-      </button>
-      <button type="button" className="btn btn--quiet" onClick={() => setDetailOpen((open) => !open)}>
-        {detailOpen ? t(BENCH.hideDetail) : t(BENCH.showDetail)}
-      </button>
-      <span className="hint">{t(BENCH.canvasHint)}</span>
+        <Segment
+          label={zh ? "布局" : "Layout"}
+          value={layout}
+          onChange={setLayout}
+          options={[
+            { key: "blocks", label: t(BENCH.blocks) },
+            { key: "tubes", label: t(BENCH.tubes) },
+          ]}
+        />
+        <span className="wb-viewbar__ref" data-surface="layout-ref">
+          <Segment
+            label={t(BENCH.layoutRef)}
+            value={layoutRef}
+            onChange={(next) => {
+              if (isLayoutRef(next) && canSwitchRef) setLayoutRef(next);
+            }}
+            options={[
+              {
+                key: "GRCh38",
+                label: "GRCh38",
+                disabled: !canSwitchRef,
+                title: canSwitchRef ? "GRCh38" : zh ? "path_names 没有第二条参考" : "path_names has no second reference",
+              },
+              {
+                key: "CHM13",
+                label: "CHM13",
+                disabled: !canSwitchRef,
+                title: canSwitchRef ? "CHM13" : zh ? "path_names 没有第二条参考" : "path_names has no second reference",
+              },
+            ]}
+          />
+        </span>
+      </div>
+      <div className="wb-viewbar__icons">
+        <IconToggle title={zh ? "缩小" : "Zoom out"} label={zh ? "缩小" : "Zoom out"} icon="minus" onClick={() => onZoomOut?.()} />
+        <IconToggle title={zh ? "放大" : "Zoom in"} label={zh ? "放大" : "Zoom in"} icon="plus" onClick={() => onZoomIn?.()} />
+        <IconToggle title={zh ? "适应窗口" : "Fit"} label={zh ? "适应窗口" : "Fit"} icon="fit" onClick={() => onFit?.()} />
+        <span className="wb-viewbar__rare">
+          <IconToggle
+            title={t(BENCH.zoomSelected)}
+            label={t(BENCH.zoomSelected)}
+            icon="target"
+            disabled={!selected}
+            onClick={() => {
+              applyLevel("node");
+              onZoomSelected?.();
+            }}
+          />
+          <IconToggle
+            title={t(BENCH.resetZoom)}
+            label={t(BENCH.resetZoom)}
+            icon="undo"
+            onClick={() => {
+              applyLevel("overview");
+              onReset?.();
+            }}
+          />
+          <IconToggle
+            pressed={isolate}
+            title={t(BENCH.isolate)}
+            label={t(BENCH.isolate)}
+            icon="filter"
+            onClick={() => setIsolate((value) => !value)}
+          />
+          <IconToggle
+            pressed={ghosts}
+            title={t(BENCH.ghosts)}
+            label={t(BENCH.ghosts)}
+            icon="layers"
+            onClick={() => setGhosts((value) => !value)}
+          />
+          <IconToggle
+            pressed={legend}
+            title={zh ? "图例" : "Legend"}
+            label={zh ? "图例" : "Legend"}
+            icon="list"
+            onClick={() => setShowLegend(!legend)}
+          />
+        </span>
+        <span className="wb-viewbar__more">
+          <MenuButton label={zh ? "更多" : "More"} icon="more" align="end" compact items={moreItems} />
+        </span>
+      </div>
+      <div className="wb-viewbar__end">
+        <p className="wb-viewbar__pos mono" data-surface="view-pos" title={[coords, windowText].filter(Boolean).join(" · ")}>
+          <span>{coords ?? ""}</span>
+          {windowText ? <span>{windowText}</span> : null}
+        </p>
+        {hint ? (
+          <p className="wb-viewbar__hint" data-surface="view-hint">
+            <Icon name="drag" size={14} />
+            <span>{zh ? "拖动平移 · 滚轮缩放 · 单击节点查看详情" : "Drag to pan · wheel to zoom · click a node to inspect"}</span>
+            <button
+              type="button"
+              className="wb-icon-btn wb-icon-btn--tiny"
+              aria-label={zh ? "关闭提示" : "Dismiss hint"}
+              title={zh ? "关闭提示" : "Dismiss"}
+              onClick={() => {
+                setHint(false);
+                try {
+                  window.localStorage.setItem(HINT_KEY, "0");
+                } catch {
+                  /* storage blocked */
+                }
+              }}
+            >
+              <Icon name="x" size={12} />
+            </button>
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

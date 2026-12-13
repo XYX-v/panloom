@@ -1,0 +1,702 @@
+/* Activity rail + side panel. SHELL owns grid placement; keep the rail a flex column. */
+
+.wb-rail {
+  display: flex;
+  flex-direction: column;
+  width: 48px;
+  min-width: 48px;
+  box-sizing: border-box;
+  background: var(--panel);
+}
+
+.wb-rail__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  min-height: 32px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+}
+
+.wb-rail__btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.wb-rail__btn.is-on,
+.wb-rail__btn[aria-selected="true"] {
+  color: var(--navy);
+  background: var(--active);
+}
+
+.wb-rail__btn.is-on::before,
+.wb-rail__btn[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--navy);
+}
+
+.wb-rail__btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.bench__side.wb-side {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  background: var(--panel);
+  min-width: 0;
+  font: var(--wb-font);
+}
+
+.wb-side__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.wb-side__title {
+  flex: 1;
+  margin: 0;
+  font: 12px/1.4 var(--font-text);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wb-side__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+}
+
+.wb-side__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wb-side__kicker {
+  margin: 0;
+  font: 12px/1.4 var(--font-text);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wb-side__hint,
+.wb-side__meta,
+.wb-side__status {
+  margin: 0;
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.wb-side__status {
+  color: var(--ink);
+}
+
+.wb-side__warn {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--madder);
+  border-radius: var(--radius-s);
+  color: var(--madder);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.wb-side__rule {
+  height: 1px;
+  background: var(--line);
+}
+
+.wb-side__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.wb-side__btn,
+.wb-icon-btn,
+.wb-seg,
+.wb-slot,
+.wb-toggle,
+.wb-task-card,
+.wb-region-card,
+.wb-color-row,
+.wb-method,
+.wb-fig,
+.wb-audit-card,
+.wb-site-row,
+.wb-export-row,
+.wb-hap-row__main {
+  min-height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: start;
+}
+
+.wb-side__btn,
+.wb-seg,
+.wb-slot,
+.wb-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  text-decoration: none;
+}
+
+.wb-side__btn--tiny {
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.wb-icon-btn {
+  width: 32px;
+  padding: 0;
+  flex: none;
+}
+
+.wb-side__btn:hover,
+.wb-icon-btn:hover,
+.wb-seg:hover,
+.wb-slot:hover,
+.wb-toggle:hover,
+.wb-task-card:hover,
+.wb-region-card:hover,
+.wb-color-row:hover,
+.wb-method:hover,
+.wb-fig:hover,
+.wb-audit-card:hover,
+.wb-site-row:hover,
+.wb-export-row:hover,
+.wb-hap-row__main:hover {
+  background: var(--hover);
+  border-color: var(--navy);
+}
+
+.wb-side__btn:focus-visible,
+.wb-icon-btn:focus-visible,
+.wb-seg:focus-visible,
+.wb-slot:focus-visible,
+.wb-toggle:focus-visible,
+.wb-task-card:focus-visible,
+.wb-region-card:focus-visible,
+.wb-color-row:focus-visible,
+.wb-method:focus-visible,
+.wb-fig:focus-visible,
+.wb-audit-card:focus-visible,
+.wb-site-row:focus-visible,
+.wb-export-row:focus-visible,
+.wb-hap-row__main:focus-visible,
+.wb-side__select:focus-visible,
+.wb-side__input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.wb-side__btn:disabled,
+.wb-icon-btn:disabled,
+.wb-seg:disabled,
+.wb-slot:disabled,
+.wb-color-row:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wb-side__select,
+.wb-side__input {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  color: var(--ink);
+  font: var(--wb-mono);
+}
+
+.wb-progress {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.wb-progress__bar {
+  display: block;
+  height: 100%;
+  background: var(--navy);
+}
+
+.wb-task-cards,
+.wb-region-cards,
+.wb-fig-list,
+.wb-site-list,
+.wb-export-list,
+.wb-toggle-list,
+.wb-color-list,
+.wb-method-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wb-task-card,
+.wb-region-card,
+.wb-method,
+.wb-audit-card,
+.wb-export-row,
+.wb-fig {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+}
+
+.wb-task-card__tick {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  color: var(--panel);
+}
+
+.wb-task-card__tick.is-on {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+.wb-task-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.wb-task-card__title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.wb-task-card__go {
+  color: var(--navy);
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.wb-task-card.is-done {
+  border-color: var(--navy);
+}
+
+.wb-region-cards {
+  gap: 4px;
+}
+
+.wb-region-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1px;
+  padding: 6px 8px;
+}
+
+.wb-region-card__name {
+  font-weight: 600;
+}
+
+.wb-region-card__coord,
+.wb-region-card__stats {
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.wb-region-card.is-on,
+.wb-color-row.is-on,
+.wb-method.is-on,
+.wb-fig.is-on,
+.wb-audit-card.is-on,
+.wb-seg.is-on,
+.wb-slot.is-on,
+.wb-toggle.is-on {
+  border-color: var(--navy);
+  background: var(--active);
+}
+
+.wb-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.wb-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.wb-facts dt {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.wb-facts dd {
+  margin: 0;
+  font-size: 11px;
+}
+
+.wb-color-row,
+.wb-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 8px;
+}
+
+.wb-swatch {
+  display: block;
+  width: 36px;
+  height: 10px;
+  flex: none;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+}
+
+.wb-swatch--lg {
+  width: 100%;
+  height: 8px;
+}
+
+.wb-legend-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--panel-2);
+}
+
+.wb-legend-card p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.wb-toggle__knob {
+  width: 28px;
+  height: 16px;
+  flex: none;
+  border-radius: 99px;
+  background: var(--line-strong);
+  position: relative;
+}
+
+.wb-toggle__knob::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 99px;
+  background: var(--panel);
+}
+
+.wb-toggle.is-on .wb-toggle__knob {
+  background: var(--navy);
+}
+
+.wb-toggle.is-on .wb-toggle__knob::after {
+  left: 14px;
+}
+
+.wb-ab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb-hap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: min(52vh, 420px);
+  overflow: auto;
+}
+
+.wb-hap-list button {
+  width: auto;
+}
+
+.wb-hap-row {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.wb-hap-row__main {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.wb-hap-row__main .mono {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  font-size: 11px;
+}
+
+.wb-hap-row__miss {
+  margin-inline-start: auto;
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.wb-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 99px;
+}
+
+.wb-slot {
+  width: 32px;
+  flex: none;
+  padding: 0;
+  font: var(--wb-mono);
+  font-weight: 600;
+}
+
+.wb-slot.is-b.is-on {
+  border-color: var(--gold);
+  background: rgba(196, 123, 22, 0.16);
+}
+
+.wb-method {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.wb-method__name {
+  font-weight: 600;
+}
+
+.wb-method__blurb {
+  color: var(--mute);
+  font-size: 12px;
+}
+
+.wb-fig {
+  justify-content: space-between;
+}
+
+.wb-curve {
+  overflow: hidden;
+}
+
+.wb-curve .curve {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 120px;
+}
+
+.wb-audit-cats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wb-audit-card {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 8px;
+  align-items: center;
+}
+
+.wb-audit-card .wb-dot {
+  grid-row: 1 / span 3;
+}
+
+.wb-audit-card__n {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.wb-audit-card__label {
+  font-size: 13px;
+}
+
+.wb-audit-card__blurb {
+  color: var(--mute);
+  font-size: 11px;
+}
+
+.wb-site-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.wb-export-row__icon {
+  display: flex;
+  color: var(--navy);
+}
+
+.wb-export-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.wb-export-row__file {
+  color: var(--mute);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.wb-side .wb-case {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-side .wb-case li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  font-size: 12px;
+}
+
+.wb-side .bench__task-n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  font-size: 11px;
+}
+
+.wb-side .wb-case li.is-done .bench__task-n {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--panel);
+}
+
+.wb-side .wb-case li.is-current {
+  font-weight: 600;
+}
+
+.wb-side .field {
+  margin: 0;
+}
+
+.wb-side .field > span:first-child,
+.wb-side .field-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.wb-side .pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.wb-side .pill {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-s);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.wb-side .pill:hover {
+  background: var(--hover);
+}
+
+.wb-side .pill.is-on {
+  border-color: var(--navy);
+  background: var(--active);
+}
+
+:root[data-theme="dark"] .wb-rail__btn.is-on,
+:root[data-theme="dark"] .wb-rail__btn[aria-selected="true"] {
+  color: var(--focus-ring);
+}
+
+:root[data-theme="dark"] .wb-rail__btn.is-on::before,
+:root[data-theme="dark"] .wb-rail__btn[aria-selected="true"]::before {
+  background: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-rail__btn,
+  .wb-side__btn,
+  .wb-toggle__knob,
+  .wb-toggle__knob::after {
+    transition: none;
+  }
+}

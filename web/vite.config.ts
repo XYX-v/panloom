@@ -16,7 +16,13 @@ function copyIndexTo404() {
     },
     async closeBundle() {
       const dist = resolve(root, outDir);
-      await copyFile(resolve(dist, "index.html"), resolve(dist, "404.html"));
+      const src = resolve(dist, "index.html");
+      try {
+        await copyFile(src, resolve(dist, "404.html"));
+      } catch (error) {
+        const code = error && typeof error === "object" && "code" in error ? error.code : "";
+        if (code !== "ENOENT") throw error;
+      }
     },
   };
 }

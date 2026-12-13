@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openRail } from "./helpers";
 
 test("C4 GBZ click a matrix column selects a numeric GBZ node", async ({ page }) => {
   await page.goto("/");
@@ -21,6 +22,7 @@ test("MHC-II GBZ opens with >=1000 nodes and a thread walk loads", async ({ page
   const canvas = page.locator("canvas.graph-canvas");
   await expect.poll(async () => canvas.getAttribute("data-ready"), { timeout: 60_000 }).toBe("1");
   await expect.poll(async () => Number(await bench.getAttribute("data-node-count")), { timeout: 60_000 }).toBeGreaterThanOrEqual(1000);
+  await openRail(page, "haps");
   await expect(page.locator("[data-surface=thread-picker]")).toBeVisible();
   await page.locator("[data-surface=thread-row][data-thread=thread_0]").click();
   await expect(bench).toHaveAttribute("data-thread", "thread_0");
@@ -38,6 +40,7 @@ test("C4 default GBZ window, thread walk, and SV schematic toggle", async ({ pag
   await expect.poll(async () => Number(await bench.getAttribute("data-node-count"))).toBeGreaterThanOrEqual(1000);
   await expect.poll(async () => Number(await canvas.getAttribute("data-node-count"))).toBeGreaterThanOrEqual(1000);
   await expect(page.locator("[data-surface=status]")).toContainText("SAMPLE not mapped");
+  await openRail(page, "haps");
   await expect(page.locator("[data-surface=thread-picker]")).toBeVisible();
   await page.locator("[data-surface=thread-row][data-thread=thread_0]").click();
   await expect(bench).toHaveAttribute("data-thread", "thread_0");
@@ -61,7 +64,7 @@ test("failures tab is clickable and joins by pos", async ({ page }) => {
   const bench = page.locator("[data-bench=workbench]");
   const canvas = page.locator("canvas.graph-canvas");
   await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
-  await page.getByRole("radio", { name: "失败" }).click();
+  await page.getByRole("tab", { name: /失败/ }).click();
   const panel = page.locator("[data-surface=failures]");
   await expect(panel).toBeVisible();
   await expect.poll(async () => {
@@ -80,6 +83,7 @@ test("five reconcile categories filter the bottom tab", async ({ page }) => {
   await page.goto("/");
   const bench = page.locator("[data-bench=workbench]");
   await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
+  await openRail(page, "audit");
   for (const cat of ["match", "graph_only", "linear_only", "allele_mismatch", "incomparable"]) {
     await expect(page.locator(`[data-surface=reconcile-cat][data-cat=${cat}]`)).toBeVisible();
   }
@@ -98,7 +102,7 @@ test("gene track is visible and the status bar is not clinical", async ({ page }
   const status = page.locator("[data-surface=status]");
   await expect(status).toBeVisible();
   await expect(status).toContainText(/不能用于临床|not for clinical use/);
-  await expect(status).toContainText("v1.10.1");
+  await expect(status).toContainText("v1.11.0");
   await expect(status).toContainText("MIT");
   await expect(status).toContainText("SAMPLE not mapped");
 });
@@ -107,6 +111,7 @@ test("imputed matrix marks predicted cells", async ({ page }) => {
   await page.goto("/?panel=impute&graph=sv");
   const bench = page.locator("[data-bench=workbench]");
   await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
+  await openRail(page, "models");
   await page.getByRole("radio", { name: "含补全" }).click();
   await expect(bench).toHaveAttribute("data-view", "imputed");
   await expect(page.locator('[data-predicted="1"]').first()).toBeVisible();

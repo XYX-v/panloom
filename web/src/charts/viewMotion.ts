@@ -38,6 +38,10 @@ export function motionOff(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Vertical pad so lanes fill the graph-stage (MiniMap is a sibling row, not in `height`). */
+const FIT_PAD_TOP = 16;
+const FIT_PAD_BOTTOM = 28;
+
 export function fitView(
   start: number,
   end: number,
@@ -47,11 +51,13 @@ export function fitView(
 ): View {
   const span = Math.max(end - start, 1);
   const scaleX = Math.max((width - 48) / span, 1e-9);
-  const scaleY = Math.max(8, Math.min(28, (Math.max(height, 1) - 48) / (maxY + 2)));
+  const lanes = Math.max(maxY + 1, 1);
+  const inner = Math.max(Math.max(height, 1) - FIT_PAD_TOP - FIT_PAD_BOTTOM, 24);
+  const scaleY = Math.max(8, inner / (lanes + 0.2));
   return {
     scaleX,
     scaleY,
     panX: 24 - start * scaleX,
-    panY: 36,
+    panY: FIT_PAD_TOP,
   };
 }

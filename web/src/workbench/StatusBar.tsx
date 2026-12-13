@@ -3,10 +3,12 @@ import type { Lang } from "../content/copy";
 import { BENCH } from "../content/copy";
 import { APP_LICENSE, APP_VERSION } from "../data/export";
 import { acc, count } from "../data/format";
+import { Icon } from "./ui/Icon";
 
 type TFn = (text: Record<Lang, string>) => string;
 
 export function StatusBar({
+  lang,
   usingGbz,
   region,
   graph,
@@ -17,14 +19,18 @@ export function StatusBar({
   thread,
   node,
   gene,
+  hap,
   pooled,
   method,
+  m2Deployed,
+  inspectorOpen,
+  onToggleInspector,
   t,
 }: {
   lang: Lang;
   usingGbz: boolean;
   region: RegionId;
-  graph?: { node_count?: number; path_count?: number; reference?: string; start?: number; end?: number } | null;
+  graph?: { node_count?: number; edge_count?: number; path_count?: number; reference?: string; start?: number; end?: number } | null;
   packed?: { node_count?: number; path_count?: number } | null;
   layoutRef: LayoutRef;
   hapCount: number;
@@ -32,28 +38,76 @@ export function StatusBar({
   thread: string | null;
   node?: { id: string; length: number } | null;
   gene?: { symbol: string } | null;
+  hap?: string | null;
   pooled?: number | null;
   method: MethodKey;
+  m2Deployed: boolean;
+  inspectorOpen: boolean;
+  onToggleInspector: () => void;
   t: TFn;
 }) {
+  const nodes = graph?.node_count ?? packed?.node_count ?? 0;
+  const edges = graph?.edge_count ?? 0;
+  const paths = graph?.path_count ?? packed?.path_count ?? 0;
+  const coords = graph ? `${graph.reference} ${count(graph.start)}–${count(graph.end)}` : region.toUpperCase();
+  const selected = node ? `${node.id} ${node.length} bp` : hap ? hap : thread ? thread : gene ? gene.symbol : "";
+  const m2 = pooled != null ? `M2 ${method} ${acc(pooled)}` : "M2 —";
+  const caveat = lang === "zh" ? BENCH.notClinical.zh : BENCH.notClinical.en;
+  const m2Title = m2Deployed
+    ? lang === "zh"
+      ? `${m2} · 已部署`
+      : `${m2} · deployed`
+    : lang === "zh"
+      ? `${m2} · 未部署`
+      : `${m2} · not deployed`;
+
   return (
     <p className="bench__status mono" data-surface="status">
-      <span>{`${APP_VERSION} · ${APP_LICENSE} · 不能用于临床 · not for clinical use`}</span>
-      <span>
-        {usingGbz
-          ? `GBZ · ${graph?.node_count ?? packed?.node_count ?? 0} nodes · ${graph?.path_count ?? packed?.path_count ?? 0} threads · ref=${layoutRef} · threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped${layoutRef === "CHM13" ? " · CHM13 layout so is not GRCh38" : ""}`
-          : region === "ecoli"
-            ? `E. coli · ${graph?.node_count ?? 0} nodes · ${graph?.path_count ?? 0} GAF walks`
-            : `${region.toUpperCase()} · SV · ${graph?.node_count ?? 0} nodes · path_count ${graph?.path_count ?? 0}`}
-        {graph ? ` · ${graph.reference} ${count(graph.start)}–${count(graph.end)}` : ""}
-        {hapCount ? ` · ${hapCount} hap` : ""}
-        {siteCount ? ` · ${siteCount} sites` : ""}
-        {thread ? ` · ${thread}` : ""}
-        {node ? ` · selected ${node.id} ${node.length} bp` : ""}
-        {gene ? ` · ${gene.symbol}` : ""}
-        {pooled != null ? ` · M2 ${method} ${acc(pooled)}` : ""}
+      <span className="bench__status-left">
+        <span title={`${APP_VERSION} ${APP_LICENSE}`}>{`${APP_VERSION} · ${APP_LICENSE}`}</span>
+        <span title={region}>{region.toUpperCase()}</span>
+        <span title={coords}>{coords}</span>
+        {selected ? (
+          <span className="bench__status-chip" title={selected}>
+            {selected}
+          </span>
+        ) : null}
       </span>
-      {usingGbz ? null : <span>{region === "ecoli" ? t(BENCH.pathNoteEcoli) : t(BENCH.pathNote)}</span>}
+      <span className="bench__status-right">
+        <span title={lang === "zh" ? "节点" : "Nodes"}>{nodes} n</span>
+        <span title={lang === "zh" ? "边" : "Edges"}>{edges} e</span>
+        <span title={usingGbz ? "threads" : "path_count"}>
+          {usingGbz ? `${paths} th` : `path_count ${paths}`}
+        </span>
+        {hapCount ? <span title={lang === "zh" ? "单倍型" : "Haplotypes"}>{hapCount} hap</span> : null}
+        {siteCount ? <span title={lang === "zh" ? "位点" : "Sites"}>{siteCount} sites</span> : null}
+        <span className="bench__m2" title={m2Title}>
+          <span className={m2Deployed ? "bench__m2-dot is-on" : "bench__m2-dot"} aria-hidden="true" />
+          {m2}
+        </span>
+        <span title={`${caveat} · SAMPLE not mapped`}>{caveat}</span>
+        {usingGbz ? <span title="threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped">SAMPLE not mapped</span> : null}
+        <button
+          type="button"
+          className="bench__status-inspect"
+          aria-pressed={inspectorOpen}
+          aria-label={inspectorOpen ? (lang === "zh" ? "收起详情" : "Collapse inspector") : lang === "zh" ? "展开详情" : "Expand inspector"}
+          title={inspectorOpen ? (lang === "zh" ? "收起详情" : "Collapse inspector") : lang === "zh" ? "展开详情" : "Expand inspector"}
+          onClick={onToggleInspector}
+        >
+          <Icon name="panel-right" size={12} />
+        </button>
+      </span>
+      <span className="sr-only">
+        {usingGbz
+          ? `GBZ · ${nodes} nodes · ${paths} threads · ref=${layoutRef} · threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped${layoutRef === "CHM13" ? " · CHM13 layout so is not GRCh38" : ""}`
+          : region === "ecoli"
+            ? `E. coli · ${nodes} nodes · ${paths} GAF walks`
+            : `${region.toUpperCase()} · SV · ${nodes} nodes · path_count ${paths}`}
+        {graph ? ` · ${graph.reference} ${count(graph.start)}–${count(graph.end)}` : ""}
+        {` · ${APP_LICENSE} · 不能用于临床 · not for clinical use`}
+        {usingGbz ? "" : ` · ${region === "ecoli" ? t(BENCH.pathNoteEcoli) : t(BENCH.pathNote)}`}
+      </span>
     </p>
   );
 }

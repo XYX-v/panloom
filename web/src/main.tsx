@@ -5,6 +5,11 @@ import { registerServiceWorker } from "./pwa/register";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/site.css";
+import "./styles/wb-ui.css";
+import "./styles/wb-side.css";
+import "./styles/wb-graph.css";
+import "./styles/wb-inspect.css";
+import "./styles/wb-shell.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");

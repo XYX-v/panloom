@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openRail } from "./helpers";
 
 test.describe("workbench", () => {
   test("home is a fullscreen workbench, not an article cover", async ({ page }) => {
@@ -28,13 +29,17 @@ test.describe("workbench", () => {
   test("left column exposes region, colour, zoom, methods, audit, download", async ({ page }) => {
     await page.goto("/");
     const side = page.locator(".bench__side");
+    await openRail(page, "data");
     await expect(side.getByRole("combobox")).toBeVisible();
     await side.getByRole("combobox").selectOption("amy1");
     await expect(page).toHaveURL(/region=amy1/);
+    await openRail(page, "layers");
     await expect(side.getByRole("radio", { name: "主干" })).toBeVisible();
     await expect(side.getByRole("radio", { name: "总览" })).toBeVisible();
+    await openRail(page, "models");
     await expect(side.getByRole("radio", { name: "注意力 v2" })).toBeVisible();
     await expect(side.getByRole("radio", { name: "队列频率" })).toBeVisible();
+    await openRail(page, "export");
     await expect(side.getByRole("button", { name: "PNG" })).toBeVisible();
     await expect(side.getByRole("button", { name: "CSV" })).toBeVisible();
   });
@@ -70,7 +75,7 @@ test.describe("workbench", () => {
     const canvas = page.locator("canvas.graph-canvas");
     await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
     await expect(bench).toHaveAttribute("data-graph-source", "sv");
-    await page.getByRole("button", { name: "案例" }).click();
+    await openRail(page, "tasks");
     await expect(page.locator("[data-surface=task-bar]")).toBeVisible();
     await expect(page.locator("[data-surface=task-now]")).toContainText("现在请：点图上的一个分叉");
     const tools = page.locator("[data-surface=graph-tools]");
@@ -113,6 +118,7 @@ test.describe("workbench", () => {
     await expect.poll(async () => bench.getAttribute("data-paths")).toContain("HG002#2");
     await expect(page.locator("[data-step=compare]")).toHaveClass(/is-done/);
 
+    await openRail(page, "models");
     await page.getByRole("radio", { name: "含补全" }).click();
     await expect(bench).toHaveAttribute("data-view", "imputed");
     const pred = page.locator("[data-surface=matrix-cell][data-kind=pred]").first();
@@ -120,7 +126,9 @@ test.describe("workbench", () => {
     const before = await page.locator("[data-surface=matrix-cell]").allTextContents();
     await pred.click();
     await expect(bench).not.toHaveAttribute("data-filled", "0");
+    await openRail(page, "tasks");
     await expect(page.locator("[data-step=impute]")).toHaveClass(/is-done/);
+    await openRail(page, "models");
     await page.getByRole("radio", { name: "仅观测" }).click();
     await expect(bench).toHaveAttribute("data-view", "observed");
     await page.getByRole("radio", { name: "众数" }).click();
@@ -128,14 +136,18 @@ test.describe("workbench", () => {
     const after = await page.locator("[data-surface=matrix-cell]").allTextContents();
     expect(after.join("")).not.toBe(before.join(""));
 
+    await openRail(page, "audit");
     await page.locator("[data-surface=reconcile-cat][data-cat=graph_only]").click();
     await expect(bench).toHaveAttribute("data-reconcile", "graph_only");
     await expect(page.locator("[data-surface=reconcile-site]").first()).toBeVisible();
     await page.locator("[data-surface=reconcile-site]").first().click();
     await expect(bench).not.toHaveAttribute("data-selected", "");
+    await openRail(page, "tasks");
     await expect(page.locator("[data-step=reconcile]")).toHaveClass(/is-done/);
 
-    await page.locator("[data-surface=export-csv]").click();
+    await openRail(page, "export");
+    await page.locator("[data-surface=export-csv]").first().click();
+    await openRail(page, "tasks");
     await expect(page.locator("[data-step=export]")).toHaveClass(/is-done/);
   });
 
@@ -175,7 +187,7 @@ test.describe("workbench", () => {
     await page.getByRole("radio", { name: "管道" }).click();
     await expect(bench).toHaveAttribute("data-layout", "tubes");
 
-    await page.getByRole("radio", { name: "节点表" }).click();
+    await page.getByRole("tab", { name: /节点/ }).click();
     await page.locator("[data-surface=node-row]").first().click();
     await expect(bench).not.toHaveAttribute("data-selected", "");
   });

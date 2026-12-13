@@ -32,7 +32,7 @@ function cellKey(hap: string, index: number): string {
   return `${hap}:${index}`;
 }
 
-const ROW_H = 26;
+const ROW_H = 28;
 const OVERSCAN = 8;
 
 export function AlleleGrid({
@@ -56,6 +56,7 @@ export function AlleleGrid({
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(168);
+  const [hoverCol, setHoverCol] = useState<string | null>(null);
 
   const windowRows = useMemo(() => {
     const visible = Math.max(8, Math.ceil(height / ROW_H));
@@ -76,6 +77,7 @@ export function AlleleGrid({
         setHeight(event.currentTarget.clientHeight);
       }}
       onMouseLeave={() => {
+        setHoverCol(null);
         onHoverRow?.(null);
         onHoverColumn?.(null);
       }}
@@ -94,15 +96,19 @@ export function AlleleGrid({
                 (linked ? linked === selectedColumn : false) ||
                 Boolean(highlightColumns?.has(id)) ||
                 Boolean(linked && highlightColumns?.has(linked));
+              const hover = hoverCol === id || hoverCol === linked;
               return (
-              <th key={id} title={id} className={on ? "is-on" : undefined}>
+              <th key={id} title={id} className={[on ? "is-on" : "", hover ? "is-hover" : ""].filter(Boolean).join(" ") || undefined}>
                 <button
                   type="button"
                   className="allele__col"
                   data-surface="matrix-col"
                   data-bubble={linked}
                   aria-pressed={on}
-                  onMouseEnter={() => onHoverColumn?.(linked)}
+                  onMouseEnter={() => {
+                    setHoverCol(linked);
+                    onHoverColumn?.(linked);
+                  }}
                   onClick={() => onSelectColumn?.(linked === selectedColumn ? null : linked)}
                 >
                   {index + 1}
@@ -152,17 +158,16 @@ export function AlleleGrid({
                   const predictedCell = viewMode === "imputed" && showPred;
                   const match = observed === predicted || unknown;
                   const bubble = columnBubbles?.[i] || bubbles[i] || "";
+                  const colOn =
+                    bubble === selectedColumn ||
+                    bubbles[i] === selectedColumn ||
+                    Boolean(bubble && highlightColumns?.has(bubble)) ||
+                    Boolean(bubbles[i] && highlightColumns?.has(bubbles[i] ?? ""));
+                  const colHover = hoverCol === bubble || hoverCol === bubbles[i];
                   return (
                     <td
                       key={`${row.id}-${i}`}
-                      className={
-                        bubble === selectedColumn ||
-                        bubbles[i] === selectedColumn ||
-                        Boolean(bubble && highlightColumns?.has(bubble)) ||
-                        Boolean(bubbles[i] && highlightColumns?.has(bubbles[i] ?? ""))
-                          ? "is-on"
-                          : undefined
-                      }
+                      className={[colOn ? "is-on" : "", colHover ? "is-hover" : ""].filter(Boolean).join(" ") || undefined}
                     >
                       <button
                         type="button"
@@ -173,7 +178,10 @@ export function AlleleGrid({
                         data-predicted={predictedCell ? "1" : undefined}
                         data-filled={isFilled ? "1" : "0"}
                         title={`${row.id} ${bubble || i}: ${hatched ? "pred" : "obs"} ${letter}`}
-                        onMouseEnter={() => onHoverColumn?.(bubble || null)}
+                        onMouseEnter={() => {
+                          setHoverCol(bubble || null);
+                          onHoverColumn?.(bubble || null);
+                        }}
                         onClick={() => {
                           if (hatched) onImputeCell?.(row.id, i);
                           else onSelect(row.id);

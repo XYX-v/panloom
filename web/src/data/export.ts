@@ -1,4 +1,4 @@
-export const APP_VERSION = "v1.10.1";
+export const APP_VERSION = "v1.11.0";
 export const APP_LICENSE = "MIT";
 
 export const RECONCILE_CATS = [

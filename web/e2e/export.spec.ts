@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { openRail } from "./helpers";
 
 test("export-session exists and graph=sv still has about 35 nodes", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("[data-surface=export-session]")).toBeVisible();
+  await openRail(page, "export");
+  await expect(page.locator("[data-surface=export-session]").first()).toBeVisible();
   await page.goto("/?graph=sv");
   const bench = page.locator("[data-bench=workbench]");
   const canvas = page.locator("canvas.graph-canvas");
@@ -14,9 +16,10 @@ test("export-session exists and graph=sv still has about 35 nodes", async ({ pag
 
 test("export-session triggers a download", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("[data-surface=export-session]")).toBeVisible();
+  await openRail(page, "export");
+  await expect(page.locator("[data-surface=export-session]").first()).toBeVisible();
   const download = page.waitForEvent("download");
-  await page.locator("[data-surface=export-session]").click();
+  await page.locator("[data-surface=export-session]").first().click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/panloom-|reproduce\.sh/);
 });

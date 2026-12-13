@@ -1,12 +1,84 @@
 import type { RefObject } from "react";
+import { useMemo } from "react";
 import { AppLink } from "../app/AppLink";
 import { PATHS } from "../app/paths";
-import type { PanelId, Theme } from "../app/prefs";
+import type { PanelId, RegionId, Theme } from "../app/prefs";
+import { REGIONS } from "../app/prefs";
 import type { Lang } from "../content/copy";
-import { BENCH, NAV } from "../content/copy";
-import type { SearchHit } from "../model/search";
+import { BENCH } from "../content/copy";
+import type { SearchHit, SearchKind } from "../model/search";
+import { Icon, type IconName } from "./ui/Icon";
+import { Kbd } from "./ui/Kbd";
+import { MenuButton, type MenuItem } from "./ui/Menu";
+import { Tabs } from "./ui/Tabs";
 
 type TFn = (text: Record<Lang, string>) => string;
+
+const RECENT_KEY = "panloom.bench.recent";
+const MAX_RECENT = 8;
+
+export interface RegionOption {
+  id: RegionId;
+  label: string;
+  coords: string;
+  stats?: string;
+}
+
+const HIT_ICON: Record<SearchKind, IconName> = {
+  gene: "flag",
+  node: "target",
+  hap: "dna",
+  pos: "search",
+};
+
+const HIT_GROUP: Record<SearchKind, { zh: string; en: string }> = {
+  gene: { zh: "基因", en: "Genes" },
+  node: { zh: "节点", en: "Nodes" },
+  hap: { zh: "单倍型", en: "Haplotypes" },
+  pos: { zh: "坐标", en: "Coordinates" },
+};
+
+const EXAMPLES: SearchHit[] = [
+  { kind: "gene", id: "C4A", label: "C4A", hint: "C4" },
+  { kind: "hap", id: "HG002#1", label: "HG002#1" },
+  { kind: "pos", id: "chr6:32010000", label: "chr6:32010000" },
+];
+
+const WORKFLOW_ICON: Record<PanelId, IconName> = {
+  look: "layers",
+  impute: "grid",
+  audit: "shield",
+  results: "model",
+};
+
+function readRecent(): SearchHit[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as SearchHit[];
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_RECENT) : [];
+  } catch {
+    return [];
+  }
+}
+
+function pushRecent(hit: SearchHit): void {
+  if (typeof window === "undefined") return;
+  const next = [hit, ...readRecent().filter((item) => !(item.kind === hit.kind && item.id === hit.id))].slice(0, MAX_RECENT);
+  try {
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    /* storage blocked */
+  }
+}
+
+function groupHits(hits: SearchHit[]): { kind: SearchKind; items: SearchHit[] }[] {
+  const order: SearchKind[] = ["gene", "node", "hap", "pos"];
+  return order
+    .map((kind) => ({ kind, items: hits.filter((hit) => hit.kind === kind) }))
+    .filter((group) => group.items.length);
+}
 
 export function TopBar({
   lang,
@@ -14,129 +86,321 @@ export function TopBar({
   t,
   panel,
   titles,
-  levelLabel,
-  coords,
+  region,
+  regionItems,
   query,
   searchRef,
   searchOpen,
   hits,
   playing,
-  copiedView,
-  caseOpen,
+  sideOpen,
+  inspectorOpen,
   setQuery,
   setSearchOpen,
   jumpHit,
+  jumpQuery,
   startPlay,
   stopPlay,
   resetAll,
   copyView,
-  setCaseOpen,
   setLang,
   setTheme,
   setHelp,
+  onWorkflow,
+  changeRegion,
+  exportPng,
+  exportSvg,
+  exportCsv,
+  exportSession,
+  exportCmd,
+  onToggleSide,
+  onToggleInspector,
 }: {
   lang: Lang;
   theme: Theme;
   t: TFn;
   panel: PanelId;
   titles: Record<PanelId, string>;
-  levelLabel: string;
-  coords: string;
+  region: RegionId;
+  regionItems: RegionOption[];
   query: string;
   searchRef: RefObject<HTMLInputElement | null>;
   searchOpen: boolean;
   hits: SearchHit[];
   playing: boolean;
-  copiedView: boolean;
-  caseOpen: boolean;
+  sideOpen: boolean;
+  inspectorOpen: boolean;
   setQuery: (value: string) => void;
   setSearchOpen: (open: boolean) => void;
   jumpHit: (hit: SearchHit) => void;
+  jumpQuery: (q: string) => void;
   startPlay: () => void;
   stopPlay: () => void;
   resetAll: () => void;
   copyView: () => void;
-  setCaseOpen: (open: boolean) => void;
   setLang: (lang: Lang) => void;
   setTheme: (theme: Theme) => void;
   setHelp: (open: boolean) => void;
+  onWorkflow: (panel: PanelId) => void;
+  changeRegion: (id: RegionId) => void;
+  exportPng: () => void;
+  exportSvg: () => void;
+  exportCsv: () => void;
+  exportSession: () => void;
+  exportCmd: () => void;
+  onToggleSide: () => void;
+  onToggleInspector: () => void;
 }) {
+  const current = regionItems.find((item) => item.id === region);
+  const regionLabel = current
+    ? `${current.label} · ${current.coords}`
+    : (REGIONS.find((item) => item.id === region)?.[lang] ?? region.toUpperCase());
+  const placeholder =
+    lang === "zh"
+      ? "搜基因、节点、单倍型或坐标，如 C4A、HG002#1、chr6:32010000"
+      : "Search gene, node, haplotype, or coord — C4A, HG002#1, chr6:32010000";
+
+  const regionMenu: MenuItem[] = regionItems.map((item) => ({
+    key: item.id,
+    label: item.label,
+    hint: item.stats ? `${item.coords} · ${item.stats}` : item.coords,
+    onSelect: () => changeRegion(item.id),
+  }));
+
+  const exportMenu: MenuItem[] = [
+    { key: "png", label: "PNG", icon: "download", onSelect: exportPng },
+    { key: "svg", label: "SVG", icon: "download", onSelect: exportSvg },
+    { key: "csv", label: "CSV", icon: "download", onSelect: exportCsv },
+    {
+      key: "session",
+      label: lang === "zh" ? "会话包" : "Session pack",
+      icon: "download",
+      onSelect: exportSession,
+    },
+    {
+      key: "cmd",
+      label: lang === "zh" ? "复制 eval-m2 命令" : "Copy eval-m2 command",
+      icon: "copy",
+      onSelect: exportCmd,
+    },
+  ];
+
+  const overflowMenu: MenuItem[] = [
+    { key: "share", label: lang === "zh" ? "分享" : "Share", icon: "share", onSelect: () => void copyView() },
+    ...exportMenu,
+    { key: "help", label: t(BENCH.help), icon: "help", onSelect: () => setHelp(true) },
+    { key: "lang", label: lang === "zh" ? "切换为英文" : "Switch to Chinese", icon: "globe", onSelect: () => setLang(lang === "zh" ? "en" : "zh") },
+    { key: "theme", label: lang === "zh" ? "切换明暗主题" : "Toggle colour theme", icon: theme === "light" ? "moon" : "sun", onSelect: () => setTheme(theme === "light" ? "dark" : "light") },
+    { key: "reset", label: t(BENCH.reset), icon: "undo", onSelect: resetAll },
+  ];
+
+  const recent = useMemo(() => (searchOpen && !query.trim() ? readRecent() : []), [searchOpen, query]);
+  const grouped = groupHits(hits);
+  const showList = searchOpen && (query.trim() ? hits.length > 0 : true);
+
+  function pick(hit: SearchHit) {
+    pushRecent(hit);
+    if (hit.kind === "pos" && hit.id.includes(":")) jumpQuery(hit.label);
+    else jumpHit(hit);
+  }
+
+  function openSearch() {
+    setSearchOpen(true);
+    window.setTimeout(() => searchRef.current?.focus(), 0);
+  }
+
   return (
     <header className="bench__top">
-      <AppLink className="wordmark" to={PATHS.cover}>
-        Pan<em>Loom</em>
+      <button
+        type="button"
+        className="wb-icon-btn bench__side-toggle"
+        aria-pressed={sideOpen}
+        aria-label={sideOpen ? (lang === "zh" ? "收起左栏" : "Collapse sidebar") : lang === "zh" ? "展开左栏" : "Expand sidebar"}
+        title={sideOpen ? (lang === "zh" ? "收起左栏" : "Collapse sidebar") : lang === "zh" ? "展开左栏" : "Expand sidebar"}
+        onClick={onToggleSide}
+      >
+        <Icon name="panel-left" />
+      </button>
+      <AppLink className="wordmark" to={PATHS.cover} aria-label="PanLoom">
+        <span className="wordmark__mark">P</span>
+        <span className="wordmark__full">
+          Pan<em>Loom</em>
+        </span>
       </AppLink>
-      <div className="search">
-        <input
-          ref={searchRef}
-          data-surface="search"
-          value={query}
-          placeholder={t(BENCH.search)}
-          aria-label={t(BENCH.search)}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setSearchOpen(true);
-          }}
-          onFocus={() => setSearchOpen(true)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && hits[0]) {
-              event.preventDefault();
-              jumpHit(hits[0]);
-            }
-            if (event.key === "Escape") {
-              setSearchOpen(false);
-              searchRef.current?.blur();
-            }
-          }}
-        />
-        {searchOpen && query.trim() && hits.length ? (
+      <div className="bench__region">
+        <MenuButton label={regionLabel} icon="database" items={regionMenu} />
+      </div>
+      <button
+        type="button"
+        className="wb-icon-btn omnibox__launch"
+        aria-label={placeholder}
+        title={placeholder}
+        onClick={openSearch}
+      >
+        <Icon name="search" />
+      </button>
+      <div className={searchOpen ? "omnibox is-open" : "omnibox"}>
+        <div className="omnibox__field">
+          <Icon name="search" size={16} />
+          <input
+            ref={searchRef}
+            data-surface="search"
+            value={query}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setSearchOpen(true);
+            }}
+            onFocus={() => setSearchOpen(true)}
+            onBlur={() => window.setTimeout(() => setSearchOpen(false), 120)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && hits[0]) {
+                event.preventDefault();
+                pick(hits[0]);
+              }
+              if (event.key === "Escape") {
+                setSearchOpen(false);
+                searchRef.current?.blur();
+              }
+            }}
+          />
+          <span className="omnibox__hint">
+            <Kbd>Ctrl</Kbd>
+            <Kbd>K</Kbd>
+          </span>
+        </div>
+        {showList ? (
           <ul className="search__list" data-surface="search-list">
-            {hits.map((hit) => (
-              <li key={`${hit.kind}-${hit.id}`}>
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => jumpHit(hit)}>
-                  <span className="mono">{hit.label}</span>
-                  <span className="muted">{hit.kind}{hit.hint ? ` · ${hit.hint}` : ""}</span>
-                </button>
-              </li>
-            ))}
+            {query.trim()
+              ? grouped.map((group) => (
+                  <li key={group.kind}>
+                    <div className="search__group">{lang === "zh" ? HIT_GROUP[group.kind].zh : HIT_GROUP[group.kind].en}</div>
+                    {group.items.map((hit) => (
+                      <button
+                        key={`${hit.kind}-${hit.id}`}
+                        type="button"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => pick(hit)}
+                      >
+                        <Icon name={HIT_ICON[hit.kind]} size={14} />
+                        <span className="mono">{hit.label}</span>
+                        <span className="muted">{hit.hint ?? hit.kind}</span>
+                      </button>
+                    ))}
+                  </li>
+                ))
+              : (
+                  <>
+                    {recent.length ? (
+                      <li>
+                        <div className="search__group">{lang === "zh" ? "最近" : "Recent"}</div>
+                        {recent.map((hit) => (
+                          <button
+                            key={`recent-${hit.kind}-${hit.id}`}
+                            type="button"
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => pick(hit)}
+                          >
+                            <Icon name={HIT_ICON[hit.kind]} size={14} />
+                            <span className="mono">{hit.label}</span>
+                            <span className="muted">{hit.kind}</span>
+                          </button>
+                        ))}
+                      </li>
+                    ) : null}
+                    <li>
+                      <div className="search__group">{lang === "zh" ? "跳转示例" : "Examples"}</div>
+                      {EXAMPLES.map((hit) => (
+                        <button
+                          key={`ex-${hit.kind}-${hit.id}`}
+                          type="button"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => pick(hit)}
+                        >
+                          <Icon name={HIT_ICON[hit.kind]} size={14} />
+                          <span className="mono">{hit.label}</span>
+                          <span className="muted">{hit.hint ?? hit.kind}</span>
+                        </button>
+                      ))}
+                    </li>
+                  </>
+                )}
           </ul>
         ) : null}
       </div>
-      <p className="bench__title">
-        <strong>{titles[panel]}</strong>
-        <span className="mono">
-          {levelLabel} · {coords}
-        </span>
-      </p>
-      <div className="bench__play">
-        <button type="button" className={playing ? "btn is-on" : "btn"} aria-pressed={playing} onClick={() => (playing ? stopPlay() : startPlay())}>
+      <div className="bench__workflow">
+        <Tabs
+          variant="segment"
+          size="sm"
+          value={panel}
+          onChange={(key) => onWorkflow(key as PanelId)}
+          items={[
+            { key: "look", label: titles.look, icon: WORKFLOW_ICON.look },
+            { key: "impute", label: titles.impute, icon: WORKFLOW_ICON.impute },
+            { key: "audit", label: titles.audit, icon: WORKFLOW_ICON.audit },
+            { key: "results", label: titles.results, icon: WORKFLOW_ICON.results },
+          ]}
+        />
+      </div>
+      <div className="bench__top-actions">
+        <button
+          type="button"
+          className={playing ? "btn bench__play-btn is-on" : "btn bench__play-btn"}
+          aria-pressed={playing}
+          onClick={() => (playing ? stopPlay() : startPlay())}
+        >
+          <Icon name={playing ? "pause" : "play"} size={14} />
           {t(BENCH.play)}
         </button>
-        <button type="button" className="btn btn--quiet" onClick={resetAll}>
+        <button type="button" className="bench__ghost-btn bench__reset-btn" onClick={resetAll}>
+          <Icon name="undo" size={14} />
           {t(BENCH.reset)}
         </button>
-        <button type="button" className="btn btn--quiet" data-surface="copy-view" onClick={() => void copyView()}>
-          {copiedView ? t(BENCH.copiedView) : t(BENCH.copyView)}
+        <button type="button" className="wb-icon-btn bench__share-btn" data-surface="copy-view" title={lang === "zh" ? "分享" : "Share"} aria-label={lang === "zh" ? "分享" : "Share"} onClick={() => void copyView()}>
+          <Icon name="share" />
         </button>
-      </div>
-      <div className="toggles">
-        {!caseOpen ? (
-          <button type="button" className="toggle" data-surface="case-toggle" onClick={() => setCaseOpen(true)}>
-            {t(BENCH.caseShow)}
-          </button>
-        ) : null}
-        <button type="button" className="toggle" onClick={() => setHelp(true)}>
-          {t(BENCH.help)}
+        <div className="bench__export">
+          <MenuButton label={lang === "zh" ? "导出" : "Export"} icon="download" align="end" items={exportMenu} />
+        </div>
+        <button type="button" className="wb-icon-btn bench__help-btn" aria-label={t(BENCH.help)} title={t(BENCH.help)} onClick={() => setHelp(true)}>
+          <Icon name="help" />
         </button>
-        <AppLink className="toggle" to={PATHS.data}>
-          {t(NAV.data)}
-        </AppLink>
-        <button type="button" className="toggle" onClick={() => setLang(lang === "zh" ? "en" : "zh")} aria-pressed={lang === "en"} aria-label={lang === "zh" ? "切换为英文" : "Switch to Chinese"}>
-          {lang === "zh" ? "中 / EN" : "EN / 中"}
+        <button
+          type="button"
+          className="wb-icon-btn bench__lang-btn"
+          onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+          aria-pressed={lang === "en"}
+          aria-label={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
+          title={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
+        >
+          <Icon name="globe" />
+          <span className="sr-only">{lang === "zh" ? "切换为英文" : "Switch to Chinese"}</span>
         </button>
-        <button type="button" className="toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-pressed={theme === "dark"} aria-label={lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}>
-          {theme === "light" ? (lang === "zh" ? "浅色" : "Light") : lang === "zh" ? "深色" : "Dark"}
+        <button
+          type="button"
+          className="wb-icon-btn bench__theme-btn"
+          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          aria-pressed={theme === "dark"}
+          aria-label={lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}
+          title={lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}
+        >
+          <Icon name={theme === "light" ? "sun" : "moon"} />
+          <span className="sr-only">{lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}</span>
         </button>
+        <button
+          type="button"
+          className="wb-icon-btn bench__inspect-toggle"
+          aria-pressed={inspectorOpen}
+          aria-label={inspectorOpen ? (lang === "zh" ? "收起详情" : "Collapse inspector") : lang === "zh" ? "展开详情" : "Expand inspector"}
+          title={inspectorOpen ? (lang === "zh" ? "收起详情" : "Collapse inspector") : lang === "zh" ? "展开详情" : "Expand inspector"}
+          onClick={onToggleInspector}
+        >
+          <Icon name="panel-right" />
+        </button>
+        <div className="bench__more">
+          <MenuButton label={lang === "zh" ? "更多" : "More"} icon="more" align="end" compact items={overflowMenu} />
+        </div>
       </div>
     </header>
   );
