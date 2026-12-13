@@ -9,6 +9,7 @@ import {
   demoFocusId,
   EMPTY_CASE,
   hapBubbleNodes,
+  lazyRows,
   maskPattern,
   predictRow,
   type AlleleRow,
@@ -70,6 +71,25 @@ describe("C4 case helpers", () => {
     expect(majority).toBe("0xx");
     expect(nn).toBe("xxx");
     expect(new Set([v2, majority, nn]).size).toBe(3);
+  });
+
+  it("lazy rows match eager prediction and masking, and stay fast on a full-size matrix", () => {
+    for (const method of ["majority", "nn", "attention_v2"] as const) {
+      const lazy = lazyRows(rows, method, "20");
+      lazy.forEach((row, i) => {
+        expect(row.predicted).toBe(predictRow(rows, i, method));
+        expect(row.masked).toBe(maskPattern(row.id, row.observed, "20"));
+      });
+    }
+    const big = Array.from({ length: 464 }, (_, r) => ({
+      id: `h${r}`,
+      observed: Array.from({ length: 970 }, (_, c) => ((r * 31 + c * 7) % 5 === 0 ? "." : String((r + c) % 3))).join(""),
+      predicted: "",
+      masked: "",
+    }));
+    const t0 = performance.now();
+    lazyRows(big, "nn", "50").slice(0, 30).forEach((row) => row.predicted);
+    expect(performance.now() - t0).toBeLessThan(1500);
   });
 
   it("keeps unknown cells masked and remasks by percentage", () => {

@@ -35,8 +35,7 @@ import {
   EMPTY_CASE,
   hapBubbleNodes,
   HAP_COLORS,
-  maskPattern,
-  predictRow,
+  lazyRows,
   type CaseDone,
   type CaseStep,
 } from "../model/demo";
@@ -346,15 +345,7 @@ export function Workbench() {
     return { bubbles: ids, columnBubbles: ids, rows: [] as { id: string; observed: string; predicted: string; masked: string }[], note: regionM2.data?.note ?? "", siteCount: 0 };
   }, [region, demo.data, regionM2.data, alleles.data, sites.data, graphBubbles]);
 
-  const displayRows = useMemo(
-    () =>
-      matrix.rows.map((row, index) => ({
-        ...row,
-        predicted: predictRow(matrix.rows, index, method),
-        masked: maskPattern(row.id, row.observed, mask),
-      })),
-    [matrix.rows, method, mask],
-  );
+  const displayRows = useMemo(() => lazyRows(matrix.rows, method, mask), [matrix.rows, method, mask]);
 
   const filteredRows = useMemo(() => {
     const q = hapFilter.trim().toLowerCase();
@@ -526,12 +517,13 @@ export function Workbench() {
         missing: columnMissingness(observed, col),
       }));
     }
+    const rowsObserved = matrix.rows.map((row) => row.observed);
     return matrix.bubbles.map((id, col) => ({
       id,
-      entropy: columnEntropy(displayRows.map((row) => row.observed), col),
-      missing: columnMissingness(displayRows.map((row) => row.observed), col),
+      entropy: columnEntropy(rowsObserved, col),
+      missing: columnMissingness(rowsObserved, col),
     }));
-  }, [bubbleIds, alleles.data, matrix.bubbles, displayRows]);
+  }, [bubbleIds, alleles.data, matrix.bubbles, matrix.rows]);
 
   const hits = useMemo(
     () =>

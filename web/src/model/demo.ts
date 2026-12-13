@@ -75,21 +75,26 @@ export function majorityAllele(rows: readonly AlleleRow[], col: number): string 
   return n < 0 ? "x" : best;
 }
 
+const DOT = 46; // "."
+
 export function nearestNeighbourIndex(rows: readonly AlleleRow[], index: number): number {
   const target = rows[index];
   if (!target) return -1;
   let bestIdx = -1;
   let bestDist = Infinity;
+  const ta = target.observed;
   for (let j = 0; j < rows.length; j += 1) {
     if (j === index) continue;
     let dist = 0;
     let compared = 0;
     const other = rows[j];
-    const width = Math.max(target.observed.length, other.observed.length);
+    // Past the shorter string one side is "." and the column is skipped anyway.
+    const width = Math.min(ta.length, other.observed.length);
+    const tb = other.observed;
     for (let c = 0; c < width; c += 1) {
-      const a = target.observed[c] ?? ".";
-      const b = other.observed[c] ?? ".";
-      if (a === "." || b === ".") continue;
+      const a = ta.charCodeAt(c);
+      const b = tb.charCodeAt(c);
+      if (a === DOT || b === DOT) continue;
       compared += 1;
       if (a !== b) dist += 1;
     }
@@ -102,17 +107,45 @@ export function nearestNeighbourIndex(rows: readonly AlleleRow[], index: number)
   return bestIdx;
 }
 
+type Imputer = { majority: string; nn: Int32Array };
+
+// Column majorities and nearest neighbours depend only on the observed matrix, so they are
+// computed once per matrix and shared by every method / mask switch.
+const imputers = new WeakMap<readonly AlleleRow[], Imputer>();
+const NN_UNSET = -2;
+
+function imputerFor(rows: readonly AlleleRow[]): Imputer {
+  const hit = imputers.get(rows);
+  if (hit) return hit;
+  let width = 0;
+  for (const row of rows) width = Math.max(width, row.observed.length);
+  let majority = "";
+  for (let col = 0; col < width; col += 1) majority += majorityAllele(rows, col);
+  const made: Imputer = { majority, nn: new Int32Array(rows.length).fill(NN_UNSET) };
+  imputers.set(rows, made);
+  return made;
+}
+
+function nnOf(rows: readonly AlleleRow[], imputer: Imputer, index: number): number {
+  const cached = imputer.nn[index];
+  if (cached !== undefined && cached !== NN_UNSET) return cached;
+  const found = nearestNeighbourIndex(rows, index);
+  imputer.nn[index] = found;
+  return found;
+}
+
 export function predictCell(rows: readonly AlleleRow[], index: number, col: number, method: ImputeMethod): string {
   const row = rows[index];
   if (!row) return ".";
   if (method === "attention_v2") return row.predicted[col] ?? row.observed[col] ?? ".";
-  if (method === "majority") return majorityAllele(rows, col);
-  const nn = nearestNeighbourIndex(rows, index);
+  const imputer = imputerFor(rows);
+  if (method === "majority") return imputer.majority[col] ?? "x";
+  const nn = nnOf(rows, imputer, index);
   if (nn >= 0) {
     const allele = rows[nn]?.observed[col] ?? ".";
     if (allele !== ".") return allele;
   }
-  return majorityAllele(rows, col);
+  return imputer.majority[col] ?? "x";
 }
 
 export function predictRow(rows: readonly AlleleRow[], index: number, method: ImputeMethod): string {
@@ -124,6 +157,27 @@ export function predictRow(rows: readonly AlleleRow[], index: number, method: Im
     out += predictCell(rows, index, col, method);
   }
   return out;
+}
+
+/**
+ * Display rows whose `predicted` / `masked` strings are built on first read, so switching the
+ * imputation method or mask only pays for rows that are actually on screen.
+ */
+export function lazyRows(rows: readonly AlleleRow[], method: ImputeMethod, mask: MaskPct): AlleleRow[] {
+  return rows.map((row, index) => {
+    let predicted: string | undefined;
+    let masked: string | undefined;
+    return Object.defineProperties({ id: row.id, observed: row.observed } as AlleleRow, {
+      predicted: {
+        enumerable: true,
+        get: () => (predicted ??= predictRow(rows, index, method)),
+      },
+      masked: {
+        enumerable: true,
+        get: () => (masked ??= maskPattern(row.id, row.observed, mask)),
+      },
+    });
+  });
 }
 
 export function cellKey(hap: string, index: number): string {
