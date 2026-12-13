@@ -649,3 +649,19 @@
 
 .allele .allele__gap { padding: 0; border: 0; background: transparent; }
 .allele th, .allele td { overflow: hidden; }
+
+/* perf: isolate the matrix scroller, no per-cell transitions */
+.gridwrap { contain: layout paint style; }
+.cell { transition: none; }
+
+/* perf: one raster tile instead of per-cell gradients; one sticky header instead of one per th */
+.cell--pred,
+.cell[data-predicted="1"] {
+  background-color: transparent;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='6' height='6'><path d='M-1 1l2-2M0 6l6-6M5 7l2-2' stroke='%237d95b3' stroke-opacity='0.75' stroke-width='1.4'/></svg>");
+  background-size: 6px 6px;
+  background-repeat: repeat;
+}
+.allele thead { position: sticky; top: 0; z-index: 2; background: var(--bg); }
+.allele thead th { position: static; }
+.allele thead th:first-child { position: sticky; left: 0; z-index: 3; }

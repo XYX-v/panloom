@@ -224,6 +224,11 @@ export function Workbench() {
     setInspectorOpen(false);
   }, [narrow, setSideOpen, setInspectorOpen]);
 
+  // Small laptop windows: open with the inspector folded so the graph keeps room.
+  useEffect(() => {
+    if (window.innerWidth >= 900 && window.innerWidth < 1180) setInspectorOpen(false);
+  }, [setInspectorOpen]);
+
   useEffect(() => {
     if (narrow || welcomed) return;
     openRail("tasks");
@@ -1523,7 +1528,7 @@ export function Workbench() {
       />
 
       {!narrow && sideOpen ? (
-        <Splitter name="side" axis="x" value={sideW} onChange={setSideW} min={220} max={420} resetValue={288} />
+        <Splitter name="side" axis="x" value={sideW} onChange={setSideW} live={{ target: "bench", dir: "columns", index: 1 }} min={220} max={420} resetValue={288} />
       ) : null}
 
       <section className="bench__main" id="graph-pane">
@@ -1633,6 +1638,7 @@ export function Workbench() {
           reverse
           value={Math.min(dockH, dockMaxPx)}
           onChange={setDockH}
+          live={{ target: "main", dir: "rows", index: -1 }}
           min={160}
           max={dockMaxPx}
           resetValue={280}
@@ -1694,7 +1700,7 @@ export function Workbench() {
       </section>
 
       {!narrow && inspectorOpen ? (
-        <Splitter name="inspect" axis="x" reverse value={inspectW} onChange={setInspectW} min={280} max={520} resetValue={360} />
+        <Splitter name="inspect" axis="x" reverse value={inspectW} onChange={setInspectW} live={{ target: "bench", dir: "columns", index: -1 }} min={280} max={520} resetValue={360} />
       ) : null}
 
       <Inspector

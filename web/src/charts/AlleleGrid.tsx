@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 export interface DemoRow {
   id: string;
@@ -33,10 +33,14 @@ function cellKey(hap: string, index: number): string {
 }
 
 const ROW_H = 28;
-const OVERSCAN = 8;
+const OVERSCAN = 4;
 const COL_W = 32;
 const FIRST_W = 132;
-const COL_OVERSCAN = 10;
+const COL_OVERSCAN = 8;
+// Windows move in chunks so a scroll gesture re-renders every few frames, not every pixel.
+const ROW_CHUNK = ROW_H * 2;
+const COL_CHUNK = COL_W * 4;
+const HOVER_NOTIFY_MS = 70;
 
 export function AlleleGrid({
   bubbles,
@@ -61,7 +65,52 @@ export function AlleleGrid({
   const [height, setHeight] = useState(168);
   const [scrollLeft, setScrollLeft] = useState(0);
   const [viewW, setViewW] = useState(960);
-  const [hoverCol, setHoverCol] = useState<string | null>(null);
+  const hoverKey = useRef<string | null>(null);
+  const hoverRowKey = useRef<string | null>(null);
+  const notify = useRef<{ timer: number | null; col: string | null; row: string | null }>({ timer: null, col: null, row: null });
+  const hoverCbs = useRef({ onHoverRow, onHoverColumn });
+  hoverCbs.current = { onHoverRow, onHoverColumn };
+
+  // Column hover is painted straight on the DOM; the parent hears about it a moment later.
+  const paintHover = (key: string | null) => {
+    const root = scroller.current;
+    if (!root) return;
+    root.querySelectorAll(".is-hover").forEach((el) => el.classList.remove("is-hover"));
+    if (key) root.querySelectorAll(`[data-colkey="${CSS.escape(key)}"]`).forEach((el) => el.classList.add("is-hover"));
+  };
+  const queueNotify = (col: string | null, row: string | null) => {
+    const n = notify.current;
+    n.col = col;
+    n.row = row;
+    if (n.timer != null) return;
+    n.timer = window.setTimeout(() => {
+      n.timer = null;
+      hoverCbs.current.onHoverColumn?.(n.col);
+      hoverCbs.current.onHoverRow?.(n.row);
+    }, HOVER_NOTIFY_MS);
+  };
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      // Round up to a chunk so a live panel drag does not re-render the matrix every frame.
+      setHeight(Math.ceil(el.clientHeight / ROW_CHUNK) * ROW_CHUNK);
+      setViewW(Math.ceil(el.clientWidth / COL_CHUNK) * COL_CHUNK);
+    };
+    measure();
+    const observer = new ResizeObserver(() => {
+      if (!raf) raf = requestAnimationFrame(measure);
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      if (notify.current.timer != null) window.clearTimeout(notify.current.timer);
+    };
+  }, []);
 
   const windowRows = useMemo(() => {
     const visible = Math.max(8, Math.ceil(height / ROW_H));
@@ -88,13 +137,31 @@ export function AlleleGrid({
       onScroll={(event) => {
         const el = event.currentTarget;
         // Quantise so React bails out until the visible window actually moves.
-        setScrollTop(Math.floor(el.scrollTop / ROW_H) * ROW_H);
-        setScrollLeft(Math.floor(el.scrollLeft / COL_W) * COL_W);
-        setHeight(el.clientHeight);
-        setViewW(el.clientWidth);
+        setScrollTop(Math.floor(el.scrollTop / ROW_CHUNK) * ROW_CHUNK);
+        setScrollLeft(Math.floor(el.scrollLeft / COL_CHUNK) * COL_CHUNK);
+      }}
+      onMouseOver={(event) => {
+        const target = event.target as HTMLElement;
+        const colKey = target.closest<HTMLElement>("[data-bubble]")?.dataset.bubble ?? null;
+        const rowKey = target.closest<HTMLElement>("tr[data-hap]")?.dataset.hap ?? null;
+        const colChanged = colKey != null && colKey !== hoverKey.current;
+        const rowChanged = rowKey !== hoverRowKey.current;
+        if (!colChanged && !rowChanged) return;
+        if (colChanged) {
+          hoverKey.current = colKey;
+          paintHover(colKey);
+        }
+        hoverRowKey.current = rowKey;
+        queueNotify(hoverKey.current, rowKey);
       }}
       onMouseLeave={() => {
-        setHoverCol(null);
+        hoverKey.current = null;
+        hoverRowKey.current = null;
+        paintHover(null);
+        if (notify.current.timer != null) {
+          window.clearTimeout(notify.current.timer);
+          notify.current.timer = null;
+        }
         onHoverRow?.(null);
         onHoverColumn?.(null);
       }}
@@ -119,19 +186,14 @@ export function AlleleGrid({
                 (linked ? linked === selectedColumn : false) ||
                 Boolean(highlightColumns?.has(id)) ||
                 Boolean(linked && highlightColumns?.has(linked));
-              const hover = hoverCol === id || hoverCol === linked;
               return (
-              <th key={id} title={id} className={[on ? "is-on" : "", hover ? "is-hover" : ""].filter(Boolean).join(" ") || undefined}>
+              <th key={id} title={id} data-colkey={linked} className={on ? "is-on" : undefined}>
                 <button
                   type="button"
                   className="allele__col"
                   data-surface="matrix-col"
                   data-bubble={linked}
                   aria-pressed={on}
-                  onMouseEnter={() => {
-                    setHoverCol(linked);
-                    onHoverColumn?.(linked);
-                  }}
                   onClick={() => onSelectColumn?.(linked === selectedColumn ? null : linked)}
                 >
                   {index + 1}
@@ -156,7 +218,6 @@ export function AlleleGrid({
                 className={rowClass}
                 data-hap={row.id}
                 data-role={row.id === selected ? "primary" : row.id === compare ? "compare" : undefined}
-                onMouseEnter={() => onHoverRow?.(row.id)}
               >
                 <th>
                   <button
@@ -189,12 +250,8 @@ export function AlleleGrid({
                     bubbles[i] === selectedColumn ||
                     Boolean(bubble && highlightColumns?.has(bubble)) ||
                     Boolean(bubbles[i] && highlightColumns?.has(bubbles[i] ?? ""));
-                  const colHover = hoverCol === bubble || hoverCol === bubbles[i];
                   return (
-                    <td
-                      key={`${row.id}-${i}`}
-                      className={[colOn ? "is-on" : "", colHover ? "is-hover" : ""].filter(Boolean).join(" ") || undefined}
-                    >
+                    <td key={`${row.id}-${i}`} data-colkey={bubble} className={colOn ? "is-on" : undefined}>
                       <button
                         type="button"
                         className={["cell", hatched ? "cell--pred" : "cell--obs", hatched && !match ? "cell--miss" : ""].join(" ")}
@@ -204,10 +261,6 @@ export function AlleleGrid({
                         data-predicted={predictedCell ? "1" : undefined}
                         data-filled={isFilled ? "1" : "0"}
                         title={`${row.id} ${bubble || i}: ${hatched ? "pred" : "obs"} ${letter}`}
-                        onMouseEnter={() => {
-                          setHoverCol(bubble || null);
-                          onHoverColumn?.(bubble || null);
-                        }}
                         onClick={() => {
                           if (hatched) onImputeCell?.(row.id, i);
                           else onSelect(row.id);
