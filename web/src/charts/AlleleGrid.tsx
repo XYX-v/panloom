@@ -34,6 +34,9 @@ function cellKey(hap: string, index: number): string {
 
 const ROW_H = 28;
 const OVERSCAN = 8;
+const COL_W = 32;
+const FIRST_W = 132;
+const COL_OVERSCAN = 10;
 
 export function AlleleGrid({
   bubbles,
@@ -56,6 +59,8 @@ export function AlleleGrid({
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(168);
+  const [scrollLeft, setScrollLeft] = useState(0);
+  const [viewW, setViewW] = useState(960);
   const [hoverCol, setHoverCol] = useState<string | null>(null);
 
   const windowRows = useMemo(() => {
@@ -67,14 +72,26 @@ export function AlleleGrid({
 
   const slice = rows.slice(windowRows.start, windowRows.end);
 
+  const windowCols = useMemo(() => {
+    const total = bubbles.length;
+    const visible = Math.ceil(Math.max(viewW - FIRST_W, COL_W) / COL_W);
+    const start = Math.max(0, Math.floor(scrollLeft / COL_W) - COL_OVERSCAN);
+    const end = Math.min(total, start + visible + COL_OVERSCAN * 2);
+    return { start, end, before: start, after: total - end };
+  }, [bubbles.length, scrollLeft, viewW]);
+
   return (
     <div
       className="gridwrap"
       data-view={viewMode}
       ref={scroller}
       onScroll={(event) => {
-        setScrollTop(event.currentTarget.scrollTop);
-        setHeight(event.currentTarget.clientHeight);
+        const el = event.currentTarget;
+        // Quantise so React bails out until the visible window actually moves.
+        setScrollTop(Math.floor(el.scrollTop / ROW_H) * ROW_H);
+        setScrollLeft(Math.floor(el.scrollLeft / COL_W) * COL_W);
+        setHeight(el.clientHeight);
+        setViewW(el.clientWidth);
       }}
       onMouseLeave={() => {
         setHoverCol(null);
@@ -82,14 +99,20 @@ export function AlleleGrid({
         onHoverColumn?.(null);
       }}
     >
-      <table className="allele">
+      <table className="allele" style={{ width: FIRST_W + bubbles.length * COL_W, tableLayout: "fixed" }}>
+        <colgroup>
+          <col style={{ width: FIRST_W }} />
+          <col span={Math.max(1, bubbles.length)} style={{ width: COL_W }} />
+        </colgroup>
         <caption className="sr-only">
           {lang === "zh" ? "观测格与预测格。斜线格是未知或补全。点斜线格补全。" : "Observed versus predicted cells. Hatched cells are unknown or imputed. Click a hatched cell to fill it."}
         </caption>
         <thead>
           <tr>
             <th>{lang === "zh" ? "单倍型" : "Haplotype"}</th>
-            {bubbles.map((id, index) => {
+            {windowCols.before > 0 ? <th colSpan={windowCols.before} aria-hidden="true" className="allele__gap" /> : null}
+            {bubbles.slice(windowCols.start, windowCols.end).map((id, offset) => {
+              const index = windowCols.start + offset;
               const linked = columnBubbles?.[index] || id;
               const on =
                 id === selectedColumn ||
@@ -116,6 +139,7 @@ export function AlleleGrid({
               </th>
               );
             })}
+            {windowCols.after > 0 ? <th colSpan={windowCols.after} aria-hidden="true" className="allele__gap" /> : null}
           </tr>
         </thead>
         <tbody>
@@ -145,7 +169,9 @@ export function AlleleGrid({
                     {row.id}
                   </button>
                 </th>
-                {Array.from({ length: bubbles.length }).map((_, i) => {
+                {windowCols.before > 0 ? <td colSpan={windowCols.before} aria-hidden="true" className="allele__gap" /> : null}
+                {Array.from({ length: windowCols.end - windowCols.start }).map((_, offset) => {
+                  const i = windowCols.start + offset;
                   const observed = row.observed[i] ?? ".";
                   const predicted = row.predicted[i] ?? ".";
                   const unknown = observed === ".";
@@ -193,6 +219,7 @@ export function AlleleGrid({
                     </td>
                   );
                 })}
+                {windowCols.after > 0 ? <td colSpan={windowCols.after} aria-hidden="true" className="allele__gap" /> : null}
               </tr>
             );
           })}

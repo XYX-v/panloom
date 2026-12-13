@@ -646,3 +646,6 @@
 :root[data-motion="off"] .wb-splitter::after {
   transition: none;
 }
+
+.allele .allele__gap { padding: 0; border: 0; background: transparent; }
+.allele th, .allele td { overflow: hidden; }

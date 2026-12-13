@@ -123,7 +123,7 @@ test.describe("workbench", () => {
     await expect(bench).toHaveAttribute("data-view", "imputed");
     const pred = page.locator("[data-surface=matrix-cell][data-kind=pred]").first();
     await expect(pred).toBeVisible();
-    const before = await page.locator("[data-surface=matrix-cell]").allTextContents();
+    const before = (await page.locator(".bench__m2").textContent()) ?? "";
     await pred.click();
     await expect(bench).not.toHaveAttribute("data-filled", "0");
     await openRail(page, "tasks");
@@ -133,8 +133,8 @@ test.describe("workbench", () => {
     await expect(bench).toHaveAttribute("data-view", "observed");
     await page.getByRole("radio", { name: "众数" }).click();
     await page.getByRole("radio", { name: "含补全" }).click();
-    const after = await page.locator("[data-surface=matrix-cell]").allTextContents();
-    expect(after.join("")).not.toBe(before.join(""));
+    const after = (await page.locator(".bench__m2").textContent()) ?? "";
+    expect(after).not.toBe(before);
 
     await openRail(page, "audit");
     await page.locator("[data-surface=reconcile-cat][data-cat=graph_only]").click();

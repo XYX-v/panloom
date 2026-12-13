@@ -58,9 +58,17 @@ export interface GraphHandle {
   panTo: (bp: number, animate?: boolean) => void;
 }
 
+let tokenCache: { theme: string; values: Map<string, string> } | null = null;
+
 function token(name: string, fallback: string): string {
   if (typeof window === "undefined") return fallback;
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  const theme = document.documentElement.getAttribute("data-theme") ?? "";
+  if (!tokenCache || tokenCache.theme !== theme) tokenCache = { theme, values: new Map() };
+  const hit = tokenCache.values.get(name);
+  if (hit !== undefined) return hit;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  tokenCache.values.set(name, value);
+  return value;
 }
 
 function originOf(node: ViewNode): number {
@@ -356,17 +364,30 @@ export const GraphCanvas = forwardRef<
     ctx.lineJoin = "miter";
   }
 
+  const drawRafRef = useRef<number | null>(null);
+  // Coalesce bursts (pointer moves, wheel, observers) into one paint per frame.
   const draw = () => {
+    if (drawRafRef.current != null) return;
+    drawRafRef.current = requestAnimationFrame(() => {
+      drawRafRef.current = null;
+      drawNow();
+    });
+  };
+  const drawNow = () => {
     const canvas = canvasRef.current;
     const parent = canvas?.parentElement;
     if (!canvas || !parent) return;
     const ratio = window.devicePixelRatio || 1;
     const width = parent.clientWidth || 1;
     const height = Math.max(parent.clientHeight, 1);
-    canvas.width = Math.max(1, Math.floor(width * ratio));
-    canvas.height = Math.max(1, Math.floor(height * ratio));
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
+    const pxW = Math.max(1, Math.floor(width * ratio));
+    const pxH = Math.max(1, Math.floor(height * ratio));
+    if (canvas.width !== pxW) canvas.width = pxW;
+    if (canvas.height !== pxH) canvas.height = pxH;
+    const cssW = `${width}px`;
+    const cssH = `${height}px`;
+    if (canvas.style.width !== cssW) canvas.style.width = cssW;
+    if (canvas.style.height !== cssH) canvas.style.height = cssH;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -884,30 +905,22 @@ export const GraphCanvas = forwardRef<
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("mousemove", onMove);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointerleave", onLeave);
-    canvas.addEventListener("mouseleave", onLeave);
     canvas.addEventListener("dblclick", onDbl);
     canvas.addEventListener("contextmenu", onContext);
     canvas.addEventListener("keydown", onKey);
-    window.addEventListener("mousemove", onMove, { passive: true });
-    window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelAnim();
       observer.disconnect();
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("mousemove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointerleave", onLeave);
-      canvas.removeEventListener("mouseleave", onLeave);
       canvas.removeEventListener("dblclick", onDbl);
       canvas.removeEventListener("contextmenu", onContext);
       canvas.removeEventListener("keydown", onKey);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("pointermove", onMove);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [graph.region_id]);
@@ -1070,8 +1083,6 @@ export const GraphCanvas = forwardRef<
           data-sample-id={hitSample?.id}
           data-sample-x={hitSample ? String(hitSample.x) : undefined}
           data-sample-y={hitSample ? String(hitSample.y) : undefined}
-          onMouseMove={(event) => pointerHoverRef.current(event.nativeEvent)}
-          onPointerMove={(event) => pointerHoverRef.current(event.nativeEvent)}
         />
         {tip ? (
           <div
