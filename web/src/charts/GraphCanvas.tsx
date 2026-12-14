@@ -390,6 +390,7 @@ export const GraphCanvas = forwardRef<
     if (canvas.style.height !== cssH) canvas.style.height = cssH;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    canvas.dataset.bases = "0";
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const colors = palette();
     ctx.fillStyle = colors.bg;
@@ -547,11 +548,27 @@ export const GraphCanvas = forwardRef<
         ctx.strokeStyle = members[0]?.color ?? colors.navy;
         ctx.strokeRect(box.x, box.y, box.w, box.h);
       }
-      if (box.w >= 56) {
+      const seq = node.preview ?? "";
+      const baseW = seq.length ? box.w / seq.length : 0;
+      if (seq && baseW >= 7 && box.h >= 14) {
+        canvas.dataset.bases = "1";
+        const size = Math.max(9, Math.min(12, Math.floor(box.h * 0.62)));
+        ctx.font = `${size}px 'IBM Plex Mono', ui-monospace, monospace`;
+        ctx.fillStyle = node.backbone ? colors.bg : colors.ink;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const y = box.y + box.h / 2;
+        for (let i = 0; i < seq.length; i += 1) {
+          ctx.fillText(seq[i] ?? "", box.x + (i + 0.5) * baseW, y);
+        }
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+      } else if (box.w >= 56) {
         ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
         const label = node.id;
         if (ctx.measureText(label).width + 6 <= box.w) {
           ctx.fillStyle = node.backbone ? colors.bg : colors.ink;
+          ctx.textBaseline = "alphabetic";
           ctx.fillText(label, box.x + 3, box.y + Math.min(box.h - 4, Math.max(12, box.h * 0.62)));
         }
       }
@@ -1104,7 +1121,16 @@ export const GraphCanvas = forwardRef<
                 {tip.node.so}–{tip.node.so + tip.node.length}
               </p>
             ) : null}
-            {tip.node.preview ? <p className="mono graph-tip__seq">{tip.node.preview}</p> : null}
+            {tip.node.preview ? (
+              <p className="mono graph-tip__seq">
+                {tip.node.preview}
+                {tip.node.preview.length < tip.node.length
+                  ? zh
+                    ? ` · 预览前 ${tip.node.preview.length} bp / 节点 ${tip.node.length} bp`
+                    : ` · preview ${tip.node.preview.length} bp of ${tip.node.length}`
+                  : ""}
+              </p>
+            ) : null}
           </div>
         ) : null}
         <CanvasOverlay

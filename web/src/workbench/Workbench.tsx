@@ -542,6 +542,14 @@ export function Workbench() {
   }, [isolate, graphPaths, linkedMembers, selected]);
 
   const columnStats = useMemo(() => {
+    if (matrix.siteCount > 0 && matrix.rows.length && matrix.bubbles.length) {
+      const rowsObserved = matrix.rows.map((row) => row.observed);
+      return matrix.bubbles.map((id, col) => ({
+        id,
+        entropy: columnEntropy(rowsObserved, col),
+        missing: columnMissingness(rowsObserved, col),
+      }));
+    }
     const observed = alleles.data?.bubble_calls ?? [];
     if (bubbleIds.length && observed.length) {
       return bubbleIds.map((id, col) => ({
@@ -556,7 +564,7 @@ export function Workbench() {
       entropy: columnEntropy(rowsObserved, col),
       missing: columnMissingness(rowsObserved, col),
     }));
-  }, [bubbleIds, alleles.data, matrix.bubbles, matrix.rows]);
+  }, [bubbleIds, alleles.data, matrix.siteCount, matrix.bubbles, matrix.rows]);
 
   const hits = useMemo(
     () =>
