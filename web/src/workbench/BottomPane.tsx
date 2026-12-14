@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { ZoomLevel } from "../app/prefs";
 import { AlleleGrid } from "../charts/AlleleGrid";
 import type { DemoRow, MatrixView } from "../charts/AlleleGrid";
@@ -19,6 +19,36 @@ type TFn = (text: Record<Lang, string>) => string;
 
 function fill(template: { zh: string; en: string }, lang: "zh" | "en", vars: Record<string, string | number>) {
   return Object.entries(vars).reduce((text, [key, value]) => text.replaceAll(`{${key}}`, String(value)), lang === "zh" ? template.zh : template.en);
+}
+
+function useRowWindow<T extends HTMLElement>(active: boolean, count: number, rowH: number) {
+  const ref = useRef<T | null>(null);
+  const [range, setRange] = useState({ start: 0, end: 36 });
+  useEffect(() => {
+    if (!active) return;
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const update = () => {
+      const start = Math.max(0, Math.floor(el.scrollTop / rowH) - 8);
+      const end = Math.min(count, start + Math.ceil((el.clientHeight || rowH * 10) / rowH) + 16);
+      setRange((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    update();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const observer = new ResizeObserver(onScroll);
+    observer.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, [active, count, rowH]);
+  return { ref, start: range.start, end: Math.min(count, range.end) };
 }
 
 function reconcileSum(totals?: Record<string, number>): number {
@@ -137,6 +167,8 @@ export function BottomPane({
   const dockMax = useBenchUi((s) => s.dockMax);
   const setDockOpen = useBenchUi((s) => s.setDockOpen);
   const setDockMax = useBenchUi((s) => s.setDockMax);
+  const nodeWin = useRowWindow<HTMLDivElement>(bottom === "nodes", nodeRows.length, 28);
+  const siteWin = useRowWindow<HTMLUListElement>(bottom === "reconcile", reconcileSites.length, 30);
 
   const hapCount = displayRows.length;
   const cols = matrix.bubbles.length;
@@ -396,7 +428,7 @@ export function BottomPane({
         ) : graphError ? (
           <div className="plate plate--empty mono">{lang === "zh" ? `${t(BENCH.fetchFailed)}：${graphError}` : `${t(BENCH.fetchFailed)}: ${graphError}`}</div>
         ) : nodeRows.length ? (
-        <div className="tablewrap" data-surface="node-table">
+        <div className="tablewrap" data-surface="node-table" ref={nodeWin.ref}>
           <table className="data-table">
             <thead>
               <tr>
@@ -410,7 +442,12 @@ export function BottomPane({
               </tr>
             </thead>
             <tbody>
-              {nodeRows.slice(0, 400).map((row) => (
+              {nodeWin.start > 0 ? (
+                <tr aria-hidden="true">
+                  <td colSpan={5} style={{ height: nodeWin.start * 28, padding: 0, border: 0 }} />
+                </tr>
+              ) : null}
+              {nodeRows.slice(nodeWin.start, nodeWin.end).map((row) => (
                 <tr key={row.id} className={row.id === selected ? "is-on" : undefined}>
                   <td>
                     <button
@@ -432,6 +469,11 @@ export function BottomPane({
                   <td className="mono">{row.occupancy ?? "—"}</td>
                 </tr>
               ))}
+              {nodeWin.end < nodeRows.length ? (
+                <tr aria-hidden="true">
+                  <td colSpan={5} style={{ height: (nodeRows.length - nodeWin.end) * 28, padding: 0, border: 0 }} />
+                </tr>
+              ) : null}
             </tbody>
           </table>
         </div>
@@ -444,8 +486,9 @@ export function BottomPane({
         ) : reconcileError ? (
           <div className="plate plate--empty mono">{lang === "zh" ? `${t(BENCH.fetchFailed)}：${reconcileError}` : `${t(BENCH.fetchFailed)}: ${reconcileError}`}</div>
         ) : reconcileSites.length ? (
-          <ul className="site-list" data-surface="reconcile-sites">
-            {reconcileSites.map((rec) => (
+          <ul className="site-list" data-surface="reconcile-sites" ref={siteWin.ref}>
+            {siteWin.start > 0 ? <li aria-hidden="true" style={{ height: siteWin.start * 30 }} /> : null}
+            {reconcileSites.slice(siteWin.start, siteWin.end).map((rec) => (
               <li key={`${rec.category}-${rec.pos}`}>
                 <button type="button" data-surface="reconcile-site" data-pos={String(rec.pos ?? "")} onClick={() => rec.pos != null && jumpToPos(rec.pos)}>
                   {count(rec.pos)} · {rec.category}
@@ -453,6 +496,9 @@ export function BottomPane({
                 </button>
               </li>
             ))}
+            {siteWin.end < reconcileSites.length ? (
+              <li aria-hidden="true" style={{ height: (reconcileSites.length - siteWin.end) * 30 }} />
+            ) : null}
           </ul>
         ) : (
           <div className="plate plate--empty mono" data-surface="reconcile-sites">

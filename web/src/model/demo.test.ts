@@ -92,6 +92,26 @@ describe("C4 case helpers", () => {
     expect(performance.now() - t0).toBeLessThan(1500);
   });
 
+  it("mask bits match the string hash they used to", () => {
+    const hash = (text: string) => {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+      return h >>> 0;
+    };
+    const id = "HG002#1";
+    const observed = "x0.x1";
+    const pct = "20" as const;
+    let expectMask = "";
+    for (let i = 0; i < observed.length; i += 1) {
+      if (observed[i] === ".") {
+        expectMask += "1";
+        continue;
+      }
+      expectMask += hash(`${id}|${i}|${pct}`) / 4294967295 < 0.2 ? "1" : "0";
+    }
+    expect(maskPattern(id, observed, pct)).toBe(expectMask);
+  });
+
   it("keeps unknown cells masked and remasks by percentage", () => {
     expect(maskPattern("CHM13#2", "...", "5")).toBe("111");
     expect(maskPattern("HG002#1", "xx0", "5")).not.toBe(maskPattern("HG002#1", "xx0", "50"));

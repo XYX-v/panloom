@@ -234,16 +234,18 @@ export function AlleleGrid({
                 {Array.from({ length: windowCols.end - windowCols.start }).map((_, offset) => {
                   const i = windowCols.start + offset;
                   const observed = row.observed[i] ?? ".";
-                  const predicted = row.predicted[i] ?? ".";
                   const unknown = observed === ".";
-                  const masked = row.masked[i] === "1" || unknown;
                   const key = cellKey(row.id, i);
                   const isFilled = filled.has(key);
+                  // Observed view does not read predicted/masked, so a method switch stays cheap.
+                  const needsPred = viewMode === "imputed" || isFilled;
+                  const predicted = needsPred ? (row.predicted[i] ?? ".") : "";
+                  const masked = needsPred ? row.masked[i] === "1" || unknown : unknown;
                   const showPred = viewMode === "imputed" ? masked : isFilled;
                   const letter = showPred ? predicted : unknown ? "?" : observed;
                   const hatched = showPred || (unknown && !isFilled);
                   const predictedCell = viewMode === "imputed" && showPred;
-                  const match = observed === predicted || unknown;
+                  const match = !needsPred || observed === predicted || unknown;
                   const bubble = columnBubbles?.[i] || bubbles[i] || "";
                   const colOn =
                     bubble === selectedColumn ||

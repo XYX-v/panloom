@@ -33,28 +33,52 @@ export function demoFocusId(nodeIds: readonly string[]): string | null {
   return nodeIds[0] ?? null;
 }
 
-function hash32(text: string): number {
+/** Deterministic held-out mask. Unknown '.' stays masked. */
+const DOT = 46;
+
+function mixHash(h: number, code: number): number {
+  return Math.imul(h ^ code, 16777619);
+}
+
+/** Same bytes as hash32(`${id}|${index}|${pct}`), without building that string. */
+function hashMask(id: string, index: number, pct: string): number {
   let h = 2166136261;
-  for (let i = 0; i < text.length; i += 1) {
-    h ^= text.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+  for (let i = 0; i < id.length; i += 1) h = mixHash(h, id.charCodeAt(i));
+  h = mixHash(h, 124);
+  if (index >= 1000) {
+    h = mixHash(h, 48 + Math.floor(index / 1000));
+    index %= 1000;
+    h = mixHash(h, 48 + Math.floor(index / 100));
+    index %= 100;
+    h = mixHash(h, 48 + Math.floor(index / 10));
+    h = mixHash(h, 48 + (index % 10));
+  } else if (index >= 100) {
+    h = mixHash(h, 48 + Math.floor(index / 100));
+    index %= 100;
+    h = mixHash(h, 48 + Math.floor(index / 10));
+    h = mixHash(h, 48 + (index % 10));
+  } else if (index >= 10) {
+    h = mixHash(h, 48 + Math.floor(index / 10));
+    h = mixHash(h, 48 + (index % 10));
+  } else {
+    h = mixHash(h, 48 + index);
   }
+  h = mixHash(h, 124);
+  for (let i = 0; i < pct.length; i += 1) h = mixHash(h, pct.charCodeAt(i));
   return h >>> 0;
 }
 
-/** Deterministic held-out mask. Unknown '.' stays masked. */
 export function maskPattern(id: string, observed: string, pct: MaskPct): string {
   const p = Number(pct) / 100;
-  let out = "";
+  const chars = new Array<string>(observed.length);
   for (let i = 0; i < observed.length; i += 1) {
-    if ((observed[i] ?? ".") === ".") {
-      out += "1";
+    if ((observed.charCodeAt(i) || DOT) === DOT) {
+      chars[i] = "1";
       continue;
     }
-    const unit = hash32(`${id}|${i}|${pct}`) / 4294967295;
-    out += unit < p ? "1" : "0";
+    chars[i] = hashMask(id, i, pct) / 4294967295 < p ? "1" : "0";
   }
-  return out;
+  return chars.join("");
 }
 
 export function majorityAllele(rows: readonly AlleleRow[], col: number): string {
@@ -75,8 +99,6 @@ export function majorityAllele(rows: readonly AlleleRow[], col: number): string 
   return n < 0 ? "x" : best;
 }
 
-const DOT = 46; // "."
-
 export function nearestNeighbourIndex(rows: readonly AlleleRow[], index: number): number {
   const target = rows[index];
   if (!target) return -1;
@@ -96,7 +118,14 @@ export function nearestNeighbourIndex(rows: readonly AlleleRow[], index: number)
       const b = tb.charCodeAt(c);
       if (a === DOT || b === DOT) continue;
       compared += 1;
-      if (a !== b) dist += 1;
+      if (a !== b) {
+        dist += 1;
+        // j only increases, so a tie cannot beat the neighbour already chosen.
+        if (bestIdx >= 0 && dist >= bestDist) {
+          compared = 0;
+          break;
+        }
+      }
     }
     if (compared === 0) continue;
     if (dist < bestDist || (dist === bestDist && (bestIdx < 0 || j < bestIdx))) {
@@ -119,8 +148,9 @@ function imputerFor(rows: readonly AlleleRow[]): Imputer {
   if (hit) return hit;
   let width = 0;
   for (const row of rows) width = Math.max(width, row.observed.length);
-  let majority = "";
-  for (let col = 0; col < width; col += 1) majority += majorityAllele(rows, col);
+  const majorityChars = new Array<string>(width);
+  for (let col = 0; col < width; col += 1) majorityChars[col] = majorityAllele(rows, col);
+  const majority = majorityChars.join("");
   const made: Imputer = { majority, nn: new Int32Array(rows.length).fill(NN_UNSET) };
   imputers.set(rows, made);
   return made;
@@ -152,32 +182,63 @@ export function predictRow(rows: readonly AlleleRow[], index: number, method: Im
   const row = rows[index];
   if (!row) return "";
   const width = Math.max(row.observed.length, row.predicted.length);
-  let out = "";
-  for (let col = 0; col < width; col += 1) {
-    out += predictCell(rows, index, col, method);
+  if (method === "attention_v2" && row.predicted.length >= width) {
+    return row.predicted.length === width ? row.predicted : row.predicted.slice(0, width);
   }
-  return out;
+  if (method === "majority") {
+    const majority = imputerFor(rows).majority;
+    if (majority.length >= width) return majority.length === width ? majority : majority.slice(0, width);
+  }
+  if (method === "nn") {
+    const imputer = imputerFor(rows);
+    const nn = nnOf(rows, imputer, index);
+    const src = nn >= 0 ? (rows[nn]?.observed ?? "") : "";
+    const chars = new Array<string>(width);
+    for (let col = 0; col < width; col += 1) {
+      const allele = src[col] ?? ".";
+      chars[col] = allele !== "." ? allele : (imputer.majority[col] ?? "x");
+    }
+    return chars.join("");
+  }
+  const chars = new Array<string>(width);
+  for (let col = 0; col < width; col += 1) chars[col] = predictCell(rows, index, col, method);
+  return chars.join("");
 }
 
 /**
  * Display rows whose `predicted` / `masked` strings are built on first read, so switching the
  * imputation method or mask only pays for rows that are actually on screen.
  */
+const maskMemo = new WeakMap<AlleleRow, Partial<Record<MaskPct, string>>>();
+const predMemo = new WeakMap<AlleleRow, Partial<Record<ImputeMethod, string>>>();
+
+function cachedMask(row: AlleleRow, mask: MaskPct): string {
+  let bag = maskMemo.get(row);
+  if (!bag) {
+    bag = {};
+    maskMemo.set(row, bag);
+  }
+  return (bag[mask] ??= maskPattern(row.id, row.observed, mask));
+}
+
+function cachedPred(rows: readonly AlleleRow[], index: number, method: ImputeMethod): string {
+  const row = rows[index];
+  if (!row) return "";
+  let bag = predMemo.get(row);
+  if (!bag) {
+    bag = {};
+    predMemo.set(row, bag);
+  }
+  return (bag[method] ??= predictRow(rows, index, method));
+}
+
 export function lazyRows(rows: readonly AlleleRow[], method: ImputeMethod, mask: MaskPct): AlleleRow[] {
-  return rows.map((row, index) => {
-    let predicted: string | undefined;
-    let masked: string | undefined;
-    return Object.defineProperties({ id: row.id, observed: row.observed } as AlleleRow, {
-      predicted: {
-        enumerable: true,
-        get: () => (predicted ??= predictRow(rows, index, method)),
-      },
-      masked: {
-        enumerable: true,
-        get: () => (masked ??= maskPattern(row.id, row.observed, mask)),
-      },
-    });
-  });
+  return rows.map((row, index) =>
+    Object.defineProperties({ id: row.id, observed: row.observed } as AlleleRow, {
+      predicted: { enumerable: true, get: () => cachedPred(rows, index, method) },
+      masked: { enumerable: true, get: () => cachedMask(row, mask) },
+    }),
+  );
 }
 
 export function cellKey(hap: string, index: number): string {

@@ -77,6 +77,8 @@ import type {
   SitesFile,
 } from "./types";
 
+const NO_PATHS: GraphPath[] = [];
+
 function typingTarget(target: EventTarget | null): boolean {
   const el = target instanceof HTMLElement ? target : null;
   if (!el) return false;
@@ -86,6 +88,33 @@ function typingTarget(target: EventTarget | null): boolean {
 function formatMb(chrom: string, start?: number, end?: number): string {
   if (start == null || end == null) return chrom;
   return `${chrom}:${(start / 1e6).toFixed(2)}–${(end / 1e6).toFixed(2)} Mb`;
+}
+
+function scheduleCsv(
+  rows: readonly { id: string; observed: string; predicted: string; masked: string }[],
+  bubbles: readonly string[],
+  filename: string,
+  after?: () => void,
+) {
+  const parts: BlobPart[] = [];
+  let index = 0;
+  const step = () => {
+    const slice = rows.slice(index, index + 20);
+    if (!slice.length) {
+      downloadBlob(filename, new Blob(parts, { type: "text/csv" }));
+      after?.();
+      return;
+    }
+    index += slice.length;
+    const csv = completionCsv(slice, bubbles);
+    if (!parts.length) parts.push(csv);
+    else {
+      const nl = csv.indexOf("\n");
+      parts.push(nl >= 0 ? csv.slice(nl + 1) : "");
+    }
+    window.setTimeout(step, 0);
+  };
+  window.setTimeout(step, 0);
 }
 
 function chromOf(reference?: string, fallback?: string): string {
@@ -346,14 +375,16 @@ export function Workbench() {
   }, [region, demo.data, regionM2.data, alleles.data, sites.data, graphBubbles]);
 
   const displayRows = useMemo(() => lazyRows(matrix.rows, method, mask), [matrix.rows, method, mask]);
+  const paintImputed = viewMode === "imputed" || filled.size > 0;
+  const gridRows = paintImputed ? displayRows : matrix.rows;
 
   const filteredRows = useMemo(() => {
     const q = hapFilter.trim().toLowerCase();
-    const base = q ? displayRows.filter((row) => row.id.toLowerCase().includes(q)) : displayRows;
-    const ref = hap ? displayRows.find((row) => row.id === hap)?.observed : undefined;
+    const base = q ? gridRows.filter((row) => row.id.toLowerCase().includes(q)) : gridRows;
+    const ref = hap ? gridRows.find((row) => row.id === hap)?.observed : undefined;
     if (cluster && ref != null) return clusterHapRows(base, ref, 64);
     return sortHapRows(base, hapSort, ref);
-  }, [displayRows, hapFilter, hapSort, hap, cluster]);
+  }, [gridRows, hapFilter, hapSort, hap, cluster]);
 
   const node = selected ? graph.data?.nodes.find((item) => item.id === selected) : undefined;
   const neighbours = useMemo(() => {
@@ -366,7 +397,7 @@ export function Workbench() {
 
   const bubbleIds = graphBubbles;
   const linkedBubble = bubble ?? (selected ? bubbleForNode(bubbleIds, selected) : null);
-  const linkedMembers = linkedBubble ? new Set(bubbleMembers(linkedBubble)) : null;
+  const linkedMembers = useMemo(() => (linkedBubble ? new Set(bubbleMembers(linkedBubble)) : null), [linkedBubble]);
   const geneOf = useMemo(() => {
     const map: Record<string, string> = {};
     if (usingGbz && graph.data) {
@@ -414,12 +445,14 @@ export function Workbench() {
     return next;
   }, [usingGbz, node, sites.data, matrix.bubbles, matrix.columnBubbles, joinColumn]);
 
+  const displayRef = useRef(displayRows);
+  displayRef.current = displayRows;
   const hapAlleles = useCallback(
     (id: string | null) => {
       if (!id) return "";
       const idx = alleles.data?.haplotypes?.indexOf(id) ?? -1;
       if (idx >= 0 && alleles.data?.bubble_calls?.[idx]) return alleles.data.bubble_calls[idx] ?? "";
-      const row = displayRows.find((item) => item.id === id);
+      const row = (paintImputed ? displayRef.current : matrix.rows).find((item) => item.id === id);
       if (!row) return "";
       if (viewMode === "imputed") {
         return Array.from({ length: row.observed.length })
@@ -433,7 +466,7 @@ export function Workbench() {
         })
         .join("");
     },
-    [alleles.data, displayRows, filled, viewMode],
+    [alleles.data, matrix.rows, paintImputed, filled, viewMode],
   );
 
   const pathOf = useCallback(
@@ -467,30 +500,30 @@ export function Workbench() {
         const walk = pathOf(thread2, HAP_COLORS[1]);
         if (walk.nodes.length) out.push(walk);
       }
-      return out.slice(0, 2);
+      return out.length ? out.slice(0, 2) : NO_PATHS;
     }
     if (hap) out.push(pathOf(hap, HAP_COLORS[0]));
     if (hap2) out.push(pathOf(hap2, HAP_COLORS[1]));
-    return out.slice(0, 2);
+    return out.length ? out : NO_PATHS;
   }, [hap, hap2, pathOf, usingGbz, thread, thread2]);
 
   const hoverPaths = useMemo<GraphPath[]>(() => {
-    if (usingGbz) return [];
-    if (!hoverRow || hoverRow === hap || hoverRow === hap2) return [];
+    if (usingGbz) return NO_PATHS;
+    if (!hoverRow || hoverRow === hap || hoverRow === hap2) return NO_PATHS;
     return [pathOf(hoverRow, "#3e6d8a", true)];
   }, [hoverRow, hap, hap2, pathOf, usingGbz]);
 
   const ghostPaths = useMemo<GraphPath[]>(() => {
-    if (layout !== "tubes" || !ghosts || isolate) return [];
+    if (layout !== "tubes" || !ghosts || isolate) return NO_PATHS;
     if (usingGbz) {
-      if (thread || thread2) return [];
+      if (thread || thread2) return NO_PATHS;
       return threadNames(packed.data)
         .slice(0, 8)
         .map((name, index) => pathOf(name, GHOST_COLORS[index % GHOST_COLORS.length] ?? "#1d3f66", true));
     }
-    if (hap || hap2) return [];
-    return fewestMissing(displayRows, 8).map((row, index) => pathOf(row.id, GHOST_COLORS[index % GHOST_COLORS.length] ?? "#1d3f66", true));
-  }, [layout, ghosts, isolate, hap, hap2, displayRows, pathOf, usingGbz, thread, thread2, packed.data]);
+    if (hap || hap2) return NO_PATHS;
+    return fewestMissing(matrix.rows, 8).map((row, index) => pathOf(row.id, GHOST_COLORS[index % GHOST_COLORS.length] ?? "#1d3f66", true));
+  }, [layout, ghosts, isolate, hap, hap2, matrix.rows, pathOf, usingGbz, thread, thread2, packed.data]);
 
   const highlight = useMemo(() => {
     if (isolate && graphPaths.length) {
@@ -841,9 +874,11 @@ export function Workbench() {
       toast(lang === "zh" ? "没有矩阵可导出" : "No matrix to export", "warn");
       return;
     }
-    downloadBlob(`panloom-${region}-completion.csv`, new Blob([completionCsv(displayRows, matrix.bubbles)], { type: "text/csv" }));
-    markCase("export");
-    toast(lang === "zh" ? "已导出 CSV" : "Exported CSV", "ok");
+    toast(lang === "zh" ? "正在导出 CSV…" : "Writing CSV…");
+    scheduleCsv(displayRows, matrix.bubbles, `panloom-${region}-completion.csv`, () => {
+      markCase("export");
+      toast(lang === "zh" ? "已导出 CSV" : "Exported CSV", "ok");
+    });
   }
 
   async function exportCmd() {
@@ -879,9 +914,7 @@ export function Workbench() {
       `panloom-${region}-session.html`,
       new Blob([sessionHtml(snapshot, lang === "zh" ? BENCH.limit.zh : BENCH.limit.en)], { type: "text/html" }),
     );
-    if (displayRows.length) {
-      downloadBlob(`panloom-${region}.csv`, new Blob([completionCsv(displayRows, matrix.bubbles)], { type: "text/csv" }));
-    }
+    if (displayRows.length) scheduleCsv(displayRows, matrix.bubbles, `panloom-${region}.csv`);
     const chrom = genes.data?.chrom ?? graph.data?.reference ?? region;
     const bedRows = (genes.data?.genes ?? [])
       .filter((gene) => gene.start != null && gene.end != null)
