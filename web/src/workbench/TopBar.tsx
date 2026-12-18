@@ -186,6 +186,15 @@ export function TopBar({
   ];
 
   const overflowMenu: MenuItem[] = [
+    { key: "look", label: titles.look, onSelect: () => onWorkflow("look") },
+    { key: "impute", label: titles.impute, onSelect: () => onWorkflow("impute") },
+    { key: "audit", label: titles.audit, onSelect: () => onWorkflow("audit") },
+    { key: "results", label: titles.results, onSelect: () => onWorkflow("results") },
+    {
+      key: "detail",
+      label: inspectorOpen ? (lang === "zh" ? "收起详情" : "Hide inspector") : lang === "zh" ? "详情" : "Inspector",
+      onSelect: onToggleInspector,
+    },
     { key: "share", label: lang === "zh" ? "分享" : "Share", icon: "share", onSelect: () => void copyView() },
     ...exportMenu,
     { key: "help", label: t(BENCH.help), icon: "help", onSelect: () => setHelp(true) },
@@ -196,7 +205,7 @@ export function TopBar({
 
   const recent = useMemo(() => (searchOpen && !query.trim() ? readRecent() : []), [searchOpen, query]);
   const grouped = groupHits(hits);
-  const showList = searchOpen && (query.trim() ? hits.length > 0 : true);
+  const showList = searchOpen;
 
   function pick(hit: SearchHit) {
     pushRecent(hit);
@@ -272,8 +281,12 @@ export function TopBar({
         </div>
         {showList ? (
           <ul className="search__list" data-surface="search-list">
-            {query.trim()
-              ? grouped.map((group) => (
+            {query.trim() && hits.length === 0 ? (
+              <li className="search__empty" data-surface="search-empty">
+                {lang === "zh" ? `没有匹配「${query.trim()}」` : `No matches for “${query.trim()}”`}
+              </li>
+            ) : query.trim() ? (
+              grouped.map((group) => (
                   <li key={group.kind}>
                     <div className="search__group">{lang === "zh" ? HIT_GROUP[group.kind].zh : HIT_GROUP[group.kind].en}</div>
                     {group.items.map((hit) => (
@@ -290,7 +303,7 @@ export function TopBar({
                     ))}
                   </li>
                 ))
-              : (
+            ) : (
                   <>
                     {recent.length ? (
                       <li>

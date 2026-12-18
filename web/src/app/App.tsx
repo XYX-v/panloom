@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect } from "react";
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { COLOPHON, NAV, SITE_TITLE } from "../content/copy";
+import { COLOPHON, NAV } from "../content/copy";
 import { I18nContext } from "./i18n";
 import { AppLink } from "./AppLink";
 import { Data } from "./Data";
@@ -103,6 +103,7 @@ function DataShell() {
 function AppInner() {
   const lang = useSession((s) => s.lang);
   const theme = useSession((s) => s.theme);
+  const region = useSession((s) => s.region);
   const setLang = useSession((s) => s.setLang);
   const t = useTrial().t;
   const i18n = { lang, setLang, t };
@@ -111,8 +112,9 @@ function AppInner() {
     const root = document.documentElement;
     root.lang = lang === "en" ? "en" : "zh-CN";
     root.dataset.theme = theme;
-    document.title = lang === "en" ? SITE_TITLE.en : SITE_TITLE.zh;
-  }, [lang, theme]);
+    const name = region === "ecoli" ? "E. coli" : region.toUpperCase();
+    document.title = lang === "en" ? `PanLoom · ${name} pangenome graph workbench` : `PanLoom · ${name} 泛基因组图工作台`;
+  }, [lang, theme, region]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");

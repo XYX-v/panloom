@@ -662,6 +662,33 @@
   background-size: 6px 6px;
   background-repeat: repeat;
 }
+.cell[data-decision="I"] {
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--navy) 75%, transparent);
+}
+.cell[data-decision="R"] {
+  background-color: color-mix(in srgb, var(--gold) 72%, var(--bg));
+  background-image: none;
+  color: var(--ink);
+  border-color: var(--gold);
+}
+.cell[data-decision="A"] {
+  background-color: var(--madder);
+  background-image: none;
+  color: #fff8f4;
+  border-color: var(--madder);
+}
+.cell[data-decision="?"] {
+  background-color: color-mix(in srgb, var(--mute) 22%, var(--bg));
+  background-image: none;
+  color: var(--mute);
+  border-color: var(--line-strong);
+}
+.allele thead th[data-decision="A"] .allele__col { color: var(--madder); }
+.allele thead th[data-decision="R"] .allele__col { color: var(--gold); }
+.gridwrap[data-filter="hard"] .cell[data-decision="I"] { opacity: 0.22; }
+.gridwrap[data-filter="panel"] th:not([data-keep="1"]) .allele__col,
+.gridwrap[data-filter="panel"] td:not([data-keep="1"]) .cell { opacity: 0.22; }
+
 .allele thead { position: sticky; top: 0; z-index: 2; background: var(--bg); }
 .allele thead th { position: static; }
 .allele thead th:first-child { position: sticky; left: 0; z-index: 3; }

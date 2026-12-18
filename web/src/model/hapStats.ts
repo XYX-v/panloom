@@ -63,7 +63,7 @@ export function sortHapRows<T extends { id: string; observed: string }>(
   referenceObserved?: string,
 ): T[] {
   const copy = [...rows];
-  if (sort === "id") return copy.sort((a, b) => a.id.localeCompare(b.id));
+  if (sort === "id") return copy.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: "base" }));
   if (sort === "missing") return copy.sort((a, b) => missingCount(a.observed) - missingCount(b.observed) || a.id.localeCompare(b.id));
   const ref = referenceObserved ?? "";
   return copy.sort((a, b) => {
@@ -72,6 +72,23 @@ export function sortHapRows<T extends { id: string; observed: string }>(
     if (da !== db) return da - db;
     return missingCount(a.observed) - missingCount(b.observed) || a.id.localeCompare(b.id);
   });
+}
+
+export function decisionCells(
+  rows: readonly { id: string }[],
+  labelsByHap: ReadonlyMap<string, string>,
+  letters = "RA?",
+): { hap: string; col: number }[] {
+  const want = new Set(letters);
+  const out: { hap: string; col: number }[] = [];
+  for (const row of rows) {
+    const labels = labelsByHap.get(row.id);
+    if (!labels) continue;
+    for (let col = 0; col < labels.length; col += 1) {
+      if (want.has(labels[col] ?? "")) out.push({ hap: row.id, col });
+    }
+  }
+  return out;
 }
 
 export function mismatchCells(rows: readonly { id: string; observed: string; predicted: string }[]): { hap: string; col: number }[] {

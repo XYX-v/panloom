@@ -21,11 +21,16 @@ interface Props {
   highlightColumns?: ReadonlySet<string> | null;
   onSelectColumn?: (id: string | null) => void;
   onImputeCell?: (hap: string, index: number) => void;
+  onPickCell?: (hap: string, index: number) => void;
   filled?: ReadonlySet<string>;
   viewMode?: MatrixView;
   lang: "zh" | "en";
   onHoverRow?: (id: string | null) => void;
   onHoverColumn?: (id: string | null) => void;
+  decisionRows?: readonly (string | undefined)[];
+  decisionSiteMarks?: string;
+  decisionFilter?: "all" | "hard" | "panel";
+  decisionKeep?: string;
 }
 
 function cellKey(hap: string, index: number): string {
@@ -54,11 +59,16 @@ export function AlleleGrid({
   highlightColumns = null,
   onSelectColumn,
   onImputeCell,
+  onPickCell,
   filled = new Set(),
   viewMode = "observed",
   lang,
   onHoverRow,
   onHoverColumn,
+  decisionRows,
+  decisionSiteMarks,
+  decisionFilter = "all",
+  decisionKeep,
 }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -133,6 +143,7 @@ export function AlleleGrid({
     <div
       className="gridwrap"
       data-view={viewMode}
+      data-filter={decisionFilter !== "all" ? decisionFilter : undefined}
       ref={scroller}
       onScroll={(event) => {
         const el = event.currentTarget;
@@ -187,7 +198,7 @@ export function AlleleGrid({
                 Boolean(highlightColumns?.has(id)) ||
                 Boolean(linked && highlightColumns?.has(linked));
               return (
-              <th key={id} title={id} data-colkey={linked} className={on ? "is-on" : undefined}>
+              <th key={id} title={id} data-colkey={linked} data-decision={decisionSiteMarks?.[index] || undefined} data-keep={decisionKeep?.[index] === "1" ? "1" : undefined} className={on ? "is-on" : undefined}>
                 <button
                   type="button"
                   className="allele__col"
@@ -210,8 +221,9 @@ export function AlleleGrid({
               <td colSpan={bubbles.length + 1} style={{ height: windowRows.top, padding: 0, border: 0 }} />
             </tr>
           ) : null}
-          {slice.map((row) => {
+          {slice.map((row, sliceIndex) => {
             const rowClass = row.id === selected ? "is-on" : row.id === compare ? "is-compare" : undefined;
+            const decisionRow = decisionRows?.[windowRows.start + sliceIndex];
             return (
               <tr
                 key={row.id}
@@ -253,7 +265,7 @@ export function AlleleGrid({
                     Boolean(bubble && highlightColumns?.has(bubble)) ||
                     Boolean(bubbles[i] && highlightColumns?.has(bubbles[i] ?? ""));
                   return (
-                    <td key={`${row.id}-${i}`} data-colkey={bubble} className={colOn ? "is-on" : undefined}>
+                    <td key={`${row.id}-${i}`} data-colkey={bubble} data-keep={decisionKeep?.[i] === "1" ? "1" : undefined} className={colOn ? "is-on" : undefined}>
                       <button
                         type="button"
                         className={["cell", hatched ? "cell--pred" : "cell--obs", hatched && !match ? "cell--miss" : ""].join(" ")}
@@ -262,11 +274,15 @@ export function AlleleGrid({
                         data-kind={hatched ? "pred" : "obs"}
                         data-predicted={predictedCell ? "1" : undefined}
                         data-filled={isFilled ? "1" : "0"}
-                        title={`${row.id} ${bubble || i}: ${hatched ? "pred" : "obs"} ${letter}`}
+                        data-decision={decisionRow?.[i] || undefined}
+                        title={`${row.id} ${bubble || i}: ${hatched ? "pred" : "obs"} ${letter}${decisionRow?.[i] ? ` ${decisionRow[i]}` : ""}`}
                         onClick={() => {
                           if (hatched) onImputeCell?.(row.id, i);
-                          else onSelect(row.id);
-                          onSelectColumn?.(bubble || null);
+                          else if (onPickCell) onPickCell(row.id, i);
+                          else {
+                            onSelect(row.id);
+                            onSelectColumn?.(bubbles[i] || bubble || null);
+                          }
                         }}
                       >
                         {letter}
@@ -286,9 +302,20 @@ export function AlleleGrid({
         </tbody>
       </table>
       <p className="legend mono">
-        <span className="cell cell--obs">A</span> {lang === "zh" ? "观测" : "observed"}
-        <span className="cell cell--pred">A</span> {lang === "zh" ? "预测 / 未知" : "predicted / unknown"}
-        <span className="cell cell--pred cell--miss">A</span> {lang === "zh" ? "预测错" : "mismatch"}
+        {decisionRows ? (
+          <>
+            <span className="cell cell--obs" data-decision="I">I</span> {lang === "zh" ? "可补" : "imputable"}
+            <span className="cell cell--obs" data-decision="R">R</span> {lang === "zh" ? "稀有/低可靠" : "rare / low-conf"}
+            <span className="cell cell--obs" data-decision="A">A</span> {lang === "zh" ? "面板里没有" : "absent"}
+            <span className="cell cell--obs" data-decision="?">?</span> {lang === "zh" ? "不可评估" : "not evaluable"}
+          </>
+        ) : (
+          <>
+            <span className="cell cell--obs">A</span> {lang === "zh" ? "观测" : "observed"}
+            <span className="cell cell--pred">A</span> {lang === "zh" ? "预测 / 未知" : "predicted / unknown"}
+            <span className="cell cell--pred cell--miss">A</span> {lang === "zh" ? "预测错" : "mismatch"}
+          </>
+        )}
       </p>
     </div>
   );

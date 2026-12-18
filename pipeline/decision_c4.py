@@ -1,0 +1,1076 @@
+"""C4 decision packets from the frozen attention_v2 model.
+
+Protocol: docs/decision-protocol-c4.md v1.0.
+No training. Single-site hold-out is the distance with that site removed,
+which is the same quantity as masking only the target site.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import urllib.request
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+import numpy as np
+
+_PIPE = Path(__file__).resolve().parent
+if str(_PIPE) not in sys.path:
+    sys.path.insert(0, str(_PIPE))
+
+import human_m2
+import human_m2_attention_v2 as v2
+
+ROOT = Path(__file__).resolve().parents[1]
+PROTOCOL = "c4-decision-1.0"
+SEED = 20261217
+SEED_SENS = 20261218
+TAU = 0.002
+BETA = 0.0
+TOP_M = 10
+N_BOOT = 1000
+N_TARGET = 64
+K_GRID = (0, 10, 25, 50, 100, 200, 400, 800, 970)
+RANDOM_REPEATS = 5
+PANEL_URL = (
+    "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/"
+    "integrated_call_samples_v3.20130502.ALL.panel"
+)
+PEDIGREE_URL = (
+    "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/working/"
+    "20130606_sample_info/20130606_sample_info.txt"
+)
+OUT_DIR = ROOT / "results" / "decision" / "c4"
+PUBLIC_DIR = ROOT / "web" / "public" / "decision" / "c4"
+UPSTREAM = OUT_DIR / "upstream"
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def sha256_bytes(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def download(url: str, dest: Path) -> None:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_file() and dest.stat().st_size > 0:
+        return
+    urllib.request.urlretrieve(url, dest)
+
+
+def load_panel(path: Path) -> dict[str, dict[str, str]]:
+    rows: dict[str, dict[str, str]] = {}
+    lines = path.read_text(encoding="utf-8").splitlines()
+    header = lines[0].split()
+    for line in lines[1:]:
+        parts = line.split()
+        if len(parts) < 4:
+            continue
+        record = dict(zip(header, parts))
+        sample = record.get("sample") or parts[0]
+        rows[sample] = {
+            "pop": record.get("pop", ""),
+            "super_pop": record.get("super_pop", ""),
+            "gender": record.get("gender", ""),
+        }
+    return rows
+
+
+def load_pedigree(path: Path) -> dict[str, str]:
+    """Family ID by sample. Empty when the file has no Family ID column."""
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    if not lines:
+        return {}
+    header = lines[0].split("\t") if "\t" in lines[0] else lines[0].split()
+    key_sample = next((name for name in header if name.lower() in {"sample", "sample_id"}), header[0])
+    key_family = next((name for name in header if name.replace(" ", "").lower() in {"familyid", "family_id"}), None)
+    if key_family is None:
+        return {}
+    families: dict[str, str] = {}
+    use_tab = "\t" in lines[0]
+    for line in lines[1:]:
+        parts = line.split("\t") if use_tab else line.split()
+        if len(parts) < len(header):
+            continue
+        record = dict(zip(header, parts))
+        sample = record.get(key_sample)
+        family = record.get(key_family)
+        if sample and family and family not in {".", "0", "NA"}:
+            families[sample] = family
+    return families
+
+
+def load_synonyms(path: Path) -> dict[str, str]:
+    """Official two-column alias table, if one was hashed into upstream/."""
+    if not path.is_file():
+        return {}
+    out: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) < 2 or parts[0].lower() in {"from", "alias", "sample"}:
+            continue
+        out[parts[0]] = parts[1]
+        out[parts[1]] = parts[0]
+    return out
+
+
+def panel_size_after_leaveout(n_hap: int) -> int:
+    """Drop both haplotypes of the target individual."""
+    return n_hap - 2
+
+
+def cell_decision(
+    *,
+    raw: str,
+    missing_frac: float,
+    n_ref_obs: int,
+    allele_count: int,
+    freq: float,
+    accuracy: float | None,
+    ci_lo: float | None,
+) -> tuple[str, str]:
+    """Return (label code, reason). Order is the v1.0 rule."""
+    if raw == ".":
+        return "?", "target_missing"
+    if raw == "*":
+        return "?", "allele_star"
+    if raw == "u":
+        return "?", "target_missing"
+    if missing_frac > 0.50:
+        return "?", "high_missing"
+    if n_ref_obs < 10:
+        return "?", "low_n"
+    if allele_count == 0:
+        return "A", "absent_in_panel"
+    unreliable = (
+        freq < 0.05
+        or allele_count < 5
+        or accuracy is None
+        or ci_lo is None
+        or accuracy < 0.95
+        or ci_lo < 0.90
+    )
+    if unreliable:
+        return "R", "rare_unreliable"
+    return "I", "imputable"
+
+
+def vote_shared(dist: np.ndarray, train: np.ndarray, maj: np.ndarray, tau: float, top_m: int) -> np.ndarray:
+    """One distance for every site. dist is (query, train), train is (train, site)."""
+    n_query, n_train = dist.shape
+    n_site = train.shape[1]
+    keep = min(top_m, n_train)
+    order = np.argsort(dist, axis=1, kind="mergesort")[:, :keep]
+    top_dist = np.take_along_axis(dist, order, axis=1)
+    finite = np.isfinite(top_dist)
+    logits = np.where(finite, -top_dist / max(tau, 1e-6), -1e30)
+    logits = logits - np.max(logits, axis=1, keepdims=True)
+    weight = np.where(finite, np.exp(logits), 0.0)
+    weight = weight / np.maximum(weight.sum(axis=1, keepdims=True), 1e-12)
+    top_alleles = train[order]  # (query, keep, site)
+    max_allele = int(max(int(train.max(initial=0)), 0))
+    scores = np.full((n_query, n_site, max_allele + 1), -1.0, dtype=np.float64)
+    for allele in range(max_allele + 1):
+        pick = top_alleles == allele
+        if not np.any(pick):
+            continue
+        scores[:, :, allele] = (weight[:, :, None] * pick).sum(axis=1)
+    chosen = scores.argmax(axis=2).astype(np.int16)
+    chosen[scores.max(axis=2) < 0] = human_m2.MISSING
+    return np.where(chosen >= 0, chosen, maj[None, :]).astype(np.int16)
+
+
+def vote_sites(dist: np.ndarray, train: np.ndarray, maj: np.ndarray, tau: float, top_m: int) -> np.ndarray:
+    """dist is (query, site, train). train is (train, site). Matches vote_global + majority fill at beta 0."""
+    n_query, n_site, n_train = dist.shape
+    keep = min(top_m, n_train)
+    order = np.argsort(dist, axis=2, kind="mergesort")[:, :, :keep]
+    top_dist = np.take_along_axis(dist, order, axis=2)
+    alleles = np.take_along_axis(np.broadcast_to(train.T[None, :, :], (n_query, n_site, n_train)), order, axis=2)
+    finite = np.isfinite(top_dist)
+    logits = np.where(finite, -top_dist / max(tau, 1e-6), -1e30)
+    logits = logits - np.max(logits, axis=2, keepdims=True)
+    weight = np.where(finite, np.exp(logits), 0.0)
+    weight = weight / np.maximum(weight.sum(axis=2, keepdims=True), 1e-12)
+    max_allele = int(max(int(train.max(initial=0)), 0))
+    scores = np.full((n_query, n_site, max_allele + 1), -1.0, dtype=np.float64)
+    for allele in range(max_allele + 1):
+        pick = alleles == allele
+        if not np.any(pick):
+            continue
+        scores[:, :, allele] = (weight * pick).sum(axis=2)
+    chosen = scores.argmax(axis=2).astype(np.int16)
+    chosen[scores.max(axis=2) < 0] = human_m2.MISSING
+    return np.where(chosen >= 0, chosen, maj[None, :]).astype(np.int16)
+
+
+def leave_one_site_distance(query: np.ndarray, train: np.ndarray) -> np.ndarray:
+    """Hamming fraction on every site except the one being scored. Shape (query, site, train)."""
+    valid = (query[:, None, :] >= 0) & (train[None, :, :] >= 0)
+    mismatch = (query[:, None, :] != train[None, :, :]) & valid
+    mis_site = np.transpose(mismatch, (0, 2, 1))
+    val_site = np.transpose(valid, (0, 2, 1))
+    mis_leave = mis_site.sum(axis=1)[:, None, :] - mis_site
+    val_leave = val_site.sum(axis=1)[:, None, :] - val_site
+    frac = mis_leave / np.maximum(val_leave, 1)
+    return np.where(val_leave > 0, frac, 1e9).astype(np.float64)
+
+
+def visible_distance(query: np.ndarray, train: np.ndarray, visible: np.ndarray) -> np.ndarray:
+    if not np.any(visible):
+        return np.full((query.shape[0], train.shape[0]), 1e9, dtype=np.float64)
+    q = query[:, visible]
+    t = train[:, visible]
+    valid = (q[:, None, :] >= 0) & (t[None, :, :] >= 0)
+    mismatch = (q[:, None, :] != t[None, :, :]) & valid
+    mis = mismatch.sum(axis=2)
+    val = valid.sum(axis=2)
+    frac = mis / np.maximum(val, 1)
+    return np.where(val > 0, frac, 1e9).astype(np.float64)
+
+
+def column_entropy(col: np.ndarray) -> float:
+    observed = col[col >= 0]
+    if observed.size == 0:
+        return 0.0
+    counts = np.bincount(observed)
+    probs = counts[counts > 0] / observed.size
+    return float(-(probs * np.log(probs)).sum())
+
+
+def site_ranks(train: np.ndarray) -> dict[str, np.ndarray]:
+    """Training-fold site order. must_type sites carry a rare allele or an allele seen < 5 times."""
+    n_site = train.shape[1]
+    entropy = np.zeros(n_site, dtype=np.float64)
+    rare_load = np.zeros(n_site, dtype=np.int32)
+    must = np.zeros(n_site, dtype=bool)
+    for site in range(n_site):
+        col = train[:, site]
+        observed = col[col >= 0]
+        entropy[site] = column_entropy(col)
+        if observed.size == 0:
+            must[site] = True
+            continue
+        counts = np.bincount(observed)
+        for allele, count in enumerate(counts):
+            if count == 0:
+                continue
+            freq = count / observed.size
+            if freq < 0.05 or count < 5:
+                must[site] = True
+                rare_load[site] += int(count)
+    rare_order = np.argsort(-rare_load, kind="mergesort")
+    entropy_order = np.argsort(-entropy, kind="mergesort")
+    return {"must": must, "rare_order": rare_order, "entropy_order": entropy_order, "rare_load": rare_load}
+
+
+def choose_typed(ranks: dict[str, np.ndarray], k: int, target: str) -> np.ndarray:
+    """Return the k typed site indexes. k is |must_type ∪ anchors|."""
+    n_site = ranks["must"].size
+    if k >= n_site:
+        return np.arange(n_site)
+    if k <= 0:
+        return np.zeros(0, dtype=int)
+    must_idx = np.flatnonzero(ranks["must"])
+    order = ranks["rare_order"] if target == "rare-aware" else ranks["entropy_order"]
+    if target == "rare-aware":
+        must_ranked = [int(site) for site in order if ranks["must"][site]]
+    else:
+        must_ranked = [int(site) for site in order if ranks["must"][site]]
+    if len(must_ranked) >= k:
+        return np.array(must_ranked[:k], dtype=int)
+    chosen = list(must_ranked)
+    chosen_set = set(chosen)
+    for site in order:
+        if int(site) in chosen_set:
+            continue
+        chosen.append(int(site))
+        if len(chosen) >= k:
+            break
+    return np.array(chosen, dtype=int)
+
+
+def score_mask(truth: np.ndarray, hat: np.ndarray, hidden: np.ndarray, freqs: list[dict[int, float]]) -> dict[str, tuple[int, int]]:
+    """Pooled (correct, n) on hidden, observed cells, split by the true allele's train frequency."""
+    out = {name: [0, 0] for name in ("overall", "rare", "mid", "common")}
+    for row in range(truth.shape[0]):
+        for site in np.flatnonzero(hidden):
+            true = int(truth[row, site])
+            if true < 0:
+                continue
+            pred = int(hat[row, site])
+            freq = freqs[site].get(true, 0.0)
+            name = human_m2.bin_name(freq)
+            hit = int(pred == true)
+            out["overall"][0] += hit
+            out["overall"][1] += 1
+            out[name][0] += hit
+            out[name][1] += 1
+    return {key: (val[0], val[1]) for key, val in out.items()}
+
+
+def bootstrap_accuracy(correct: np.ndarray, n_obs: np.ndarray, rng: np.random.Generator) -> dict:
+    """Mean of per-individual accuracies. Individuals with no evaluated cells are left out."""
+    keep = n_obs > 0
+    correct = correct[keep]
+    n_obs = n_obs[keep]
+    if correct.size == 0:
+        return {"accuracy": None, "ci": None, "n_individuals": 0, "n": 0, "correct": 0}
+    acc = correct / n_obs
+    point = float(acc.mean())
+    pooled_n = int(n_obs.sum())
+    pooled_correct = int(correct.sum())
+    if acc.size == 1:
+        lo = hi = point
+    else:
+        draw = rng.integers(0, acc.size, size=(N_BOOT, acc.size))
+        means = acc[draw].mean(axis=1)
+        lo = float(np.quantile(means, 0.025))
+        hi = float(np.quantile(means, 0.975))
+    return {
+        "accuracy": point,
+        "ci": [lo, hi],
+        "n_individuals": int(acc.size),
+        "n": pooled_n,
+        "correct": pooled_correct,
+        "pooled_accuracy": pooled_correct / pooled_n,
+    }
+
+
+def stratified_sample(individuals: list[str], labels: dict[str, str], n: int, rng: np.random.Generator) -> list[str]:
+    groups: dict[str, list[str]] = defaultdict(list)
+    for person in individuals:
+        groups[labels.get(person, "unmatched")].append(person)
+    for name in groups:
+        order = rng.permutation(len(groups[name]))
+        groups[name] = [groups[name][int(i)] for i in order]
+    total = len(individuals)
+    raw = {name: len(members) / total * n for name, members in groups.items()}
+    alloc = {name: min(len(groups[name]), int(np.floor(share))) for name, share in raw.items()}
+    left = n - sum(alloc.values())
+    remainder = sorted(groups, key=lambda name: (raw[name] - alloc[name], name), reverse=True)
+    for name in remainder:
+        if left <= 0:
+            break
+        if alloc[name] < len(groups[name]):
+            alloc[name] += 1
+            left -= 1
+    picked: list[str] = []
+    for name, count in alloc.items():
+        picked.extend(groups[name][:count])
+    return picked[:n]
+
+
+def ensure_upstream() -> tuple[Path, Path]:
+    UPSTREAM.mkdir(parents=True, exist_ok=True)
+    panel = UPSTREAM / "integrated_call_samples_v3.20130502.ALL.panel"
+    pedigree = UPSTREAM / "20130606_sample_info.txt"
+    download(PANEL_URL, panel)
+    download(PEDIGREE_URL, pedigree)
+    return panel, pedigree
+
+
+def build_samples(doc: dict, panel_path: Path, pedigree_path: Path) -> dict:
+    panel = load_panel(panel_path)
+    families = load_pedigree(pedigree_path)
+    synonyms = load_synonyms(UPSTREAM / "synonyms.tsv")
+    audit = json.loads((ROOT / "results" / "models" / "human_m2_audit.json").read_text(encoding="utf-8"))
+    c4_rel = audit["relatedness"]["per_window"]["c4"]
+    samples = []
+    pop_counts: dict[str, int] = defaultdict(int)
+    unmatched = []
+    for sample in doc["samples"]:
+        key = sample
+        if key not in panel and key in synonyms and synonyms[key] in panel:
+            key = synonyms[key]
+        haps = [f"{sample}#1", f"{sample}#2"]
+        if key in panel:
+            row = panel[key]
+            samples.append(
+                {
+                    "id": sample,
+                    "haplotypes": haps,
+                    "match": "matched",
+                    "panel_id": key,
+                    "pop": row["pop"],
+                    "super_pop": row["super_pop"],
+                    "gender": row["gender"],
+                    "family_id": families.get(key),
+                    "role": None,
+                }
+            )
+            pop_counts[row["pop"]] += 1
+        else:
+            role = "reference" if sample == "CHM13" else None
+            samples.append(
+                {
+                    "id": sample,
+                    "haplotypes": haps,
+                    "match": "unmatched",
+                    "panel_id": None,
+                    "pop": None,
+                    "super_pop": None,
+                    "gender": None,
+                    "family_id": None,
+                    "role": role,
+                }
+            )
+            unmatched.append(sample)
+    n = len(samples)
+    return {
+        "protocol_version": PROTOCOL,
+        "generated_by": "pipeline/decision_c4.py",
+        "n_samples": n,
+        "n_haplotypes": n * 2,
+        "note": "Population fields are copied from the 1000 Genomes panel. They are not a genetic-ancestry call. Counts are individuals, not haplotypes.",
+        "sources": {
+            "panel": {"url": PANEL_URL, "sha256": sha256_file(panel_path), "fields": ["sample", "pop", "super_pop", "gender"]},
+            "pedigree": {
+                "url": PEDIGREE_URL,
+                "sha256": sha256_file(pedigree_path),
+                "family_id": "Family ID" if families else None,
+            },
+            "synonyms": {"path": "upstream/synonyms.tsv", "sha256": sha256_file(UPSTREAM / "synonyms.tsv")}
+            if (UPSTREAM / "synonyms.tsv").is_file()
+            else {"path": None, "note": "No official synonym table was supplied. Exact sample id only."},
+        },
+        "match_rate": (n - len(unmatched)) / n,
+        "n_matched": n - len(unmatched),
+        "n_unmatched": len(unmatched),
+        "unmatched": unmatched,
+        "population_counts": dict(sorted(pop_counts.items())),
+        "relatedness": {
+            "source": "results/models/human_m2_audit.json",
+            "n_flagged_pairs": c4_rel["n_flagged_pairs"],
+            "n_split_across_folds": c4_rel["n_split_across_folds"],
+            "cutoff_rule": c4_rel["cutoff_rule"],
+        },
+        "samples": samples,
+    }
+
+
+def predict_leave_one_individual(mat: np.ndarray, haplotypes: list[str]) -> np.ndarray:
+    pred = np.full(mat.shape, human_m2.MISSING, dtype=np.int16)
+    individuals = human_m2.unique_individuals(haplotypes)
+    index = {name: i for i, name in enumerate(haplotypes)}
+    for person_i, person in enumerate(individuals):
+        rows = [index[f"{person}#1"], index[f"{person}#2"]]
+        train_rows = [i for i in range(mat.shape[0]) if i not in rows]
+        query = mat[rows]
+        train = mat[train_rows]
+        dist = leave_one_site_distance(query, train)
+        maj = human_m2.majority_row(train)
+        pred[rows] = vote_sites(dist, train, maj, TAU, TOP_M)
+        if (person_i + 1) % 40 == 0:
+            print(f"predicted {person_i + 1}/{len(individuals)}", flush=True)
+    return pred
+
+
+def allele_stats(
+    mat: np.ndarray,
+    pred: np.ndarray,
+    haplotypes: list[str],
+    rng: np.random.Generator,
+) -> tuple[list[list[str]], list[dict]]:
+    """Per-cell label strings and per-site allele aggregates."""
+    individuals = human_m2.unique_individuals(haplotypes)
+    index = {name: i for i, name in enumerate(haplotypes)}
+    # Per (site, allele) list of (correct, n) per individual, only observed targets.
+    buckets: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
+    raw = []
+    calls_path_note = []
+    for person in individuals:
+        rows = [index[f"{person}#1"], index[f"{person}#2"]]
+        train_rows = [i for i in range(len(haplotypes)) if i not in rows]
+        train = mat[train_rows]
+        observed_n = (train >= 0).sum(axis=0)
+        missing_frac = 1.0 - observed_n / max(train.shape[0], 1)
+        for local, row in enumerate(rows):
+            for site in range(mat.shape[1]):
+                true = int(mat[row, site])
+                if true < 0:
+                    continue
+                hit = int(pred[row, site] == true)
+                buckets[(site, true)].append((hit, 1))
+        calls_path_note.append((person, missing_frac, observed_n, train))
+    # Collapse buckets to per-individual totals already 1 cell each; group by individual order.
+    # Re-group: buckets currently flatten both haps. Bootstrap unit is the individual,
+    # so pair the two haplotype contributions.
+    grouped: dict[tuple[int, int], list[tuple[int, int]]] = {}
+    cursor: dict[tuple[int, int], int] = defaultdict(int)
+    # Rebuild properly below; the flat list is in person-major order with both haps.
+    # Do a second pass that is individual-grouped. Clear and redo.
+    buckets = defaultdict(list)
+    person_cache = []
+    for person in individuals:
+        rows = [index[f"{person}#1"], index[f"{person}#2"]]
+        train_rows = [i for i in range(len(haplotypes)) if i not in rows]
+        train = mat[train_rows]
+        observed_n = (train >= 0).sum(axis=0).astype(np.int32)
+        missing_frac = 1.0 - observed_n / train.shape[0]
+        counts = []
+        for site in range(mat.shape[1]):
+            col = train[:, site]
+            col = col[col >= 0]
+            if col.size == 0:
+                counts.append({})
+            else:
+                bc = np.bincount(col)
+                counts.append({int(a): int(c) for a, c in enumerate(bc) if c})
+        person_cache.append(
+            {
+                "person": person,
+                "rows": rows,
+                "missing_frac": missing_frac,
+                "observed_n": observed_n,
+                "counts": counts,
+            }
+        )
+        for row in rows:
+            for site in range(mat.shape[1]):
+                true = int(mat[row, site])
+                if true < 0:
+                    continue
+                hit = int(int(pred[row, site]) == true)
+                buckets[(site, true)].append((person, hit))
+
+    summary = {}
+    for key, hits in buckets.items():
+        by_person: dict[str, list[int]] = defaultdict(list)
+        for person, hit in hits:
+            by_person[person].append(hit)
+        correct = np.array([sum(vals) for vals in by_person.values()], dtype=np.float64)
+        n_obs = np.array([len(vals) for vals in by_person.values()], dtype=np.float64)
+        summary[key] = bootstrap_accuracy(correct, n_obs, rng)
+
+    # Raw characters are recovered by the caller via the original strings. Here we only
+    # have the encoded matrix, so star/dot must be passed in. The caller overwrites
+    # those cells. This function treats encoded < 0 as target_missing.
+    labels = ["?" * mat.shape[1] for _ in haplotypes]
+    sites_out: list[dict] = []
+    # Filled by label_matrix, which knows raw characters.
+    _ = (labels, sites_out, summary, person_cache, cursor, grouped, calls_path_note, raw)
+    return summary, person_cache
+
+
+def label_matrix(
+    mat: np.ndarray,
+    pred: np.ndarray,
+    raw_calls: list[str],
+    haplotypes: list[str],
+    rng: np.random.Generator,
+) -> tuple[list[str], list[str], dict]:
+    summary, person_cache = allele_stats(mat, pred, haplotypes, rng)
+    n_site = mat.shape[1]
+    labels = ["?" * n_site for _ in haplotypes]
+    reasons = ["." * n_site for _ in haplotypes]
+    reason_code = {
+        "target_missing": ".",
+        "allele_star": "*",
+        "high_missing": "m",
+        "low_n": "n",
+        "absent_in_panel": "a",
+        "rare_unreliable": "r",
+        "imputable": "i",
+    }
+    index = {name: i for i, name in enumerate(haplotypes)}
+    for cache in person_cache:
+        for local, row in enumerate(cache["rows"]):
+            label_chars = ["?"] * n_site
+            reason_chars = ["."] * n_site
+            raw = raw_calls[row]
+            for site in range(n_site):
+                true = int(mat[row, site])
+                stats = summary.get((site, true)) if true >= 0 else None
+                code, reason = cell_decision(
+                    raw=raw[site],
+                    missing_frac=float(cache["missing_frac"][site]),
+                    n_ref_obs=int(cache["observed_n"][site]),
+                    allele_count=int(cache["counts"][site].get(true, 0)) if true >= 0 else 0,
+                    freq=(cache["counts"][site].get(true, 0) / cache["observed_n"][site]) if true >= 0 and cache["observed_n"][site] else 0.0,
+                    accuracy=None if stats is None else stats["accuracy"],
+                    ci_lo=None if stats is None or not stats["ci"] else stats["ci"][0],
+                )
+                label_chars[site] = code
+                reason_chars[site] = reason_code[reason]
+            labels[row] = "".join(label_chars)
+            reasons[row] = "".join(reason_chars)
+        _ = index
+    return labels, reasons, summary
+
+
+def site_records(
+    doc: dict,
+    summary: dict,
+    genes: list[dict],
+) -> list[dict]:
+    records = []
+    for site_index, site in enumerate(doc["sites"]):
+        pos = int(site["pos"])
+        overlap = [gene["symbol"] for gene in genes if gene["start"] <= pos <= gene["end"]]
+        alleles = []
+        for (idx, allele), stats in summary.items():
+            if idx != site_index:
+                continue
+            alleles.append(
+                {
+                    "allele": human_m2.allele_char(allele),
+                    "accuracy": stats["accuracy"],
+                    "ci": stats["ci"],
+                    "n": stats["n"],
+                    "correct": stats["correct"],
+                    "n_individuals": stats["n_individuals"],
+                    "pooled_accuracy": stats["pooled_accuracy"],
+                }
+            )
+        alleles.sort(key=lambda row: row["allele"])
+        records.append(
+            {
+                "site_index": site_index,
+                "pos": pos,
+                "ref": site.get("ref"),
+                "alt": site.get("alt") or [],
+                "bubble_ids": site.get("bubble_ids") or [],
+                "gene_overlap": overlap,
+                "alleles": alleles,
+            }
+        )
+    return records
+
+
+def bin_of_freq(freq: float) -> str:
+    return human_m2.bin_name(freq)
+
+
+def evaluate_typed(
+    mat: np.ndarray,
+    haplotypes: list[str],
+    typed_by_person: list[np.ndarray] | None,
+    shared_typed: np.ndarray | None,
+) -> dict[str, np.ndarray]:
+    """Per-individual (correct, n) for overall/rare/mid/common."""
+    individuals = human_m2.unique_individuals(haplotypes)
+    index = {name: i for i, name in enumerate(haplotypes)}
+    n_person = len(individuals)
+    out = {name: (np.zeros(n_person), np.zeros(n_person)) for name in ("overall", "rare", "mid", "common")}
+    for person_i, person in enumerate(individuals):
+        rows = [index[f"{person}#1"], index[f"{person}#2"]]
+        train_rows = [i for i in range(len(haplotypes)) if i not in rows]
+        train = mat[train_rows]
+        query = mat[rows]
+        typed = shared_typed if shared_typed is not None else typed_by_person[person_i]
+        hidden = np.ones(mat.shape[1], dtype=bool)
+        hidden[typed] = False
+        if typed.size == 0:
+            hat = np.repeat(human_m2.majority_row(train)[None, :], 2, axis=0)
+        elif typed.size == mat.shape[1]:
+            hat = query.copy()
+        else:
+            dist = visible_distance(query, train, ~hidden)
+            maj = human_m2.majority_row(train)
+            hat = vote_shared(dist, train, maj, TAU, TOP_M)
+            hat[:, ~hidden] = query[:, ~hidden]
+        freqs = human_m2.allele_frequency(train)
+        scored = score_mask(query, hat, hidden if typed.size < mat.shape[1] else np.ones(mat.shape[1], dtype=bool), freqs)
+        if typed.size == mat.shape[1]:
+            scored = score_mask(query, query, np.ones(mat.shape[1], dtype=bool), freqs)
+        for name, (correct, n_obs) in scored.items():
+            out[name][0][person_i] = correct
+            out[name][1][person_i] = n_obs
+    return out
+
+
+def pack_curve(scored: dict[str, np.ndarray], k: int, rng: np.random.Generator, extra: dict | None = None) -> dict:
+    point = {"k": k}
+    if extra:
+        point.update(extra)
+    for name, (correct, n_obs) in scored.items():
+        point[name] = bootstrap_accuracy(correct, n_obs, rng)
+    return point
+
+
+def run_budget(mat: np.ndarray, haplotypes: list[str], rng: np.random.Generator) -> dict:
+    individuals = human_m2.unique_individuals(haplotypes)
+    index = {name: i for i, name in enumerate(haplotypes)}
+    n_site = mat.shape[1]
+    fold_ranks = []
+    for person in individuals:
+        rows = {index[f"{person}#1"], index[f"{person}#2"]}
+        train = mat[[i for i in range(len(haplotypes)) if i not in rows]]
+        fold_ranks.append(site_ranks(train))
+    full_ranks = site_ranks(mat)
+    curves = {"random": [], "selected_overall": [], "selected_rare_aware": []}
+    for k in K_GRID:
+        if k == 0:
+            scored = evaluate_typed(mat, haplotypes, None, np.zeros(0, dtype=int))
+            curves["random"].append(pack_curve(scored, 0, rng, {"panel": "majority", "note": "No typed sites. NN has no distance, so the k=0 line is the training-fold majority."}))
+            curves["selected_overall"].append(curves["random"][-1])
+            curves["selected_rare_aware"].append(curves["random"][-1])
+            continue
+        if k >= n_site:
+            scored = evaluate_typed(mat, haplotypes, None, np.arange(n_site))
+            point = pack_curve(scored, k, rng, {"panel": "all_typed", "note": "Upper bound: every site is typed, so the score is the observed call, not a model."})
+            for key in curves:
+                curves[key].append(point)
+            continue
+        # Random panels, pooled across repeats inside each individual.
+        pooled = {name: (np.zeros(len(individuals)), np.zeros(len(individuals))) for name in ("overall", "rare", "mid", "common")}
+        for rep in range(RANDOM_REPEATS):
+            typed = rng.choice(n_site, size=k, replace=False)
+            scored = evaluate_typed(mat, haplotypes, None, typed)
+            for name in pooled:
+                pooled[name][0][:] += scored[name][0]
+                pooled[name][1][:] += scored[name][1]
+        curves["random"].append(pack_curve(pooled, k, rng, {"panel": "random", "n_repeats": RANDOM_REPEATS}))
+        for target, key in (("overall", "selected_overall"), ("rare-aware", "selected_rare_aware")):
+            typed_by_person = [choose_typed(ranks, k, target) for ranks in fold_ranks]
+            must_sizes = [int(ranks["must"].sum()) for ranks in fold_ranks]
+            scored = evaluate_typed(mat, haplotypes, typed_by_person, None)
+            curves[key].append(
+                pack_curve(
+                    scored,
+                    k,
+                    rng,
+                    {
+                        "panel": target,
+                        "must_type_median": float(np.median(must_sizes)),
+                        "must_type_min": int(min(must_sizes)),
+                        "must_type_max": int(max(must_sizes)),
+                    },
+                )
+            )
+        print(f"budget k={k}", flush=True)
+    recommendations = {}
+    for target in ("overall", "rare-aware"):
+        recommendations[target] = {}
+        for k in (100, 200):
+            typed = choose_typed(full_ranks, k, target)
+            recommendations[target][f"k{k}"] = {
+                "k": k,
+                "fit_on": "all_232_individuals",
+                "note": "This list is the panel a new sample would be offered. The curve above is leave-individual-out, with sites chosen inside each training fold.",
+                "n_must_type_in_panel": int(full_ranks["must"][typed].sum()) if typed.size else 0,
+                "n_must_type_available": int(full_ranks["must"].sum()),
+                "sites": [int(site) for site in typed],
+            }
+    return {
+        "protocol_version": PROTOCOL,
+        "generated_by": "pipeline/decision_c4.py",
+        "model": {"name": "attention_v2", "tau": TAU, "beta": BETA, "k": "all", "m": TOP_M, "trained": False},
+        "k_grid": list(K_GRID),
+        "budget": "total_typed_sites = |must_type ∪ anchors|",
+        "default_k": [100, 200],
+        "default_target": "rare-aware",
+        "curves": curves,
+        "recommendations": recommendations,
+        "not_clinical": True,
+    }
+
+
+def private_rare_counts(mat: np.ndarray, haplotypes: list[str]) -> dict[str, int]:
+    individuals = human_m2.unique_individuals(haplotypes)
+    counts = {person: 0 for person in individuals}
+    index = {name: i for i, name in enumerate(haplotypes)}
+    for site in range(mat.shape[1]):
+        col = mat[:, site]
+        observed = col[col >= 0]
+        if observed.size == 0:
+            continue
+        bc = np.bincount(observed)
+        for allele, count in enumerate(bc):
+            if count == 0 or count / observed.size >= 0.05:
+                continue
+            carriers = set()
+            for person in individuals:
+                rows = (index[f"{person}#1"], index[f"{person}#2"])
+                if int(mat[rows[0], site]) == allele or int(mat[rows[1], site]) == allele:
+                    carriers.add(person)
+            if len(carriers) == 1:
+                counts[next(iter(carriers))] += 1
+    return counts
+
+
+def reference_drop(mat: np.ndarray, haplotypes: list[str], targets: list[str]) -> list[dict]:
+    """Single-site hold-out. A candidate only changes sites where their haplotype is in the top-m."""
+    individuals = human_m2.unique_individuals(haplotypes)
+    index = {name: i for i, name in enumerate(haplotypes)}
+    target_set = set(targets)
+    # correct/n per candidate per bin, summed over targets that are not the candidate.
+    store = {
+        person: {name: [0, 0, 0, 0] for name in ("overall", "rare", "mid", "common")}
+        for person in individuals
+    }
+    # values are with_correct, with_n, without_correct, without_n
+    for target_i, target in enumerate(targets):
+        rows = [index[f"{target}#1"], index[f"{target}#2"]]
+        train_rows = [i for i in range(len(haplotypes)) if i not in rows]
+        train_people = [human_m2.individual_of(haplotypes[i]) for i in train_rows]
+        query = mat[rows]
+        train = mat[train_rows]
+        dist = leave_one_site_distance(query, train)
+        maj = human_m2.majority_row(train)
+        base = vote_sites(dist, train, maj, TAU, TOP_M)
+        freqs = human_m2.allele_frequency(train)
+        order = np.argsort(dist, axis=2, kind="mergesort")[:, :, : min(TOP_M, train.shape[0])]
+        involved: dict[str, set[int]] = defaultdict(set)
+        for site in range(mat.shape[1]):
+            for q in range(2):
+                for slot in order[q, site]:
+                    involved[train_people[int(slot)]].add(site)
+        base_bins = score_against(query, base, freqs)
+        for person in individuals:
+            if person == target:
+                continue
+            add_drop(store[person], base_bins, base_bins)
+        for person, sites in involved.items():
+            if person == target or not sites:
+                continue
+            site_idx = np.array(sorted(sites), dtype=int)
+            drop_rows = [i for i, who in enumerate(train_people) if who == person]
+            dist_wo = dist[:, site_idx, :].copy()
+            dist_wo[:, :, drop_rows] = 1e12
+            pred_wo = vote_sites(dist_wo, train[:, site_idx], maj[site_idx], TAU, TOP_M)
+            adjust_without(store[person], query, base, pred_wo, site_idx, freqs)
+        if (target_i + 1) % 8 == 0:
+            print(f"reference targets {target_i + 1}/{len(targets)}", flush=True)
+    rows_out = []
+    for person in individuals:
+        item = {"id": person, "n_target_used": 0}
+        for name, vals in store[person].items():
+            with_c, with_n, wo_c, wo_n = vals
+            with_acc = None if with_n == 0 else with_c / with_n
+            wo_acc = None if wo_n == 0 else wo_c / wo_n
+            drop = None if with_acc is None or wo_acc is None else with_acc - wo_acc
+            item[name] = {"accuracy_with": with_acc, "accuracy_without": wo_acc, "drop": drop, "n": with_n}
+        rows_out.append(item)
+    return rows_out
+
+
+def score_against(query: np.ndarray, hat: np.ndarray, freqs: list[dict[int, float]]) -> dict[str, tuple[int, int]]:
+    hidden = np.ones(query.shape[1], dtype=bool)
+    return score_mask(query, hat, hidden, freqs)
+
+
+def adjust_without(
+    slot: dict[str, list[int]],
+    query: np.ndarray,
+    base: np.ndarray,
+    pred_wo: np.ndarray,
+    site_idx: np.ndarray,
+    freqs: list[dict[int, float]],
+) -> None:
+    """The without-panel counters already include the baseline. Replace the changed sites."""
+    for local, site in enumerate(site_idx):
+        site = int(site)
+        freq_row = freqs[site]
+        for row in range(query.shape[0]):
+            true = int(query[row, site])
+            if true < 0:
+                continue
+            delta = int(int(pred_wo[row, local]) == true) - int(int(base[row, site]) == true)
+            if delta == 0:
+                continue
+            name = human_m2.bin_name(freq_row.get(true, 0.0))
+            slot["overall"][2] += delta
+            slot[name][2] += delta
+
+
+def add_drop(slot: dict[str, list[int]], with_score: dict[str, tuple[int, int]], without_score: dict[str, tuple[int, int]]) -> None:
+    for name in slot:
+        slot[name][0] += with_score[name][0]
+        slot[name][1] += with_score[name][1]
+        slot[name][2] += without_score[name][0]
+        slot[name][3] += without_score[name][1]
+
+
+def summarize_labels(labels_doc: dict) -> dict:
+    rows = labels_doc["cells"]["labels"]
+    counts = {"I": 0, "R": 0, "A": 0, "?": 0}
+    n_site = len(rows[0]) if rows else 0
+    site_counts = [{"I": 0, "R": 0, "A": 0, "?": 0} for _ in range(n_site)]
+    for row in rows:
+        for site, letter in enumerate(row):
+            counts[letter] += 1
+            site_counts[site][letter] += 1
+    return {
+        "protocol_version": labels_doc["protocol_version"],
+        "generated_by": labels_doc["generated_by"],
+        "region": "c4",
+        "n_haplotypes": len(rows),
+        "n_sites": n_site,
+        "counts": counts,
+        "sites": [
+            {
+                "site_index": i,
+                "pos": labels_doc["sites"][i]["pos"],
+                "gene_overlap": labels_doc["sites"][i].get("gene_overlap") or [],
+                "counts": site_counts[i],
+                "alleles": [
+                    {
+                        "allele": item["allele"],
+                        "accuracy": item["accuracy"],
+                        "ci": item["ci"],
+                        "n": item["n"],
+                    }
+                    for item in labels_doc["sites"][i].get("alleles") or []
+                ],
+            }
+            for i in range(n_site)
+        ],
+        "holdout": labels_doc["holdout"],
+        "model": labels_doc["model"],
+        "not_clinical": True,
+    }
+
+
+def compact_cells(labels_doc: dict) -> dict:
+    cells = labels_doc["cells"]
+    return {
+        "protocol_version": labels_doc["protocol_version"],
+        "generated_by": labels_doc["generated_by"],
+        "region": "c4",
+        "haplotypes": cells["haplotypes"],
+        "labels": cells["labels"],
+        "reasons": cells["reasons"],
+        "quality_legend": labels_doc.get("quality_legend"),
+        "reason_legend": labels_doc.get("reason_legend"),
+        "not_clinical": True,
+    }
+
+
+def write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    panel_path, pedigree_path = ensure_upstream()
+    doc = human_m2.load_window("c4")
+    haplotypes = list(doc["haplotypes"])
+    if len(haplotypes) != 464 or len(doc["calls"]) != 464:
+        raise SystemExit(f"expected 464 haplotypes, got {len(haplotypes)}")
+    if panel_size_after_leaveout(len(haplotypes)) != 462:
+        raise SystemExit("leave-one-individual panel is not 462")
+    model_doc = json.loads((ROOT / "results" / "models" / "human_m2_attention_v2.json").read_text(encoding="utf-8"))
+    chosen = (model_doc.get("hparams") or {}).get("chosen") or {}
+    if chosen.get("tau") != TAU or chosen.get("beta") != BETA or chosen.get("k") != "all" or str(chosen.get("m")) != str(TOP_M):
+        raise SystemExit(f"frozen attention_v2 hyperparameters do not match the model file: {chosen}")
+    mat = human_m2.encode_calls(doc["calls"])
+    pred_path = OUT_DIR / "pred.npy"
+    if pred_path.is_file():
+        pred = np.load(pred_path)
+    else:
+        pred = predict_leave_one_individual(mat, haplotypes)
+        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        np.save(pred_path, pred)
+    rng = np.random.default_rng(SEED)
+    labels, reasons, summary = label_matrix(mat, pred, doc["calls"], haplotypes, rng)
+    genes_doc = json.loads((ROOT / "results" / "c4" / "genes.json").read_text(encoding="utf-8"))
+    samples = build_samples(doc, panel_path, pedigree_path)
+    labels_doc = {
+        "protocol_version": PROTOCOL,
+        "generated_by": "pipeline/decision_c4.py",
+        "region": "c4",
+        "model": {"name": "attention_v2", "tau": TAU, "beta": BETA, "k": "all", "m": str(TOP_M), "trained": False},
+        "split": {"unit": "individual", "n_individuals": 232, "n_haplotypes": 464, "panel_after_leaveout": 462},
+        "holdout": "single_site",
+        "thresholds": {"accuracy": 0.95, "ci_lo": 0.90, "min_allele_count": 5, "min_ref_obs": 10, "max_missing_frac": 0.50},
+        "ci": "bootstrap of per-individual accuracy, 1000 draws, 2.5 and 97.5 percentiles",
+        "star_note": "wave_alleles emits * for allele indexes above 35. The frozen encoder treats * as missing, so those cells are not_evaluable rather than absent.",
+        "not_clinical": True,
+        "quality_legend": {"I": "imputable", "R": "rare_unreliable", "A": "absent_in_panel", "?": "not_evaluable"},
+        "reason_legend": {".": "target_missing", "*": "allele_star", "m": "high_missing", "n": "low_n", "a": "absent_in_panel", "r": "rare_unreliable", "i": "imputable"},
+        "cells": {"haplotypes": haplotypes, "labels": labels, "reasons": reasons},
+        "sites": site_records(doc, summary, genes_doc["genes"]),
+    }
+    budget = run_budget(mat, haplotypes, np.random.default_rng(SEED))
+    pop = {row["id"]: (row["pop"] or "unmatched") for row in samples["samples"]}
+    individuals = human_m2.unique_individuals(haplotypes)
+    target_rng = np.random.default_rng(SEED)
+    if samples["match_rate"] >= 0.80:
+        targets = stratified_sample(individuals, pop, N_TARGET, target_rng)
+        target_rule = "stratified_by_pop"
+    else:
+        pick = target_rng.choice(len(individuals), size=N_TARGET, replace=False)
+        targets = [individuals[int(i)] for i in pick]
+        target_rule = "simple_random_match_rate_below_0.80"
+    private = private_rare_counts(mat, haplotypes)
+    print(f"reference drop on {len(targets)} targets ({target_rule})", flush=True)
+    drops = reference_drop(mat, haplotypes, targets)
+    for row in drops:
+        row["private_rare_alleles"] = private[row["id"]]
+        row["pop"] = pop.get(row["id"])
+        row["n_target"] = N_TARGET if row["id"] not in targets else N_TARGET - 1
+    loo = {
+        "protocol_version": PROTOCOL,
+        "generated_by": "pipeline/decision_c4.py",
+        "name": "reference_drop_on_frozen_targets",
+        "unit": "individual",
+        "n_target": N_TARGET,
+        "target_rule": target_rule,
+        "targets": targets,
+        "seed": SEED,
+        "sensitivity_seed": SEED_SENS,
+        "note": "drop = accuracy with the individual in the reference panel, minus accuracy without them. The target set does not include the removed individual. This is not a list of who should be sequenced next.",
+        "not_clinical": True,
+        "individuals": drops,
+    }
+    genes = {
+        "protocol_version": PROTOCOL,
+        "generated_by": "pipeline/decision_c4.py",
+        "source": genes_doc.get("source"),
+        "reference": "GRCh38",
+        "chrom": "chr6",
+        "start": genes_doc.get("start"),
+        "end": genes_doc.get("end"),
+        "cn": None,
+        "cn_reason": "v1.0 ships no copy-number table. Gene overlap is not copy number.",
+        "highlight": ["C4A", "C4B", "CYP21A2", "TNXB"],
+        "genes": genes_doc["genes"],
+    }
+    provenance = {
+        "protocol_version": PROTOCOL,
+        "generated_by": "pipeline/decision_c4.py",
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "trained": False,
+        "model": labels_doc["model"],
+        "seed": SEED,
+        "external_validation": "none. Internal leave-individual-out only. HGSVC3 overlaps these samples and is not an independent check.",
+        "pooled_rare_not_used": "0.495/0.541 is the five-window pool and is not a C4 decision number.",
+        "inputs": {
+            "alleles": sha256_file(ROOT / "results" / "c4" / "alleles.json"),
+            "genes": sha256_file(ROOT / "results" / "c4" / "genes.json"),
+            "attention_v2": sha256_file(ROOT / "results" / "models" / "human_m2_attention_v2.json"),
+            "panel": samples["sources"]["panel"]["sha256"],
+            "pedigree": samples["sources"]["pedigree"]["sha256"],
+        },
+    }
+    outputs = {
+        "c4.samples.json": samples,
+        "c4.labels.json": labels_doc,
+        "c4.summary.json": summarize_labels(labels_doc),
+        "c4.cells.json": compact_cells(labels_doc),
+        "c4.typing_panel.json": budget,
+        "c4.loo.json": loo,
+        "c4.genes.json": genes,
+        "c4.provenance.json": provenance,
+    }
+    for name, payload in outputs.items():
+        write_json(OUT_DIR / name, payload)
+        write_json(PUBLIC_DIR / name, payload)
+    print("wrote", ", ".join(outputs), flush=True)
+
+
+if __name__ == "__main__":
+    main()

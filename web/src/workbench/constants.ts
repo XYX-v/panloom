@@ -25,6 +25,7 @@ export const RECONCILE_COLOR: Record<string, string> = {
 };
 
 export const FIGURES: { key: FigKey; zh: string; en: string; src: string }[] = [
+  { key: "decision", zh: "C4 决策", en: "C4 decision", src: "decision/c4/c4.summary.json" },
   { key: "m2", zh: "M2 合池与分层", en: "M2 pool and bins", src: "api/models/m2.json" },
   { key: "m1", zh: "M1 HG002 自召回", en: "M1 HG002 self-recall", src: "api/models/m1.json" },
   { key: "coverage", zh: "E. coli 覆盖（占用）", en: "E. coli coverage (occupancy)", src: "ecoli_coverage.json" },
@@ -40,7 +41,7 @@ export const HELP: { key: string; zh: string; en: string }[] = [
   { key: "1 / 2 / 3 / 4", zh: "总览 / 链 / 气泡 / 节点", en: "Overview / chain / bubble / node" },
   { key: "d / r", zh: "PLAY / RESET", en: "PLAY / RESET" },
   { key: "f", zh: "只保留选中路径", en: "Isolate selected path" },
-  { key: "j / k", zh: "下一条 / 上一条不一致格或对账位点", en: "Next / previous mismatch or reconcile site" },
+  { key: "j / k", zh: "下一处 / 上一处难位或对账位点", en: "Next / previous hard or reconcile site" },
   { key: "Esc", zh: "关帮助、关搜索、清悬停", en: "Close help, search, hover" },
   { key: "拖动 / 滚轮", zh: "平移画布 / 缩放", en: "Pan canvas / zoom" },
   { key: "点两行", zh: "第一行主单倍型，第二行对照", en: "First row is hap, second is compare" },

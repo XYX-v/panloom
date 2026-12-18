@@ -8,6 +8,7 @@ import { BENCH } from "../../content/copy";
 import { acc, count } from "../../data/format";
 import { FIGURES } from "../constants";
 import type { Axis, BottomKind, FigKey } from "../types";
+import type { RegionId } from "../../app/prefs";
 import { Badge } from "../ui/Badge";
 
 type TFn = (text: Record<Lang, string>) => string;
@@ -41,6 +42,7 @@ export function ModelsSection({
   fig,
   setFig,
   figDeployed,
+  region,
 }: {
   lang: Lang;
   t: TFn;
@@ -64,6 +66,7 @@ export function ModelsSection({
   fig: FigKey;
   setFig: (fig: FigKey) => void;
   figDeployed: Partial<Record<FigKey, boolean>>;
+  region: RegionId;
 }) {
   return (
     <div className="wb-side__stack">
@@ -145,7 +148,7 @@ export function ModelsSection({
       <div className={panel === "results" ? "wb-side__block is-focus" : "wb-side__block"} data-block="results">
         <p className="wb-side__kicker">{lang === "zh" ? "结果图" : "Result figure"}</p>
         <ul className="wb-fig-list">
-          {FIGURES.map((item) => {
+          {FIGURES.filter((item) => item.key !== "decision" || region === "c4").map((item) => {
             const on = item.key === fig;
             const deployed = figDeployed[item.key];
             return (

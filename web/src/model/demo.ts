@@ -33,6 +33,14 @@ export function demoFocusId(nodeIds: readonly string[]): string | null {
   return nodeIds[0] ?? null;
 }
 
+/** Longest non-backbone node on this graph. A 1 bp stub is not a fork. */
+export function focusNode(nodes: readonly { id: string; backbone: boolean; length: number }[]): string | null {
+  const forks = nodes.filter((node) => !node.backbone && node.length > 1);
+  const pool = forks.length ? forks : nodes.filter((node) => node.length > 1);
+  const ranked = [...(pool.length ? pool : nodes)].sort((a, b) => b.length - a.length || a.id.localeCompare(b.id));
+  return ranked[0]?.id ?? null;
+}
+
 /** Deterministic held-out mask. Unknown '.' stays masked. */
 const DOT = 46;
 

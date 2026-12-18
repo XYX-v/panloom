@@ -12,7 +12,7 @@ export const RAIL_META: {
   { id: "tasks", icon: "flag", zh: "任务", en: "Tasks", shortcut: "Alt+1" },
   { id: "data", icon: "database", zh: "数据", en: "Data", shortcut: "Alt+2" },
   { id: "layers", icon: "layers", zh: "图层", en: "Layers", shortcut: "Alt+3" },
-  { id: "haps", icon: "dna", zh: "单倍型", en: "Haplotypes", shortcut: "Alt+4" },
+  { id: "haps", icon: "dna", zh: "路径", en: "Paths", shortcut: "Alt+4" },
   { id: "models", icon: "model", zh: "模型", en: "Models", shortcut: "Alt+5" },
   { id: "audit", icon: "shield", zh: "对账", en: "Audit", shortcut: "Alt+6" },
   { id: "export", icon: "download", zh: "导出", en: "Export", shortcut: "Alt+7" },

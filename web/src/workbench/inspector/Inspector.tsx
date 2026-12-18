@@ -10,6 +10,7 @@ import {
   type InspectorHap,
   type InspectorNode,
 } from "./DetailPanel";
+import type { DecisionInspect } from "../types";
 import { GenesPanel, type InspectGeneRow } from "./GenesPanel";
 import { IX, tx } from "./copy";
 
@@ -40,6 +41,7 @@ export function Inspector({
   onJumpGene,
   onJumpHap,
   onTrySearch,
+  onPickFork,
   onZoomNode,
   onLocateMatrix,
   onSetA,
@@ -60,6 +62,7 @@ export function Inspector({
   geneNodes,
   column,
   usingGbz,
+  decision,
 }: {
   kind: InspectKind | null;
   node?: InspectorNode;
@@ -79,6 +82,7 @@ export function Inspector({
   onJumpGene?: (symbol: string) => void;
   onJumpHap?: (id: string) => void;
   onTrySearch?: (query: string) => void;
+  onPickFork?: () => void;
   onZoomNode?: () => void;
   onLocateMatrix?: () => void;
   onSetA?: (id: string) => void;
@@ -99,6 +103,7 @@ export function Inspector({
   geneNodes?: readonly string[];
   column?: ColumnAlleles | null;
   usingGbz?: boolean;
+  decision?: DecisionInspect | null;
 }) {
   const inspectorTab = useBenchUi((s) => s.inspectorTab);
   const setInspectorTab = useBenchUi((s) => s.setInspectorTab);
@@ -184,6 +189,7 @@ export function Inspector({
             overlapCount={overlapCount}
             geneNodes={geneNodes}
             column={column}
+            decision={decision}
             onJumpNode={onJumpNode}
             onJumpCol={onJumpCol}
             onJumpGene={onJumpGene}
@@ -193,6 +199,7 @@ export function Inspector({
             onSetB={onSetB}
             onOpenCompare={() => setInspectorTab("compare")}
             onTrySearch={onTrySearch}
+            onPickFork={onPickFork}
           />
         )}
       </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columnEntropy, columnMissingness, fewestMissing, missingCount, nDiff, sortHapRows } from "./hapStats";
+import { columnEntropy, columnMissingness, decisionCells, fewestMissing, missingCount, nDiff, sortHapRows } from "./hapStats";
 
 describe("haplotype stats", () => {
   it("counts missing calls", () => {
@@ -30,6 +30,7 @@ describe("haplotype stats", () => {
       { id: "CHM13#1", observed: "..." },
     ];
     expect(sortHapRows(rows, "id").map((row) => row.id)).toEqual(["CHM13#1", "HG002#1", "HG002#2"]);
+    expect(sortHapRows([{ id: "thread_10", observed: "x" }, { id: "thread_2", observed: "x" }], "id").map((row) => row.id)).toEqual(["thread_2", "thread_10"]);
     expect(sortHapRows(rows, "missing")[0]?.id).toBe("HG002#1");
     expect(sortHapRows(rows, "diff", "xx0")[0]?.id).toBe("HG002#1");
   });
@@ -43,6 +44,19 @@ describe("column entropy and missingness", () => {
     expect(columnEntropy(calls, 1)).toBeGreaterThan(0);
     expect(columnEntropy(["aaa", "aaa"], 0)).toBe(0);
     expect(columnEntropy(["a", "b"], 0)).toBe(1);
+  });
+
+  it("walks rare, absent, and unevaluable decision cells", () => {
+    const labels = new Map([
+      ["HG002#1", "IRA?"],
+      ["HG002#2", "IIII"],
+    ]);
+    expect(decisionCells([{ id: "HG002#1" }, { id: "HG002#2" }], labels)).toEqual([
+      { hap: "HG002#1", col: 1 },
+      { hap: "HG002#1", col: 2 },
+      { hap: "HG002#1", col: 3 },
+    ]);
+    expect(decisionCells([{ id: "HG002#2" }], labels)).toEqual([]);
   });
 
   it("reports the fraction of missing cells", () => {

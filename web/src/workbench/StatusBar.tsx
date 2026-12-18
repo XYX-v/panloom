@@ -21,6 +21,9 @@ export function StatusBar({
   gene,
   hap,
   pooled,
+  pooledAll,
+  decisionCounts,
+  maskPct,
   method,
   m2Deployed,
   inspectorOpen,
@@ -40,6 +43,9 @@ export function StatusBar({
   gene?: { symbol: string } | null;
   hap?: string | null;
   pooled?: number | null;
+  pooledAll?: number | null;
+  decisionCounts?: { I: number; R: number; A: number; "?": number } | null;
+  maskPct?: string | null;
   method: MethodKey;
   m2Deployed: boolean;
   inspectorOpen: boolean;
@@ -51,15 +57,28 @@ export function StatusBar({
   const paths = graph?.path_count ?? packed?.path_count ?? 0;
   const coords = graph ? `${graph.reference} ${count(graph.start)}–${count(graph.end)}` : region.toUpperCase();
   const selected = node ? `${node.id} ${node.length} bp` : hap ? hap : thread ? thread : gene ? gene.symbol : "";
-  const m2 = pooled != null ? `M2 ${method} ${acc(pooled)}` : "M2 —";
+  const decision =
+    decisionCounts == null
+      ? null
+      : lang === "zh"
+        ? `C4 · 可补 ${count(decisionCounts.I)} · 稀有 ${count(decisionCounts.R)} · 缺 ${count(decisionCounts.A)} · ? ${count(decisionCounts["?"])}`
+        : `C4 · imputable ${count(decisionCounts.I)} · rare ${count(decisionCounts.R)} · absent ${count(decisionCounts.A)} · n/e ${count(decisionCounts["?"])}`;
+  const m2 =
+    pooled == null && pooledAll == null
+      ? null
+      : lang === "zh"
+        ? `M2 · ${method}${maskPct && pooled != null ? ` · 遮蔽 ${maskPct}% ${acc(pooled)}` : ""}${pooledAll != null ? ` · 合池 ${acc(pooledAll)}` : ""}`
+        : `M2 · ${method}${maskPct && pooled != null ? ` · mask ${maskPct}% ${acc(pooled)}` : ""}${pooledAll != null ? ` · pooled ${acc(pooledAll)}` : ""}`;
   const caveat = lang === "zh" ? BENCH.notClinical.zh : BENCH.notClinical.en;
-  const m2Title = m2Deployed
-    ? lang === "zh"
-      ? `${m2} · 已部署`
-      : `${m2} · deployed`
-    : lang === "zh"
-      ? `${m2} · 未部署`
-      : `${m2} · not deployed`;
+  const m2Title = !m2
+    ? ""
+    : m2Deployed
+      ? lang === "zh"
+        ? `${m2} · 已部署`
+        : `${m2} · deployed`
+      : lang === "zh"
+        ? `${m2} · 未部署`
+        : `${m2} · not deployed`;
 
   return (
     <p className="bench__status mono" data-surface="status">
@@ -81,10 +100,17 @@ export function StatusBar({
         </span>
         {hapCount ? <span title={lang === "zh" ? "单倍型" : "Haplotypes"}>{hapCount} hap</span> : null}
         {siteCount ? <span title={lang === "zh" ? "位点" : "Sites"}>{siteCount} sites</span> : null}
-        <span className="bench__m2" title={m2Title}>
-          <span className={m2Deployed ? "bench__m2-dot is-on" : "bench__m2-dot"} aria-hidden="true" />
-          {m2}
-        </span>
+        {decision ? (
+          <span data-surface="status-decision" title={lang === "zh" ? `${decision} · 单点留出 attention_v2 · 不是临床结论 · 合池稀有 0.495 不是这组数` : `${decision} · single-site attention_v2 · not clinical · pooled rare 0.495 is not this set`}>
+            {decision}
+          </span>
+        ) : null}
+        {m2 ? (
+          <span className="bench__m2" title={m2Title}>
+            <span className={m2Deployed ? "bench__m2-dot is-on" : "bench__m2-dot"} aria-hidden="true" />
+            {m2}
+          </span>
+        ) : null}
         <span title={`${caveat} · SAMPLE not mapped`}>{caveat}</span>
         {usingGbz ? <span title="threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped">SAMPLE not mapped</span> : null}
         <button

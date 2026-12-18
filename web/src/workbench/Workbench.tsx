@@ -10,9 +10,10 @@ import type { BarItem } from "../charts/CompareBars";
 import { GraphCanvas } from "../charts/GraphCanvas";
 import type { GraphHandle, GraphPath, ViewGraph } from "../charts/GraphCanvas";
 import { BENCH, CASE } from "../content/copy";
-import { count } from "../data/format";
+import { acc, count } from "../data/format";
 import {
   completionCsv,
+  decisionCsv,
   copyText,
   downloadBlob,
   reproduceSh,
@@ -31,7 +32,7 @@ import {
   DEMO_MS,
   DEMO_REGION,
   DEMO_STEPS,
-  demoFocusId,
+  focusNode,
   EMPTY_CASE,
   hapBubbleNodes,
   HAP_COLORS,
@@ -41,7 +42,7 @@ import {
 } from "../model/demo";
 import { clusterHapRows, columnsCoveredByNode, geneNodeIds, geneOverlappingNode, genesOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
 import { alleleDistribution, isMissingAllele } from "../model/compare";
-import { columnEntropy, columnMissingness, fewestMissing, missingCount, mismatchCells, sortHapRows, type HapSort } from "../model/hapStats";
+import { columnEntropy, columnMissingness, decisionCells, fewestMissing, missingCount, mismatchCells, sortHapRows, type HapSort } from "../model/hapStats";
 import { searchHits, type SearchHit } from "../model/search";
 import { packedRefNames, threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
 import { REGIONS as REGION_WINDOWS } from "../model/catalog";
@@ -54,6 +55,7 @@ import { SidePanel } from "./SidePanel";
 import { StatusBar } from "./StatusBar";
 import { TopBar, type RegionOption } from "./TopBar";
 import { WelcomeCard } from "./WelcomeCard";
+import { DecisionPanel } from "./DecisionPanel";
 import { Splitter, ToastHost, toast, useBenchUi, useLayerStore, usePanelSize, type RailSection } from "./ui";
 import type {
   AllelesFile,
@@ -61,6 +63,14 @@ import type {
   BottomKind,
   CompletionFile,
   Coverage,
+  DecisionFilter,
+  DecisionGenes,
+  DecisionCells,
+  DecisionInspect,
+  DecisionLoo,
+  DecisionPanelFile,
+  DecisionSamples,
+  DecisionSummary,
   FailureRecord,
   FailuresFile,
   FigKey,
@@ -200,8 +210,11 @@ export function Workbench() {
   const [vpH, setVpH] = useState(() => (typeof window !== "undefined" ? window.innerHeight : 800));
   const [bottom, setBottom] = useState<BottomKind>(panel === "audit" || panel === "results" ? "scores" : "matrix");
   const [axis, setAxis] = useState<Axis>("freq");
-  const [fig, setFig] = useState<FigKey>("m2");
+  const [fig, setFig] = useState<FigKey>(region === "c4" ? "decision" : "m2");
+  const [decisionCol, setDecisionCol] = useState<number | null>(null);
+  const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("all");
   const [nodeSort, setNodeSort] = useState<NodeSort>("id");
+  const [tour, setTour] = useState<0 | 1 | 2 | null>(null);
   const jumpIndex = useRef(0);
 
   const usingGbz = region !== "ecoli" && graphKind === "gbz" && hasWalks(region);
@@ -217,19 +230,40 @@ export function Workbench() {
   const genes = useJson<GenesFile>(region !== "ecoli" ? `regions/${region}.genes.json` : "", true);
   const reconcile = useJson<ReconcileFile>(`regions/${region}.reconcile.json`, true);
   const failuresDoc = useJson<FailuresFile>("api/failures.json", true);
-  const m1nodes = useJson<RegionM1>(`regions/${region}.m1.json`, true);
+  const m1nodes = useJson<RegionM1>(region === "ecoli" ? "regions/ecoli.m1.json" : "", true);
   const regionM2 = useJson<RegionM2>(`regions/${region}.m2.json`, true);
   const ecoliGenes = useJson<{ examples?: { name: string; nodes?: string[] }[] }>(region === "ecoli" ? "regions/ecoli.json" : "", true);
   const demo = useJson<CompletionFile>("api/demo/completion.json");
   const alleles = useJson<AllelesFile>(`regions/${region}.alleles.json`, true);
   const sites = useJson<SitesFile>(region === "ecoli" ? "" : `regions/${region}.sites.json`, true);
-  const v2 = useJson<{ bins: Record<string, Record<string, number>>; masks: Record<string, Record<string, number>> }>("human_m2_attention_v2.json");
+  const v2 = useJson<{
+    bins: Record<string, Record<string, number>>;
+    masks: Record<string, Record<string, number>>;
+    paired_vs_nn?: { mean: number; ci: [number, number] };
+  }>("human_m2_attention_v2.json");
   const m1api = useJson<M1Api>("api/models/m1.json");
   const m2api = useJson<M2Api>("api/models/m2.json");
   const coverage = useJson<Coverage>("ecoli_coverage.json");
   const mash = useJson<Mash>("ecoli_mash.json");
   const models = useJson<ModelsCard>("models.json");
   const hybrid = useJson<Hybrid>("human_m2_hybrid.json");
+  const decisionOn = region === "c4";
+  const dSummary = useJson<DecisionSummary>(decisionOn ? "decision/c4/c4.summary.json" : "", true);
+  const dPanel = useJson<DecisionPanelFile>(decisionOn ? "decision/c4/c4.typing_panel.json" : "", true);
+  const dLoo = useJson<DecisionLoo>(decisionOn ? "decision/c4/c4.loo.json" : "", true);
+  const dSamples = useJson<DecisionSamples>(decisionOn ? "decision/c4/c4.samples.json" : "", true);
+  const dGenes = useJson<DecisionGenes>(decisionOn ? "decision/c4/c4.genes.json" : "", true);
+  const dCells = useJson<DecisionCells>(decisionOn ? "decision/c4/c4.cells.json" : "", true);
+  const decisionMaps = useMemo(() => {
+    const labels = new Map<string, string>();
+    const reasons = new Map<string, string>();
+    if (!dCells.data) return { labels, reasons };
+    dCells.data.haplotypes.forEach((id, i) => {
+      labels.set(id, dCells.data!.labels[i] ?? "");
+      reasons.set(id, dCells.data!.reasons[i] ?? "");
+    });
+    return { labels, reasons };
+  }, [dCells.data]);
   const regionCatalog = useJson<{
     regions?: { id: string; reference?: string; start?: number; end?: number; node_count?: number; path_count?: number }[];
   }>("api/regions.json", true);
@@ -431,19 +465,27 @@ export function Workbench() {
     : [];
 
   const highlightColumns = useMemo(() => {
-    if (!usingGbz || !node) return joinColumn ? new Set([joinColumn]) : null;
-    const cols = columnsCoveredByNode(sites.data?.sites ?? [], node);
-    if (!cols.length && !joinColumn) return null;
     const next = new Set<string>();
     if (joinColumn) next.add(joinColumn);
-    for (const i of cols) {
-      const key = matrix.bubbles[i];
-      if (key) next.add(key);
-      const linked = matrix.columnBubbles[i];
-      if (linked) next.add(linked);
+    if (usingGbz && node) {
+      for (const i of columnsCoveredByNode(sites.data?.sites ?? [], node)) {
+        const key = matrix.bubbles[i];
+        if (key) next.add(key);
+        const linked = matrix.columnBubbles[i];
+        if (linked) next.add(linked);
+      }
     }
-    return next;
-  }, [usingGbz, node, sites.data, matrix.bubbles, matrix.columnBubbles, joinColumn]);
+    if (selectedGene && dSummary.data) {
+      for (const site of dSummary.data.sites) {
+        if (!site.gene_overlap.includes(selectedGene)) continue;
+        const key = matrix.bubbles[site.site_index];
+        if (key) next.add(key);
+        const linked = matrix.columnBubbles[site.site_index];
+        if (linked) next.add(linked);
+      }
+    }
+    return next.size ? next : null;
+  }, [usingGbz, node, sites.data, matrix.bubbles, matrix.columnBubbles, joinColumn, selectedGene, dSummary.data]);
 
   const displayRef = useRef(displayRows);
   displayRef.current = displayRows;
@@ -595,12 +637,14 @@ export function Workbench() {
         };
       }
     }
-    if (!node) return { start: g.start, end: g.end };
-    const origin = node.so ?? node.x;
-    const pad = zoom === "node" ? Math.max(node.length * 4, g.region_id === "ecoli" ? 8000 : 4000) : g.region_id === "ecoli" ? 120000 : 40000;
+    const span = Math.max(g.end - g.start, 1);
+    const origin = node ? (node.so ?? node.x) : g.start + span / 2;
+    const length = node?.length ?? 1;
+    const frac = zoom === "node" ? 0.03 : zoom === "bubble" ? 0.12 : 0.35;
+    const pad = Math.max(zoom === "node" ? Math.max(length * 8, 800) : 400, Math.round(span * frac));
     return {
       start: Math.max(g.start, Math.floor(origin - pad)),
-      end: Math.min(g.end, Math.ceil(origin + node.length + pad)),
+      end: Math.min(g.end, Math.ceil(origin + length + pad)),
     };
   }, [graph.data, zoom, node, usingGbz, hierarchy.data, linkedBubble]);
 
@@ -625,7 +669,7 @@ export function Workbench() {
     (level: ZoomLevel, fromPlay = false) => {
       if (!fromPlay) stopPlay();
       if (level !== "overview" && !selected && graph.data) {
-        const focus = demoFocusId(graph.data.nodes.filter((item) => !item.backbone).map((item) => item.id));
+        const focus = focusNode(graph.data.nodes);
         if (focus) setSelected(focus);
       }
       setZoom(level);
@@ -660,7 +704,7 @@ export function Workbench() {
 
   useEffect(() => {
     if (!playing || !graph.data || region !== DEMO_REGION) return;
-    const focus = demoFocusId(graph.data.nodes.filter((item) => !item.backbone).map((item) => item.id));
+    const focus = focusNode(graph.data.nodes);
     if (focus && selected !== focus) setSelected(focus);
   }, [playing, graph.data, region, selected]);
 
@@ -681,6 +725,7 @@ export function Workbench() {
   function onSelectNode(id: string | null) {
     stopPlay();
     setSelected(id);
+    if (id && narrow) setInspectorOpen(true);
     if (usingGbz) {
       setBubble(null);
       const hit = id ? graph.data?.nodes.find((item) => item.id === id) : undefined;
@@ -916,6 +961,17 @@ export function Workbench() {
       mask,
       url: window.location.href,
       reconcile_totals: totals ?? null,
+      decision: dSummary.data
+        ? {
+            protocol: "c4-decision-1.0",
+            I: dSummary.data.counts.I,
+            R: dSummary.data.counts.R,
+            A: dSummary.data.counts.A,
+            unevaluable: dSummary.data.counts["?"],
+            match_rate: dSamples.data?.match_rate,
+            not_clinical: true as const,
+          }
+        : null,
     };
     downloadBlob(`panloom-${region}-session.json`, new Blob([sessionJson(snapshot)], { type: "application/json" }));
     downloadBlob(
@@ -923,6 +979,24 @@ export function Workbench() {
       new Blob([sessionHtml(snapshot, lang === "zh" ? BENCH.limit.zh : BENCH.limit.en)], { type: "text/html" }),
     );
     if (displayRows.length) scheduleCsv(displayRows, matrix.bubbles, `panloom-${region}.csv`);
+    if (dCells.data && region === "c4") {
+      downloadBlob(
+        `panloom-c4-decision.csv`,
+        new Blob(
+          [
+            decisionCsv({
+              haplotypes: dCells.data.haplotypes,
+              labels: dCells.data.labels,
+              reasons: dCells.data.reasons,
+              observed: displayRows,
+              sites: dSummary.data?.sites ?? [],
+              hap,
+            }),
+          ],
+          { type: "text/csv" },
+        ),
+      );
+    }
     const chrom = genes.data?.chrom ?? graph.data?.reference ?? region;
     const bedRows = (genes.data?.genes ?? [])
       .filter((gene) => gene.start != null && gene.end != null)
@@ -971,7 +1045,13 @@ export function Workbench() {
       if (pos != null) jumpToPos(pos);
       return;
     }
-    const cells = mismatchCells(filteredRows);
+    const panelSites = dPanel.data?.recommendations["rare-aware"]?.k100?.sites;
+    const cells =
+      decisionFilter === "panel" && hap && panelSites?.length
+        ? panelSites.map((col) => ({ hap, col }))
+        : decisionMaps.labels.size
+          ? decisionCells(hap ? filteredRows.filter((row) => row.id === hap) : filteredRows, decisionMaps.labels)
+          : mismatchCells(filteredRows);
     if (!cells.length) return;
     jumpIndex.current = (jumpIndex.current + dir + cells.length) % cells.length;
     const cell = cells[jumpIndex.current];
@@ -1041,10 +1121,19 @@ export function Workbench() {
   useEffect(() => {
     if (welcomed || query || selected || hap || thread) return;
     const pane = document.getElementById("graph-pane");
-    const onFirst = () => setWelcomed(true);
+    const onFirst = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest(".welcome")) return;
+      setWelcomed(true);
+    };
     pane?.addEventListener("pointerdown", onFirst);
     return () => pane?.removeEventListener("pointerdown", onFirst);
   }, [welcomed, query, selected, hap, thread, setWelcomed]);
+
+  useEffect(() => {
+    const name = region === "ecoli" ? "E. coli" : region.toUpperCase();
+    document.title = lang === "zh" ? `PanLoom · ${name} 泛基因组图工作台` : `PanLoom · ${name} pangenome graph workbench`;
+  }, [lang, region]);
 
   const coords = graph.data
     ? `${graph.data.reference} ${count(graph.data.start)}–${count(graph.data.end)}`
@@ -1063,6 +1152,7 @@ export function Workbench() {
     ui.openRail(want);
     if (next === "look" || next === "impute") setBottom("matrix");
     else setBottom("scores");
+    if (next === "results" && region === "c4") setFig("decision");
     ui.setDockOpen(true);
   }
 
@@ -1202,7 +1292,7 @@ export function Workbench() {
       if (nodeSort === "backbone") return Number(b.backbone) - Number(a.backbone) || a.id.localeCompare(b.id);
       if (nodeSort === "gene") return a.gene.localeCompare(b.gene) || a.id.localeCompare(b.id);
       if (nodeSort === "occupancy") return (b.occupancy ?? -1) - (a.occupancy ?? -1);
-      return a.id.localeCompare(b.id);
+      return a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: "base" });
     });
     return copy;
   }, [graph.data, geneOf, nodeSort]);
@@ -1212,18 +1302,56 @@ export function Workbench() {
   const pathSource = region === "ecoli" ? "gaf" : usingGbz ? "walks" : "bubble-members";
   const joinMode = usingGbz || matrix.siteCount ? "pos" : "bubble";
   const threads = threadNames(packed.data);
-  const inspectOptions = usingGbz ? threads : displayRows.map((row) => row.id);
-  const inspectA = usingGbz ? thread : hap;
-  const inspectB = usingGbz ? thread2 : hap2;
+  const inspectOptions = displayRows.map((row) => row.id);
+  const inspectA = hap;
+  const inspectB = hap2;
   const inspectObservedA = displayRows.find((row) => row.id === inspectA)?.observed ?? "";
   const inspectObservedB = displayRows.find((row) => row.id === inspectB)?.observed ?? "";
+  const siteIndexOf = (id: string | null) => {
+    if (!id) return null;
+    const byId = matrix.bubbles.indexOf(id);
+    if (byId >= 0) return byId;
+    const byBubble = matrix.columnBubbles.indexOf(id);
+    return byBubble >= 0 ? byBubble : null;
+  };
   const inspectColumn = (() => {
     const colId = joinColumn ?? linkedBubble;
-    if (!colId) return null;
-    const idx = matrix.bubbles.indexOf(colId);
-    if (idx < 0) return null;
+    const idx = siteIndexOf(colId);
+    if (idx == null) return null;
     const alleles = alleleDistribution(displayRows.map((row) => row.observed), idx);
-    return alleles.length ? { id: colId, alleles } : null;
+    return alleles.length ? { id: colId ?? matrix.bubbles[idx] ?? "", alleles } : null;
+  })();
+  const inspectDecision: DecisionInspect | null = (() => {
+    if (!hap) return null;
+    const idx = decisionCol ?? siteIndexOf(joinColumn ?? linkedBubble);
+    if (idx == null) return null;
+    const labels = decisionMaps.labels.get(hap);
+    const reasons = decisionMaps.reasons.get(hap);
+    if (!labels) return null;
+    const site = dSummary.data?.sites[idx];
+    const row = displayRows.find((item) => item.id === hap);
+    const allele = row?.observed[idx] ?? ".";
+    return {
+      hap,
+      allele,
+      label: labels[idx] ?? "?",
+      reason: reasons?.[idx] ?? ".",
+      pos: site?.pos ?? 0,
+      genes: site?.gene_overlap ?? [],
+      siteCounts: site?.counts ?? { I: 0, R: 0, A: 0, "?": 0 },
+      alleleStats: site?.alleles?.find((item) => item.allele === allele),
+    };
+  })();
+  const decisionRows = decisionMaps.labels.size ? filteredRows.map((row) => decisionMaps.labels.get(row.id)) : undefined;
+  const decisionSiteMarks = dSummary.data
+    ? dSummary.data.sites.map((site) => (site.counts.A > 0 ? "A" : site.counts.R > 0 ? "R" : site.counts["?"] > 0 ? "?" : "I")).join("")
+    : undefined;
+  const decisionKeep = (() => {
+    const sites = dPanel.data?.recommendations["rare-aware"]?.k100?.sites;
+    if (!sites?.length || !matrix.bubbles.length) return undefined;
+    const keep = Array(matrix.bubbles.length).fill("0");
+    for (const index of sites) if (index >= 0 && index < keep.length) keep[index] = "1";
+    return keep.join("");
   })();
   const inspectGeneNodes = gene ? geneNodeIds(graph.data?.nodes ?? [], gene) : [];
   const geneOverlapCount = inspectGeneNodes.length || ((gene as { backbone?: string[] } | undefined)?.backbone?.length ?? 0);
@@ -1256,14 +1384,10 @@ export function Workbench() {
   }, [graphBubbles, hierarchy.data]);
   function runTrySearch(q: string): boolean {
     if (!graph.data) return false;
-    if (q === "s349695") {
-      const forks = graph.data.nodes.filter((item) => !item.backbone).map((item) => item.id);
-      const focus = demoFocusId(forks) ?? forks[0];
-      if (focus) {
-        onSelectNode(focus);
-        setZoom("node");
-        return true;
-      }
+    if (q === "s349695" && graph.data.nodes.some((item) => item.id === "s349695")) {
+      onSelectNode("s349695");
+      setZoom("node");
+      return true;
     }
     setQuery(q);
     const next = searchHits(q, {
@@ -1339,6 +1463,7 @@ export function Workbench() {
     end: graph.data?.end,
   };
   const figDeployed: Partial<Record<FigKey, boolean>> = {
+    decision: true,
     m2: true,
     m1: false,
     coverage: Boolean(coverage.data?.ecoli_coverage_train),
@@ -1348,31 +1473,37 @@ export function Workbench() {
   };
 
   function startForkTask() {
-    const nodes = graph.data?.nodes ?? [];
-    const forks = nodes.filter((item) => !item.backbone).map((item) => item.id);
-    const id = demoFocusId(forks) ?? forks[0] ?? nodes[0]?.id ?? null;
-    if (!id) return;
-    setSelected(id);
+    const id = focusNode(graph.data?.nodes ?? []);
+    if (!id) {
+      toast(lang === "zh" ? "当前图没有可选的分叉节点" : "This graph has no fork node to select", "warn");
+      return;
+    }
+    onSelectNode(id);
     setZoom("node");
     setInspect("node");
     setPanel("look");
+    setInspectorOpen(true);
     markCase("fork");
   }
 
   function startCompareTask() {
-    if (usingGbz) {
-      if (threads[0]) setThread(threads[0]);
-      if (threads[1]) setThread2(threads[1]);
+    const usable = displayRows.filter((row) => row.observed.length > 0 && missingCount(row.observed) < row.observed.length);
+    const ranked = [...usable].sort(
+      (a, b) => missingCount(a.observed) - missingCount(b.observed) || a.id.localeCompare(b.id, undefined, { numeric: true }),
+    );
+    const named = (id: string) => ranked.find((row) => row.id === id);
+    const a = named("HG002#1") ?? ranked[0];
+    const b = named("CHM13#1") ?? named("HG002#2") ?? ranked.find((row) => row.id !== a?.id);
+    if (!a || !b) {
+      toast(lang === "zh" ? "没有两条带观测等位的单倍型" : "No two haplotypes with observed alleles", "warn");
       return;
     }
-    const a = displayRows.find((row) => row.id === "HG002#1")?.id ?? displayRows[0]?.id ?? null;
-    const b = displayRows.find((row) => row.id === "HG002#2")?.id ?? displayRows[1]?.id ?? null;
-    if (a) setHap(a);
-    if (b && b !== a) {
-      setHap2(b);
-      markCase("compare");
-    }
+    setHap(a.id);
+    setHap2(b.id);
     setInspect("hap");
+    setBottom("matrix");
+    setInspectorOpen(true);
+    markCase("compare");
   }
 
   function startReconcileTask() {
@@ -1386,8 +1517,38 @@ export function Workbench() {
     ...(dockOpen && !dockMax ? { "--dock-h": `${Math.min(dockH, dockMaxPx)}px` } : {}),
   } as CSSProperties;
 
+  useEffect(() => {
+    if (region === "c4") setFig("decision");
+    else if (region === "ecoli") setFig("coverage");
+    else setFig((prev) => (prev === "decision" ? "m2" : prev));
+  }, [region]);
+
+  const pooledAll = region === "ecoli" ? null : (m2api.data?.pooled?.[method] ?? null);
+  const paired = method === "attention_v2" ? v2.data?.paired_vs_nn : undefined;
+  const rareBit =
+    rareV2 != null && rareNn != null
+      ? lang === "zh"
+        ? `稀有 ${acc(rareV2)}（n=${rareN != null ? count(rareN) : "—"}）${rareV2 < rareNn ? "低于" : "对照"}最近邻 ${acc(rareNn)}。`
+        : `Rare ${acc(rareV2)} (n=${rareN != null ? count(rareN) : "—"})${rareV2 < rareNn ? " loses to" : " vs"} NN ${acc(rareNn)}. `
+      : "";
+  const pairedBit = paired
+    ? lang === "zh"
+      ? `注意力 v2 相对最近邻的配对差 ${acc(paired.mean)}，95% CI ${acc(paired.ci[0])}–${acc(paired.ci[1])}。`
+      : `Attention v2 paired delta vs NN ${acc(paired.mean)}, 95% CI ${acc(paired.ci[0])}–${acc(paired.ci[1])}. `
+    : "";
+  const evidence =
+    panel === "results" && region === "c4" && dSummary.data
+      ? lang === "zh"
+        ? `C4 单点留出 attention_v2：可补 ${count(dSummary.data.counts.I)}，稀有/低可靠 ${count(dSummary.data.counts.R)}，面板里没有 ${count(dSummary.data.counts.A)}，不可评估 ${count(dSummary.data.counts["?"])}。不是临床结论。合池稀有 0.495 不是这组数。`
+        : `C4 single-site attention_v2: imputable ${count(dSummary.data.counts.I)}, rare/low-confidence ${count(dSummary.data.counts.R)}, absent ${count(dSummary.data.counts.A)}, not evaluable ${count(dSummary.data.counts["?"])}. Not clinical. Pooled rare 0.495 is not this set.`
+      : panel === "results" && region !== "ecoli" && pooledAll != null
+        ? lang === "zh"
+          ? `合池 ${method} ${acc(pooledAll)}；遮蔽 ${mask}% ${pooled != null ? acc(pooled) : "—"}。${rareBit}${pairedBit}面板里没有的等位不能补。不是临床结论。`
+          : `Pooled ${method} ${acc(pooledAll)}; mask ${mask}% ${pooled != null ? acc(pooled) : "—"}. ${rareBit}${pairedBit}Alleles absent from the panel cannot be imputed. Not clinical.`
+        : null;
+
   return (
-    <div
+    <main
       className="bench"
       data-bench="workbench"
       data-side={sideOpen ? "on" : "off"}
@@ -1399,6 +1560,7 @@ export function Workbench() {
       style={benchStyle}
       data-panel={panel}
       data-level={zoom}
+      data-window={viewWindow ? `${viewWindow.start}-${viewWindow.end}` : ""}
       data-playing={playing ? "1" : "0"}
       data-selected={selected ?? ""}
       data-bubble={linkedBubble ?? ""}
@@ -1422,6 +1584,11 @@ export function Workbench() {
       data-cluster={cluster ? "1" : "0"}
       data-ref={usingGbz ? layoutRef : ""}
     >
+      <h1 className="sr-only">
+        {lang === "zh"
+          ? `PanLoom ${region === "ecoli" ? "E. coli" : region.toUpperCase()} 泛基因组图工作台`
+          : `PanLoom ${region === "ecoli" ? "E. coli" : region.toUpperCase()} pangenome graph workbench`}
+      </h1>
       <a className="skip-link" href="#graph-pane">
         {lang === "zh" ? "跳到主图" : "Skip to graph"}
       </a>
@@ -1588,6 +1755,11 @@ export function Workbench() {
           onZoomSelected={() => graphRef.current?.zoomToSelected()}
           onReset={() => graphRef.current?.fit()}
         />
+        {evidence ? (
+          <p className="wb-evidence" data-surface="evidence">
+            {evidence}
+          </p>
+        ) : null}
         <div className="bench__canvas">
           {graph.data ? (
             <GraphCanvas
@@ -1654,7 +1826,8 @@ export function Workbench() {
                 setWelcomed(true);
               }}
               onTour={() => {
-                openRail("tasks");
+                setTour(0);
+                setPanel("look");
                 setWelcomed(true);
               }}
               onHelp={() => {
@@ -1663,6 +1836,45 @@ export function Workbench() {
               }}
               onDismiss={() => setWelcomed(true)}
             />
+          ) : null}
+          {tour != null ? (
+            <div className="wb-tour" data-surface="tour" data-step={tour}>
+              <p>
+                {tour === 0
+                  ? lang === "zh"
+                    ? "第 1 步：看一个真实分叉。下一步会选中当前图里最长的非主干节点。"
+                    : "Step 1: look at a real fork. Next selects the longest non-backbone node on this graph."
+                  : tour === 1
+                    ? lang === "zh"
+                      ? "第 2 步：看补全。稀有位点上注意力仍低于最近邻，数字在结果页。"
+                      : "Step 2: imputation. On rare sites attention still loses to nearest-neighbour."
+                    : lang === "zh"
+                      ? "第 3 步：看对账。五类计数来自 JSON。点「仅图」看图上多出来的位点。"
+                      : "Step 3: reconcile. The five counts come from JSON. Graph-only sites are the extra ones."}
+              </p>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  if (tour === 0) startForkTask();
+                  if (tour === 1) {
+                    setPanel("impute");
+                    openRail("models");
+                  }
+                  if (tour === 2) {
+                    setPanel("audit");
+                    openRail("audit");
+                    startReconcileTask();
+                  }
+                  setTour(tour === 2 ? null : ((tour + 1) as 0 | 1 | 2));
+                }}
+              >
+                {tour === 2 ? (lang === "zh" ? "完成" : "Done") : lang === "zh" ? "下一步" : "Next"}
+              </button>
+              <button type="button" className="btn btn--quiet" onClick={() => setTour(null)}>
+                {lang === "zh" ? "退出" : "Exit"}
+              </button>
+            </div>
           ) : null}
         </div>
         <Splitter
@@ -1701,6 +1913,15 @@ export function Workbench() {
           highlightColumns={highlightColumns}
           onSelectColumn={onSelectColumn}
           onImputeCell={onImputeCell}
+          onPickCell={(id, index) => {
+            setHap(id);
+            setHap2(null);
+            setDecisionCol(index);
+            setInspect("hap");
+            setBottom("matrix");
+            const col = matrix.bubbles[index];
+            if (col) setJoinColumn(col);
+          }}
           filled={filled}
           viewMode={viewMode}
           setViewMode={setViewMode}
@@ -1729,6 +1950,40 @@ export function Workbench() {
           axis={axis}
           fig={fig}
           stepMismatch={stepMismatch}
+          decisionRows={decisionRows}
+          decisionSiteMarks={decisionSiteMarks}
+          decisionFilter={decisionFilter}
+          setDecisionFilter={setDecisionFilter}
+          decisionKeep={decisionKeep}
+          decision={
+            fig === "decision" && region === "c4" ? (
+              <DecisionPanel
+                lang={lang}
+                summary={dSummary.data}
+                panel={dPanel.data}
+                loo={dLoo.data}
+                samples={dSamples.data}
+                genes={dGenes.data}
+                hap={hap}
+                siteIndex={siteIndexOf(joinColumn)}
+                cellLabel={inspectDecision?.label ?? null}
+                onPickSite={(index) => {
+                  const id = matrix.bubbles[index];
+                  if (id) onSelectColumn(id);
+                  setBottom("matrix");
+                  setDockOpen(true);
+                }}
+                onPickHap={(id) => {
+                  setHap(id);
+                  setInspect("hap");
+                  setBottom("matrix");
+                  setDockOpen(true);
+                }}
+                loading={dSummary.loading || dPanel.loading || dLoo.loading || dSamples.loading}
+                error={dSummary.error || dPanel.error || dLoo.error || dSamples.error}
+              />
+            ) : null
+          }
         />
       </section>
 
@@ -1762,6 +2017,7 @@ export function Workbench() {
         overlapCount={geneOverlapCount}
         geneNodes={inspectGeneNodes}
         column={inspectColumn}
+        decision={inspectDecision}
         onJumpNode={(id) => {
           onSelectNode(id);
           setZoom("node");
@@ -1801,43 +2057,24 @@ export function Workbench() {
           }
         }}
         onChangeA={(id) => {
-          if (usingGbz) {
-            setThread(id);
-            if (id && thread2 === id) setThread2(null);
-          } else {
-            setHap(id);
-            setInspect("hap");
-            if (id && hap2 === id) setHap2(null);
-          }
+          setHap(id);
+          setInspect("hap");
+          if (id && hap2 === id) setHap2(null);
         }}
         onChangeB={(id) => {
-          if (usingGbz) {
-            setThread2(id);
-            if (id && thread === id) setThread(null);
-          } else {
-            setHap2(id);
-            setInspect("hap");
-            if (id && hap === id) setHap(null);
-          }
+          setHap2(id);
+          setInspect("hap");
+          if (id && hap === id) setHap(null);
         }}
         onSwap={() => {
-          if (usingGbz) {
-            setThread(thread2);
-            setThread2(thread);
-          } else {
-            setHap(hap2);
-            setHap2(hap);
-          }
+          setHap(hap2);
+          setHap2(hap);
         }}
         onClear={() => {
-          if (usingGbz) {
-            setThread(null);
-            setThread2(null);
-          } else {
-            setHap(null);
-            setHap2(null);
-          }
+          setHap(null);
+          setHap2(null);
         }}
+        onPickFork={startForkTask}
       />
       <StatusBar
         lang={lang}
@@ -1852,7 +2089,10 @@ export function Workbench() {
         node={node}
         gene={gene}
         hap={hap}
-        pooled={pooled}
+        decisionCounts={region === "c4" ? dSummary.data?.counts ?? null : null}
+        pooled={region === "ecoli" ? null : pooled}
+        pooledAll={pooledAll}
+        maskPct={region === "ecoli" ? null : mask}
         method={method}
         m2Deployed={m2api.data?.deployed_on_figure === method}
         inspectorOpen={inspectorOpen}
@@ -1874,6 +2114,6 @@ export function Workbench() {
       {help ? (
         <HelpDialog lang={lang} t={t} onClose={() => setHelp(false)} />
       ) : null}
-    </div>
+    </main>
   );
 }

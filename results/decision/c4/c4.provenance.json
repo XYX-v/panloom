@@ -1,0 +1,24 @@
+{
+  "protocol_version": "c4-decision-1.0",
+  "generated_by": "pipeline/decision_c4.py",
+  "generated_at": "2026-12-16T16:55:49Z",
+  "trained": false,
+  "model": {
+    "name": "attention_v2",
+    "tau": 0.002,
+    "beta": 0.0,
+    "k": "all",
+    "m": "10",
+    "trained": false
+  },
+  "seed": 20261217,
+  "external_validation": "none. Internal leave-individual-out only. HGSVC3 overlaps these samples and is not an independent check.",
+  "pooled_rare_not_used": "0.495/0.541 is the five-window pool and is not a C4 decision number.",
+  "inputs": {
+    "alleles": "a1aeadca63a1756671e0b2cc01b416c00423bb137dab6cbad565aaac32e39c4d",
+    "genes": "5294ac4b6d06bba3064e4d812d965a2dc38f6c6173ff31ff318c1bf984e3818c",
+    "attention_v2": "3bb10d360e53c522ad5b41c1c2e3191d15f9267ad984d05b986d80c75f882756",
+    "panel": "b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858",
+    "pedigree": "36a8ee68e4b975b5781b0f5f99ca78fa23a1367353f7f7547517a7c7c4794c77"
+  }
+}

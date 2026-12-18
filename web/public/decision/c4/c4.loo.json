@@ -1,0 +1,7272 @@
+{
+  "protocol_version": "c4-decision-1.0",
+  "generated_by": "pipeline/decision_c4.py",
+  "name": "reference_drop_on_frozen_targets",
+  "unit": "individual",
+  "n_target": 64,
+  "target_rule": "simple_random_match_rate_below_0.80",
+  "targets": [
+    "HG01981",
+    "HG00558",
+    "HG01891",
+    "HG01960",
+    "NA19909",
+    "NA18940",
+    "HG02976",
+    "HG00329",
+    "HG03834",
+    "HG03017",
+    "HG00733",
+    "NA21144",
+    "NA18970",
+    "NA19240",
+    "HG03669",
+    "HG04204",
+    "HG03816",
+    "HG01978",
+    "HG02559",
+    "HG02668",
+    "HG01243",
+    "NA18976",
+    "HG00146",
+    "HG02083",
+    "HG03784",
+    "HG02514",
+    "NA19835",
+    "HG03486",
+    "NA18879",
+    "HG02055",
+    "HG02004",
+    "HG00140",
+    "NA19468",
+    "HG02451",
+    "HG00673",
+    "NA19159",
+    "NA19391",
+    "HG02300",
+    "HG02809",
+    "NA20282",
+    "HG03369",
+    "HG03831",
+    "HG01099",
+    "HG02630",
+    "HG01975",
+    "HG02280",
+    "HG02257",
+    "HG03521",
+    "HG00642",
+    "NA18959",
+    "HG01175",
+    "HG03654",
+    "HG01252",
+    "HG01786",
+    "HG02258",
+    "HG02056",
+    "NA20905",
+    "HG02984",
+    "HG02148",
+    "HG00706",
+    "HG03688",
+    "NA18508",
+    "HG01993",
+    "HG03130"
+  ],
+  "seed": 20261217,
+  "sensitivity_seed": 20261218,
+  "note": "drop = accuracy with the individual in the reference panel, minus accuracy without them. The target set does not include the removed individual. This is not a list of who should be sequenced next.",
+  "not_clinical": true,
+  "individuals": [
+    {
+      "id": "CHM13",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00097",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937175811076387,
+        "drop": -3.22175327812646e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962129981809161,
+        "drop": -3.3074251695075496e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "GBR",
+      "n_target": 64
+    },
+    {
+      "id": "HG00099",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "GBR",
+      "n_target": 64
+    },
+    {
+      "id": "HG00126",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9935967653597088,
+        "drop": 8.859821514872745e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7777777777777778,
+        "drop": 0.004873294346978585,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9538812785388128,
+        "drop": 0.0009132420091324533,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961468496775261,
+        "drop": 3.3074251694964474e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "GBR",
+      "n_target": 64
+    },
+    {
+      "id": "HG00128",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 6,
+      "pop": "GBR",
+      "n_target": 64
+    },
+    {
+      "id": "HG00133",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "GBR",
+      "n_target": 64
+    },
+    {
+      "id": "HG00140",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9940515153498723,
+        "accuracy_without": 0.9940515153498723,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7781217750257998,
+        "accuracy_without": 0.7781217750257998,
+        "drop": 0.0,
+        "n": 969
+      },
+      "mid": {
+        "accuracy_with": 0.9571295433364398,
+        "accuracy_without": 0.9571295433364398,
+        "drop": 0.0,
+        "n": 2146
+      },
+      "common": {
+        "accuracy_with": 0.9964735812461692,
+        "accuracy_without": 0.9964735812461692,
+        "drop": 0.0,
+        "n": 119101
+      },
+      "private_rare_alleles": 3,
+      "pop": "GBR",
+      "n_target": 63
+    },
+    {
+      "id": "HG00146",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9941251554624599,
+        "accuracy_without": 0.9941251554624599,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.8035160289555325,
+        "accuracy_without": 0.8035160289555325,
+        "drop": 0.0,
+        "n": 967
+      },
+      "mid": {
+        "accuracy_with": 0.9563619660082683,
+        "accuracy_without": 0.9563619660082683,
+        "drop": 0.0,
+        "n": 2177
+      },
+      "common": {
+        "accuracy_with": 0.9963635447460361,
+        "accuracy_without": 0.9963635447460361,
+        "drop": 0.0,
+        "n": 119072
+      },
+      "private_rare_alleles": 1,
+      "pop": "GBR",
+      "n_target": 63
+    },
+    {
+      "id": "HG002",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00232",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937175811076387,
+        "drop": -3.22175327812646e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962129981809161,
+        "drop": -3.3074251695075496e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "GBR",
+      "n_target": 64
+    },
+    {
+      "id": "HG00235",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "GBR",
+      "n_target": 64
+    },
+    {
+      "id": "HG00253",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937256354908341,
+        "drop": -4.027191597666402e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962129981809161,
+        "drop": -3.3074251695075496e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "GBR",
+      "n_target": 64
+    },
+    {
+      "id": "HG00280",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936370372756854,
+        "drop": 4.8326299172063436e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7797270955165692,
+        "drop": 0.0029239766081872176,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "FIN",
+      "n_target": 64
+    },
+    {
+      "id": "HG00290",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "FIN",
+      "n_target": 64
+    },
+    {
+      "id": "HG00320",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936370372756854,
+        "drop": 4.8326299172063436e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961303125516785,
+        "drop": 4.961137754255773e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "FIN",
+      "n_target": 64
+    },
+    {
+      "id": "HG00321",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936531460420761,
+        "drop": 3.2217532781375624e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961468496775261,
+        "drop": 3.3074251694964474e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "FIN",
+      "n_target": 64
+    },
+    {
+      "id": "HG00323",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "FIN",
+      "n_target": 64
+    },
+    {
+      "id": "HG00329",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936424036132748,
+        "accuracy_without": 0.993634221378543,
+        "drop": 8.182234731868299e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.782608695652174,
+        "accuracy_without": 0.782608695652174,
+        "drop": 0.0,
+        "n": 1012
+      },
+      "mid": {
+        "accuracy_with": 0.9541666666666667,
+        "accuracy_without": 0.9541666666666667,
+        "drop": 0.0,
+        "n": 2160
+      },
+      "common": {
+        "accuracy_with": 0.9961526830415645,
+        "accuracy_without": 0.9961442827861967,
+        "drop": 8.400255367746468e-06,
+        "n": 119044
+      },
+      "private_rare_alleles": 3,
+      "pop": "FIN",
+      "n_target": 63
+    },
+    {
+      "id": "HG00344",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937256354908341,
+        "drop": -4.027191597666402e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962129981809161,
+        "drop": -3.3074251695075496e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "FIN",
+      "n_target": 64
+    },
+    {
+      "id": "HG00350",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9935726022101228,
+        "drop": 0.00011276136473470366,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7777777777777778,
+        "drop": 0.004873294346978585,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961055068629072,
+        "drop": 7.44170663138366e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "FIN",
+      "n_target": 64
+    },
+    {
+      "id": "HG00408",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00423",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937095267244435,
+        "drop": -2.4163149585976207e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00438",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG005",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936612004252714,
+        "drop": 2.416314958608723e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00544",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 9,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00558",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936424036132748,
+        "accuracy_without": 0.993626039143811,
+        "drop": 1.636446946384762e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7831207065750736,
+        "accuracy_without": 0.7821393523061825,
+        "drop": 0.0009813542688911214,
+        "n": 1019
+      },
+      "mid": {
+        "accuracy_with": 0.9535429375879868,
+        "accuracy_without": 0.9535429375879868,
+        "drop": 0.0,
+        "n": 2131
+      },
+      "common": {
+        "accuracy_with": 0.9961617926192196,
+        "accuracy_without": 0.9961533939159793,
+        "drop": 8.39870324020886e-06,
+        "n": 119066
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG00597",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937095267244435,
+        "drop": -2.4163149585976207e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00609",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00621",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936692548084668,
+        "drop": 1.6108766390687812e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00639",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936692548084668,
+        "drop": 1.6108766390687812e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00642",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936014924396152,
+        "accuracy_without": 0.9936014924396152,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7811579980372915,
+        "accuracy_without": 0.7811579980372915,
+        "drop": 0.0,
+        "n": 1019
+      },
+      "mid": {
+        "accuracy_with": 0.9540389972144847,
+        "accuracy_without": 0.9540389972144847,
+        "drop": 0.0,
+        "n": 2154
+      },
+      "common": {
+        "accuracy_with": 0.9961358500709827,
+        "accuracy_without": 0.9961358500709827,
+        "drop": 0.0,
+        "n": 119043
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG00658",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937095267244435,
+        "drop": -2.4163149585976207e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00673",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9938960528899653,
+        "accuracy_without": 0.9938960528899653,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.790720631786772,
+        "accuracy_without": 0.790720631786772,
+        "drop": 0.0,
+        "n": 1013
+      },
+      "mid": {
+        "accuracy_with": 0.9564020192748968,
+        "accuracy_without": 0.9564020192748968,
+        "drop": 0.0,
+        "n": 2179
+      },
+      "common": {
+        "accuracy_with": 0.9963116682349779,
+        "accuracy_without": 0.9963116682349779,
+        "drop": 0.0,
+        "n": 119024
+      },
+      "private_rare_alleles": 3,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG00706",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9937978660731819,
+        "accuracy_without": 0.9938224127773777,
+        "drop": -2.454670419582694e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7744282744282744,
+        "accuracy_without": 0.7754677754677755,
+        "drop": -0.0010395010395010118,
+        "n": 962
+      },
+      "mid": {
+        "accuracy_with": 0.955719557195572,
+        "accuracy_without": 0.955719557195572,
+        "drop": 0.0,
+        "n": 2168
+      },
+      "common": {
+        "accuracy_with": 0.996263204742791,
+        "accuracy_without": 0.9962799993282165,
+        "drop": -1.679458542558354e-05,
+        "n": 119086
+      },
+      "private_rare_alleles": 4,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG00733",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993593362625494,
+        "accuracy_without": 0.993576998289927,
+        "drop": 1.636433556706507e-05,
+        "n": 122217
+      },
+      "rare": {
+        "accuracy_with": 0.7818003913894325,
+        "accuracy_without": 0.7818003913894325,
+        "drop": 0.0,
+        "n": 1022
+      },
+      "mid": {
+        "accuracy_with": 0.9546079779917469,
+        "accuracy_without": 0.9546079779917469,
+        "drop": 0.0,
+        "n": 2181
+      },
+      "common": {
+        "accuracy_with": 0.9961265061253298,
+        "accuracy_without": 0.9961097013796696,
+        "drop": 1.6804745660237153e-05,
+        "n": 119014
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG00735",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00738",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936450916588807,
+        "drop": 4.027191597677504e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7807017543859649,
+        "drop": 0.0019493177387914784,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961551182404498,
+        "drop": 2.4805688771278867e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG00741",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 6,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01071",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01074",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937014723412481,
+        "drop": -1.610876639057679e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01081",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9935806565933181,
+        "drop": 0.00010470698153941527,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7807017543859649,
+        "drop": 0.0019493177387914784,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9960972382999834,
+        "drop": 8.268562923763323e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01099",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993626039143811,
+        "accuracy_without": 0.993634221378543,
+        "drop": -8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7827788649706457,
+        "accuracy_without": 0.7827788649706457,
+        "drop": 0.0,
+        "n": 1022
+      },
+      "mid": {
+        "accuracy_with": 0.9534555712270804,
+        "accuracy_without": 0.9534555712270804,
+        "drop": 0.0,
+        "n": 2127
+      },
+      "common": {
+        "accuracy_with": 0.996153426222211,
+        "accuracy_without": 0.9961618248549137,
+        "drop": -8.39863270263308e-06,
+        "n": 119067
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01106",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01109",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936370372756854,
+        "drop": 4.8326299172063436e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961385811146023,
+        "drop": 4.1342814618761103e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01123",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01150",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01167",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "PUR",
+      "n_target": 64
+    },
+    {
+      "id": "HG01175",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993617856909079,
+        "accuracy_without": 0.9936669503174707,
+        "drop": -4.909340839165388e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7823529411764706,
+        "accuracy_without": 0.7833333333333333,
+        "drop": -0.0009803921568627416,
+        "n": 1020
+      },
+      "mid": {
+        "accuracy_with": 0.9543761638733705,
+        "accuracy_without": 0.9543761638733705,
+        "drop": 0.0,
+        "n": 2148
+      },
+      "common": {
+        "accuracy_with": 0.9961360123647605,
+        "accuracy_without": 0.9961780122303608,
+        "drop": -4.1999865600383934e-05,
+        "n": 119048
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01192",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01243",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936014924396152,
+        "accuracy_without": 0.9936505858480068,
+        "drop": -4.909340839165388e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.781496062992126,
+        "accuracy_without": 0.781496062992126,
+        "drop": 0.0,
+        "n": 1016
+      },
+      "mid": {
+        "accuracy_with": 0.9539748953974896,
+        "accuracy_without": 0.9549046954904695,
+        "drop": -0.0009298000929799377,
+        "n": 2151
+      },
+      "common": {
+        "accuracy_with": 0.9961276449193189,
+        "accuracy_without": 0.9961612445295634,
+        "drop": -3.359961024451685e-05,
+        "n": 119049
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01252",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993634221378543,
+        "accuracy_without": 0.993626039143811,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7843137254901961,
+        "accuracy_without": 0.7843137254901961,
+        "drop": 0.0,
+        "n": 1020
+      },
+      "mid": {
+        "accuracy_with": 0.9545663148233134,
+        "accuracy_without": 0.9545663148233134,
+        "drop": 0.0,
+        "n": 2179
+      },
+      "common": {
+        "accuracy_with": 0.9961434080845594,
+        "accuracy_without": 0.9961350059235236,
+        "drop": 8.40216103581426e-06,
+        "n": 119017
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01255",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936450916588807,
+        "drop": 4.027191597677504e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7660818713450293,
+        "drop": 0.016569200779727122,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962874152472301,
+        "drop": -0.00010749131800902312,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01258",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937014723412481,
+        "drop": -1.610876639057679e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01261",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01346",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01358",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01361",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 7,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01433",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01496",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01530",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "IBS",
+      "n_target": 64
+    },
+    {
+      "id": "HG01784",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937014723412481,
+        "drop": -1.610876639057679e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "IBS",
+      "n_target": 64
+    },
+    {
+      "id": "HG01786",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993617856909079,
+        "accuracy_without": 0.993609674674347,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7801980198019802,
+        "accuracy_without": 0.7792079207920792,
+        "drop": 0.000990099009900991,
+        "n": 1010
+      },
+      "mid": {
+        "accuracy_with": 0.9547970479704797,
+        "accuracy_without": 0.9547970479704797,
+        "drop": 0.0,
+        "n": 2168
+      },
+      "common": {
+        "accuracy_with": 0.9961356877635713,
+        "accuracy_without": 0.9961356877635713,
+        "drop": 0.0,
+        "n": 119038
+      },
+      "private_rare_alleles": 1,
+      "pop": "IBS",
+      "n_target": 63
+    },
+    {
+      "id": "HG01884",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01891",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936014924396152,
+        "accuracy_without": 0.9936014924396152,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7811579980372915,
+        "accuracy_without": 0.7811579980372915,
+        "drop": 0.0,
+        "n": 1019
+      },
+      "mid": {
+        "accuracy_with": 0.9547785547785548,
+        "accuracy_without": 0.9547785547785548,
+        "drop": 0.0,
+        "n": 2145
+      },
+      "common": {
+        "accuracy_with": 0.9961193428081847,
+        "accuracy_without": 0.9961193428081847,
+        "drop": 0.0,
+        "n": 119052
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01928",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01934",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01940",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.993604819742904,
+        "drop": 8.054383195343906e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9960972382999834,
+        "drop": 8.268562923763323e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01943",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01952",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01960",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936424036132748,
+        "accuracy_without": 0.9932496563461413,
+        "drop": 0.0003927472671335641,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7844488188976378,
+        "accuracy_without": 0.781496062992126,
+        "drop": 0.0029527559055118058,
+        "n": 1016
+      },
+      "mid": {
+        "accuracy_with": 0.9536082474226805,
+        "accuracy_without": 0.9498594189315839,
+        "drop": 0.0037488284910965897,
+        "n": 2134
+      },
+      "common": {
+        "accuracy_with": 0.9961449952127391,
+        "accuracy_without": 0.9958342431928511,
+        "drop": 0.0003107520198880609,
+        "n": 119066
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01969",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG01975",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993634221378543,
+        "accuracy_without": 0.993626039143811,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.781437125748503,
+        "accuracy_without": 0.781437125748503,
+        "drop": 0.0,
+        "n": 1002
+      },
+      "mid": {
+        "accuracy_with": 0.9541878759833411,
+        "accuracy_without": 0.9541878759833411,
+        "drop": 0.0,
+        "n": 2161
+      },
+      "common": {
+        "accuracy_with": 0.996136174644906,
+        "accuracy_without": 0.9961277750245688,
+        "drop": 8.399620337162794e-06,
+        "n": 119053
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01978",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936424036132748,
+        "accuracy_without": 0.9936424036132748,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7819623389494549,
+        "accuracy_without": 0.7819623389494549,
+        "drop": 0.0,
+        "n": 1009
+      },
+      "mid": {
+        "accuracy_with": 0.953953488372093,
+        "accuracy_without": 0.953953488372093,
+        "drop": 0.0,
+        "n": 2150
+      },
+      "common": {
+        "accuracy_with": 0.9961531031354729,
+        "accuracy_without": 0.9961531031354729,
+        "drop": 0.0,
+        "n": 119057
+      },
+      "private_rare_alleles": 3,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01981",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993617856909079,
+        "accuracy_without": 0.993617856909079,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7822660098522167,
+        "accuracy_without": 0.7822660098522167,
+        "drop": 0.0,
+        "n": 1015
+      },
+      "mid": {
+        "accuracy_with": 0.9543357933579336,
+        "accuracy_without": 0.9543357933579336,
+        "drop": 0.0,
+        "n": 2168
+      },
+      "common": {
+        "accuracy_with": 0.9961355254425244,
+        "accuracy_without": 0.9961355254425244,
+        "drop": 0.0,
+        "n": 119033
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG01993",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993634221378543,
+        "accuracy_without": 0.993626039143811,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.782051282051282,
+        "accuracy_without": 0.782051282051282,
+        "drop": 0.0,
+        "n": 1014
+      },
+      "mid": {
+        "accuracy_with": 0.9540816326530612,
+        "accuracy_without": 0.9540816326530612,
+        "drop": 0.0,
+        "n": 2156
+      },
+      "common": {
+        "accuracy_with": 0.9961527476773684,
+        "accuracy_without": 0.9961443475631269,
+        "drop": 8.400114241524648e-06,
+        "n": 119046
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02004",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936424036132748,
+        "accuracy_without": 0.993634221378543,
+        "drop": 8.182234731868299e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7812187812187812,
+        "accuracy_without": 0.7812187812187812,
+        "drop": 0.0,
+        "n": 1001
+      },
+      "mid": {
+        "accuracy_with": 0.9546296296296296,
+        "accuracy_without": 0.9546296296296296,
+        "drop": 0.0,
+        "n": 2160
+      },
+      "common": {
+        "accuracy_with": 0.9961362395531477,
+        "accuracy_without": 0.9961278400739154,
+        "drop": 8.399479232257256e-06,
+        "n": 119055
+      },
+      "private_rare_alleles": 4,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02015",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02027",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02040",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "KHV",
+      "n_target": 64
+    },
+    {
+      "id": "HG02055",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936014924396152,
+        "accuracy_without": 0.9936014924396152,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.781586679725759,
+        "accuracy_without": 0.781586679725759,
+        "drop": 0.0,
+        "n": 1021
+      },
+      "mid": {
+        "accuracy_with": 0.9543357933579336,
+        "accuracy_without": 0.9543357933579336,
+        "drop": 0.0,
+        "n": 2168
+      },
+      "common": {
+        "accuracy_with": 0.9961353306392667,
+        "accuracy_without": 0.9961353306392667,
+        "drop": 0.0,
+        "n": 119027
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02056",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9937160437258624,
+        "accuracy_without": 0.9937078614911304,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7855044074436827,
+        "accuracy_without": 0.7855044074436827,
+        "drop": 0.0,
+        "n": 1021
+      },
+      "mid": {
+        "accuracy_with": 0.955045871559633,
+        "accuracy_without": 0.955045871559633,
+        "drop": 0.0,
+        "n": 2180
+      },
+      "common": {
+        "accuracy_with": 0.9962105616939041,
+        "accuracy_without": 0.9962021593916733,
+        "drop": 8.402302230758885e-06,
+        "n": 119015
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02071",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 5,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02074",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02080",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02083",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9939369640636251,
+        "accuracy_without": 0.9939369640636251,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7869177403369673,
+        "accuracy_without": 0.7869177403369673,
+        "drop": 0.0,
+        "n": 1009
+      },
+      "mid": {
+        "accuracy_with": 0.9541029207232267,
+        "accuracy_without": 0.9541029207232267,
+        "drop": 0.0,
+        "n": 2157
+      },
+      "common": {
+        "accuracy_with": 0.9964132717345653,
+        "accuracy_without": 0.9964132717345653,
+        "drop": 0.0,
+        "n": 119050
+      },
+      "private_rare_alleles": 7,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02109",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937014723412481,
+        "drop": -1.610876639057679e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 9,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02129",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02132",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937095267244435,
+        "drop": -2.4163149585976207e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02135",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936612004252714,
+        "drop": 2.416314958608723e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961551182404498,
+        "drop": 2.4805688771278867e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02145",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02148",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993617856909079,
+        "accuracy_without": 0.993609674674347,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7809712586719524,
+        "accuracy_without": 0.7809712586719524,
+        "drop": 0.0,
+        "n": 1009
+      },
+      "mid": {
+        "accuracy_with": 0.9547553093259464,
+        "accuracy_without": 0.9547553093259464,
+        "drop": 0.0,
+        "n": 2166
+      },
+      "common": {
+        "accuracy_with": 0.9961273846825883,
+        "accuracy_without": 0.9961189842155224,
+        "drop": 8.400467065960981e-06,
+        "n": 119041
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02155",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9935564934437321,
+        "drop": 0.00012887013112539147,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9552511415525115,
+        "drop": -0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9960310897965934,
+        "drop": 0.0001488341326276732,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "CDX",
+      "n_target": 64
+    },
+    {
+      "id": "HG02165",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "CDX",
+      "n_target": 64
+    },
+    {
+      "id": "HG02178",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "CDX",
+      "n_target": 64
+    },
+    {
+      "id": "HG02257",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993609674674347,
+        "accuracy_without": 0.993609674674347,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.78248031496063,
+        "accuracy_without": 0.781496062992126,
+        "drop": 0.0009842519685039353,
+        "n": 1016
+      },
+      "mid": {
+        "accuracy_with": 0.9538030797946804,
+        "accuracy_without": 0.9538030797946804,
+        "drop": 0.0,
+        "n": 2143
+      },
+      "common": {
+        "accuracy_with": 0.9961279051210764,
+        "accuracy_without": 0.9961363044592086,
+        "drop": -8.3993381322367e-06,
+        "n": 119057
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02258",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993617856909079,
+        "accuracy_without": 0.993617856909079,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7812807881773399,
+        "accuracy_without": 0.7812807881773399,
+        "drop": 0.0,
+        "n": 1015
+      },
+      "mid": {
+        "accuracy_with": 0.9539106145251397,
+        "accuracy_without": 0.9539106145251397,
+        "drop": 0.0,
+        "n": 2148
+      },
+      "common": {
+        "accuracy_with": 0.9961445742652432,
+        "accuracy_without": 0.9961445742652432,
+        "drop": 0.0,
+        "n": 119053
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02273",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02280",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993609674674347,
+        "accuracy_without": 0.993609674674347,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7786640079760718,
+        "accuracy_without": 0.7786640079760718,
+        "drop": 0.0,
+        "n": 1003
+      },
+      "mid": {
+        "accuracy_with": 0.9537815126050421,
+        "accuracy_without": 0.9537815126050421,
+        "drop": 0.0,
+        "n": 2142
+      },
+      "common": {
+        "accuracy_with": 0.9961367587405834,
+        "accuracy_without": 0.9961367587405834,
+        "drop": 0.0,
+        "n": 119071
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02293",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936531460420761,
+        "drop": 3.2217532781375624e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7807017543859649,
+        "drop": 0.0019493177387914784,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02300",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9935933102048832,
+        "accuracy_without": 0.9935933102048832,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7792079207920792,
+        "accuracy_without": 0.7792079207920792,
+        "drop": 0.0,
+        "n": 1010
+      },
+      "mid": {
+        "accuracy_with": 0.9543778801843318,
+        "accuracy_without": 0.9543778801843318,
+        "drop": 0.0,
+        "n": 2170
+      },
+      "common": {
+        "accuracy_with": 0.9961272220168689,
+        "accuracy_without": 0.9961272220168689,
+        "drop": 0.0,
+        "n": 119036
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02391",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "CDX",
+      "n_target": 64
+    },
+    {
+      "id": "HG02392",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 5,
+      "pop": "CDX",
+      "n_target": 64
+    },
+    {
+      "id": "HG02451",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993609674674347,
+        "accuracy_without": 0.993609674674347,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7825661116552399,
+        "accuracy_without": 0.7825661116552399,
+        "drop": 0.0,
+        "n": 1021
+      },
+      "mid": {
+        "accuracy_with": 0.9541627689429373,
+        "accuracy_without": 0.9541627689429373,
+        "drop": 0.0,
+        "n": 2138
+      },
+      "common": {
+        "accuracy_with": 0.9961279051210764,
+        "accuracy_without": 0.9961279051210764,
+        "drop": 0.0,
+        "n": 119057
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02486",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02514",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9935851279701512,
+        "accuracy_without": 0.9935769457354192,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7763289869608826,
+        "accuracy_without": 0.7763289869608826,
+        "drop": 0.0,
+        "n": 997
+      },
+      "mid": {
+        "accuracy_with": 0.9539106145251397,
+        "accuracy_without": 0.9539106145251397,
+        "drop": 0.0,
+        "n": 2148
+      },
+      "common": {
+        "accuracy_with": 0.9961199620394554,
+        "accuracy_without": 0.9961115636888915,
+        "drop": 8.398350563876278e-06,
+        "n": 119071
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02523",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02559",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993634221378543,
+        "accuracy_without": 0.993634221378543,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.783677482792527,
+        "accuracy_without": 0.783677482792527,
+        "drop": 0.0,
+        "n": 1017
+      },
+      "mid": {
+        "accuracy_with": 0.9546495648190564,
+        "accuracy_without": 0.9546495648190564,
+        "drop": 0.0,
+        "n": 2183
+      },
+      "common": {
+        "accuracy_with": 0.9961433756805808,
+        "accuracy_without": 0.9961433756805808,
+        "drop": 0.0,
+        "n": 119016
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02572",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937175811076387,
+        "drop": -3.22175327812646e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9552511415525115,
+        "drop": -0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962047296179924,
+        "drop": -2.480568877138989e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02583",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9935887109765135,
+        "drop": 9.665259834401585e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7807017543859649,
+        "drop": 0.0019493177387914784,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9538812785388128,
+        "drop": 0.0009132420091324533,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.996113775425831,
+        "drop": 6.614850339003997e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "GWD",
+      "n_target": 64
+    },
+    {
+      "id": "HG02602",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02615",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937336898740294,
+        "drop": -4.8326299171952414e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962295353067637,
+        "drop": -4.9611377542668755e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02622",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937175811076387,
+        "drop": -3.22175327812646e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962129981809161,
+        "drop": -3.3074251695075496e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02630",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993773319368986,
+        "accuracy_without": 0.993781501603718,
+        "drop": -8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7852216748768472,
+        "accuracy_without": 0.7852216748768472,
+        "drop": 0.0,
+        "n": 1015
+      },
+      "mid": {
+        "accuracy_with": 0.9548872180451128,
+        "accuracy_without": 0.9548872180451128,
+        "drop": 0.0,
+        "n": 2128
+      },
+      "common": {
+        "accuracy_with": 0.9962460003527248,
+        "accuracy_without": 0.9962543985622265,
+        "drop": -8.398209501714327e-06,
+        "n": 119073
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02647",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02668",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993634221378543,
+        "accuracy_without": 0.993634221378543,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7822660098522167,
+        "accuracy_without": 0.7832512315270936,
+        "drop": -0.0009852216748769127,
+        "n": 1015
+      },
+      "mid": {
+        "accuracy_with": 0.9540553211439288,
+        "accuracy_without": 0.9540553211439288,
+        "drop": 0.0,
+        "n": 2133
+      },
+      "common": {
+        "accuracy_with": 0.9961450599657339,
+        "accuracy_without": 0.9961366614035677,
+        "drop": 8.398562166167522e-06,
+        "n": 119068
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02698",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 6,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02717",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02723",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936612004252714,
+        "drop": 2.416314958608723e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02735",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936128741260994,
+        "drop": 7.248944875803964e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9534246575342465,
+        "drop": 0.00136986301369868,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961303125516785,
+        "drop": 4.961137754255773e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02738",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02809",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936424036132748,
+        "accuracy_without": 0.9936424036132748,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7809712586719524,
+        "accuracy_without": 0.7809712586719524,
+        "drop": 0.0,
+        "n": 1009
+      },
+      "mid": {
+        "accuracy_with": 0.9538461538461539,
+        "accuracy_without": 0.9538461538461539,
+        "drop": 0.0,
+        "n": 2145
+      },
+      "common": {
+        "accuracy_with": 0.9961616636710285,
+        "accuracy_without": 0.9961616636710285,
+        "drop": 0.0,
+        "n": 119062
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG02818",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936692548084668,
+        "drop": 1.6108766390687812e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02841",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936692548084668,
+        "drop": 1.6108766390687812e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7797270955165692,
+        "drop": 0.0029239766081872176,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02886",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02922",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "ESN",
+      "n_target": 64
+    },
+    {
+      "id": "HG02965",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG02976",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9937324081953263,
+        "accuracy_without": 0.9937324081953263,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7840236686390533,
+        "accuracy_without": 0.7840236686390533,
+        "drop": 0.0,
+        "n": 1014
+      },
+      "mid": {
+        "accuracy_with": 0.9564209550301345,
+        "accuracy_without": 0.9564209550301345,
+        "drop": 0.0,
+        "n": 2157
+      },
+      "common": {
+        "accuracy_with": 0.9961947162837582,
+        "accuracy_without": 0.9961947162837582,
+        "drop": 0.0,
+        "n": 119045
+      },
+      "private_rare_alleles": 3,
+      "pop": "ESN",
+      "n_target": 63
+    },
+    {
+      "id": "HG02984",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9939124173594293,
+        "accuracy_without": 0.9939124173594293,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7854330708661418,
+        "accuracy_without": 0.7854330708661418,
+        "drop": 0.0,
+        "n": 1016
+      },
+      "mid": {
+        "accuracy_with": 0.9566242338519566,
+        "accuracy_without": 0.9566242338519566,
+        "drop": 0.0,
+        "n": 2121
+      },
+      "common": {
+        "accuracy_with": 0.9963553607269123,
+        "accuracy_without": 0.9963553607269123,
+        "drop": 0.0,
+        "n": 119079
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03017",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9937242259605944,
+        "accuracy_without": 0.9937242259605944,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7852216748768472,
+        "accuracy_without": 0.7852216748768472,
+        "drop": 0.0,
+        "n": 1015
+      },
+      "mid": {
+        "accuracy_with": 0.9563619660082683,
+        "accuracy_without": 0.9563619660082683,
+        "drop": 0.0,
+        "n": 2177
+      },
+      "common": {
+        "accuracy_with": 0.9961856432316172,
+        "accuracy_without": 0.9961856432316172,
+        "drop": 0.0,
+        "n": 119024
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03041",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03050",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03098",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03130",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936014924396152,
+        "accuracy_without": 0.9935687635006873,
+        "drop": 3.272893892780626e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.779441117764471,
+        "accuracy_without": 0.779441117764471,
+        "drop": 0.0,
+        "n": 1002
+      },
+      "mid": {
+        "accuracy_with": 0.9540816326530612,
+        "accuracy_without": 0.9540816326530612,
+        "drop": 0.0,
+        "n": 2156
+      },
+      "common": {
+        "accuracy_with": 0.9961195383762536,
+        "accuracy_without": 0.9960859413059181,
+        "drop": 3.3597070335456e-05,
+        "n": 119058
+      },
+      "private_rare_alleles": 2,
+      "pop": "ESN",
+      "n_target": 63
+    },
+    {
+      "id": "HG03139",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937175811076387,
+        "drop": -3.22175327812646e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9552511415525115,
+        "drop": -0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962047296179924,
+        "drop": -2.480568877138989e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "ESN",
+      "n_target": 64
+    },
+    {
+      "id": "HG03195",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "ESN",
+      "n_target": 64
+    },
+    {
+      "id": "HG03209",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 7,
+      "pop": "MSL",
+      "n_target": 64
+    },
+    {
+      "id": "HG03225",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937014723412481,
+        "drop": -1.610876639057679e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "MSL",
+      "n_target": 64
+    },
+    {
+      "id": "HG03239",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936209285092947,
+        "drop": 6.443506556275125e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.996113775425831,
+        "drop": 6.614850339003997e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03270",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936692548084668,
+        "drop": 1.6108766390687812e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "ESN",
+      "n_target": 64
+    },
+    {
+      "id": "HG03369",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993626039143811,
+        "accuracy_without": 0.9932332918766773,
+        "drop": 0.00039274726713367514,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7817109144542773,
+        "accuracy_without": 0.7787610619469026,
+        "drop": 0.002949852507374673,
+        "n": 1017
+      },
+      "mid": {
+        "accuracy_with": 0.9536082474226805,
+        "accuracy_without": 0.9498594189315839,
+        "drop": 0.0037488284910965897,
+        "n": 2134
+      },
+      "common": {
+        "accuracy_with": 0.9961533616092051,
+        "accuracy_without": 0.995842606979381,
+        "drop": 0.00031075462982410595,
+        "n": 119065
+      },
+      "private_rare_alleles": 0,
+      "pop": "ESN",
+      "n_target": 63
+    },
+    {
+      "id": "HG03453",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03470",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "MSL",
+      "n_target": 64
+    },
+    {
+      "id": "HG03471",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936692548084668,
+        "drop": 1.6108766390687812e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9552511415525115,
+        "drop": -0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961551182404498,
+        "drop": 2.4805688771278867e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03486",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9935851279701512,
+        "accuracy_without": 0.9936014924396152,
+        "drop": -1.6364469463958642e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.780295566502463,
+        "accuracy_without": 0.780295566502463,
+        "drop": 0.0,
+        "n": 1015
+      },
+      "mid": {
+        "accuracy_with": 0.953953488372093,
+        "accuracy_without": 0.9544186046511628,
+        "drop": -0.00046511627906975495,
+        "n": 2150
+      },
+      "common": {
+        "accuracy_with": 0.99611931021159,
+        "accuracy_without": 0.9961277099730368,
+        "drop": -8.399761446842291e-06,
+        "n": 119051
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03516",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03521",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936669503174707,
+        "accuracy_without": 0.993626039143811,
+        "drop": 4.091117365967456e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.781496062992126,
+        "accuracy_without": 0.781496062992126,
+        "drop": 0.0,
+        "n": 1016
+      },
+      "mid": {
+        "accuracy_with": 0.9556489262371616,
+        "accuracy_without": 0.9556489262371616,
+        "drop": 0.0,
+        "n": 2142
+      },
+      "common": {
+        "accuracy_with": 0.9961615347141729,
+        "accuracy_without": 0.9961195383762536,
+        "drop": 4.199633791934776e-05,
+        "n": 119058
+      },
+      "private_rare_alleles": 1,
+      "pop": "ESN",
+      "n_target": 63
+    },
+    {
+      "id": "HG03540",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03579",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03583",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "MSL",
+      "n_target": 64
+    },
+    {
+      "id": "HG03654",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993609674674347,
+        "accuracy_without": 0.993609674674347,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7685088633993743,
+        "accuracy_without": 0.7685088633993743,
+        "drop": 0.0,
+        "n": 959
+      },
+      "mid": {
+        "accuracy_with": 0.954209065679926,
+        "accuracy_without": 0.954209065679926,
+        "drop": 0.0,
+        "n": 2162
+      },
+      "common": {
+        "accuracy_with": 0.9961375372601704,
+        "accuracy_without": 0.9961375372601704,
+        "drop": 0.0,
+        "n": 119095
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03669",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936506897511005,
+        "accuracy_without": 0.9936506897511005,
+        "drop": 0.0,
+        "n": 122218
+      },
+      "rare": {
+        "accuracy_with": 0.7839687194525904,
+        "accuracy_without": 0.7839687194525904,
+        "drop": 0.0,
+        "n": 1023
+      },
+      "mid": {
+        "accuracy_with": 0.9545663148233134,
+        "accuracy_without": 0.9545663148233134,
+        "drop": 0.0,
+        "n": 2179
+      },
+      "common": {
+        "accuracy_with": 0.9961685823754789,
+        "accuracy_without": 0.9961685823754789,
+        "drop": 0.0,
+        "n": 119016
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03688",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993617856909079,
+        "accuracy_without": 0.9935687635006873,
+        "drop": 4.909340839165388e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7847358121330724,
+        "accuracy_without": 0.7847358121330724,
+        "drop": 0.0,
+        "n": 1022
+      },
+      "mid": {
+        "accuracy_with": 0.9545245751033532,
+        "accuracy_without": 0.9545245751033532,
+        "drop": 0.0,
+        "n": 2177
+      },
+      "common": {
+        "accuracy_with": 0.9961266037624877,
+        "accuracy_without": 0.9960761907962729,
+        "drop": 5.041296621488556e-05,
+        "n": 119017
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03704",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03710",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 6,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03742",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936612004252714,
+        "drop": 2.416314958608723e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "ITU",
+      "n_target": 64
+    },
+    {
+      "id": "HG03784",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936587680827388,
+        "accuracy_without": 0.993609674674347,
+        "drop": 4.90934083917649e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7859266600594648,
+        "accuracy_without": 0.7859266600594648,
+        "drop": 0.0,
+        "n": 1009
+      },
+      "mid": {
+        "accuracy_with": 0.9541666666666667,
+        "accuracy_without": 0.9541666666666667,
+        "drop": 0.0,
+        "n": 2160
+      },
+      "common": {
+        "accuracy_with": 0.9961359799070956,
+        "accuracy_without": 0.9960855796450142,
+        "drop": 5.040026208136261e-05,
+        "n": 119047
+      },
+      "private_rare_alleles": 6,
+      "pop": "ITU",
+      "n_target": 63
+    },
+    {
+      "id": "HG03804",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03816",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993593362625494,
+        "accuracy_without": 0.9935851804577105,
+        "drop": 8.182167783532535e-06,
+        "n": 122217
+      },
+      "rare": {
+        "accuracy_with": 0.781496062992126,
+        "accuracy_without": 0.781496062992126,
+        "drop": 0.0,
+        "n": 1016
+      },
+      "mid": {
+        "accuracy_with": 0.9541878759833411,
+        "accuracy_without": 0.9541878759833411,
+        "drop": 0.0,
+        "n": 2161
+      },
+      "common": {
+        "accuracy_with": 0.9961189516129032,
+        "accuracy_without": 0.9961105510752688,
+        "drop": 8.400537634400962e-06,
+        "n": 119040
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03831",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9938224127773777,
+        "accuracy_without": 0.9938060483079139,
+        "drop": 1.636446946384762e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7894211576846307,
+        "accuracy_without": 0.7894211576846307,
+        "drop": 0.0,
+        "n": 1002
+      },
+      "mid": {
+        "accuracy_with": 0.9568245125348189,
+        "accuracy_without": 0.9568245125348189,
+        "drop": 0.0,
+        "n": 2154
+      },
+      "common": {
+        "accuracy_with": 0.9962119939526289,
+        "accuracy_without": 0.9961951956996472,
+        "drop": 1.679825298173121e-05,
+        "n": 119060
+      },
+      "private_rare_alleles": 3,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03834",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936914970216666,
+        "accuracy_without": 0.9936914970216666,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7805362462760675,
+        "accuracy_without": 0.7805362462760675,
+        "drop": 0.0,
+        "n": 1007
+      },
+      "mid": {
+        "accuracy_with": 0.9551820728291317,
+        "accuracy_without": 0.9551820728291317,
+        "drop": 0.0,
+        "n": 2142
+      },
+      "common": {
+        "accuracy_with": 0.9961870207530215,
+        "accuracy_without": 0.9961870207530215,
+        "drop": 0.0,
+        "n": 119067
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG03874",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936531460420761,
+        "drop": 3.2217532781375624e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961468496775261,
+        "drop": 3.3074251694964474e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "ITU",
+      "n_target": 64
+    },
+    {
+      "id": "HG03927",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936450916588807,
+        "drop": 4.027191597677504e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961385811146023,
+        "drop": 4.1342814618761103e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG03942",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9935887109765135,
+        "drop": 9.665259834401585e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9960889697370597,
+        "drop": 9.095419216131884e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG04115",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG04157",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG04160",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG04184",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG04187",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG04199",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG04204",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936424036132748,
+        "accuracy_without": 0.9936505858480068,
+        "drop": -8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.78248031496063,
+        "accuracy_without": 0.78248031496063,
+        "drop": 0.0,
+        "n": 1016
+      },
+      "mid": {
+        "accuracy_with": 0.9545875810936052,
+        "accuracy_without": 0.9541241890639481,
+        "drop": 0.0004633920296570615,
+        "n": 2158
+      },
+      "common": {
+        "accuracy_with": 0.9961526184035886,
+        "accuracy_without": 0.9961694191965861,
+        "drop": -1.6800792997484493e-05,
+        "n": 119042
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "HG04228",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936289828924901,
+        "drop": 5.638068236735183e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961220439887547,
+        "drop": 5.787994046635436e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "HG06807",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936612004252714,
+        "drop": 2.416314958608723e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7797270955165692,
+        "drop": 0.0029239766081872176,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "NA18505",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "YRI",
+      "n_target": 64
+    },
+    {
+      "id": "NA18508",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993626039143811,
+        "accuracy_without": 0.9935933102048832,
+        "drop": 3.272893892780626e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7817109144542773,
+        "accuracy_without": 0.7817109144542773,
+        "drop": 0.0,
+        "n": 1017
+      },
+      "mid": {
+        "accuracy_with": 0.954209065679926,
+        "accuracy_without": 0.954209065679926,
+        "drop": 0.0,
+        "n": 2162
+      },
+      "common": {
+        "accuracy_with": 0.9961524567991464,
+        "accuracy_without": 0.9961188538017591,
+        "drop": 3.360299738730532e-05,
+        "n": 119037
+      },
+      "private_rare_alleles": 1,
+      "pop": "YRI",
+      "n_target": 63
+    },
+    {
+      "id": "NA18522",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9552511415525115,
+        "drop": -0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "YRI",
+      "n_target": 64
+    },
+    {
+      "id": "NA18565",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "CHB",
+      "n_target": 64
+    },
+    {
+      "id": "NA18570",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "CHB",
+      "n_target": 64
+    },
+    {
+      "id": "NA18608",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937095267244435,
+        "drop": -2.4163149585976207e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "CHB",
+      "n_target": 64
+    },
+    {
+      "id": "NA18620",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "CHB",
+      "n_target": 64
+    },
+    {
+      "id": "NA18747",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937095267244435,
+        "drop": -2.4163149585976207e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962047296179924,
+        "drop": -2.480568877138989e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "CHB",
+      "n_target": 64
+    },
+    {
+      "id": "NA18879",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936751325522026,
+        "accuracy_without": 0.9936914970216666,
+        "drop": -1.6364469463958642e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7851485148514852,
+        "accuracy_without": 0.7851485148514852,
+        "drop": 0.0,
+        "n": 1010
+      },
+      "mid": {
+        "accuracy_with": 0.9544186046511628,
+        "accuracy_without": 0.9544186046511628,
+        "drop": 0.0,
+        "n": 2150
+      },
+      "common": {
+        "accuracy_with": 0.996153070823814,
+        "accuracy_without": 0.9961698696411773,
+        "drop": -1.679881736327271e-05,
+        "n": 119056
+      },
+      "private_rare_alleles": 1,
+      "pop": "YRI",
+      "n_target": 63
+    },
+    {
+      "id": "NA18906",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "NA18940",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993634221378543,
+        "accuracy_without": 0.9936424036132748,
+        "drop": -8.182234731868299e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7810945273631841,
+        "accuracy_without": 0.7810945273631841,
+        "drop": 0.0,
+        "n": 1005
+      },
+      "mid": {
+        "accuracy_with": 0.9540816326530612,
+        "accuracy_without": 0.9540816326530612,
+        "drop": 0.0,
+        "n": 2156
+      },
+      "common": {
+        "accuracy_with": 0.99614463903238,
+        "accuracy_without": 0.9961530385116123,
+        "drop": -8.399479232257256e-06,
+        "n": 119055
+      },
+      "private_rare_alleles": 3,
+      "pop": "JPT",
+      "n_target": 63
+    },
+    {
+      "id": "NA18943",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 4,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18944",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18945",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18948",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18952",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18959",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993617856909079,
+        "accuracy_without": 0.993609674674347,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7811881188118812,
+        "accuracy_without": 0.7811881188118812,
+        "drop": 0.0,
+        "n": 1010
+      },
+      "mid": {
+        "accuracy_with": 0.9545036764705882,
+        "accuracy_without": 0.9545036764705882,
+        "drop": 0.0,
+        "n": 2176
+      },
+      "common": {
+        "accuracy_with": 0.9961354280433504,
+        "accuracy_without": 0.9961270267999663,
+        "drop": 8.40124338408188e-06,
+        "n": 119030
+      },
+      "private_rare_alleles": 1,
+      "pop": "JPT",
+      "n_target": 63
+    },
+    {
+      "id": "NA18960",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18967",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7816764132553606,
+        "drop": 0.0009746588693957392,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18970",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936751325522026,
+        "accuracy_without": 0.9936751325522026,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7840236686390533,
+        "accuracy_without": 0.7840236686390533,
+        "drop": 0.0,
+        "n": 1014
+      },
+      "mid": {
+        "accuracy_with": 0.9552583025830258,
+        "accuracy_without": 0.9552583025830258,
+        "drop": 0.0,
+        "n": 2168
+      },
+      "common": {
+        "accuracy_with": 0.9961607607910345,
+        "accuracy_without": 0.9961607607910345,
+        "drop": 0.0,
+        "n": 119034
+      },
+      "private_rare_alleles": 2,
+      "pop": "JPT",
+      "n_target": 63
+    },
+    {
+      "id": "NA18971",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936773091916621,
+        "drop": 8.054383195399417e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961716553662974,
+        "drop": 8.268562923685607e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18974",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 7,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18976",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9935851279701512,
+        "accuracy_without": 0.9935851279701512,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7783300198807157,
+        "accuracy_without": 0.7783300198807157,
+        "drop": 0.0,
+        "n": 1006
+      },
+      "mid": {
+        "accuracy_with": 0.9542936288088643,
+        "accuracy_without": 0.9542936288088643,
+        "drop": 0.0,
+        "n": 2166
+      },
+      "common": {
+        "accuracy_with": 0.9961190820200934,
+        "accuracy_without": 0.9961190820200934,
+        "drop": 0.0,
+        "n": 119044
+      },
+      "private_rare_alleles": 0,
+      "pop": "JPT",
+      "n_target": 63
+    },
+    {
+      "id": "NA18982",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA18983",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 3,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA19036",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 6,
+      "pop": "LWK",
+      "n_target": 64
+    },
+    {
+      "id": "NA19043",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937014723412481,
+        "drop": -1.610876639057679e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "LWK",
+      "n_target": 64
+    },
+    {
+      "id": "NA19087",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "JPT",
+      "n_target": 64
+    },
+    {
+      "id": "NA19159",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936014924396152,
+        "accuracy_without": 0.9936014924396152,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.781404549950544,
+        "accuracy_without": 0.781404549950544,
+        "drop": 0.0,
+        "n": 1011
+      },
+      "mid": {
+        "accuracy_with": 0.9536516853932584,
+        "accuracy_without": 0.9536516853932584,
+        "drop": 0.0,
+        "n": 2136
+      },
+      "common": {
+        "accuracy_with": 0.9961198968665228,
+        "accuracy_without": 0.9961198968665228,
+        "drop": 0.0,
+        "n": 119069
+      },
+      "private_rare_alleles": 2,
+      "pop": "YRI",
+      "n_target": 63
+    },
+    {
+      "id": "NA19185",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961964610550686,
+        "drop": -1.653712584759326e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "YRI",
+      "n_target": 64
+    },
+    {
+      "id": "NA19240",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993626039143811,
+        "accuracy_without": 0.993617856909079,
+        "drop": 8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7788844621513944,
+        "accuracy_without": 0.7788844621513944,
+        "drop": 0.0,
+        "n": 1004
+      },
+      "mid": {
+        "accuracy_with": 0.9538246268656716,
+        "accuracy_without": 0.9538246268656716,
+        "drop": 0.0,
+        "n": 2144
+      },
+      "common": {
+        "accuracy_with": 0.9961534585279,
+        "accuracy_without": 0.9961450599657339,
+        "drop": 8.398562166167522e-06,
+        "n": 119068
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 63
+    },
+    {
+      "id": "NA19338",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9935887109765135,
+        "drop": 9.665259834401585e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7787524366471735,
+        "drop": 0.003898635477582846,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9538812785388128,
+        "drop": 0.0009132420091324533,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961303125516785,
+        "drop": 4.961137754255773e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "LWK",
+      "n_target": 64
+    },
+    {
+      "id": "NA19391",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9943133468612948,
+        "accuracy_without": 0.9943133468612948,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.791501976284585,
+        "accuracy_without": 0.791501976284585,
+        "drop": 0.0,
+        "n": 1012
+      },
+      "mid": {
+        "accuracy_with": 0.9621945597049332,
+        "accuracy_without": 0.9621945597049332,
+        "drop": 0.0,
+        "n": 2169
+      },
+      "common": {
+        "accuracy_with": 0.9966228420212543,
+        "accuracy_without": 0.9966228420212543,
+        "drop": 0.0,
+        "n": 119035
+      },
+      "private_rare_alleles": 8,
+      "pop": "LWK",
+      "n_target": 63
+    },
+    {
+      "id": "NA19443",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "LWK",
+      "n_target": 64
+    },
+    {
+      "id": "NA19468",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9940678798193363,
+        "accuracy_without": 0.9940678798193363,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7886904761904762,
+        "accuracy_without": 0.7886904761904762,
+        "drop": 0.0,
+        "n": 1008
+      },
+      "mid": {
+        "accuracy_with": 0.9610208816705337,
+        "accuracy_without": 0.9610208816705337,
+        "drop": 0.0,
+        "n": 2155
+      },
+      "common": {
+        "accuracy_with": 0.9964049624956952,
+        "accuracy_without": 0.9964049624956952,
+        "drop": 0.0,
+        "n": 119053
+      },
+      "private_rare_alleles": 9,
+      "pop": "LWK",
+      "n_target": 63
+    },
+    {
+      "id": "NA19682",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "MXL",
+      "n_target": 64
+    },
+    {
+      "id": "NA19700",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 9,
+      "pop": "ASW",
+      "n_target": 64
+    },
+    {
+      "id": "NA19776",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936612004252714,
+        "drop": 2.416314958608723e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961633868033736,
+        "drop": 1.6537125847482237e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "MXL",
+      "n_target": 64
+    },
+    {
+      "id": "NA19835",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9935933102048832,
+        "accuracy_without": 0.9935523990312234,
+        "drop": 4.091117365978558e-05,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7813725490196078,
+        "accuracy_without": 0.7813725490196078,
+        "drop": 0.0,
+        "n": 1020
+      },
+      "mid": {
+        "accuracy_with": 0.9537383177570093,
+        "accuracy_without": 0.9537383177570093,
+        "drop": 0.0,
+        "n": 2140
+      },
+      "common": {
+        "accuracy_with": 0.9961278725977691,
+        "accuracy_without": 0.996085875554361,
+        "drop": 4.199704340812627e-05,
+        "n": 119056
+      },
+      "private_rare_alleles": 0,
+      "pop": "ASW",
+      "n_target": 63
+    },
+    {
+      "id": "NA19909",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993626039143811,
+        "accuracy_without": 0.993626039143811,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7843719090009891,
+        "accuracy_without": 0.7843719090009891,
+        "drop": 0.0,
+        "n": 1011
+      },
+      "mid": {
+        "accuracy_with": 0.9542936288088643,
+        "accuracy_without": 0.9542936288088643,
+        "drop": 0.0,
+        "n": 2166
+      },
+      "common": {
+        "accuracy_with": 0.9961189190097363,
+        "accuracy_without": 0.9961189190097363,
+        "drop": 0.0,
+        "n": 119039
+      },
+      "private_rare_alleles": 1,
+      "pop": "ASW",
+      "n_target": 63
+    },
+    {
+      "id": "NA20129",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    },
+    {
+      "id": "NA20282",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993634221378543,
+        "accuracy_without": 0.993634221378543,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7834645669291339,
+        "accuracy_without": 0.7834645669291339,
+        "drop": 0.0,
+        "n": 1016
+      },
+      "mid": {
+        "accuracy_with": 0.9542302357836339,
+        "accuracy_without": 0.9542302357836339,
+        "drop": 0.0,
+        "n": 2163
+      },
+      "common": {
+        "accuracy_with": 0.9961440560497996,
+        "accuracy_without": 0.9961440560497996,
+        "drop": 0.0,
+        "n": 119037
+      },
+      "private_rare_alleles": 3,
+      "pop": "ASW",
+      "n_target": 63
+    },
+    {
+      "id": "NA20346",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936370372756854,
+        "drop": 4.8326299172063436e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961303125516785,
+        "drop": 4.961137754255773e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "ASW",
+      "n_target": 64
+    },
+    {
+      "id": "NA20503",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "TSI",
+      "n_target": 64
+    },
+    {
+      "id": "NA20752",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "TSI",
+      "n_target": 64
+    },
+    {
+      "id": "NA20762",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "TSI",
+      "n_target": 64
+    },
+    {
+      "id": "NA20799",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937014723412481,
+        "drop": -1.610876639057679e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.783625730994152,
+        "drop": -0.0009746588693956282,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "TSI",
+      "n_target": 64
+    },
+    {
+      "id": "NA20805",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936531460420761,
+        "drop": 3.2217532781375624e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961551182404498,
+        "drop": 2.4805688771278867e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "TSI",
+      "n_target": 64
+    },
+    {
+      "id": "NA20806",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "TSI",
+      "n_target": 64
+    },
+    {
+      "id": "NA20809",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937417442572248,
+        "drop": -5.638068236735183e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7846003898635477,
+        "drop": -0.0019493177387913674,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962212667438399,
+        "drop": -4.1342814618872126e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "TSI",
+      "n_target": 64
+    },
+    {
+      "id": "NA20827",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9937175811076387,
+        "drop": -3.22175327812646e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9962129981809161,
+        "drop": -3.3074251695075496e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "TSI",
+      "n_target": 64
+    },
+    {
+      "id": "NA20850",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "GIH",
+      "n_target": 64
+    },
+    {
+      "id": "NA20870",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9935645478269274,
+        "drop": 0.00012081574793010308,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.954337899543379,
+        "drop": 0.0004566210045662267,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9960641640482885,
+        "drop": 0.0001157598809325977,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "GIH",
+      "n_target": 64
+    },
+    {
+      "id": "NA20905",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.993609674674347,
+        "accuracy_without": 0.993617856909079,
+        "drop": -8.182234731979321e-06,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7795431976166832,
+        "accuracy_without": 0.7795431976166832,
+        "drop": 0.0,
+        "n": 1007
+      },
+      "mid": {
+        "accuracy_with": 0.9544198895027625,
+        "accuracy_without": 0.9544198895027625,
+        "drop": 0.0,
+        "n": 2172
+      },
+      "common": {
+        "accuracy_with": 0.9961356553004528,
+        "accuracy_without": 0.9961440560497996,
+        "drop": -8.40074934682633e-06,
+        "n": 119037
+      },
+      "private_rare_alleles": 0,
+      "pop": "GIH",
+      "n_target": 63
+    },
+    {
+      "id": "NA21093",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "GIH",
+      "n_target": 64
+    },
+    {
+      "id": "NA21102",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "GIH",
+      "n_target": 64
+    },
+    {
+      "id": "NA21106",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936934179580528,
+        "drop": -8.054383195288395e-06,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961881924921449,
+        "drop": -8.26856292379663e-06,
+        "n": 120940
+      },
+      "private_rare_alleles": 2,
+      "pop": "GIH",
+      "n_target": 64
+    },
+    {
+      "id": "NA21110",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936612004252714,
+        "drop": 2.416314958608723e-05,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961551182404498,
+        "drop": 2.4805688771278867e-05,
+        "n": 120940
+      },
+      "private_rare_alleles": 0,
+      "pop": "GIH",
+      "n_target": 64
+    },
+    {
+      "id": "NA21144",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9937978660731819,
+        "accuracy_without": 0.9937978660731819,
+        "drop": 0.0,
+        "n": 122216
+      },
+      "rare": {
+        "accuracy_with": 0.7847976307996052,
+        "accuracy_without": 0.7847976307996052,
+        "drop": 0.0,
+        "n": 1013
+      },
+      "mid": {
+        "accuracy_with": 0.9552941176470588,
+        "accuracy_without": 0.9552941176470588,
+        "drop": 0.0,
+        "n": 2125
+      },
+      "common": {
+        "accuracy_with": 0.9962629536942172,
+        "accuracy_without": 0.9962629536942172,
+        "drop": 0.0,
+        "n": 119078
+      },
+      "private_rare_alleles": 4,
+      "pop": "GIH",
+      "n_target": 63
+    },
+    {
+      "id": "NA21309",
+      "n_target_used": 0,
+      "overall": {
+        "accuracy_with": 0.9936853635748575,
+        "accuracy_without": 0.9936853635748575,
+        "drop": 0.0,
+        "n": 124156
+      },
+      "rare": {
+        "accuracy_with": 0.7826510721247564,
+        "accuracy_without": 0.7826510721247564,
+        "drop": 0.0,
+        "n": 1026
+      },
+      "mid": {
+        "accuracy_with": 0.9547945205479452,
+        "accuracy_without": 0.9547945205479452,
+        "drop": 0.0,
+        "n": 2190
+      },
+      "common": {
+        "accuracy_with": 0.9961799239292211,
+        "accuracy_without": 0.9961799239292211,
+        "drop": 0.0,
+        "n": 120940
+      },
+      "private_rare_alleles": 1,
+      "pop": "unmatched",
+      "n_target": 64
+    }
+  ]
+}

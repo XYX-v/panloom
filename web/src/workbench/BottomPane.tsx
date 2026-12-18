@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import type { ZoomLevel } from "../app/prefs";
 import { AlleleGrid } from "../charts/AlleleGrid";
 import type { DemoRow, MatrixView } from "../charts/AlleleGrid";
@@ -8,7 +8,7 @@ import type { Lang } from "../content/copy";
 import { BENCH } from "../content/copy";
 import { count } from "../data/format";
 import { missingCount, nDiff, type HapSort } from "../model/hapStats";
-import type { BottomKind, FailureRecord, NodeSort } from "./types";
+import type { BottomKind, DecisionFilter, FailureRecord, NodeSort } from "./types";
 import { Icon } from "./ui/Icon";
 import { Kbd } from "./ui/Kbd";
 import { MenuButton, type MenuItem } from "./ui/Menu";
@@ -81,6 +81,7 @@ export function BottomPane({
   highlightColumns,
   onSelectColumn,
   onImputeCell,
+  onPickCell,
   filled,
   viewMode,
   setViewMode,
@@ -109,6 +110,12 @@ export function BottomPane({
   axis,
   fig,
   stepMismatch,
+  decision,
+  decisionRows,
+  decisionSiteMarks,
+  decisionFilter,
+  setDecisionFilter,
+  decisionKeep,
 }: {
   lang: Lang;
   t: TFn;
@@ -134,6 +141,7 @@ export function BottomPane({
   highlightColumns: ReadonlySet<string> | null;
   onSelectColumn: (id: string | null) => void;
   onImputeCell: (id: string, index: number) => void;
+  onPickCell?: (id: string, index: number) => void;
   filled: Set<string>;
   viewMode: MatrixView;
   setViewMode: (mode: MatrixView) => void;
@@ -162,6 +170,12 @@ export function BottomPane({
   axis: string;
   fig: string;
   stepMismatch: (dir: 1 | -1) => void;
+  decision?: ReactNode;
+  decisionRows?: readonly (string | undefined)[];
+  decisionSiteMarks?: string;
+  decisionFilter?: DecisionFilter;
+  setDecisionFilter?: (filter: DecisionFilter) => void;
+  decisionKeep?: string;
 }) {
   const dockOpen = useBenchUi((s) => s.dockOpen);
   const dockMax = useBenchUi((s) => s.dockMax);
@@ -298,10 +312,23 @@ export function BottomPane({
                   }
                 />
               </div>
-              <button type="button" className="chip" onClick={() => stepMismatch(-1)} aria-label={lang === "zh" ? "上一处不一致" : "Previous mismatch"}>
+              {decisionRows && setDecisionFilter ? (
+                <>
+                  <button type="button" className={decisionFilter === "all" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="all" onClick={() => setDecisionFilter("all")}>
+                    {lang === "zh" ? "全部" : "All"}
+                  </button>
+                  <button type="button" className={decisionFilter === "hard" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="hard" onClick={() => setDecisionFilter("hard")}>
+                    {lang === "zh" ? "难位" : "Hard"}
+                  </button>
+                  <button type="button" className={decisionFilter === "panel" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="panel" onClick={() => setDecisionFilter("panel")}>
+                    {lang === "zh" ? "k=100" : "k=100"}
+                  </button>
+                </>
+              ) : null}
+              <button type="button" className="chip" onClick={() => stepMismatch(-1)} aria-label={decisionRows ? (lang === "zh" ? "上一处难位" : "Previous hard site") : lang === "zh" ? "上一处不一致" : "Previous mismatch"}>
                 {lang === "zh" ? "上一处" : "Prev"}
               </button>
-              <button type="button" className="chip" onClick={() => stepMismatch(1)} aria-label={lang === "zh" ? "下一处不一致" : "Next mismatch"}>
+              <button type="button" className="chip" onClick={() => stepMismatch(1)} aria-label={decisionRows ? (lang === "zh" ? "下一处难位" : "Next hard site") : lang === "zh" ? "下一处不一致" : "Next mismatch"}>
                 {lang === "zh" ? "下一处" : "Next"}
               </button>
               <span className="mono hint matrix-tools__jk">
@@ -309,48 +336,105 @@ export function BottomPane({
                 <Kbd>K</Kbd>
               </span>
               <div className="matrix-legend matrix-legend--full" aria-hidden="true">
-                <span className="matrix-legend__chip">
-                  <span className="cell cell--obs">0</span>
-                  {lang === "zh" ? "等位 0" : "allele 0"}
-                </span>
-                <span className="matrix-legend__chip">
-                  <span className="cell cell--obs">1</span>
-                  {lang === "zh" ? "等位 1" : "allele 1"}
-                </span>
-                <span className="matrix-legend__chip">
-                  <span className="cell">.</span>
-                  {lang === "zh" ? "缺失" : "missing"}
-                </span>
-                <span className="matrix-legend__chip">
-                  <span className="cell cell--pred">·</span>
-                  {lang === "zh" ? "补全" : "imputed"}
-                </span>
+                {decisionRows ? (
+                  <>
+                    <span className="matrix-legend__chip">
+                      <span className="cell cell--obs" data-decision="I">I</span>
+                      {lang === "zh" ? "可补" : "imputable"}
+                    </span>
+                    <span className="matrix-legend__chip">
+                      <span className="cell cell--obs" data-decision="R">R</span>
+                      {lang === "zh" ? "稀有/低可靠" : "rare"}
+                    </span>
+                    <span className="matrix-legend__chip">
+                      <span className="cell cell--obs" data-decision="A">A</span>
+                      {lang === "zh" ? "面板里没有" : "absent"}
+                    </span>
+                    <span className="matrix-legend__chip">
+                      <span className="cell cell--obs" data-decision="?">?</span>
+                      {lang === "zh" ? "不可评估" : "n/e"}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="matrix-legend__chip">
+                      <span className="cell cell--obs">0</span>
+                      {lang === "zh" ? "等位 0" : "allele 0"}
+                    </span>
+                    <span className="matrix-legend__chip">
+                      <span className="cell cell--obs">1</span>
+                      {lang === "zh" ? "等位 1" : "allele 1"}
+                    </span>
+                    <span className="matrix-legend__chip">
+                      <span className="cell">.</span>
+                      {lang === "zh" ? "缺失" : "missing"}
+                    </span>
+                    <span className="matrix-legend__chip">
+                      <span className="cell cell--pred">·</span>
+                      {lang === "zh" ? "补全" : "imputed"}
+                    </span>
+                  </>
+                )}
               </div>
               <details className="matrix-legend-pop">
                 <summary className="matrix-legend-pop__btn" title={lang === "zh" ? "图例" : "Legend"}>
-                  <span className="cell cell--obs">0</span>
-                  <span className="cell cell--obs">1</span>
-                  <span className="cell">.</span>
-                  <span className="cell cell--pred">·</span>
+                  {decisionRows ? (
+                    <>
+                      <span className="cell cell--obs" data-decision="I">I</span>
+                      <span className="cell cell--obs" data-decision="R">R</span>
+                      <span className="cell cell--obs" data-decision="A">A</span>
+                      <span className="cell cell--obs" data-decision="?">?</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="cell cell--obs">0</span>
+                      <span className="cell cell--obs">1</span>
+                      <span className="cell">.</span>
+                      <span className="cell cell--pred">·</span>
+                    </>
+                  )}
                   <span className="sr-only">{lang === "zh" ? "图例" : "Legend"}</span>
                 </summary>
                 <div className="matrix-legend matrix-legend--pop">
-                  <span className="matrix-legend__chip">
-                    <span className="cell cell--obs">0</span>
-                    {lang === "zh" ? "等位 0" : "allele 0"}
-                  </span>
-                  <span className="matrix-legend__chip">
-                    <span className="cell cell--obs">1</span>
-                    {lang === "zh" ? "等位 1" : "allele 1"}
-                  </span>
-                  <span className="matrix-legend__chip">
-                    <span className="cell">.</span>
-                    {lang === "zh" ? "缺失" : "missing"}
-                  </span>
-                  <span className="matrix-legend__chip">
-                    <span className="cell cell--pred">·</span>
-                    {lang === "zh" ? "补全" : "imputed"}
-                  </span>
+                  {decisionRows ? (
+                    <>
+                      <span className="matrix-legend__chip">
+                        <span className="cell cell--obs" data-decision="I">I</span>
+                        {lang === "zh" ? "可补" : "imputable"}
+                      </span>
+                      <span className="matrix-legend__chip">
+                        <span className="cell cell--obs" data-decision="R">R</span>
+                        {lang === "zh" ? "稀有/低可靠" : "rare"}
+                      </span>
+                      <span className="matrix-legend__chip">
+                        <span className="cell cell--obs" data-decision="A">A</span>
+                        {lang === "zh" ? "面板里没有" : "absent"}
+                      </span>
+                      <span className="matrix-legend__chip">
+                        <span className="cell cell--obs" data-decision="?">?</span>
+                        {lang === "zh" ? "不可评估" : "n/e"}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="matrix-legend__chip">
+                        <span className="cell cell--obs">0</span>
+                        {lang === "zh" ? "等位 0" : "allele 0"}
+                      </span>
+                      <span className="matrix-legend__chip">
+                        <span className="cell cell--obs">1</span>
+                        {lang === "zh" ? "等位 1" : "allele 1"}
+                      </span>
+                      <span className="matrix-legend__chip">
+                        <span className="cell">.</span>
+                        {lang === "zh" ? "缺失" : "missing"}
+                      </span>
+                      <span className="matrix-legend__chip">
+                        <span className="cell cell--pred">·</span>
+                        {lang === "zh" ? "补全" : "imputed"}
+                      </span>
+                    </>
+                  )}
                 </div>
               </details>
             </div>
@@ -366,11 +450,16 @@ export function BottomPane({
               highlightColumns={highlightColumns}
               onSelectColumn={onSelectColumn}
               onImputeCell={onImputeCell}
+              onPickCell={onPickCell}
               filled={filled}
               viewMode={viewMode}
               lang={lang}
               onHoverRow={setHoverRow}
               onHoverColumn={setHoverBubble}
+              decisionRows={decisionRows}
+              decisionSiteMarks={decisionSiteMarks}
+              decisionFilter={decisionFilter}
+              decisionKeep={decisionKeep}
             />
           </div>
         ) : (
@@ -592,6 +681,8 @@ export function BottomPane({
         ) : (
           <div className="plate plate--empty mono">{lang === "zh" ? "这个区段没有气泡 id。" : "No bubble ids for this region."}</div>
         )
+      ) : decision ? (
+        decision
       ) : barItems.length ? (
         <CompareBars items={barItems} selected={panel === "audit" ? axis : fig} ariaLabel={panel === "audit" ? "M1" : fig} />
       ) : (

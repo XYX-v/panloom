@@ -22,6 +22,15 @@ export interface SessionSnapshot {
   mask: string;
   url: string;
   reconcile_totals?: Partial<Record<string, number>> | null;
+  decision?: {
+    protocol: string;
+    I: number;
+    R: number;
+    A: number;
+    unevaluable: number;
+    match_rate?: number;
+    not_clinical: true;
+  } | null;
 }
 
 export function sessionJson(snapshot: SessionSnapshot): string {
@@ -64,6 +73,8 @@ ${cell("hap2", snapshot.hap2)}
 ${cell("node", snapshot.node)}
 ${cell("method", snapshot.method)}
 ${cell("mask", snapshot.mask)}
+${snapshot.decision ? cell("decision I/R/A/?", `${snapshot.decision.I}/${snapshot.decision.R}/${snapshot.decision.A}/${snapshot.decision.unevaluable}`) : ""}
+${snapshot.decision ? cell("decision", "C4 single-site attention_v2. Not clinical. Pooled rare 0.495 is not this set.") : ""}
 </table>
 <table>
 <thead><tr><th>category</th><th>n</th></tr></thead>
@@ -142,6 +153,42 @@ export function toCsv(headers: string[], rows: Array<Array<string | number>>): s
     return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
   };
   return [headers.map(cell).join(","), ...rows.map((row) => row.map(cell).join(","))].join("\n") + "\n";
+}
+
+export function decisionCsv(input: {
+  haplotypes: readonly string[];
+  labels: readonly string[];
+  reasons: readonly string[];
+  observed: readonly { id: string; observed: string }[];
+  sites: readonly { pos: number; gene_overlap?: string[] }[];
+  hap?: string | null;
+}): string {
+  const byId = new Map(input.observed.map((row) => [row.id, row.observed]));
+  const headers = ["haplotype", "site_index", "pos", "allele", "label", "reason", "genes"];
+  const out: Array<Array<string | number>> = [];
+  const letters = new Set(["R", "A", "?"]);
+  for (let h = 0; h < input.haplotypes.length; h += 1) {
+    const hap = input.haplotypes[h] ?? "";
+    if (input.hap && hap !== input.hap) continue;
+    const labels = input.labels[h] ?? "";
+    const reasons = input.reasons[h] ?? "";
+    const observed = byId.get(hap) ?? "";
+    for (let i = 0; i < labels.length; i += 1) {
+      const label = labels[i] ?? "?";
+      if (!input.hap && !letters.has(label)) continue;
+      const site = input.sites[i];
+      out.push([
+        hap,
+        i,
+        site?.pos ?? "",
+        observed[i] ?? "",
+        label,
+        reasons[i] ?? "",
+        (site?.gene_overlap ?? []).join(";"),
+      ]);
+    }
+  }
+  return toCsv(headers, out);
 }
 
 export function completionCsv(

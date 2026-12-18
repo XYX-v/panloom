@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   RECONCILE_CATS,
+  decisionCsv,
   reproduceSh,
   sessionHtml,
   sessionJson,
@@ -65,6 +66,38 @@ describe("session export", () => {
     expect(html).toContain("incomparable");
     expect(html).toContain("n/a");
     expect(html).not.toMatch(/AUROC/i);
+  });
+});
+
+describe("decision csv", () => {
+  it("writes selected haplotype cells and drops imputable rows when exporting the panel", () => {
+    const csv = decisionCsv({
+      haplotypes: ["HG002#1", "CHM13#1"],
+      labels: ["IRA?", "IIII"],
+      reasons: ["ir.a", "iiii"],
+      observed: [
+        { id: "HG002#1", observed: "0A1." },
+        { id: "CHM13#1", observed: "0000" },
+      ],
+      sites: [{ pos: 1, gene_overlap: ["C4A"] }, { pos: 2 }, { pos: 3 }, { pos: 4 }],
+      hap: "HG002#1",
+    });
+    expect(csv).toContain("haplotype,site_index,pos,allele,label,reason,genes");
+    expect(csv).toContain("HG002#1,0,1,0,I,i,C4A");
+    expect(csv).toContain("HG002#1,1,2,A,R,r,");
+    expect(csv).not.toContain("CHM13#1");
+    const hard = decisionCsv({
+      haplotypes: ["HG002#1", "CHM13#1"],
+      labels: ["IRA?", "IIII"],
+      reasons: ["ira?", "iiii"],
+      observed: [
+        { id: "HG002#1", observed: "0A1." },
+        { id: "CHM13#1", observed: "0000" },
+      ],
+      sites: [{ pos: 1 }, { pos: 2 }, { pos: 3 }, { pos: 4 }],
+    });
+    expect(hard).toContain("HG002#1,1,2,A,R,r,");
+    expect(hard).not.toContain(",I,");
   });
 });
 

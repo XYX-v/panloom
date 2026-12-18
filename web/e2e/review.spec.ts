@@ -1,0 +1,120 @@
+import { expect, test } from "@playwright/test";
+
+test.describe("ui review 2026-12-16", () => {
+  test("welcome buttons take a mouse click", async ({ page }) => {
+    await page.goto("/");
+    const card = page.locator("[data-surface=welcome]");
+    await expect(card).toBeVisible();
+    await card.getByRole("button", { name: "试试 C4A" }).click();
+    await expect(card).toHaveCount(0);
+    await expect(page.locator("[data-surface=search]")).toHaveValue("C4A");
+  });
+
+  test("help and the tour open from the welcome card", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-surface=welcome]").getByRole("button", { name: "读快捷键" }).click();
+    await expect(page.locator("[data-surface=help]")).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
+
+  test("fork starter selects a node on the current graph", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-surface=welcome]").getByRole("button", { name: "关闭" }).click();
+    await page.getByRole("button", { name: "选一个分叉节点" }).click();
+    const bench = page.locator("[data-bench=workbench]");
+    await expect(bench).toHaveAttribute("data-level", "node");
+    const selected = await bench.getAttribute("data-selected");
+    expect(selected).toBeTruthy();
+    expect(selected).not.toBe("s349695");
+    await expect(page.locator("[data-surface=search]")).not.toHaveValue("s349695");
+  });
+
+  test("zoom levels change the window", async ({ page }) => {
+    await page.goto("/");
+    const bench = page.locator("[data-bench=workbench]");
+    await expect.poll(async () => bench.getAttribute("data-window")).not.toBe("");
+    const overview = await bench.getAttribute("data-window");
+    await page.getByRole("radio", { name: "链", exact: true }).click();
+    await expect(bench).toHaveAttribute("data-level", "chain");
+    await expect.poll(async () => bench.getAttribute("data-window")).not.toBe(overview);
+  });
+
+  test("title follows the region and human M2 is not shown on E. coli", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveTitle(/C4/);
+    await expect(page.locator(".bench__m2")).toContainText("遮蔽");
+    await expect(page.locator(".bench__m2")).toContainText("合池");
+    await page.goto("/?region=ecoli");
+    await expect(page).toHaveTitle(/E\. coli/);
+    await expect(page.locator(".bench__m2")).toHaveCount(0);
+  });
+
+  test("human regions do not request a missing m1 file", async ({ page }) => {
+    const missed: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("regions/c4.m1.json")) missed.push(request.url());
+    });
+    await page.goto("/");
+    await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
+    expect(missed).toEqual([]);
+  });
+
+  test("compare uses haplotypes that have observed alleles", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-surface=welcome]").getByRole("button", { name: "关闭" }).click();
+    await page.getByRole("button", { name: "打开对照" }).click();
+    const bench = page.locator("[data-bench=workbench]");
+    await expect(bench).toHaveAttribute("data-hap", "HG002#1");
+    const hap2 = await bench.getAttribute("data-hap2");
+    expect(hap2).toBeTruthy();
+    expect(hap2).not.toMatch(/^thread_/);
+  });
+
+  test("a narrow window can open the inspector", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.locator(".bench__top").getByRole("button", { name: "更多" }).click();
+    await page.getByRole("menuitem", { name: "详情" }).click();
+    const inspector = page.locator("[data-surface=inspector]");
+    await expect(inspector).toBeVisible();
+    const box = await inspector.boundingBox();
+    expect(box?.width ?? 0).toBeGreaterThan(40);
+  });
+
+  test("C4 matrix cells carry decision labels", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-surface=matrix-cell][data-decision='I']").first()).toBeVisible();
+    const grid = page.locator(".gridwrap");
+    await grid.evaluate((el) => {
+      el.scrollLeft = 54 * 32;
+    });
+    const absent = page.locator("[data-surface=matrix-cell][data-decision='A']").first();
+    await expect(absent).toBeVisible();
+    await absent.click();
+    await expect(page.locator("[data-surface=inspector-decision]")).toBeVisible();
+    await expect(page.locator("[data-surface=inspector-decision]")).toContainText("不是临床结论");
+  });
+
+  test("C4 hard-site filter and status use packet counts", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-surface=status-decision]")).toContainText("437,686");
+    await page.locator("[data-surface=decision-filter][data-filter=hard]").click();
+    await expect(page.locator(".gridwrap")).toHaveAttribute("data-filter", "hard");
+  });
+
+  test("C4 results panel shows the decision packets", async ({ page }) => {
+    await page.goto("/?panel=results");
+    const card = page.locator("[data-surface=decision]");
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("可补");
+    await expect(card).toContainText("437,686");
+    await expect(card).toContainText("不是临床结论");
+    await expect(card).toContainText("0.495");
+  });
+
+  test("an unknown search shows an empty state", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("[data-surface=search]").fill("zzzz-no-such-node");
+    await expect(page.locator("[data-surface=search-empty]")).toBeVisible();
+  });
+});

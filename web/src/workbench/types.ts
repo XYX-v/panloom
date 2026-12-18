@@ -1,7 +1,75 @@
 export type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "failures" | "bubbles" | "scores";
+export type DecisionFilter = "all" | "hard" | "panel";
+
+export interface DecisionSummary {
+  counts: { I: number; R: number; A: number; "?": number };
+  n_haplotypes: number;
+  n_sites: number;
+  holdout: string;
+  sites: {
+    site_index: number;
+    pos: number;
+    gene_overlap: string[];
+    counts: { I: number; R: number; A: number; "?": number };
+    alleles?: { allele: string; accuracy: number | null; ci: [number, number] | null; n: number }[];
+  }[];
+}
+export interface DecisionCells {
+  haplotypes: string[];
+  labels: string[];
+  reasons: string[];
+  quality_legend?: Record<string, string>;
+  reason_legend?: Record<string, string>;
+}
+export interface DecisionInspect {
+  hap: string;
+  allele: string;
+  label: string;
+  reason: string;
+  pos: number;
+  genes: string[];
+  siteCounts: { I: number; R: number; A: number; "?": number };
+  alleleStats?: { allele: string; accuracy: number | null; ci: [number, number] | null; n: number };
+}
+export interface DecisionPanelFile {
+  default_target: string;
+  default_k: number[];
+  budget: string;
+  curves: {
+    random: { k: number; overall: { accuracy: number | null; ci: [number, number] | null; n: number }; rare: { accuracy: number | null; ci: [number, number] | null; n: number } }[];
+    selected_rare_aware: { k: number; overall: { accuracy: number | null; ci: [number, number] | null; n: number }; rare: { accuracy: number | null; ci: [number, number] | null; n: number } }[];
+    selected_overall: { k: number; overall: { accuracy: number | null; ci: [number, number] | null; n: number }; rare: { accuracy: number | null; ci: [number, number] | null; n: number } }[];
+  };
+  recommendations: {
+    "rare-aware": Record<string, { k: number; sites: number[]; n_must_type_in_panel: number; n_must_type_available: number; note?: string }>;
+  };
+  model: { name: string; trained: boolean };
+}
+export interface DecisionLoo {
+  name: string;
+  n_target: number;
+  target_rule: string;
+  note: string;
+  individuals: { id: string; pop: string | null; private_rare_alleles: number; n_target: number; rare: { drop: number | null; n: number } }[];
+}
+export interface DecisionSamples {
+  n_samples: number;
+  n_haplotypes: number;
+  n_matched: number;
+  n_unmatched: number;
+  match_rate: number;
+  unmatched: string[];
+  population_counts: Record<string, number>;
+  note: string;
+}
+export interface DecisionGenes {
+  cn: null;
+  cn_reason: string;
+  highlight: string[];
+}
 export type NodeSort = "id" | "bp" | "backbone" | "gene" | "occupancy";
 export type Axis = "freq" | "type";
-export type FigKey = "m2" | "m1" | "coverage" | "gene" | "mash" | "undeployed";
+export type FigKey = "decision" | "m2" | "m1" | "coverage" | "gene" | "mash" | "undeployed";
 
 export interface GenesFile {
   chrom?: string;

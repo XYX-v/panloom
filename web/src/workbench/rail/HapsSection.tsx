@@ -78,12 +78,14 @@ export function HapsSection({
   const rows = useMemo(() => {
     const needle = filter.trim().toLowerCase();
     if (usingGbz) {
-      const list = needle ? threads.filter((name) => name.toLowerCase().includes(needle)) : threads;
+      const list = (needle ? threads.filter((name) => name.toLowerCase().includes(needle)) : threads)
+        .slice()
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
       return list.map((id) => ({ id, missing: 0 }));
     }
     const list = needle ? hapRows.filter((row) => row.id.toLowerCase().includes(needle)) : hapRows;
-    if (hapSort === "missing") return [...list].sort((a, b) => b.missing - a.missing || a.id.localeCompare(b.id));
-    return [...list].sort((a, b) => a.id.localeCompare(b.id));
+    if (hapSort === "missing") return [...list].sort((a, b) => b.missing - a.missing || a.id.localeCompare(b.id, undefined, { numeric: true }));
+    return [...list].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: "base" }));
   }, [usingGbz, threads, hapRows, filter, hapSort]);
 
   const shown = rows.slice(0, limit);
@@ -136,6 +138,15 @@ export function HapsSection({
 
   return (
     <div className="wb-side__stack" data-block="filter">
+      <p className="wb-side__hint">
+        {usingGbz
+          ? lang === "zh"
+            ? "这里是 GBWT thread，不是样本单倍型。SAMPLE 未映射，不能把 thread 当成 HG002。"
+            : "These are GBWT threads, not sample haplotypes. SAMPLE is not mapped."
+          : lang === "zh"
+            ? "样本单倍型。对照用观测等位。"
+            : "Sample haplotypes. Compare uses observed alleles."}
+      </p>
       <div className="wb-ab">
         <Chip variant="pair-a" color={HAP_COLORS[0]} onRemove={slotA ? () => (usingGbz ? setThread(null) : setHap(null)) : undefined}>
           {slotA ?? "A"}

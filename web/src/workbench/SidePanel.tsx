@@ -298,6 +298,7 @@ export function SidePanel({
             fig={fig}
             setFig={setFig}
             figDeployed={figDeployed}
+            region={region}
           />
         ) : null}
         {rail === "audit" ? (

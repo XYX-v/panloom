@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { copyText } from "../../data/export";
-import { count } from "../../data/format";
+import { acc, ci, count } from "../../data/format";
+import type { DecisionInspect } from "../types";
 import type { Lang } from "../../content/copy";
 import type { InspectKind } from "../../app/prefs";
 import { Chip, EmptyState, Icon, toast, useBenchUi } from "../ui";
@@ -109,6 +110,48 @@ function SeqPreview({ label, value, lang }: { label: string; value: string; lang
   );
 }
 
+const DECISION_LABEL: Record<string, { zh: string; en: string }> = {
+  I: IX.decisionI,
+  R: IX.decisionR,
+  A: IX.decisionA,
+  "?": IX.decisionQ,
+};
+
+const REASON: Record<string, { zh: string; en: string }> = {
+  ".": { zh: "目标缺失", en: "target missing" },
+  "*": { zh: "等位编码为 *，按缺失", en: "star allele treated as missing" },
+  m: { zh: "该位点缺失过多", en: "site missingness too high" },
+  n: { zh: "参考观测不足", en: "too few reference observations" },
+  a: { zh: "留出面板里 0 次", en: "zero counts in the leave-out panel" },
+  r: { zh: "频次或准确率未达阈值", en: "frequency or accuracy below threshold" },
+  i: { zh: "频次与准确率达标", en: "frequency and accuracy meet threshold" },
+};
+
+function DecisionCard({ cell, lang }: { cell: DecisionInspect; lang: Lang }) {
+  const name = DECISION_LABEL[cell.label] ?? IX.decision;
+  return (
+    <div className="wb-inspect__card" data-surface="inspector-decision" data-decision={cell.label}>
+      <p className="wb-inspect__k">{tx(IX.decision, lang)}</p>
+      <p className="wb-inspect__id">
+        {cell.hap} · {cell.allele === "." ? "?" : cell.allele} · {lang === "zh" ? name.zh : name.en}
+      </p>
+      <p className="wb-inspect__hint">
+        pos {count(cell.pos)}
+        {cell.genes.length ? ` · ${cell.genes.join(", ")}` : ""} · {lang === "zh" ? (REASON[cell.reason]?.zh ?? cell.reason) : (REASON[cell.reason]?.en ?? cell.reason)}
+      </p>
+      {cell.alleleStats ? (
+        <p className="wb-inspect__hint">
+          {lang === "zh" ? "该等位" : "This allele"} acc {acc(cell.alleleStats.accuracy)} · {ci(cell.alleleStats.ci?.[0], cell.alleleStats.ci?.[1])} · n={count(cell.alleleStats.n)}
+        </p>
+      ) : null}
+      <p className="wb-inspect__hint">
+        {tx(IX.decisionSite, lang)} I {cell.siteCounts.I} / R {cell.siteCounts.R} / A {cell.siteCounts.A} / ? {cell.siteCounts["?"]}
+      </p>
+      <p className="wb-inspect__hint">{tx(IX.decisionNotClinical, lang)}</p>
+    </div>
+  );
+}
+
 function AlleleBar({ column, lang }: { column: ColumnAlleles; lang: Lang }) {
   const total = column.alleles.reduce((n, item) => n + item.n, 0) || 1;
   return (
@@ -147,6 +190,7 @@ export function DetailPanel({
   overlapCount,
   geneNodes,
   column,
+  decision,
   onJumpNode,
   onJumpCol,
   onJumpGene,
@@ -156,6 +200,7 @@ export function DetailPanel({
   onSetB,
   onOpenCompare,
   onTrySearch,
+  onPickFork,
 }: {
   kind: InspectKind | null;
   node?: InspectorNode;
@@ -173,6 +218,7 @@ export function DetailPanel({
   overlapCount?: number;
   geneNodes?: readonly string[];
   column?: ColumnAlleles | null;
+  decision?: DecisionInspect | null;
   onJumpNode: (id: string) => void;
   onJumpCol: (bubble: string) => void;
   onJumpGene?: (symbol: string) => void;
@@ -182,6 +228,7 @@ export function DetailPanel({
   onSetB?: (id: string) => void;
   onOpenCompare?: () => void;
   onTrySearch?: (query: string) => void;
+  onPickFork?: () => void;
 }) {
   const marks = useBenchUi((s) => s.marks);
   const addMark = useBenchUi((s) => s.addMark);
@@ -194,11 +241,13 @@ export function DetailPanel({
   if (error) {
     return <p className="wb-inspect__hint">{`${tx(IX.fetchFailed, lang)}：${error}`}</p>;
   }
+  const decisionCard = decision ? <DecisionCard cell={decision} lang={lang} /> : null;
 
   if (kind === "hap" && hap) {
     const marked = markedOf("hap", hap.id);
     return (
       <>
+        {decisionCard}
         <div className="wb-inspect__card">
           <dl className="wb-inspect__dl">
             <Kv k={tx(IX.id, lang)}>
@@ -446,13 +495,19 @@ export function DetailPanel({
             {tx(IX.locateMatrix, lang)}
           </button>
         </div>
+        {decisionCard}
         {column ? <AlleleBar column={column} lang={lang} /> : null}
       </>
     );
   }
 
   if (column) {
-    return <AlleleBar column={column} lang={lang} />;
+    return (
+      <>
+        {decisionCard}
+        <AlleleBar column={column} lang={lang} />
+      </>
+    );
   }
 
   if (thread) {
@@ -474,7 +529,7 @@ export function DetailPanel({
       title={tx(IX.emptyTitle, lang)}
       actions={[
         { key: "c4a", label: tx(IX.tryC4a, lang), icon: "flag", onClick: () => onTrySearch?.("C4A") },
-        { key: "fork", label: tx(IX.tryFork, lang), icon: "target", onClick: () => onTrySearch?.("s349695") },
+        { key: "fork", label: tx(IX.tryFork, lang), icon: "target", onClick: () => onPickFork?.() },
         { key: "hap", label: tx(IX.tryHap, lang), icon: "dna", onClick: () => onTrySearch?.("HG002#1") },
       ]}
     />

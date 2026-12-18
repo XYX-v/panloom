@@ -20,6 +20,8 @@ playwright/.cache/
 tmp-export-c4/
 *.egg-info/
 results/models/human_m2_partial.json
+results/decision/c4/pred.npy
+results/decision/*/pred.npy
 web/dist/
 web/test-results/
 web/playwright-report/

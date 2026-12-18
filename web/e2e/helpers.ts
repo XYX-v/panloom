@@ -6,7 +6,7 @@ const RAIL_NAME: Record<RailName, RegExp> = {
   tasks: /任务|Tasks/,
   data: /数据|Data/,
   layers: /图层|Layers/,
-  haps: /单倍型|Haplotypes/,
+  haps: /路径|单倍型|Paths|Haplotypes/,
   models: /模型|Models/,
   audit: /对账|Audit/,
   export: /导出|Export/,

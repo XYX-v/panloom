@@ -49,11 +49,10 @@ const KIND_ICON = {
 export function ToastHost({ lang }: { lang: Lang }) {
   const items = useToasts((s) => s.items);
   const dismiss = useToasts((s) => s.dismiss);
-  const label = lang === "zh" ? "通知" : "Notifications";
   const close = lang === "zh" ? "关闭" : "Dismiss";
 
   return (
-    <div className="wb-toasts" aria-live="polite" aria-relevant="additions" aria-label={label}>
+    <div className="wb-toasts" aria-live="polite">
       {items.map((item) => (
         <div key={item.id} className={`wb-toast wb-toast--${item.kind}`} data-kind={item.kind} role="status">
           <Icon name={KIND_ICON[item.kind]} size={14} />
