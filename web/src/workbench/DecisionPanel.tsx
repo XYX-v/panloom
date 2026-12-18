@@ -57,6 +57,27 @@ interface LooFile {
     n_target: number;
     rare: { drop: number | null; n: number };
   }[];
+  sensitivity?: {
+    seed: number;
+    overlap_n: number;
+    spearman_rare_drop: number | null;
+    note: string;
+  };
+}
+
+interface CompareWindow {
+  id: string;
+  n_sites: number;
+  counts: SiteCounts;
+  frac_I: number;
+  frac_unevaluable: number;
+  k100_rare_aware: { overall: { accuracy: number | null }; rare: { accuracy: number | null } };
+  n_must_type_available: number | null;
+}
+
+interface CompareFile {
+  windows: CompareWindow[];
+  skipped: { id: string; reason: string }[];
 }
 
 interface SamplesFile {
@@ -85,6 +106,14 @@ const LETTER: Record<string, { zh: string; en: string }> = {
 
 function point(curve: CurvePoint[] | undefined, k: number): CurvePoint | undefined {
   return curve?.find((row) => row.k === k);
+}
+
+function windowLabel(id: string): string {
+  return id === "mhc-ii" ? "MHC-II" : id.toUpperCase();
+}
+
+function pct(value: number): string {
+  return `${(value * 100).toFixed(1)}%`;
 }
 
 function Curve({
@@ -129,30 +158,36 @@ function Curve({
 
 export function DecisionPanel({
   lang,
+  region,
   summary,
   panel,
   loo,
   samples,
   genes,
+  compare,
   hap,
   siteIndex,
   cellLabel,
   onPickSite,
   onPickHap,
+  onPickRegion,
   loading,
   error,
 }: {
   lang: Lang;
+  region: string;
   summary: Summary | null;
   panel: PanelFile | null;
   loo: LooFile | null;
   samples: SamplesFile | null;
   genes: GenesFile | null;
+  compare: CompareFile | null;
   hap: string | null;
   siteIndex: number | null;
   cellLabel: string | null;
   onPickSite: (index: number) => void;
   onPickHap: (id: string) => void;
+  onPickRegion: (id: string) => void;
   loading: boolean;
   error: string | null;
 }) {
@@ -173,9 +208,50 @@ export function DecisionPanel({
     <div className="wb-decision" data-surface="decision">
       <p className="wb-decision__lead">
         {lang === "zh"
-          ? `C4 单点留出，attention_v2，未重训。${count(summary.n_haplotypes)} 条单倍型 × ${count(summary.n_sites)} 个位点。不是临床结论。合池稀有 0.495 不是这组数。`
-          : `C4 single-site hold-out, attention_v2, not retrained. ${count(summary.n_haplotypes)} haplotypes × ${count(summary.n_sites)} sites. Not clinical. Pooled rare 0.495 is not this set.`}
+          ? `单点留出，attention_v2，未重训。${count(summary.n_haplotypes)} 条单倍型 × ${count(summary.n_sites)} 个位点。不是临床结论。合池稀有 0.495 不是这组数。`
+          : `Single-site hold-out, attention_v2, not retrained. ${count(summary.n_haplotypes)} haplotypes × ${count(summary.n_sites)} sites. Not clinical. Pooled rare 0.495 is not this set.`}
       </p>
+      {compare?.windows.length ? (
+        <table className="wb-decision__compare" data-surface="decision-compare">
+          <caption>
+            {lang === "zh"
+              ? "五窗对照。CFH 没有 M2 矩阵，未做。点一行切换区段。"
+              : "Five windows. CFH has no M2 matrix. Click a row to switch."}
+          </caption>
+          <thead>
+            <tr>
+              <th>{lang === "zh" ? "窗口" : "window"}</th>
+              <th>{lang === "zh" ? "位点" : "sites"}</th>
+              <th>I</th>
+              <th>?</th>
+              <th>{lang === "zh" ? "k=100 稀有" : "k=100 rare"}</th>
+              <th>{lang === "zh" ? "必须位点" : "must-type"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {compare.windows.map((row) => (
+              <tr key={row.id} data-window={row.id} data-current={row.id === region ? "1" : "0"}>
+                <td>
+                  <button type="button" className="wb-decision__chip" onClick={() => onPickRegion(row.id)}>
+                    {windowLabel(row.id)}
+                  </button>
+                </td>
+                <td>{count(row.n_sites)}</td>
+                <td>
+                  {count(row.counts.I)}
+                  <span className="muted"> {pct(row.frac_I)}</span>
+                </td>
+                <td>
+                  {count(row.counts["?"])}
+                  <span className="muted"> {pct(row.frac_unevaluable)}</span>
+                </td>
+                <td>{acc(row.k100_rare_aware.rare.accuracy)}</td>
+                <td>{count(row.n_must_type_available)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
       <div className="wb-decision__grid">
         <section>
           <h3>{lang === "zh" ? "A 这个等位能不能省掉分型" : "A Can this allele skip typing"}</h3>
@@ -231,6 +307,11 @@ export function DecisionPanel({
             {lang === "zh"
               ? `${loo.name}，${count(loo.n_target)} 个目标个体。${loo.target_rule === "simple_random_match_rate_below_0.80" ? "人群表只对上 43%，所以目标是随机抽的。" : loo.target_rule} 不是“该新测谁”。`
               : `${loo.name}, ${count(loo.n_target)} targets. Match rate below 80%, so targets are a simple random draw. Not a sequencing list.`}
+            {loo.sensitivity
+              ? lang === "zh"
+                ? ` 敏感性种子 ${loo.sensitivity.seed}：与主目标重叠 ${count(loo.sensitivity.overlap_n)}/64，稀有 drop Spearman ${acc(loo.sensitivity.spearman_rare_drop, 2)}。`
+                : ` Sensitivity seed ${loo.sensitivity.seed}: overlap ${count(loo.sensitivity.overlap_n)}/64 with the primary targets, rare-drop Spearman ${acc(loo.sensitivity.spearman_rare_drop, 2)}.`
+              : ""}
           </p>
           <ol className="wb-decision__rank">
             {ranked.map((row) => (

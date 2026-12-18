@@ -1,0 +1,3442 @@
+{
+  "protocol_version": "m2-decision-1.0",
+  "generated_by": "pipeline/decision_c4.py",
+  "region": "amy1",
+  "n_samples": 232,
+  "n_haplotypes": 464,
+  "note": "Population fields are copied from the 1000 Genomes panel. They are not a genetic-ancestry call. Counts are individuals, not haplotypes.",
+  "sources": {
+    "panel": {
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/integrated_call_samples_v3.20130502.ALL.panel",
+      "sha256": "b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858",
+      "fields": [
+        "sample",
+        "pop",
+        "super_pop",
+        "gender"
+      ]
+    },
+    "pedigree": {
+      "url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/working/20130606_sample_info/20130606_sample_info.txt",
+      "sha256": "36a8ee68e4b975b5781b0f5f99ca78fa23a1367353f7f7547517a7c7c4794c77",
+      "family_id": "Family ID"
+    },
+    "synonyms": {
+      "path": null,
+      "note": "No official synonym table was supplied. Exact sample id only."
+    }
+  },
+  "match_rate": 0.43103448275862066,
+  "n_matched": 100,
+  "n_unmatched": 132,
+  "unmatched": [
+    "CHM13",
+    "HG002",
+    "HG00408",
+    "HG00423",
+    "HG00438",
+    "HG005",
+    "HG00544",
+    "HG00558",
+    "HG00597",
+    "HG00609",
+    "HG00621",
+    "HG00639",
+    "HG00642",
+    "HG00658",
+    "HG00673",
+    "HG00706",
+    "HG00733",
+    "HG00735",
+    "HG00738",
+    "HG00741",
+    "HG01071",
+    "HG01074",
+    "HG01081",
+    "HG01099",
+    "HG01106",
+    "HG01109",
+    "HG01123",
+    "HG01150",
+    "HG01175",
+    "HG01192",
+    "HG01243",
+    "HG01252",
+    "HG01255",
+    "HG01258",
+    "HG01261",
+    "HG01346",
+    "HG01358",
+    "HG01361",
+    "HG01433",
+    "HG01496",
+    "HG01884",
+    "HG01891",
+    "HG01928",
+    "HG01934",
+    "HG01940",
+    "HG01943",
+    "HG01952",
+    "HG01960",
+    "HG01969",
+    "HG01975",
+    "HG01978",
+    "HG01981",
+    "HG01993",
+    "HG02004",
+    "HG02015",
+    "HG02027",
+    "HG02055",
+    "HG02056",
+    "HG02071",
+    "HG02074",
+    "HG02080",
+    "HG02083",
+    "HG02109",
+    "HG02129",
+    "HG02132",
+    "HG02135",
+    "HG02145",
+    "HG02148",
+    "HG02257",
+    "HG02258",
+    "HG02273",
+    "HG02280",
+    "HG02293",
+    "HG02300",
+    "HG02451",
+    "HG02486",
+    "HG02514",
+    "HG02523",
+    "HG02559",
+    "HG02572",
+    "HG02602",
+    "HG02615",
+    "HG02622",
+    "HG02630",
+    "HG02647",
+    "HG02668",
+    "HG02698",
+    "HG02717",
+    "HG02723",
+    "HG02735",
+    "HG02738",
+    "HG02809",
+    "HG02818",
+    "HG02841",
+    "HG02886",
+    "HG02965",
+    "HG02984",
+    "HG03017",
+    "HG03041",
+    "HG03050",
+    "HG03098",
+    "HG03239",
+    "HG03453",
+    "HG03471",
+    "HG03486",
+    "HG03516",
+    "HG03540",
+    "HG03579",
+    "HG03654",
+    "HG03669",
+    "HG03688",
+    "HG03704",
+    "HG03710",
+    "HG03804",
+    "HG03816",
+    "HG03831",
+    "HG03834",
+    "HG03927",
+    "HG03942",
+    "HG04115",
+    "HG04157",
+    "HG04160",
+    "HG04184",
+    "HG04187",
+    "HG04199",
+    "HG04204",
+    "HG04228",
+    "HG06807",
+    "NA18906",
+    "NA19240",
+    "NA20129",
+    "NA21309"
+  ],
+  "population_counts": {
+    "ASW": 5,
+    "CDX": 5,
+    "CHB": 5,
+    "ESN": 8,
+    "FIN": 8,
+    "GBR": 10,
+    "GIH": 8,
+    "GWD": 1,
+    "IBS": 3,
+    "ITU": 3,
+    "JPT": 16,
+    "KHV": 1,
+    "LWK": 6,
+    "MSL": 4,
+    "MXL": 2,
+    "PUR": 1,
+    "TSI": 8,
+    "YRI": 6
+  },
+  "relatedness": {
+    "source": "results/models/human_m2_audit.json",
+    "n_flagged_pairs": 41,
+    "n_split_across_folds": 30,
+    "cutoff_rule": "min(1st percentile of pairwise min-hap Hamming fraction, 0.5 * median nearest-individual distance)"
+  },
+  "samples": [
+    {
+      "id": "CHM13",
+      "haplotypes": [
+        "CHM13#1",
+        "CHM13#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": "reference"
+    },
+    {
+      "id": "HG00097",
+      "haplotypes": [
+        "HG00097#1",
+        "HG00097#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00097",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00097",
+      "role": null
+    },
+    {
+      "id": "HG00099",
+      "haplotypes": [
+        "HG00099#1",
+        "HG00099#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00099",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00099",
+      "role": null
+    },
+    {
+      "id": "HG00126",
+      "haplotypes": [
+        "HG00126#1",
+        "HG00126#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00126",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "HG00126",
+      "role": null
+    },
+    {
+      "id": "HG00128",
+      "haplotypes": [
+        "HG00128#1",
+        "HG00128#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00128",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00128",
+      "role": null
+    },
+    {
+      "id": "HG00133",
+      "haplotypes": [
+        "HG00133#1",
+        "HG00133#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00133",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00133",
+      "role": null
+    },
+    {
+      "id": "HG00140",
+      "haplotypes": [
+        "HG00140#1",
+        "HG00140#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00140",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "HG00140",
+      "role": null
+    },
+    {
+      "id": "HG00146",
+      "haplotypes": [
+        "HG00146#1",
+        "HG00146#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00146",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "GBR002",
+      "role": null
+    },
+    {
+      "id": "HG002",
+      "haplotypes": [
+        "HG002#1",
+        "HG002#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00232",
+      "haplotypes": [
+        "HG00232#1",
+        "HG00232#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00232",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00232",
+      "role": null
+    },
+    {
+      "id": "HG00235",
+      "haplotypes": [
+        "HG00235#1",
+        "HG00235#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00235",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00235",
+      "role": null
+    },
+    {
+      "id": "HG00253",
+      "haplotypes": [
+        "HG00253#1",
+        "HG00253#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00253",
+      "pop": "GBR",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00253",
+      "role": null
+    },
+    {
+      "id": "HG00280",
+      "haplotypes": [
+        "HG00280#1",
+        "HG00280#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00280",
+      "pop": "FIN",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "HG00280",
+      "role": null
+    },
+    {
+      "id": "HG00290",
+      "haplotypes": [
+        "HG00290#1",
+        "HG00290#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00290",
+      "pop": "FIN",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "HG00290",
+      "role": null
+    },
+    {
+      "id": "HG00320",
+      "haplotypes": [
+        "HG00320#1",
+        "HG00320#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00320",
+      "pop": "FIN",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00320",
+      "role": null
+    },
+    {
+      "id": "HG00321",
+      "haplotypes": [
+        "HG00321#1",
+        "HG00321#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00321",
+      "pop": "FIN",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "HG00321",
+      "role": null
+    },
+    {
+      "id": "HG00323",
+      "haplotypes": [
+        "HG00323#1",
+        "HG00323#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00323",
+      "pop": "FIN",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00323",
+      "role": null
+    },
+    {
+      "id": "HG00329",
+      "haplotypes": [
+        "HG00329#1",
+        "HG00329#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00329",
+      "pop": "FIN",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "HG00329",
+      "role": null
+    },
+    {
+      "id": "HG00344",
+      "haplotypes": [
+        "HG00344#1",
+        "HG00344#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00344",
+      "pop": "FIN",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00344",
+      "role": null
+    },
+    {
+      "id": "HG00350",
+      "haplotypes": [
+        "HG00350#1",
+        "HG00350#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG00350",
+      "pop": "FIN",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "HG00350",
+      "role": null
+    },
+    {
+      "id": "HG00408",
+      "haplotypes": [
+        "HG00408#1",
+        "HG00408#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00423",
+      "haplotypes": [
+        "HG00423#1",
+        "HG00423#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00438",
+      "haplotypes": [
+        "HG00438#1",
+        "HG00438#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG005",
+      "haplotypes": [
+        "HG005#1",
+        "HG005#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00544",
+      "haplotypes": [
+        "HG00544#1",
+        "HG00544#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00558",
+      "haplotypes": [
+        "HG00558#1",
+        "HG00558#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00597",
+      "haplotypes": [
+        "HG00597#1",
+        "HG00597#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00609",
+      "haplotypes": [
+        "HG00609#1",
+        "HG00609#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00621",
+      "haplotypes": [
+        "HG00621#1",
+        "HG00621#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00639",
+      "haplotypes": [
+        "HG00639#1",
+        "HG00639#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00642",
+      "haplotypes": [
+        "HG00642#1",
+        "HG00642#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00658",
+      "haplotypes": [
+        "HG00658#1",
+        "HG00658#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00673",
+      "haplotypes": [
+        "HG00673#1",
+        "HG00673#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00706",
+      "haplotypes": [
+        "HG00706#1",
+        "HG00706#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00733",
+      "haplotypes": [
+        "HG00733#1",
+        "HG00733#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00735",
+      "haplotypes": [
+        "HG00735#1",
+        "HG00735#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00738",
+      "haplotypes": [
+        "HG00738#1",
+        "HG00738#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG00741",
+      "haplotypes": [
+        "HG00741#1",
+        "HG00741#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01071",
+      "haplotypes": [
+        "HG01071#1",
+        "HG01071#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01074",
+      "haplotypes": [
+        "HG01074#1",
+        "HG01074#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01081",
+      "haplotypes": [
+        "HG01081#1",
+        "HG01081#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01099",
+      "haplotypes": [
+        "HG01099#1",
+        "HG01099#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01106",
+      "haplotypes": [
+        "HG01106#1",
+        "HG01106#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01109",
+      "haplotypes": [
+        "HG01109#1",
+        "HG01109#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01123",
+      "haplotypes": [
+        "HG01123#1",
+        "HG01123#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01150",
+      "haplotypes": [
+        "HG01150#1",
+        "HG01150#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01167",
+      "haplotypes": [
+        "HG01167#1",
+        "HG01167#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG01167",
+      "pop": "PUR",
+      "super_pop": "AMR",
+      "gender": "male",
+      "family_id": "PR39",
+      "role": null
+    },
+    {
+      "id": "HG01175",
+      "haplotypes": [
+        "HG01175#1",
+        "HG01175#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01192",
+      "haplotypes": [
+        "HG01192#1",
+        "HG01192#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01243",
+      "haplotypes": [
+        "HG01243#1",
+        "HG01243#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01252",
+      "haplotypes": [
+        "HG01252#1",
+        "HG01252#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01255",
+      "haplotypes": [
+        "HG01255#1",
+        "HG01255#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01258",
+      "haplotypes": [
+        "HG01258#1",
+        "HG01258#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01261",
+      "haplotypes": [
+        "HG01261#1",
+        "HG01261#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01346",
+      "haplotypes": [
+        "HG01346#1",
+        "HG01346#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01358",
+      "haplotypes": [
+        "HG01358#1",
+        "HG01358#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01361",
+      "haplotypes": [
+        "HG01361#1",
+        "HG01361#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01433",
+      "haplotypes": [
+        "HG01433#1",
+        "HG01433#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01496",
+      "haplotypes": [
+        "HG01496#1",
+        "HG01496#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01530",
+      "haplotypes": [
+        "HG01530#1",
+        "HG01530#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG01530",
+      "pop": "IBS",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "IBS011",
+      "role": null
+    },
+    {
+      "id": "HG01784",
+      "haplotypes": [
+        "HG01784#1",
+        "HG01784#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG01784",
+      "pop": "IBS",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "IBS053",
+      "role": null
+    },
+    {
+      "id": "HG01786",
+      "haplotypes": [
+        "HG01786#1",
+        "HG01786#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG01786",
+      "pop": "IBS",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "IBS054",
+      "role": null
+    },
+    {
+      "id": "HG01884",
+      "haplotypes": [
+        "HG01884#1",
+        "HG01884#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01891",
+      "haplotypes": [
+        "HG01891#1",
+        "HG01891#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01928",
+      "haplotypes": [
+        "HG01928#1",
+        "HG01928#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01934",
+      "haplotypes": [
+        "HG01934#1",
+        "HG01934#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01940",
+      "haplotypes": [
+        "HG01940#1",
+        "HG01940#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01943",
+      "haplotypes": [
+        "HG01943#1",
+        "HG01943#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01952",
+      "haplotypes": [
+        "HG01952#1",
+        "HG01952#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01960",
+      "haplotypes": [
+        "HG01960#1",
+        "HG01960#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01969",
+      "haplotypes": [
+        "HG01969#1",
+        "HG01969#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01975",
+      "haplotypes": [
+        "HG01975#1",
+        "HG01975#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01978",
+      "haplotypes": [
+        "HG01978#1",
+        "HG01978#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01981",
+      "haplotypes": [
+        "HG01981#1",
+        "HG01981#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG01993",
+      "haplotypes": [
+        "HG01993#1",
+        "HG01993#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02004",
+      "haplotypes": [
+        "HG02004#1",
+        "HG02004#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02015",
+      "haplotypes": [
+        "HG02015#1",
+        "HG02015#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02027",
+      "haplotypes": [
+        "HG02027#1",
+        "HG02027#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02040",
+      "haplotypes": [
+        "HG02040#1",
+        "HG02040#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02040",
+      "pop": "KHV",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "VN054",
+      "role": null
+    },
+    {
+      "id": "HG02055",
+      "haplotypes": [
+        "HG02055#1",
+        "HG02055#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02056",
+      "haplotypes": [
+        "HG02056#1",
+        "HG02056#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02071",
+      "haplotypes": [
+        "HG02071#1",
+        "HG02071#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02074",
+      "haplotypes": [
+        "HG02074#1",
+        "HG02074#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02080",
+      "haplotypes": [
+        "HG02080#1",
+        "HG02080#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02083",
+      "haplotypes": [
+        "HG02083#1",
+        "HG02083#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02109",
+      "haplotypes": [
+        "HG02109#1",
+        "HG02109#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02129",
+      "haplotypes": [
+        "HG02129#1",
+        "HG02129#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02132",
+      "haplotypes": [
+        "HG02132#1",
+        "HG02132#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02135",
+      "haplotypes": [
+        "HG02135#1",
+        "HG02135#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02145",
+      "haplotypes": [
+        "HG02145#1",
+        "HG02145#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02148",
+      "haplotypes": [
+        "HG02148#1",
+        "HG02148#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02155",
+      "haplotypes": [
+        "HG02155#1",
+        "HG02155#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02155",
+      "pop": "CDX",
+      "super_pop": "EAS",
+      "gender": "female",
+      "family_id": "HG02155",
+      "role": null
+    },
+    {
+      "id": "HG02165",
+      "haplotypes": [
+        "HG02165#1",
+        "HG02165#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02165",
+      "pop": "CDX",
+      "super_pop": "EAS",
+      "gender": "female",
+      "family_id": "HG02165",
+      "role": null
+    },
+    {
+      "id": "HG02178",
+      "haplotypes": [
+        "HG02178#1",
+        "HG02178#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02178",
+      "pop": "CDX",
+      "super_pop": "EAS",
+      "gender": "female",
+      "family_id": "HG02178",
+      "role": null
+    },
+    {
+      "id": "HG02257",
+      "haplotypes": [
+        "HG02257#1",
+        "HG02257#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02258",
+      "haplotypes": [
+        "HG02258#1",
+        "HG02258#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02273",
+      "haplotypes": [
+        "HG02273#1",
+        "HG02273#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02280",
+      "haplotypes": [
+        "HG02280#1",
+        "HG02280#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02293",
+      "haplotypes": [
+        "HG02293#1",
+        "HG02293#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02300",
+      "haplotypes": [
+        "HG02300#1",
+        "HG02300#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02391",
+      "haplotypes": [
+        "HG02391#1",
+        "HG02391#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02391",
+      "pop": "CDX",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "HG02391",
+      "role": null
+    },
+    {
+      "id": "HG02392",
+      "haplotypes": [
+        "HG02392#1",
+        "HG02392#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02392",
+      "pop": "CDX",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "HG02392",
+      "role": null
+    },
+    {
+      "id": "HG02451",
+      "haplotypes": [
+        "HG02451#1",
+        "HG02451#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02486",
+      "haplotypes": [
+        "HG02486#1",
+        "HG02486#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02514",
+      "haplotypes": [
+        "HG02514#1",
+        "HG02514#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02523",
+      "haplotypes": [
+        "HG02523#1",
+        "HG02523#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02559",
+      "haplotypes": [
+        "HG02559#1",
+        "HG02559#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02572",
+      "haplotypes": [
+        "HG02572#1",
+        "HG02572#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02583",
+      "haplotypes": [
+        "HG02583#1",
+        "HG02583#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02583",
+      "pop": "GWD",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "GB23",
+      "role": null
+    },
+    {
+      "id": "HG02602",
+      "haplotypes": [
+        "HG02602#1",
+        "HG02602#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02615",
+      "haplotypes": [
+        "HG02615#1",
+        "HG02615#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02622",
+      "haplotypes": [
+        "HG02622#1",
+        "HG02622#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02630",
+      "haplotypes": [
+        "HG02630#1",
+        "HG02630#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02647",
+      "haplotypes": [
+        "HG02647#1",
+        "HG02647#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02668",
+      "haplotypes": [
+        "HG02668#1",
+        "HG02668#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02698",
+      "haplotypes": [
+        "HG02698#1",
+        "HG02698#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02717",
+      "haplotypes": [
+        "HG02717#1",
+        "HG02717#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02723",
+      "haplotypes": [
+        "HG02723#1",
+        "HG02723#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02735",
+      "haplotypes": [
+        "HG02735#1",
+        "HG02735#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02738",
+      "haplotypes": [
+        "HG02738#1",
+        "HG02738#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02809",
+      "haplotypes": [
+        "HG02809#1",
+        "HG02809#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02818",
+      "haplotypes": [
+        "HG02818#1",
+        "HG02818#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02841",
+      "haplotypes": [
+        "HG02841#1",
+        "HG02841#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02886",
+      "haplotypes": [
+        "HG02886#1",
+        "HG02886#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02922",
+      "haplotypes": [
+        "HG02922#1",
+        "HG02922#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02922",
+      "pop": "ESN",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NG06",
+      "role": null
+    },
+    {
+      "id": "HG02965",
+      "haplotypes": [
+        "HG02965#1",
+        "HG02965#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG02976",
+      "haplotypes": [
+        "HG02976#1",
+        "HG02976#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG02976",
+      "pop": "ESN",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NG24",
+      "role": null
+    },
+    {
+      "id": "HG02984",
+      "haplotypes": [
+        "HG02984#1",
+        "HG02984#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03017",
+      "haplotypes": [
+        "HG03017#1",
+        "HG03017#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03041",
+      "haplotypes": [
+        "HG03041#1",
+        "HG03041#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03050",
+      "haplotypes": [
+        "HG03050#1",
+        "HG03050#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03098",
+      "haplotypes": [
+        "HG03098#1",
+        "HG03098#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03130",
+      "haplotypes": [
+        "HG03130#1",
+        "HG03130#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03130",
+      "pop": "ESN",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "NG36",
+      "role": null
+    },
+    {
+      "id": "HG03139",
+      "haplotypes": [
+        "HG03139#1",
+        "HG03139#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03139",
+      "pop": "ESN",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "NG39",
+      "role": null
+    },
+    {
+      "id": "HG03195",
+      "haplotypes": [
+        "HG03195#1",
+        "HG03195#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03195",
+      "pop": "ESN",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NG58",
+      "role": null
+    },
+    {
+      "id": "HG03209",
+      "haplotypes": [
+        "HG03209#1",
+        "HG03209#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03209",
+      "pop": "MSL",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "SL17",
+      "role": null
+    },
+    {
+      "id": "HG03225",
+      "haplotypes": [
+        "HG03225#1",
+        "HG03225#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03225",
+      "pop": "MSL",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "SL23",
+      "role": null
+    },
+    {
+      "id": "HG03239",
+      "haplotypes": [
+        "HG03239#1",
+        "HG03239#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03270",
+      "haplotypes": [
+        "HG03270#1",
+        "HG03270#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03270",
+      "pop": "ESN",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NG65",
+      "role": null
+    },
+    {
+      "id": "HG03369",
+      "haplotypes": [
+        "HG03369#1",
+        "HG03369#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03369",
+      "pop": "ESN",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NG98",
+      "role": null
+    },
+    {
+      "id": "HG03453",
+      "haplotypes": [
+        "HG03453#1",
+        "HG03453#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03470",
+      "haplotypes": [
+        "HG03470#1",
+        "HG03470#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03470",
+      "pop": "MSL",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "SL56",
+      "role": null
+    },
+    {
+      "id": "HG03471",
+      "haplotypes": [
+        "HG03471#1",
+        "HG03471#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03486",
+      "haplotypes": [
+        "HG03486#1",
+        "HG03486#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03516",
+      "haplotypes": [
+        "HG03516#1",
+        "HG03516#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03521",
+      "haplotypes": [
+        "HG03521#1",
+        "HG03521#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03521",
+      "pop": "ESN",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "NG109",
+      "role": null
+    },
+    {
+      "id": "HG03540",
+      "haplotypes": [
+        "HG03540#1",
+        "HG03540#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03579",
+      "haplotypes": [
+        "HG03579#1",
+        "HG03579#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03583",
+      "haplotypes": [
+        "HG03583#1",
+        "HG03583#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03583",
+      "pop": "MSL",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "SL73",
+      "role": null
+    },
+    {
+      "id": "HG03654",
+      "haplotypes": [
+        "HG03654#1",
+        "HG03654#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03669",
+      "haplotypes": [
+        "HG03669#1",
+        "HG03669#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03688",
+      "haplotypes": [
+        "HG03688#1",
+        "HG03688#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03704",
+      "haplotypes": [
+        "HG03704#1",
+        "HG03704#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03710",
+      "haplotypes": [
+        "HG03710#1",
+        "HG03710#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03742",
+      "haplotypes": [
+        "HG03742#1",
+        "HG03742#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03742",
+      "pop": "ITU",
+      "super_pop": "SAS",
+      "gender": "male",
+      "family_id": "IT015",
+      "role": null
+    },
+    {
+      "id": "HG03784",
+      "haplotypes": [
+        "HG03784#1",
+        "HG03784#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03784",
+      "pop": "ITU",
+      "super_pop": "SAS",
+      "gender": "female",
+      "family_id": "IT023",
+      "role": null
+    },
+    {
+      "id": "HG03804",
+      "haplotypes": [
+        "HG03804#1",
+        "HG03804#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03816",
+      "haplotypes": [
+        "HG03816#1",
+        "HG03816#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03831",
+      "haplotypes": [
+        "HG03831#1",
+        "HG03831#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03834",
+      "haplotypes": [
+        "HG03834#1",
+        "HG03834#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03874",
+      "haplotypes": [
+        "HG03874#1",
+        "HG03874#2"
+      ],
+      "match": "matched",
+      "panel_id": "HG03874",
+      "pop": "ITU",
+      "super_pop": "SAS",
+      "gender": "female",
+      "family_id": "IT006",
+      "role": null
+    },
+    {
+      "id": "HG03927",
+      "haplotypes": [
+        "HG03927#1",
+        "HG03927#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG03942",
+      "haplotypes": [
+        "HG03942#1",
+        "HG03942#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG04115",
+      "haplotypes": [
+        "HG04115#1",
+        "HG04115#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG04157",
+      "haplotypes": [
+        "HG04157#1",
+        "HG04157#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG04160",
+      "haplotypes": [
+        "HG04160#1",
+        "HG04160#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG04184",
+      "haplotypes": [
+        "HG04184#1",
+        "HG04184#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG04187",
+      "haplotypes": [
+        "HG04187#1",
+        "HG04187#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG04199",
+      "haplotypes": [
+        "HG04199#1",
+        "HG04199#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG04204",
+      "haplotypes": [
+        "HG04204#1",
+        "HG04204#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG04228",
+      "haplotypes": [
+        "HG04228#1",
+        "HG04228#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "HG06807",
+      "haplotypes": [
+        "HG06807#1",
+        "HG06807#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "NA18505",
+      "haplotypes": [
+        "NA18505#1",
+        "NA18505#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18505",
+      "pop": "YRI",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "Y005",
+      "role": null
+    },
+    {
+      "id": "NA18508",
+      "haplotypes": [
+        "NA18508#1",
+        "NA18508#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18508",
+      "pop": "YRI",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "Y009",
+      "role": null
+    },
+    {
+      "id": "NA18522",
+      "haplotypes": [
+        "NA18522#1",
+        "NA18522#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18522",
+      "pop": "YRI",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "Y016",
+      "role": null
+    },
+    {
+      "id": "NA18565",
+      "haplotypes": [
+        "NA18565#1",
+        "NA18565#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18565",
+      "pop": "CHB",
+      "super_pop": "EAS",
+      "gender": "female",
+      "family_id": "NA18565",
+      "role": null
+    },
+    {
+      "id": "NA18570",
+      "haplotypes": [
+        "NA18570#1",
+        "NA18570#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18570",
+      "pop": "CHB",
+      "super_pop": "EAS",
+      "gender": "female",
+      "family_id": "NA18570",
+      "role": null
+    },
+    {
+      "id": "NA18608",
+      "haplotypes": [
+        "NA18608#1",
+        "NA18608#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18608",
+      "pop": "CHB",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18608",
+      "role": null
+    },
+    {
+      "id": "NA18620",
+      "haplotypes": [
+        "NA18620#1",
+        "NA18620#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18620",
+      "pop": "CHB",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18620",
+      "role": null
+    },
+    {
+      "id": "NA18747",
+      "haplotypes": [
+        "NA18747#1",
+        "NA18747#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18747",
+      "pop": "CHB",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18747",
+      "role": null
+    },
+    {
+      "id": "NA18879",
+      "haplotypes": [
+        "NA18879#1",
+        "NA18879#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18879",
+      "pop": "YRI",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "Y021",
+      "role": null
+    },
+    {
+      "id": "NA18906",
+      "haplotypes": [
+        "NA18906#1",
+        "NA18906#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "NA18940",
+      "haplotypes": [
+        "NA18940#1",
+        "NA18940#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18940",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18940",
+      "role": null
+    },
+    {
+      "id": "NA18943",
+      "haplotypes": [
+        "NA18943#1",
+        "NA18943#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18943",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18943",
+      "role": null
+    },
+    {
+      "id": "NA18944",
+      "haplotypes": [
+        "NA18944#1",
+        "NA18944#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18944",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18944",
+      "role": null
+    },
+    {
+      "id": "NA18945",
+      "haplotypes": [
+        "NA18945#1",
+        "NA18945#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18945",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18945",
+      "role": null
+    },
+    {
+      "id": "NA18948",
+      "haplotypes": [
+        "NA18948#1",
+        "NA18948#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18948",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18948",
+      "role": null
+    },
+    {
+      "id": "NA18952",
+      "haplotypes": [
+        "NA18952#1",
+        "NA18952#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18952",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18952",
+      "role": null
+    },
+    {
+      "id": "NA18959",
+      "haplotypes": [
+        "NA18959#1",
+        "NA18959#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18959",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18959",
+      "role": null
+    },
+    {
+      "id": "NA18960",
+      "haplotypes": [
+        "NA18960#1",
+        "NA18960#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18960",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18960",
+      "role": null
+    },
+    {
+      "id": "NA18967",
+      "haplotypes": [
+        "NA18967#1",
+        "NA18967#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18967",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18967",
+      "role": null
+    },
+    {
+      "id": "NA18970",
+      "haplotypes": [
+        "NA18970#1",
+        "NA18970#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18970",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18970",
+      "role": null
+    },
+    {
+      "id": "NA18971",
+      "haplotypes": [
+        "NA18971#1",
+        "NA18971#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18971",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18971",
+      "role": null
+    },
+    {
+      "id": "NA18974",
+      "haplotypes": [
+        "NA18974#1",
+        "NA18974#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18974",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18974",
+      "role": null
+    },
+    {
+      "id": "NA18976",
+      "haplotypes": [
+        "NA18976#1",
+        "NA18976#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18976",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "female",
+      "family_id": "NA18976",
+      "role": null
+    },
+    {
+      "id": "NA18982",
+      "haplotypes": [
+        "NA18982#1",
+        "NA18982#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18982",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18982",
+      "role": null
+    },
+    {
+      "id": "NA18983",
+      "haplotypes": [
+        "NA18983#1",
+        "NA18983#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA18983",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "male",
+      "family_id": "NA18983",
+      "role": null
+    },
+    {
+      "id": "NA19036",
+      "haplotypes": [
+        "NA19036#1",
+        "NA19036#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19036",
+      "pop": "LWK",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NA19036",
+      "role": null
+    },
+    {
+      "id": "NA19043",
+      "haplotypes": [
+        "NA19043#1",
+        "NA19043#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19043",
+      "pop": "LWK",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "NA19043",
+      "role": null
+    },
+    {
+      "id": "NA19087",
+      "haplotypes": [
+        "NA19087#1",
+        "NA19087#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19087",
+      "pop": "JPT",
+      "super_pop": "EAS",
+      "gender": "female",
+      "family_id": "NA19087",
+      "role": null
+    },
+    {
+      "id": "NA19159",
+      "haplotypes": [
+        "NA19159#1",
+        "NA19159#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19159",
+      "pop": "YRI",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "Y056",
+      "role": null
+    },
+    {
+      "id": "NA19185",
+      "haplotypes": [
+        "NA19185#1",
+        "NA19185#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19185",
+      "pop": "YRI",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "Y039",
+      "role": null
+    },
+    {
+      "id": "NA19240",
+      "haplotypes": [
+        "NA19240#1",
+        "NA19240#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "NA19338",
+      "haplotypes": [
+        "NA19338#1",
+        "NA19338#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19338",
+      "pop": "LWK",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NA19338",
+      "role": null
+    },
+    {
+      "id": "NA19391",
+      "haplotypes": [
+        "NA19391#1",
+        "NA19391#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19391",
+      "pop": "LWK",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NA19391",
+      "role": null
+    },
+    {
+      "id": "NA19443",
+      "haplotypes": [
+        "NA19443#1",
+        "NA19443#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19443",
+      "pop": "LWK",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "NA19443",
+      "role": null
+    },
+    {
+      "id": "NA19468",
+      "haplotypes": [
+        "NA19468#1",
+        "NA19468#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19468",
+      "pop": "LWK",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "NA19468",
+      "role": null
+    },
+    {
+      "id": "NA19682",
+      "haplotypes": [
+        "NA19682#1",
+        "NA19682#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19682",
+      "pop": "MXL",
+      "super_pop": "AMR",
+      "gender": "male",
+      "family_id": "m010",
+      "role": null
+    },
+    {
+      "id": "NA19700",
+      "haplotypes": [
+        "NA19700#1",
+        "NA19700#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19700",
+      "pop": "ASW",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "2367",
+      "role": null
+    },
+    {
+      "id": "NA19776",
+      "haplotypes": [
+        "NA19776#1",
+        "NA19776#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19776",
+      "pop": "MXL",
+      "super_pop": "AMR",
+      "gender": "female",
+      "family_id": "m034",
+      "role": null
+    },
+    {
+      "id": "NA19835",
+      "haplotypes": [
+        "NA19835#1",
+        "NA19835#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19835",
+      "pop": "ASW",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "2424",
+      "role": null
+    },
+    {
+      "id": "NA19909",
+      "haplotypes": [
+        "NA19909#1",
+        "NA19909#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA19909",
+      "pop": "ASW",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "2427",
+      "role": null
+    },
+    {
+      "id": "NA20129",
+      "haplotypes": [
+        "NA20129#1",
+        "NA20129#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    },
+    {
+      "id": "NA20282",
+      "haplotypes": [
+        "NA20282#1",
+        "NA20282#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20282",
+      "pop": "ASW",
+      "super_pop": "AFR",
+      "gender": "female",
+      "family_id": "2469",
+      "role": null
+    },
+    {
+      "id": "NA20346",
+      "haplotypes": [
+        "NA20346#1",
+        "NA20346#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20346",
+      "pop": "ASW",
+      "super_pop": "AFR",
+      "gender": "male",
+      "family_id": "2490",
+      "role": null
+    },
+    {
+      "id": "NA20503",
+      "haplotypes": [
+        "NA20503#1",
+        "NA20503#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20503",
+      "pop": "TSI",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "NA20503",
+      "role": null
+    },
+    {
+      "id": "NA20752",
+      "haplotypes": [
+        "NA20752#1",
+        "NA20752#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20752",
+      "pop": "TSI",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "NA20752",
+      "role": null
+    },
+    {
+      "id": "NA20762",
+      "haplotypes": [
+        "NA20762#1",
+        "NA20762#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20762",
+      "pop": "TSI",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "NA20762",
+      "role": null
+    },
+    {
+      "id": "NA20799",
+      "haplotypes": [
+        "NA20799#1",
+        "NA20799#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20799",
+      "pop": "TSI",
+      "super_pop": "EUR",
+      "gender": "female",
+      "family_id": "NA20799",
+      "role": null
+    },
+    {
+      "id": "NA20805",
+      "haplotypes": [
+        "NA20805#1",
+        "NA20805#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20805",
+      "pop": "TSI",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "NA20805",
+      "role": null
+    },
+    {
+      "id": "NA20806",
+      "haplotypes": [
+        "NA20806#1",
+        "NA20806#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20806",
+      "pop": "TSI",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "NA20806",
+      "role": null
+    },
+    {
+      "id": "NA20809",
+      "haplotypes": [
+        "NA20809#1",
+        "NA20809#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20809",
+      "pop": "TSI",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "NA20809",
+      "role": null
+    },
+    {
+      "id": "NA20827",
+      "haplotypes": [
+        "NA20827#1",
+        "NA20827#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20827",
+      "pop": "TSI",
+      "super_pop": "EUR",
+      "gender": "male",
+      "family_id": "NA20827",
+      "role": null
+    },
+    {
+      "id": "NA20850",
+      "haplotypes": [
+        "NA20850#1",
+        "NA20850#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20850",
+      "pop": "GIH",
+      "super_pop": "SAS",
+      "gender": "male",
+      "family_id": "NA20850",
+      "role": null
+    },
+    {
+      "id": "NA20870",
+      "haplotypes": [
+        "NA20870#1",
+        "NA20870#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20870",
+      "pop": "GIH",
+      "super_pop": "SAS",
+      "gender": "male",
+      "family_id": "NA20870",
+      "role": null
+    },
+    {
+      "id": "NA20905",
+      "haplotypes": [
+        "NA20905#1",
+        "NA20905#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA20905",
+      "pop": "GIH",
+      "super_pop": "SAS",
+      "gender": "male",
+      "family_id": "NA20905",
+      "role": null
+    },
+    {
+      "id": "NA21093",
+      "haplotypes": [
+        "NA21093#1",
+        "NA21093#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA21093",
+      "pop": "GIH",
+      "super_pop": "SAS",
+      "gender": "male",
+      "family_id": "NA21093",
+      "role": null
+    },
+    {
+      "id": "NA21102",
+      "haplotypes": [
+        "NA21102#1",
+        "NA21102#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA21102",
+      "pop": "GIH",
+      "super_pop": "SAS",
+      "gender": "female",
+      "family_id": "NA21102",
+      "role": null
+    },
+    {
+      "id": "NA21106",
+      "haplotypes": [
+        "NA21106#1",
+        "NA21106#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA21106",
+      "pop": "GIH",
+      "super_pop": "SAS",
+      "gender": "female",
+      "family_id": "NA21106",
+      "role": null
+    },
+    {
+      "id": "NA21110",
+      "haplotypes": [
+        "NA21110#1",
+        "NA21110#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA21110",
+      "pop": "GIH",
+      "super_pop": "SAS",
+      "gender": "female",
+      "family_id": "NA21110",
+      "role": null
+    },
+    {
+      "id": "NA21144",
+      "haplotypes": [
+        "NA21144#1",
+        "NA21144#2"
+      ],
+      "match": "matched",
+      "panel_id": "NA21144",
+      "pop": "GIH",
+      "super_pop": "SAS",
+      "gender": "female",
+      "family_id": "NA21144",
+      "role": null
+    },
+    {
+      "id": "NA21309",
+      "haplotypes": [
+        "NA21309#1",
+        "NA21309#2"
+      ],
+      "match": "unmatched",
+      "panel_id": null,
+      "pop": null,
+      "super_pop": null,
+      "gender": null,
+      "family_id": null,
+      "role": null
+    }
+  ]
+}

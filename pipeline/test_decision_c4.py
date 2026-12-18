@@ -17,6 +17,25 @@ class DecisionRuleTests(unittest.TestCase):
     def test_leaveout_panel_is_462(self) -> None:
         self.assertEqual(decision.panel_size_after_leaveout(464), 462)
 
+    def test_c4_k_grid_is_frozen(self) -> None:
+        self.assertEqual(decision.k_grid_for(970), decision.K_GRID)
+
+    def test_spearman_is_1_on_tied_ranks(self) -> None:
+        self.assertAlmostEqual(decision.spearman([1.0, 2.0, 3.0], [10.0, 20.0, 30.0]), 1.0)
+        self.assertLess(decision.spearman([1.0, 2.0, 3.0], [30.0, 20.0, 10.0]) or 0, 0)
+
+    def test_k_grid_grows_with_site_count(self) -> None:
+        amy1 = decision.k_grid_for(3409)
+        self.assertEqual(amy1[-1], 3409)
+        self.assertIn(1600, amy1)
+        self.assertIn(3200, amy1)
+        self.assertNotIn(6400, amy1)
+        mhc = decision.k_grid_for(9782)
+        self.assertEqual(mhc[-1], 9782)
+        self.assertIn(6400, mhc)
+        self.assertEqual(decision.protocol_for("c4"), "c4-decision-1.0")
+        self.assertEqual(decision.protocol_for("amy1"), "m2-decision-1.0")
+
     def test_star_is_not_absent(self) -> None:
         code, reason = decision.cell_decision(
             raw="*",

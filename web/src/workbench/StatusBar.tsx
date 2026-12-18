@@ -61,8 +61,8 @@ export function StatusBar({
     decisionCounts == null
       ? null
       : lang === "zh"
-        ? `C4 · 可补 ${count(decisionCounts.I)} · 稀有 ${count(decisionCounts.R)} · 缺 ${count(decisionCounts.A)} · ? ${count(decisionCounts["?"])}`
-        : `C4 · imputable ${count(decisionCounts.I)} · rare ${count(decisionCounts.R)} · absent ${count(decisionCounts.A)} · n/e ${count(decisionCounts["?"])}`;
+        ? `${region.toUpperCase()} · 可补 ${count(decisionCounts.I)} · 稀有 ${count(decisionCounts.R)} · 缺 ${count(decisionCounts.A)} · ? ${count(decisionCounts["?"])}`
+        : `${region.toUpperCase()} · imputable ${count(decisionCounts.I)} · rare ${count(decisionCounts.R)} · absent ${count(decisionCounts.A)} · n/e ${count(decisionCounts["?"])}`;
   const m2 =
     pooled == null && pooledAll == null
       ? null

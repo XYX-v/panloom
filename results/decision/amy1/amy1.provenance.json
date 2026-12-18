@@ -1,0 +1,25 @@
+{
+  "protocol_version": "m2-decision-1.0",
+  "generated_by": "pipeline/decision_c4.py",
+  "region": "amy1",
+  "generated_at": "2026-12-18T03:55:30Z",
+  "trained": false,
+  "model": {
+    "name": "attention_v2",
+    "tau": 0.002,
+    "beta": 0.0,
+    "k": "all",
+    "m": "10",
+    "trained": false
+  },
+  "seed": 20261217,
+  "external_validation": "none. Internal leave-individual-out only. HGSVC3 overlaps these samples and is not an independent check.",
+  "pooled_rare_not_used": "0.495/0.541 is the five-window pool and is not a amy1 decision number.",
+  "inputs": {
+    "alleles": "31852ef8f1f5a8fb014804152ac0f57db1662a5d2555d73fdf1d0abf077a1337",
+    "genes": "618b3845b826a729ed972f562302d7ef78a9a96e4ee6ad06e327085921fb650f",
+    "attention_v2": "3bb10d360e53c522ad5b41c1c2e3191d15f9267ad984d05b986d80c75f882756",
+    "panel": "b4023dc6ee2d62ee89c8d4d347db4d348e65518d66d346574cdae7a4bbd76858",
+    "pedigree": "36a8ee68e4b975b5781b0f5f99ca78fa23a1367353f7f7547517a7c7c4794c77"
+  }
+}

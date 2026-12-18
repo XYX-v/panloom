@@ -57,6 +57,7 @@ import { TopBar, type RegionOption } from "./TopBar";
 import { WelcomeCard } from "./WelcomeCard";
 import { DecisionPanel } from "./DecisionPanel";
 import { Splitter, ToastHost, toast, useBenchUi, useLayerStore, usePanelSize, type RailSection } from "./ui";
+import { isDecisionRegion } from "./types";
 import type {
   AllelesFile,
   Axis,
@@ -66,6 +67,7 @@ import type {
   DecisionFilter,
   DecisionGenes,
   DecisionCells,
+  DecisionCompare,
   DecisionInspect,
   DecisionLoo,
   DecisionPanelFile,
@@ -210,7 +212,7 @@ export function Workbench() {
   const [vpH, setVpH] = useState(() => (typeof window !== "undefined" ? window.innerHeight : 800));
   const [bottom, setBottom] = useState<BottomKind>(panel === "audit" || panel === "results" ? "scores" : "matrix");
   const [axis, setAxis] = useState<Axis>("freq");
-  const [fig, setFig] = useState<FigKey>(region === "c4" ? "decision" : "m2");
+  const [fig, setFig] = useState<FigKey>(isDecisionRegion(region) ? "decision" : "m2");
   const [decisionCol, setDecisionCol] = useState<number | null>(null);
   const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("all");
   const [nodeSort, setNodeSort] = useState<NodeSort>("id");
@@ -247,13 +249,15 @@ export function Workbench() {
   const mash = useJson<Mash>("ecoli_mash.json");
   const models = useJson<ModelsCard>("models.json");
   const hybrid = useJson<Hybrid>("human_m2_hybrid.json");
-  const decisionOn = region === "c4";
-  const dSummary = useJson<DecisionSummary>(decisionOn ? "decision/c4/c4.summary.json" : "", true);
-  const dPanel = useJson<DecisionPanelFile>(decisionOn ? "decision/c4/c4.typing_panel.json" : "", true);
-  const dLoo = useJson<DecisionLoo>(decisionOn ? "decision/c4/c4.loo.json" : "", true);
-  const dSamples = useJson<DecisionSamples>(decisionOn ? "decision/c4/c4.samples.json" : "", true);
-  const dGenes = useJson<DecisionGenes>(decisionOn ? "decision/c4/c4.genes.json" : "", true);
-  const dCells = useJson<DecisionCells>(decisionOn ? "decision/c4/c4.cells.json" : "", true);
+  const decisionOn = isDecisionRegion(region);
+  const decisionBase = `decision/${region}/${region}`;
+  const dSummary = useJson<DecisionSummary>(decisionOn ? `${decisionBase}.summary.json` : "", true);
+  const dPanel = useJson<DecisionPanelFile>(decisionOn ? `${decisionBase}.typing_panel.json` : "", true);
+  const dLoo = useJson<DecisionLoo>(decisionOn ? `${decisionBase}.loo.json` : "", true);
+  const dSamples = useJson<DecisionSamples>(decisionOn ? `${decisionBase}.samples.json` : "", true);
+  const dGenes = useJson<DecisionGenes>(decisionOn ? `${decisionBase}.genes.json` : "", true);
+  const dCells = useJson<DecisionCells>(decisionOn ? `${decisionBase}.cells.json` : "", true);
+  const dCompare = useJson<DecisionCompare>(decisionOn ? "decision/compare.json" : "", true);
   const decisionMaps = useMemo(() => {
     const labels = new Map<string, string>();
     const reasons = new Map<string, string>();
@@ -963,7 +967,7 @@ export function Workbench() {
       reconcile_totals: totals ?? null,
       decision: dSummary.data
         ? {
-            protocol: "c4-decision-1.0",
+            protocol: dSummary.data.protocol_version ?? (region === "c4" ? "c4-decision-1.0" : "m2-decision-1.0"),
             I: dSummary.data.counts.I,
             R: dSummary.data.counts.R,
             A: dSummary.data.counts.A,
@@ -979,9 +983,9 @@ export function Workbench() {
       new Blob([sessionHtml(snapshot, lang === "zh" ? BENCH.limit.zh : BENCH.limit.en)], { type: "text/html" }),
     );
     if (displayRows.length) scheduleCsv(displayRows, matrix.bubbles, `panloom-${region}.csv`);
-    if (dCells.data && region === "c4") {
+    if (dCells.data && decisionOn) {
       downloadBlob(
-        `panloom-c4-decision.csv`,
+        `panloom-${region}-decision.csv`,
         new Blob(
           [
             decisionCsv({
@@ -1152,7 +1156,7 @@ export function Workbench() {
     ui.openRail(want);
     if (next === "look" || next === "impute") setBottom("matrix");
     else setBottom("scores");
-    if (next === "results" && region === "c4") setFig("decision");
+    if (next === "results" && decisionOn) setFig("decision");
     ui.setDockOpen(true);
   }
 
@@ -1518,7 +1522,7 @@ export function Workbench() {
   } as CSSProperties;
 
   useEffect(() => {
-    if (region === "c4") setFig("decision");
+    if (isDecisionRegion(region)) setFig("decision");
     else if (region === "ecoli") setFig("coverage");
     else setFig((prev) => (prev === "decision" ? "m2" : prev));
   }, [region]);
@@ -1537,10 +1541,10 @@ export function Workbench() {
       : `Attention v2 paired delta vs NN ${acc(paired.mean)}, 95% CI ${acc(paired.ci[0])}–${acc(paired.ci[1])}. `
     : "";
   const evidence =
-    panel === "results" && region === "c4" && dSummary.data
+    panel === "results" && decisionOn && dSummary.data
       ? lang === "zh"
-        ? `C4 单点留出 attention_v2：可补 ${count(dSummary.data.counts.I)}，稀有/低可靠 ${count(dSummary.data.counts.R)}，面板里没有 ${count(dSummary.data.counts.A)}，不可评估 ${count(dSummary.data.counts["?"])}。不是临床结论。合池稀有 0.495 不是这组数。`
-        : `C4 single-site attention_v2: imputable ${count(dSummary.data.counts.I)}, rare/low-confidence ${count(dSummary.data.counts.R)}, absent ${count(dSummary.data.counts.A)}, not evaluable ${count(dSummary.data.counts["?"])}. Not clinical. Pooled rare 0.495 is not this set.`
+        ? `${region.toUpperCase()} 单点留出 attention_v2：可补 ${count(dSummary.data.counts.I)}，稀有/低可靠 ${count(dSummary.data.counts.R)}，面板里没有 ${count(dSummary.data.counts.A)}，不可评估 ${count(dSummary.data.counts["?"])}。不是临床结论。合池稀有 0.495 不是这组数。`
+        : `${region.toUpperCase()} single-site attention_v2: imputable ${count(dSummary.data.counts.I)}, rare/low-confidence ${count(dSummary.data.counts.R)}, absent ${count(dSummary.data.counts.A)}, not evaluable ${count(dSummary.data.counts["?"])}. Not clinical. Pooled rare 0.495 is not this set.`
       : panel === "results" && region !== "ecoli" && pooledAll != null
         ? lang === "zh"
           ? `合池 ${method} ${acc(pooledAll)}；遮蔽 ${mask}% ${pooled != null ? acc(pooled) : "—"}。${rareBit}${pairedBit}面板里没有的等位不能补。不是临床结论。`
@@ -1956,14 +1960,16 @@ export function Workbench() {
           setDecisionFilter={setDecisionFilter}
           decisionKeep={decisionKeep}
           decision={
-            fig === "decision" && region === "c4" ? (
+            fig === "decision" && decisionOn ? (
               <DecisionPanel
                 lang={lang}
+                region={region}
                 summary={dSummary.data}
                 panel={dPanel.data}
                 loo={dLoo.data}
                 samples={dSamples.data}
                 genes={dGenes.data}
+                compare={dCompare.data}
                 hap={hap}
                 siteIndex={siteIndexOf(joinColumn)}
                 cellLabel={inspectDecision?.label ?? null}
@@ -1978,6 +1984,11 @@ export function Workbench() {
                   setInspect("hap");
                   setBottom("matrix");
                   setDockOpen(true);
+                }}
+                onPickRegion={(id) => {
+                  changeRegion(id as RegionId);
+                  setPanel("results");
+                  setFig("decision");
                 }}
                 loading={dSummary.loading || dPanel.loading || dLoo.loading || dSamples.loading}
                 error={dSummary.error || dPanel.error || dLoo.error || dSamples.error}
@@ -2089,7 +2100,7 @@ export function Workbench() {
         node={node}
         gene={gene}
         hap={hap}
-        decisionCounts={region === "c4" ? dSummary.data?.counts ?? null : null}
+        decisionCounts={decisionOn ? dSummary.data?.counts ?? null : null}
         pooled={region === "ecoli" ? null : pooled}
         pooledAll={pooledAll}
         maskPct={region === "ecoli" ? null : mask}

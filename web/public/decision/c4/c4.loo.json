@@ -7268,5 +7268,1474 @@
       "pop": "unmatched",
       "n_target": 64
     }
-  ]
+  ],
+  "sensitivity": {
+    "seed": 20261218,
+    "n_target": 64,
+    "target_rule": "simple_random_match_rate_below_0.80",
+    "targets": [
+      "HG03130",
+      "HG03927",
+      "HG00673",
+      "NA18983",
+      "HG03654",
+      "HG01940",
+      "NA19468",
+      "NA19240",
+      "HG00350",
+      "HG01255",
+      "HG02132",
+      "HG01928",
+      "HG01496",
+      "NA19087",
+      "HG00099",
+      "HG02583",
+      "NA19443",
+      "HG00232",
+      "HG00329",
+      "HG00597",
+      "NA20129",
+      "HG01943",
+      "HG02698",
+      "HG02129",
+      "NA18565",
+      "HG02300",
+      "HG01192",
+      "NA18879",
+      "HG00344",
+      "HG00741",
+      "HG01099",
+      "HG01167",
+      "HG00735",
+      "HG02965",
+      "HG00706",
+      "HG00423",
+      "HG03521",
+      "NA18620",
+      "HG01071",
+      "HG02723",
+      "HG03453",
+      "HG01074",
+      "HG01361",
+      "HG02451",
+      "NA19036",
+      "HG02630",
+      "HG02976",
+      "NA20282",
+      "HG02572",
+      "HG02559",
+      "NA19043",
+      "HG03942",
+      "HG02984",
+      "HG01081",
+      "NA21309",
+      "HG04115",
+      "NA21093",
+      "HG03742",
+      "NA20870",
+      "HG04228",
+      "HG03470",
+      "HG01969",
+      "NA18906",
+      "HG00235"
+    ],
+    "overlap_n": 17,
+    "spearman_rare_drop": 0.23588559989179345,
+    "note": "Second 64-target draw with seed 20261218. Rankings are not a sequencing list.",
+    "not_clinical": true,
+    "individuals": [
+      {
+        "id": "CHM13",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00097",
+        "n_target": 64,
+        "rare_drop": 0.0018814675446848783,
+        "overall_drop": 3.22175327812646e-05
+      },
+      {
+        "id": "HG00099",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00126",
+        "n_target": 64,
+        "rare_drop": 0.00470366886171214,
+        "overall_drop": 0.00012887013112528045
+      },
+      {
+        "id": "HG00128",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00133",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG00140",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00146",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG002",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00232",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00235",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00253",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00280",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00290",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00320",
+        "n_target": 64,
+        "rare_drop": -0.0009407337723424947,
+        "overall_drop": -3.2217532781375624e-05
+      },
+      {
+        "id": "HG00321",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG00323",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG00329",
+        "n_target": 63,
+        "rare_drop": 0.0009532888465204614,
+        "overall_drop": 3.272893892780626e-05
+      },
+      {
+        "id": "HG00344",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00350",
+        "n_target": 63,
+        "rare_drop": 0.00472589792060496,
+        "overall_drop": 0.0001063690515153981
+      },
+      {
+        "id": "HG00408",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00423",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00438",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG005",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG00544",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00558",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 3.22175327812646e-05
+      },
+      {
+        "id": "HG00597",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 2.4546503350597604e-05
+      },
+      {
+        "id": "HG00609",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00621",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00639",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG00642",
+        "n_target": 64,
+        "rare_drop": 0.002822201317027262,
+        "overall_drop": 4.8326299171952414e-05
+      },
+      {
+        "id": "HG00658",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 2.4163149585976207e-05
+      },
+      {
+        "id": "HG00673",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00706",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00733",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00735",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 2.454670419582694e-05
+      },
+      {
+        "id": "HG00738",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG00741",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -8.182234731979321e-06
+      },
+      {
+        "id": "HG01071",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 7.364011258748082e-05
+      },
+      {
+        "id": "HG01074",
+        "n_target": 63,
+        "rare_drop": -0.0009560229445506607,
+        "overall_drop": -1.636446946384762e-05
+      },
+      {
+        "id": "HG01081",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01099",
+        "n_target": 63,
+        "rare_drop": -0.0009442870632672129,
+        "overall_drop": -4.90934083917649e-05
+      },
+      {
+        "id": "HG01106",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01109",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01123",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01150",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01167",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0001063690515153981
+      },
+      {
+        "id": "HG01175",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG01192",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 2.454670419582694e-05
+      },
+      {
+        "id": "HG01243",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -4.8326299172063436e-05
+      },
+      {
+        "id": "HG01252",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01255",
+        "n_target": 63,
+        "rare_drop": -0.0019212295869356355,
+        "overall_drop": -1.6364469463958642e-05
+      },
+      {
+        "id": "HG01258",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG01261",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG01346",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01358",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01361",
+        "n_target": 63,
+        "rare_drop": -0.0009587727708533222,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01433",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG01496",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -8.182234731868299e-06
+      },
+      {
+        "id": "HG01530",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": -2.416314958608723e-05
+      },
+      {
+        "id": "HG01784",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 6.443506556264023e-05
+      },
+      {
+        "id": "HG01786",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01884",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG01891",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG01928",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01934",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01940",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01943",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01952",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 9.665259834401585e-05
+      },
+      {
+        "id": "HG01960",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01969",
+        "n_target": 63,
+        "rare_drop": -0.0009469696969697239,
+        "overall_drop": -8.182234731979321e-06
+      },
+      {
+        "id": "HG01975",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01978",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01981",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG01993",
+        "n_target": 64,
+        "rare_drop": -0.0018814675446848783,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG02004",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG02015",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02027",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02040",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195332804e-05
+      },
+      {
+        "id": "HG02055",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 4.8326299171952414e-05
+      },
+      {
+        "id": "HG02056",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG02071",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02074",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02080",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02083",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02109",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02129",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02132",
+        "n_target": 63,
+        "rare_drop": 0.0009861932938856066,
+        "overall_drop": 4.091117365978558e-05
+      },
+      {
+        "id": "HG02135",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02145",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02148",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG02155",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02165",
+        "n_target": 64,
+        "rare_drop": -0.0009407337723424947,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG02178",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG02257",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG02258",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02273",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02280",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02293",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 1.6108766390687812e-05
+      },
+      {
+        "id": "HG02300",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02391",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG02392",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG02451",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 8.182234731979321e-06
+      },
+      {
+        "id": "HG02486",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02514",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG02523",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195332804e-05
+      },
+      {
+        "id": "HG02559",
+        "n_target": 63,
+        "rare_drop": 0.003795066413662229,
+        "overall_drop": 8.182234731946014e-05
+      },
+      {
+        "id": "HG02572",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -3.272893892780626e-05
+      },
+      {
+        "id": "HG02583",
+        "n_target": 63,
+        "rare_drop": 0.0009460737937558861,
+        "overall_drop": 5.72756431236332e-05
+      },
+      {
+        "id": "HG02602",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG02615",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02622",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -3.2217532781375624e-05
+      },
+      {
+        "id": "HG02630",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -8.182234731868299e-06
+      },
+      {
+        "id": "HG02647",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02668",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02698",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -8.182234731979321e-06
+      },
+      {
+        "id": "HG02717",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -5.638068236735183e-05
+      },
+      {
+        "id": "HG02723",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 8.182234731979321e-06
+      },
+      {
+        "id": "HG02735",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02738",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG02809",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG02818",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 1.6108766390687812e-05
+      },
+      {
+        "id": "HG02841",
+        "n_target": 64,
+        "rare_drop": 0.002822201317027262,
+        "overall_drop": 1.6108766390687812e-05
+      },
+      {
+        "id": "HG02886",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 1.6108766390687812e-05
+      },
+      {
+        "id": "HG02922",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG02965",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG02976",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -3.272893892780626e-05
+      },
+      {
+        "id": "HG02984",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03017",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03041",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG03050",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG03098",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 1.6108766390687812e-05
+      },
+      {
+        "id": "HG03130",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 1.636446946384762e-05
+      },
+      {
+        "id": "HG03139",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -6.443506556275125e-05
+      },
+      {
+        "id": "HG03195",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG03209",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03225",
+        "n_target": 64,
+        "rare_drop": 0.026340545625587963,
+        "overall_drop": 0.00010470698153930424
+      },
+      {
+        "id": "HG03239",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG03270",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 2.4163149585976207e-05
+      },
+      {
+        "id": "HG03369",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG03453",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -8.182234731979321e-06
+      },
+      {
+        "id": "HG03470",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -8.182234731868299e-06
+      },
+      {
+        "id": "HG03471",
+        "n_target": 64,
+        "rare_drop": 0.0037629350893696456,
+        "overall_drop": 0.00011276136473470366
+      },
+      {
+        "id": "HG03486",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG03516",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 1.6108766390687812e-05
+      },
+      {
+        "id": "HG03521",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 1.636446946384762e-05
+      },
+      {
+        "id": "HG03540",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03579",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03583",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03654",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03669",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG03688",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03704",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "HG03710",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG03742",
+        "n_target": 63,
+        "rare_drop": 0.0009442870632672129,
+        "overall_drop": 2.454670419582694e-05
+      },
+      {
+        "id": "HG03784",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG03804",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -2.416314958608723e-05
+      },
+      {
+        "id": "HG03816",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG03831",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03834",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03874",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "HG03927",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG03942",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 8.182234731957116e-05
+      },
+      {
+        "id": "HG04115",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 1.6364469463958642e-05
+      },
+      {
+        "id": "HG04157",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG04160",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195332804e-05
+      },
+      {
+        "id": "HG04184",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "HG04187",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG04199",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG04204",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "HG04228",
+        "n_target": 63,
+        "rare_drop": -0.012380952380952381,
+        "overall_drop": -0.00023728480722662315
+      },
+      {
+        "id": "HG06807",
+        "n_target": 64,
+        "rare_drop": 0.002822201317027262,
+        "overall_drop": 2.4163149585976207e-05
+      },
+      {
+        "id": "NA18505",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18508",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 1.6108766390687812e-05
+      },
+      {
+        "id": "NA18522",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "NA18565",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18570",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18608",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "NA18620",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18747",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "NA18879",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18906",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18940",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18943",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18944",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18945",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18948",
+        "n_target": 64,
+        "rare_drop": -0.0009407337723424947,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "NA18952",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18959",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "NA18960",
+        "n_target": 64,
+        "rare_drop": 0.002822201317027262,
+        "overall_drop": 9.665259834401585e-05
+      },
+      {
+        "id": "NA18967",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18970",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "NA18971",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18974",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18976",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA18982",
+        "n_target": 64,
+        "rare_drop": -0.0009407337723424947,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "NA18983",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA19036",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA19043",
+        "n_target": 63,
+        "rare_drop": -0.0009478672985780978,
+        "overall_drop": -3.272893892780626e-05
+      },
+      {
+        "id": "NA19087",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA19159",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "NA19185",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 8.054383195288395e-06
+      },
+      {
+        "id": "NA19240",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 8.182234731868299e-06
+      },
+      {
+        "id": "NA19338",
+        "n_target": 64,
+        "rare_drop": 0.0037629350893696456,
+        "overall_drop": 9.665259834401585e-05
+      },
+      {
+        "id": "NA19391",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA19443",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": -8.182234731979321e-06
+      },
+      {
+        "id": "NA19468",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA19682",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA19700",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA19776",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 1.6108766390687812e-05
+      },
+      {
+        "id": "NA19835",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 2.4163149585976207e-05
+      },
+      {
+        "id": "NA19909",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20129",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20282",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20346",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 4.8326299171952414e-05
+      },
+      {
+        "id": "NA20503",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20752",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20762",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20799",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -1.6108766390687812e-05
+      },
+      {
+        "id": "NA20805",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20806",
+        "n_target": 64,
+        "rare_drop": -0.012229539040451542,
+        "overall_drop": -0.00028190341183675915
+      },
+      {
+        "id": "NA20809",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20827",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA20850",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": -8.054383195399417e-06
+      },
+      {
+        "id": "NA20870",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.00013091575571122505
+      },
+      {
+        "id": "NA20905",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA21093",
+        "n_target": 63,
+        "rare_drop": 0.0009496676163341933,
+        "overall_drop": 2.454670419582694e-05
+      },
+      {
+        "id": "NA21102",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA21106",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA21110",
+        "n_target": 64,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      },
+      {
+        "id": "NA21144",
+        "n_target": 64,
+        "rare_drop": 0.0009407337723423836,
+        "overall_drop": 0.00013692451432067987
+      },
+      {
+        "id": "NA21309",
+        "n_target": 63,
+        "rare_drop": 0.0,
+        "overall_drop": 0.0
+      }
+    ]
+  }
 }

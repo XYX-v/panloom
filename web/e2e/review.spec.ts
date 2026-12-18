@@ -110,6 +110,43 @@ test.describe("ui review 2026-12-16", () => {
     await expect(card).toContainText("437,686");
     await expect(card).toContainText("不是临床结论");
     await expect(card).toContainText("0.495");
+    await expect(card).toContainText("20261218");
+    const table = page.locator("[data-surface=decision-compare]");
+    await expect(table).toBeVisible();
+    await expect(table.locator("[data-window=c4]")).toHaveAttribute("data-current", "1");
+    await expect(table.locator("[data-window=amy1]")).toBeVisible();
+  });
+
+  test("AMY1 results panel uses that window's packet counts", async ({ page }) => {
+    await page.goto("/?region=amy1&panel=results");
+    const card = page.locator("[data-surface=decision]");
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("可补");
+    await expect(card).toContainText("1,103,016");
+    await expect(card).toContainText("468,379");
+    await expect(card).toContainText("不是临床结论");
+    await expect(page.locator("[data-surface=status-decision]")).toContainText("AMY1");
+    await expect(page.locator("[data-surface=status-decision]")).toContainText("1,103,016");
+    const table = page.locator("[data-surface=decision-compare]");
+    await expect(table.locator("[data-window=amy1]")).toHaveAttribute("data-current", "1");
+    await expect(table).toContainText("29.6%");
+  });
+
+  test("the compare table switches the decision region", async ({ page }) => {
+    await page.goto("/?panel=results");
+    await page.locator("[data-surface=decision-compare] [data-window=amy1] button").click();
+    await expect(page).toHaveURL(/region=amy1/);
+    await expect(page.locator("[data-surface=decision-compare] [data-window=amy1]")).toHaveAttribute("data-current", "1");
+    await expect(page.locator("[data-surface=status-decision]")).toContainText("AMY1");
+  });
+
+  test("LPA matrix cells carry that window's decision labels", async ({ page }) => {
+    await page.goto("/?region=lpa");
+    const imputable = page.locator("[data-surface=matrix-cell][data-decision='I']").first();
+    await expect(imputable).toBeVisible();
+    await imputable.click();
+    await expect(page.locator("[data-surface=inspector-decision]")).toBeVisible();
+    await expect(page.locator("[data-surface=inspector-decision]")).toContainText("不是临床结论");
   });
 
   test("an unknown search shows an empty state", async ({ page }) => {

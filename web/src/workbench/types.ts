@@ -1,7 +1,12 @@
 export type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "failures" | "bubbles" | "scores";
 export type DecisionFilter = "all" | "hard" | "panel";
+export const DECISION_REGIONS = ["c4", "mhc-ii", "amy1", "lpa", "kir"] as const;
+export function isDecisionRegion(id: string): boolean {
+  return (DECISION_REGIONS as readonly string[]).includes(id);
+}
 
 export interface DecisionSummary {
+  protocol_version?: string;
   counts: { I: number; R: number; A: number; "?": number };
   n_haplotypes: number;
   n_sites: number;
@@ -51,6 +56,29 @@ export interface DecisionLoo {
   target_rule: string;
   note: string;
   individuals: { id: string; pop: string | null; private_rare_alleles: number; n_target: number; rare: { drop: number | null; n: number } }[];
+  sensitivity?: {
+    seed: number;
+    overlap_n: number;
+    spearman_rare_drop: number | null;
+    note: string;
+  };
+}
+export interface DecisionCompareWindow {
+  id: string;
+  protocol_version: string;
+  n_sites: number;
+  counts: { I: number; R: number; A: number; "?": number };
+  frac_I: number;
+  frac_unevaluable: number;
+  k100_rare_aware: { overall: { accuracy: number | null; n: number }; rare: { accuracy: number | null; n: number } };
+  n_must_type_available: number | null;
+}
+export interface DecisionCompare {
+  trained: boolean;
+  model: string;
+  not_clinical: true;
+  skipped: { id: string; reason: string }[];
+  windows: DecisionCompareWindow[];
 }
 export interface DecisionSamples {
   n_samples: number;

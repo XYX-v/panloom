@@ -25,7 +25,9 @@ import human_m2
 import human_m2_attention_v2 as v2
 
 ROOT = Path(__file__).resolve().parents[1]
-PROTOCOL = "c4-decision-1.0"
+PROTOCOL_C4 = "c4-decision-1.0"
+PROTOCOL_M2 = "m2-decision-1.0"
+PROTOCOL = PROTOCOL_C4
 SEED = 20261217
 SEED_SENS = 20261218
 TAU = 0.002
@@ -35,6 +37,14 @@ N_BOOT = 1000
 N_TARGET = 64
 K_GRID = (0, 10, 25, 50, 100, 200, 400, 800, 970)
 RANDOM_REPEATS = 5
+WINDOWS = ("c4", "mhc-ii", "amy1", "lpa", "kir")
+HIGHLIGHT = {
+    "c4": ["C4A", "C4B", "CYP21A2", "TNXB"],
+    "mhc-ii": ["HLA-DRB1", "HLA-DRB5", "HLA-DRB6"],
+    "amy1": ["AMY1B", "AMY1C", "AMYP1"],
+    "lpa": ["LPA"],
+    "kir": ["KIR2DL3", "KIR2DP1", "KIR2DL1", "KIR3DP1", "KIR2DL4", "KIR3DL1", "KIR2DS4"],
+}
 PANEL_URL = (
     "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/"
     "integrated_call_samples_v3.20130502.ALL.panel"
@@ -43,9 +53,22 @@ PEDIGREE_URL = (
     "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/working/"
     "20130606_sample_info/20130606_sample_info.txt"
 )
-OUT_DIR = ROOT / "results" / "decision" / "c4"
-PUBLIC_DIR = ROOT / "web" / "public" / "decision" / "c4"
-UPSTREAM = OUT_DIR / "upstream"
+UPSTREAM = ROOT / "results" / "decision" / "c4" / "upstream"
+
+
+def protocol_for(window: str) -> str:
+    return PROTOCOL_C4 if window == "c4" else PROTOCOL_M2
+
+
+def k_grid_for(n_site: int) -> tuple[int, ...]:
+    base = [0, 10, 25, 50, 100, 200, 400, 800, 1600, 3200, 6400]
+    out = [k for k in base if k < n_site]
+    out.append(n_site)
+    return tuple(out)
+
+
+def out_dirs(window: str) -> tuple[Path, Path]:
+    return ROOT / "results" / "decision" / window, ROOT / "web" / "public" / "decision" / window
 
 
 def sha256_file(path: Path) -> str:
@@ -381,12 +404,12 @@ def ensure_upstream() -> tuple[Path, Path]:
     return panel, pedigree
 
 
-def build_samples(doc: dict, panel_path: Path, pedigree_path: Path) -> dict:
+def build_samples(doc: dict, panel_path: Path, pedigree_path: Path, window: str = "c4") -> dict:
     panel = load_panel(panel_path)
     families = load_pedigree(pedigree_path)
     synonyms = load_synonyms(UPSTREAM / "synonyms.tsv")
     audit = json.loads((ROOT / "results" / "models" / "human_m2_audit.json").read_text(encoding="utf-8"))
-    c4_rel = audit["relatedness"]["per_window"]["c4"]
+    rel = audit["relatedness"]["per_window"][window]
     samples = []
     pop_counts: dict[str, int] = defaultdict(int)
     unmatched = []
@@ -429,8 +452,9 @@ def build_samples(doc: dict, panel_path: Path, pedigree_path: Path) -> dict:
             unmatched.append(sample)
     n = len(samples)
     return {
-        "protocol_version": PROTOCOL,
+        "protocol_version": protocol_for(window),
         "generated_by": "pipeline/decision_c4.py",
+        "region": window,
         "n_samples": n,
         "n_haplotypes": n * 2,
         "note": "Population fields are copied from the 1000 Genomes panel. They are not a genetic-ancestry call. Counts are individuals, not haplotypes.",
@@ -452,9 +476,9 @@ def build_samples(doc: dict, panel_path: Path, pedigree_path: Path) -> dict:
         "population_counts": dict(sorted(pop_counts.items())),
         "relatedness": {
             "source": "results/models/human_m2_audit.json",
-            "n_flagged_pairs": c4_rel["n_flagged_pairs"],
-            "n_split_across_folds": c4_rel["n_split_across_folds"],
-            "cutoff_rule": c4_rel["cutoff_rule"],
+            "n_flagged_pairs": rel["n_flagged_pairs"],
+            "n_split_across_folds": rel["n_split_across_folds"],
+            "cutoff_rule": rel["cutoff_rule"],
         },
         "samples": samples,
     }
@@ -700,7 +724,7 @@ def pack_curve(scored: dict[str, np.ndarray], k: int, rng: np.random.Generator, 
     return point
 
 
-def run_budget(mat: np.ndarray, haplotypes: list[str], rng: np.random.Generator) -> dict:
+def run_budget(mat: np.ndarray, haplotypes: list[str], rng: np.random.Generator, k_grid: tuple[int, ...] | None = None, protocol: str = PROTOCOL) -> dict:
     individuals = human_m2.unique_individuals(haplotypes)
     index = {name: i for i, name in enumerate(haplotypes)}
     n_site = mat.shape[1]
@@ -710,8 +734,9 @@ def run_budget(mat: np.ndarray, haplotypes: list[str], rng: np.random.Generator)
         train = mat[[i for i in range(len(haplotypes)) if i not in rows]]
         fold_ranks.append(site_ranks(train))
     full_ranks = site_ranks(mat)
+    grid = list(k_grid) if k_grid is not None else list(k_grid_for(n_site))
     curves = {"random": [], "selected_overall": [], "selected_rare_aware": []}
-    for k in K_GRID:
+    for k in grid:
         if k == 0:
             scored = evaluate_typed(mat, haplotypes, None, np.zeros(0, dtype=int))
             curves["random"].append(pack_curve(scored, 0, rng, {"panel": "majority", "note": "No typed sites. NN has no distance, so the k=0 line is the training-fold majority."}))
@@ -765,10 +790,10 @@ def run_budget(mat: np.ndarray, haplotypes: list[str], rng: np.random.Generator)
                 "sites": [int(site) for site in typed],
             }
     return {
-        "protocol_version": PROTOCOL,
+        "protocol_version": protocol,
         "generated_by": "pipeline/decision_c4.py",
         "model": {"name": "attention_v2", "tau": TAU, "beta": BETA, "k": "all", "m": TOP_M, "trained": False},
-        "k_grid": list(K_GRID),
+        "k_grid": grid,
         "budget": "total_typed_sites = |must_type ∪ anchors|",
         "default_k": [100, 200],
         "default_target": "rare-aware",
@@ -906,7 +931,7 @@ def summarize_labels(labels_doc: dict) -> dict:
     return {
         "protocol_version": labels_doc["protocol_version"],
         "generated_by": labels_doc["generated_by"],
-        "region": "c4",
+        "region": labels_doc.get("region", "c4"),
         "n_haplotypes": len(rows),
         "n_sites": n_site,
         "counts": counts,
@@ -939,7 +964,7 @@ def compact_cells(labels_doc: dict) -> dict:
     return {
         "protocol_version": labels_doc["protocol_version"],
         "generated_by": labels_doc["generated_by"],
-        "region": "c4",
+        "region": labels_doc.get("region", "c4"),
         "haplotypes": cells["haplotypes"],
         "labels": cells["labels"],
         "reasons": cells["reasons"],
@@ -954,9 +979,168 @@ def write_json(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def main() -> None:
+def draw_targets(individuals: list[str], pop: dict[str, str], match_rate: float, seed: int) -> tuple[list[str], str]:
+    rng = np.random.default_rng(seed)
+    if match_rate >= 0.80:
+        return stratified_sample(individuals, pop, N_TARGET, rng), "stratified_by_pop"
+    pick = rng.choice(len(individuals), size=N_TARGET, replace=False)
+    return [individuals[int(i)] for i in pick], "simple_random_match_rate_below_0.80"
+
+
+def _curve_at(curves: dict, key: str, k: int) -> dict | None:
+    for row in curves.get(key) or []:
+        if row.get("k") == k:
+            return row
+    return None
+
+
+def _score_brief(row: dict | None) -> dict:
+    if not row:
+        return {"accuracy": None, "ci": None, "n": 0}
+    return {"accuracy": row.get("accuracy"), "ci": row.get("ci"), "n": row.get("n") or 0}
+
+
+def spearman(xs: list[float], ys: list[float]) -> float | None:
+    if len(xs) < 3 or len(xs) != len(ys):
+        return None
+
+    def ranks(values: list[float]) -> list[float]:
+        order = sorted(range(len(values)), key=lambda i: values[i])
+        out = [0.0] * len(values)
+        i = 0
+        while i < len(order):
+            j = i
+            while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+                j += 1
+            avg = (i + j) / 2.0 + 1.0
+            for k in range(i, j + 1):
+                out[order[k]] = avg
+            i = j + 1
+        return out
+
+    rx, ry = ranks(xs), ranks(ys)
+    n = len(xs)
+    mx = sum(rx) / n
+    my = sum(ry) / n
+    num = sum((a - mx) * (b - my) for a, b in zip(rx, ry))
+    denx = sum((a - mx) ** 2 for a in rx) ** 0.5
+    deny = sum((b - my) ** 2 for b in ry) ** 0.5
+    if denx == 0 or deny == 0:
+        return None
+    return num / (denx * deny)
+
+
+def build_compare() -> dict:
+    windows = []
+    for window in WINDOWS:
+        summary = json.loads((ROOT / "results" / "decision" / window / f"{window}.summary.json").read_text(encoding="utf-8"))
+        panel = json.loads((ROOT / "results" / "decision" / window / f"{window}.typing_panel.json").read_text(encoding="utf-8"))
+        samples = json.loads((ROOT / "results" / "decision" / window / f"{window}.samples.json").read_text(encoding="utf-8"))
+        n_cell = summary["n_haplotypes"] * summary["n_sites"]
+        counts = summary["counts"]
+        rare = _curve_at(panel["curves"], "selected_rare_aware", 100)
+        rand = _curve_at(panel["curves"], "random", 100)
+        rec = (panel.get("recommendations") or {}).get("rare-aware", {}).get("k100") or {}
+        windows.append(
+            {
+                "id": window,
+                "protocol_version": summary["protocol_version"],
+                "n_haplotypes": summary["n_haplotypes"],
+                "n_sites": summary["n_sites"],
+                "n_cells": n_cell,
+                "counts": counts,
+                "frac_I": counts["I"] / n_cell,
+                "frac_R": counts["R"] / n_cell,
+                "frac_A": counts["A"] / n_cell,
+                "frac_unevaluable": counts["?"] / n_cell,
+                "k100_rare_aware": {
+                    "overall": _score_brief(rare.get("overall") if rare else None),
+                    "rare": _score_brief(rare.get("rare") if rare else None),
+                },
+                "k100_random": {
+                    "overall": _score_brief(rand.get("overall") if rand else None),
+                    "rare": _score_brief(rand.get("rare") if rand else None),
+                },
+                "n_must_type_available": rec.get("n_must_type_available"),
+                "n_must_type_in_panel": rec.get("n_must_type_in_panel"),
+                "match_rate": samples.get("match_rate"),
+                "cn": None,
+            }
+        )
+    return {
+        "generated_by": "pipeline/decision_c4.py",
+        "trained": False,
+        "model": "attention_v2",
+        "not_clinical": True,
+        "pooled_rare_not_used": "0.495/0.541 is the five-window pool and is not a per-window decision number.",
+        "skipped": [{"id": "cfh", "reason": "no M2 matrix"}],
+        "windows": windows,
+    }
+
+
+def write_compare() -> dict:
+    payload = build_compare()
+    write_json(ROOT / "results" / "decision" / "compare.json", payload)
+    write_json(ROOT / "web" / "public" / "decision" / "compare.json", payload)
+    print("wrote compare.json", flush=True)
+    return payload
+
+
+def run_sensitivity(window: str) -> dict:
+    protocol = protocol_for(window)
+    out_dir, public_dir = out_dirs(window)
+    loo_path = out_dir / f"{window}.loo.json"
+    loo = json.loads(loo_path.read_text(encoding="utf-8"))
+    samples = json.loads((out_dir / f"{window}.samples.json").read_text(encoding="utf-8"))
+    doc = human_m2.load_window(window)
+    haplotypes = list(doc["haplotypes"])
+    mat = human_m2.encode_calls(doc["calls"])
+    pop = {row["id"]: (row["pop"] or "unmatched") for row in samples["samples"]}
+    individuals = human_m2.unique_individuals(haplotypes)
+    targets, target_rule = draw_targets(individuals, pop, samples["match_rate"], SEED_SENS)
+    print(f"{window}: sensitivity reference drop on {len(targets)} targets seed={SEED_SENS}", flush=True)
+    drops = reference_drop(mat, haplotypes, targets)
+    for row in drops:
+        row["n_target"] = N_TARGET if row["id"] not in targets else N_TARGET - 1
+        row["pop"] = pop.get(row["id"])
+    primary = {row["id"]: row["rare"]["drop"] for row in loo["individuals"]}
+    second = {row["id"]: row["rare"]["drop"] for row in drops}
+    ids = [person for person in primary if primary[person] is not None and second.get(person) is not None]
+    rho = spearman([float(primary[i]) for i in ids], [float(second[i]) for i in ids])
+    overlap = sorted(set(loo["targets"]) & set(targets))
+    loo["sensitivity"] = {
+        "seed": SEED_SENS,
+        "n_target": N_TARGET,
+        "target_rule": target_rule,
+        "targets": targets,
+        "overlap_n": len(overlap),
+        "spearman_rare_drop": rho,
+        "note": "Second 64-target draw with seed 20261218. Rankings are not a sequencing list.",
+        "not_clinical": True,
+        "individuals": [
+            {
+                "id": row["id"],
+                "n_target": row["n_target"],
+                "rare_drop": row["rare"]["drop"],
+                "overall_drop": row["overall"]["drop"],
+            }
+            for row in drops
+        ],
+    }
+    loo["protocol_version"] = protocol
+    write_json(loo_path, loo)
+    write_json(public_dir / f"{window}.loo.json", loo)
+    print(f"{window}: sensitivity overlap {len(overlap)}/64 spearman {rho}", flush=True)
+    return loo["sensitivity"]
+
+
+def main(window: str = "c4") -> None:
+    if window not in WINDOWS:
+        raise SystemExit(f"window must be one of {WINDOWS}")
+    protocol = protocol_for(window)
+    out_dir, public_dir = out_dirs(window)
     panel_path, pedigree_path = ensure_upstream()
-    doc = human_m2.load_window("c4")
+    doc = human_m2.load_window(window)
     haplotypes = list(doc["haplotypes"])
     if len(haplotypes) != 464 or len(doc["calls"]) != 464:
         raise SystemExit(f"expected 464 haplotypes, got {len(haplotypes)}")
@@ -967,21 +1151,26 @@ def main() -> None:
     if chosen.get("tau") != TAU or chosen.get("beta") != BETA or chosen.get("k") != "all" or str(chosen.get("m")) != str(TOP_M):
         raise SystemExit(f"frozen attention_v2 hyperparameters do not match the model file: {chosen}")
     mat = human_m2.encode_calls(doc["calls"])
-    pred_path = OUT_DIR / "pred.npy"
+    n_site = int(mat.shape[1])
+    grid = k_grid_for(n_site)
+    if window == "c4" and grid != K_GRID:
+        raise SystemExit(f"C4 k-grid drifted from freeze: {grid}")
+    pred_path = out_dir / "pred.npy"
     if pred_path.is_file():
         pred = np.load(pred_path)
     else:
+        print(f"{window}: predicting {n_site} sites", flush=True)
         pred = predict_leave_one_individual(mat, haplotypes)
-        OUT_DIR.mkdir(parents=True, exist_ok=True)
+        out_dir.mkdir(parents=True, exist_ok=True)
         np.save(pred_path, pred)
     rng = np.random.default_rng(SEED)
     labels, reasons, summary = label_matrix(mat, pred, doc["calls"], haplotypes, rng)
-    genes_doc = json.loads((ROOT / "results" / "c4" / "genes.json").read_text(encoding="utf-8"))
-    samples = build_samples(doc, panel_path, pedigree_path)
+    genes_doc = json.loads((ROOT / "results" / window / "genes.json").read_text(encoding="utf-8"))
+    samples = build_samples(doc, panel_path, pedigree_path, window)
     labels_doc = {
-        "protocol_version": PROTOCOL,
+        "protocol_version": protocol,
         "generated_by": "pipeline/decision_c4.py",
-        "region": "c4",
+        "region": window,
         "model": {"name": "attention_v2", "tau": TAU, "beta": BETA, "k": "all", "m": str(TOP_M), "trained": False},
         "split": {"unit": "individual", "n_individuals": 232, "n_haplotypes": 464, "panel_after_leaveout": 462},
         "holdout": "single_site",
@@ -994,27 +1183,22 @@ def main() -> None:
         "cells": {"haplotypes": haplotypes, "labels": labels, "reasons": reasons},
         "sites": site_records(doc, summary, genes_doc["genes"]),
     }
-    budget = run_budget(mat, haplotypes, np.random.default_rng(SEED))
+    print(f"{window}: budget curve {grid}", flush=True)
+    budget = run_budget(mat, haplotypes, np.random.default_rng(SEED), grid, protocol)
     pop = {row["id"]: (row["pop"] or "unmatched") for row in samples["samples"]}
     individuals = human_m2.unique_individuals(haplotypes)
-    target_rng = np.random.default_rng(SEED)
-    if samples["match_rate"] >= 0.80:
-        targets = stratified_sample(individuals, pop, N_TARGET, target_rng)
-        target_rule = "stratified_by_pop"
-    else:
-        pick = target_rng.choice(len(individuals), size=N_TARGET, replace=False)
-        targets = [individuals[int(i)] for i in pick]
-        target_rule = "simple_random_match_rate_below_0.80"
+    targets, target_rule = draw_targets(individuals, pop, samples["match_rate"], SEED)
     private = private_rare_counts(mat, haplotypes)
-    print(f"reference drop on {len(targets)} targets ({target_rule})", flush=True)
+    print(f"{window}: reference drop on {len(targets)} targets ({target_rule})", flush=True)
     drops = reference_drop(mat, haplotypes, targets)
     for row in drops:
         row["private_rare_alleles"] = private[row["id"]]
         row["pop"] = pop.get(row["id"])
         row["n_target"] = N_TARGET if row["id"] not in targets else N_TARGET - 1
     loo = {
-        "protocol_version": PROTOCOL,
+        "protocol_version": protocol,
         "generated_by": "pipeline/decision_c4.py",
+        "region": window,
         "name": "reference_drop_on_frozen_targets",
         "unit": "individual",
         "n_target": N_TARGET,
@@ -1027,50 +1211,74 @@ def main() -> None:
         "individuals": drops,
     }
     genes = {
-        "protocol_version": PROTOCOL,
+        "protocol_version": protocol,
         "generated_by": "pipeline/decision_c4.py",
+        "region": window,
         "source": genes_doc.get("source"),
         "reference": "GRCh38",
-        "chrom": "chr6",
+        "chrom": genes_doc.get("chrom"),
         "start": genes_doc.get("start"),
         "end": genes_doc.get("end"),
         "cn": None,
         "cn_reason": "v1.0 ships no copy-number table. Gene overlap is not copy number.",
-        "highlight": ["C4A", "C4B", "CYP21A2", "TNXB"],
+        "highlight": HIGHLIGHT[window],
         "genes": genes_doc["genes"],
     }
     provenance = {
-        "protocol_version": PROTOCOL,
+        "protocol_version": protocol,
         "generated_by": "pipeline/decision_c4.py",
+        "region": window,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "trained": False,
         "model": labels_doc["model"],
         "seed": SEED,
         "external_validation": "none. Internal leave-individual-out only. HGSVC3 overlaps these samples and is not an independent check.",
-        "pooled_rare_not_used": "0.495/0.541 is the five-window pool and is not a C4 decision number.",
+        "pooled_rare_not_used": f"0.495/0.541 is the five-window pool and is not a {window} decision number.",
         "inputs": {
-            "alleles": sha256_file(ROOT / "results" / "c4" / "alleles.json"),
-            "genes": sha256_file(ROOT / "results" / "c4" / "genes.json"),
+            "alleles": sha256_file(ROOT / "results" / window / "alleles.json"),
+            "genes": sha256_file(ROOT / "results" / window / "genes.json"),
             "attention_v2": sha256_file(ROOT / "results" / "models" / "human_m2_attention_v2.json"),
             "panel": samples["sources"]["panel"]["sha256"],
             "pedigree": samples["sources"]["pedigree"]["sha256"],
         },
     }
     outputs = {
-        "c4.samples.json": samples,
-        "c4.labels.json": labels_doc,
-        "c4.summary.json": summarize_labels(labels_doc),
-        "c4.cells.json": compact_cells(labels_doc),
-        "c4.typing_panel.json": budget,
-        "c4.loo.json": loo,
-        "c4.genes.json": genes,
-        "c4.provenance.json": provenance,
+        f"{window}.samples.json": samples,
+        f"{window}.summary.json": summarize_labels(labels_doc),
+        f"{window}.cells.json": compact_cells(labels_doc),
+        f"{window}.typing_panel.json": budget,
+        f"{window}.loo.json": loo,
+        f"{window}.genes.json": genes,
+        f"{window}.provenance.json": provenance,
     }
+    labels_name = f"{window}.labels.json"
+    write_json(out_dir / labels_name, labels_doc)
+    if window == "c4":
+        outputs[labels_name] = labels_doc
     for name, payload in outputs.items():
-        write_json(OUT_DIR / name, payload)
-        write_json(PUBLIC_DIR / name, payload)
+        write_json(out_dir / name, payload)
+        write_json(public_dir / name, payload)
     print("wrote", ", ".join(outputs), flush=True)
+    write_compare()
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Write decision packets from frozen attention_v2. No training.")
+    parser.add_argument("window", nargs="?", default="c4", choices=(*WINDOWS, "compare", "all"))
+    parser.add_argument("--sensitivity", action="store_true", help="Re-draw 64 LOO targets with seed 20261218. No training.")
+    args = parser.parse_args()
+    if args.window == "compare":
+        write_compare()
+    elif args.sensitivity:
+        windows = WINDOWS if args.window == "all" else (args.window,)
+        for window in windows:
+            run_sensitivity(window)
+        write_compare()
+    elif args.window == "all":
+        for window in WINDOWS:
+            main(window)
+        write_compare()
+    else:
+        main(args.window)

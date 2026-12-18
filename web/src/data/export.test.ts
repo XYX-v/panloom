@@ -58,6 +58,30 @@ describe("session export", () => {
     expect(html).not.toMatch(/0\.99/);
   });
 
+  it("records the packet protocol for a non-C4 window", () => {
+    const html = sessionHtml(
+      {
+        ...snap,
+        region: "amy1",
+        url: "http://127.0.0.1:5192/?region=amy1",
+        decision: {
+          protocol: "m2-decision-1.0",
+          I: 1103016,
+          R: 8511,
+          A: 1870,
+          unevaluable: 468379,
+          not_clinical: true,
+        },
+      },
+      limit,
+    );
+    expect(html).toContain("m2-decision-1.0");
+    expect(html).toContain("1103016");
+    expect(html).toContain("amy1 single-site attention_v2");
+    expect(html).not.toContain("C4 single-site");
+    expect(html).toContain("Not retrained");
+  });
+
   it("prints five reconcile category counts when the snapshot has totals", () => {
     const html = sessionHtml({ ...snap, reconcile_totals: { match: 533, graph_only: 597 } }, limit);
     expect(html).toContain("533");

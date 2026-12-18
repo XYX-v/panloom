@@ -74,7 +74,8 @@ ${cell("node", snapshot.node)}
 ${cell("method", snapshot.method)}
 ${cell("mask", snapshot.mask)}
 ${snapshot.decision ? cell("decision I/R/A/?", `${snapshot.decision.I}/${snapshot.decision.R}/${snapshot.decision.A}/${snapshot.decision.unevaluable}`) : ""}
-${snapshot.decision ? cell("decision", "C4 single-site attention_v2. Not clinical. Pooled rare 0.495 is not this set.") : ""}
+${snapshot.decision ? cell("decision protocol", snapshot.decision.protocol) : ""}
+${snapshot.decision ? cell("decision", `${snapshot.region} single-site attention_v2. Not retrained. Not clinical. Pooled rare 0.495 is not this set.`) : ""}
 </table>
 <table>
 <thead><tr><th>category</th><th>n</th></tr></thead>

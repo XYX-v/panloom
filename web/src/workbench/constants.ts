@@ -25,7 +25,7 @@ export const RECONCILE_COLOR: Record<string, string> = {
 };
 
 export const FIGURES: { key: FigKey; zh: string; en: string; src: string }[] = [
-  { key: "decision", zh: "C4 决策", en: "C4 decision", src: "decision/c4/c4.summary.json" },
+  { key: "decision", zh: "决策", en: "Decision", src: "decision/c4/c4.summary.json" },
   { key: "m2", zh: "M2 合池与分层", en: "M2 pool and bins", src: "api/models/m2.json" },
   { key: "m1", zh: "M1 HG002 自召回", en: "M1 HG002 self-recall", src: "api/models/m1.json" },
   { key: "coverage", zh: "E. coli 覆盖（占用）", en: "E. coli coverage (occupancy)", src: "ecoli_coverage.json" },

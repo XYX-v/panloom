@@ -8,6 +8,7 @@ import { BENCH } from "../../content/copy";
 import { acc, count } from "../../data/format";
 import { FIGURES } from "../constants";
 import type { Axis, BottomKind, FigKey } from "../types";
+import { isDecisionRegion } from "../types";
 import type { RegionId } from "../../app/prefs";
 import { Badge } from "../ui/Badge";
 
@@ -148,7 +149,7 @@ export function ModelsSection({
       <div className={panel === "results" ? "wb-side__block is-focus" : "wb-side__block"} data-block="results">
         <p className="wb-side__kicker">{lang === "zh" ? "结果图" : "Result figure"}</p>
         <ul className="wb-fig-list">
-          {FIGURES.filter((item) => item.key !== "decision" || region === "c4").map((item) => {
+          {FIGURES.filter((item) => item.key !== "decision" || isDecisionRegion(region)).map((item) => {
             const on = item.key === fig;
             const deployed = figDeployed[item.key];
             return (
