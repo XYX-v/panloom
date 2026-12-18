@@ -93,6 +93,28 @@ class DecisionRuleTests(unittest.TestCase):
             ci_lo=0.95,
         )
         self.assertEqual(rare, "R")
+        loose, _ = decision.cell_decision(
+            raw="0",
+            missing_frac=0.01,
+            n_ref_obs=400,
+            allele_count=380,
+            freq=0.95,
+            accuracy=0.92,
+            ci_lo=0.85,
+        )
+        self.assertEqual(loose, "R")
+        loose_ok, _ = decision.cell_decision(
+            raw="0",
+            missing_frac=0.01,
+            n_ref_obs=400,
+            allele_count=380,
+            freq=0.95,
+            accuracy=0.92,
+            ci_lo=0.85,
+            acc_min=0.90,
+            ci_min=0.80,
+        )
+        self.assertEqual(loose_ok, "I")
 
     def test_vote_matches_frozen_model(self) -> None:
         rng = np.random.default_rng(7)

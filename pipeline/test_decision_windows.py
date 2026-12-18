@@ -131,6 +131,14 @@ class DecisionWindowPacketTests(unittest.TestCase):
         self.assertEqual(len(loo["targets"]), 64)
         self.assertEqual(len(loo["individuals"]), 232)
         self.assertEqual(loo["seed"], 20261217)
+        sens = summary["sensitivity_090_080"]["counts"]
+        self.assertEqual(sens["A"], summary["counts"]["A"])
+        self.assertEqual(sens["?"], summary["counts"]["?"])
+        self.assertGreaterEqual(sens["I"], summary["counts"]["I"])
+        self.assertLessEqual(sens["R"], summary["counts"]["R"])
+        self.assertEqual(loo["relatedness_sensitivity"]["n_flagged_pairs"], loo["relatedness_sensitivity"]["audit_n_flagged_pairs"])
+        self.assertEqual(len(loo["haplotypes"]), 464)
+        self.assertEqual(loo["hap_sort"], "secondary_to_individual")
         block = loo["sensitivity"]
         self.assertEqual(block["seed"], 20261218)
         self.assertEqual(len(block["targets"]), 64)

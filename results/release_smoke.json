@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-12-18T07:41:00Z",
+  "note": "Live checks for the 1.12.0 release. No training. v1.0.0 already exists (2026-12-02) and was not moved.",
+  "pip_install": {
+    "command": "python -m pip install -e .",
+    "ok": true,
+    "installed": "panloom-0.1.12"
+  },
+  "eval_m2": {
+    "command": "python -m panloom eval-m2",
+    "ok": true,
+    "deployed_on_figure": "attention_v2",
+    "attention_v2": 0.9906427080828771,
+    "nn": 0.9876381043083449,
+    "rare_attention_v2": 0.4951964670510289,
+    "rare_nn": 0.5413887390294545,
+    "n_scored_rare": 52023,
+    "source": "web/public/human_m2_attention_v2.json"
+  },
+  "export_c4": {
+    "command": "python -m panloom export --region c4",
+    "ok": true,
+    "path_count": 0,
+    "wrote": ["report.html", "reproduce.sh", "subgraph.gfa", "reconcile.vcf", "bubbles.bed"]
+  },
+  "docker_compose": {
+    "command": "docker compose up --build -d",
+    "image_build_ok": true,
+    "api_health": "http://127.0.0.1:8081/api/health",
+    "api_ok": true,
+    "web_default_port_8080": "bind failed; landfall-web-1 already listens on 8080",
+    "web_checked_on": "http://127.0.0.1:8088/",
+    "web_status": 200,
+    "web_title_contains": "PanLoom"
+  }
+}

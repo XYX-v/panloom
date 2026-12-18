@@ -111,6 +111,11 @@ test.describe("ui review 2026-12-16", () => {
     await expect(card).toContainText("不是临床结论");
     await expect(card).toContainText("0.495");
     await expect(card).toContainText("20261218");
+    await expect(card).toContainText("k=200");
+    await expect(card).toContainText("0.90/0.80");
+    await expect(card).toContainText("次排序");
+    await expect(page.locator("[data-surface=decision-hap-rank]")).toBeVisible();
+    await expect(page.locator("[data-surface=decision-sensitivity]")).toBeVisible();
     const table = page.locator("[data-surface=decision-compare]");
     await expect(table).toBeVisible();
     await expect(table.locator("[data-window=c4]")).toHaveAttribute("data-current", "1");

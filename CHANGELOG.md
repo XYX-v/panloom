@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.0
+
+- 五窗决策台（C4 / MHC-II / AMY1 / LPA / KIR）来自冻结 `attention_v2` 新推理，未重训。CFH 无 M2，未做。
+- 结果页默认同时给出 k=100 与 k=200；A 另报 0.90/0.80 敏感性计数，不替换 0.95/0.90 主标签；C 有个体主排序和 hap 次排序，以及亲缘分层。
+- `python -m pip install -e .` 后 `panloom eval-m2` / `panloom export --region c4` 实测通过。镜像能构建；本机 8080 已被 landfall-web 占用，API 在 8081 健康，工作台镜像在 8088 返回 200。见 `results/release_smoke.json`。
+- 状态栏 `v1.12.0`。数字仍只来自 JSON。不编 SAMPLE、不编拷贝数、不把合池稀有 0.495 当窗口数。
+
 ## 1.11.0
 
 - 工作台壳改为 CSS grid：顶栏 44、Rail、可拖宽侧栏/详情、主区含 Dock、24px 状态栏。窄屏 Rail 改底栏、侧栏/详情改抽屉。

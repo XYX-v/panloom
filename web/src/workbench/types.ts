@@ -8,6 +8,18 @@ export function isDecisionRegion(id: string): boolean {
 export interface DecisionSummary {
   protocol_version?: string;
   counts: { I: number; R: number; A: number; "?": number };
+  sensitivity_090_080?: {
+    accuracy: number;
+    ci_lo: number;
+    counts: { I: number; R: number; A: number; "?": number };
+    note: string;
+  };
+  relatedness_stratified?: {
+    n_flagged_pairs: number;
+    with_relative: { I: number; R: number; A: number; "?": number; n_haplotypes: number };
+    without_relative: { I: number; R: number; A: number; "?": number; n_haplotypes: number };
+    note: string;
+  };
   n_haplotypes: number;
   n_sites: number;
   holdout: string;
@@ -55,11 +67,20 @@ export interface DecisionLoo {
   n_target: number;
   target_rule: string;
   note: string;
-  individuals: { id: string; pop: string | null; private_rare_alleles: number; n_target: number; rare: { drop: number | null; n: number } }[];
+  individuals: { id: string; pop: string | null; private_rare_alleles: number; n_target: number; rare: { drop: number | null; n: number }; n_flagged_relatives?: number }[];
+  haplotypes?: { id: string; private_rare_alleles: number; rare: { drop: number | null; n: number } }[];
   sensitivity?: {
     seed: number;
     overlap_n: number;
     spearman_rare_drop: number | null;
+    note: string;
+  };
+  relatedness_sensitivity?: {
+    n_flagged_pairs: number;
+    n_with_relative: number;
+    n_without_relative: number;
+    mean_rare_drop_with_relative: number | null;
+    mean_rare_drop_without_relative: number | null;
     note: string;
   };
 }

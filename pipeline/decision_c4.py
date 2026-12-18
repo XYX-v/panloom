@@ -162,6 +162,8 @@ def cell_decision(
     freq: float,
     accuracy: float | None,
     ci_lo: float | None,
+    acc_min: float = 0.95,
+    ci_min: float = 0.90,
 ) -> tuple[str, str]:
     """Return (label code, reason). Order is the v1.0 rule."""
     if raw == ".":
@@ -181,8 +183,8 @@ def cell_decision(
         or allele_count < 5
         or accuracy is None
         or ci_lo is None
-        or accuracy < 0.95
-        or ci_lo < 0.90
+        or accuracy < acc_min
+        or ci_lo < ci_min
     )
     if unreliable:
         return "R", "rare_unreliable"
@@ -594,6 +596,8 @@ def label_matrix(
     raw_calls: list[str],
     haplotypes: list[str],
     rng: np.random.Generator,
+    acc_min: float = 0.95,
+    ci_min: float = 0.90,
 ) -> tuple[list[str], list[str], dict]:
     summary, person_cache = allele_stats(mat, pred, haplotypes, rng)
     n_site = mat.shape[1]
@@ -625,6 +629,8 @@ def label_matrix(
                     freq=(cache["counts"][site].get(true, 0) / cache["observed_n"][site]) if true >= 0 and cache["observed_n"][site] else 0.0,
                     accuracy=None if stats is None else stats["accuracy"],
                     ci_lo=None if stats is None or not stats["ci"] else stats["ci"][0],
+                    acc_min=acc_min,
+                    ci_min=ci_min,
                 )
                 label_chars[site] = code
                 reason_chars[site] = reason_code[reason]
@@ -632,6 +638,14 @@ def label_matrix(
             reasons[row] = "".join(reason_chars)
         _ = index
     return labels, reasons, summary
+
+
+def count_letters(rows: list[str]) -> dict[str, int]:
+    counts = {"I": 0, "R": 0, "A": 0, "?": 0}
+    for row in rows:
+        for letter in row:
+            counts[letter] += 1
+    return counts
 
 
 def site_records(
@@ -880,6 +894,202 @@ def reference_drop(mat: np.ndarray, haplotypes: list[str], targets: list[str]) -
             item[name] = {"accuracy_with": with_acc, "accuracy_without": wo_acc, "drop": drop, "n": with_n}
         rows_out.append(item)
     return rows_out
+
+
+def reference_drop_haps(mat: np.ndarray, haplotypes: list[str], targets: list[str]) -> list[dict]:
+    """Same 64-target set, but drop one haplotype instead of both of a person."""
+    index = {name: i for i, name in enumerate(haplotypes)}
+    store = {name: {bin_name: [0, 0, 0, 0] for bin_name in ("overall", "rare", "mid", "common")} for name in haplotypes}
+    for target_i, target in enumerate(targets):
+        rows = [index[f"{target}#1"], index[f"{target}#2"]]
+        skip = set(rows)
+        train_rows = [i for i in range(len(haplotypes)) if i not in skip]
+        train_names = [haplotypes[i] for i in train_rows]
+        query = mat[rows]
+        train = mat[train_rows]
+        dist = leave_one_site_distance(query, train)
+        maj = human_m2.majority_row(train)
+        base = vote_sites(dist, train, maj, TAU, TOP_M)
+        freqs = human_m2.allele_frequency(train)
+        order = np.argsort(dist, axis=2, kind="mergesort")[:, :, : min(TOP_M, train.shape[0])]
+        involved: dict[str, set[int]] = defaultdict(set)
+        for site in range(mat.shape[1]):
+            for q in range(2):
+                for slot in order[q, site]:
+                    involved[train_names[int(slot)]].add(site)
+        base_bins = score_against(query, base, freqs)
+        for name in haplotypes:
+            if name.startswith(f"{target}#"):
+                continue
+            add_drop(store[name], base_bins, base_bins)
+        for name, sites in involved.items():
+            if name.startswith(f"{target}#") or not sites:
+                continue
+            site_idx = np.array(sorted(sites), dtype=int)
+            drop_rows = [i for i, hap in enumerate(train_names) if hap == name]
+            dist_wo = dist[:, site_idx, :].copy()
+            dist_wo[:, :, drop_rows] = 1e12
+            pred_wo = vote_sites(dist_wo, train[:, site_idx], maj[site_idx], TAU, TOP_M)
+            adjust_without(store[name], query, base, pred_wo, site_idx, freqs)
+        if (target_i + 1) % 8 == 0:
+            print(f"hap reference targets {target_i + 1}/{len(targets)}", flush=True)
+    rows_out = []
+    for name in haplotypes:
+        item = {"id": name, "n_target_used": 0}
+        for bin_name, vals in store[name].items():
+            with_c, with_n, wo_c, wo_n = vals
+            with_acc = None if with_n == 0 else with_c / with_n
+            wo_acc = None if wo_n == 0 else wo_c / wo_n
+            drop = None if with_acc is None or wo_acc is None else with_acc - wo_acc
+            item[bin_name] = {"accuracy_with": with_acc, "accuracy_without": wo_acc, "drop": drop, "n": with_n}
+        rows_out.append(item)
+    return rows_out
+
+
+def private_rare_hap_counts(mat: np.ndarray, haplotypes: list[str]) -> dict[str, int]:
+    counts = {name: 0 for name in haplotypes}
+    for site in range(mat.shape[1]):
+        col = mat[:, site]
+        observed = col[col >= 0]
+        if observed.size == 0:
+            continue
+        bc = np.bincount(observed)
+        for allele, n in enumerate(bc):
+            if n == 0 or n / observed.size >= 0.05:
+                continue
+            carriers = [i for i, value in enumerate(col) if int(value) == allele]
+            if len(carriers) == 1:
+                counts[haplotypes[carriers[0]]] += 1
+    return counts
+
+
+def flagged_pair_ids(window: str) -> tuple[list[tuple[str, str]], dict[str, set[str]], dict]:
+    audit = json.loads((ROOT / "results" / "models" / "human_m2_audit.json").read_text(encoding="utf-8"))
+    rel = audit["relatedness"]["per_window"][window]
+    cutoff = float(rel["cutoff"])
+    doc = human_m2.load_window(window)
+    haplotypes = list(doc["haplotypes"])
+    mat = human_m2.encode_calls(doc["calls"])
+    import human_m2_audit as audit_mod
+
+    hap_d = audit_mod.hap_frac_dist(mat)
+    dist, people = audit_mod.individual_pair_dist(hap_d, haplotypes)
+    pairs = []
+    related: dict[str, set[str]] = defaultdict(set)
+    for i, a in enumerate(people):
+        for j in range(i + 1, len(people)):
+            if float(dist[i, j]) <= cutoff:
+                b = people[j]
+                pairs.append((a, b))
+                related[a].add(b)
+                related[b].add(a)
+    meta = {
+        "n_flagged_pairs": len(pairs),
+        "n_split_across_folds_audit": rel["n_split_across_folds"],
+        "cutoff": cutoff,
+        "source": "results/models/human_m2_audit.json cutoff, pairs recomputed on this window matrix",
+        "audit_n_flagged_pairs": rel["n_flagged_pairs"],
+    }
+    return pairs, related, meta
+
+
+def mean_drop(rows: list[dict], related_ids: set[str] | None) -> float | None:
+    vals = []
+    for row in rows:
+        drop = (row.get("rare") or {}).get("drop")
+        if drop is None:
+            continue
+        if related_ids is None or row["id"] in related_ids:
+            vals.append(float(drop))
+    if not vals:
+        return None
+    return sum(vals) / len(vals)
+
+
+def fill_protocol_gaps(window: str) -> None:
+    protocol = protocol_for(window)
+    out_dir, public_dir = out_dirs(window)
+    pred_path = out_dir / "pred.npy"
+    if not pred_path.is_file():
+        raise SystemExit(f"missing {pred_path}; cannot recount 0.90/0.80 without frozen predictions")
+    doc = human_m2.load_window(window)
+    haplotypes = list(doc["haplotypes"])
+    mat = human_m2.encode_calls(doc["calls"])
+    pred = np.load(pred_path)
+    rng = np.random.default_rng(SEED)
+    labels_strict, _reasons, _summary = label_matrix(mat, pred, doc["calls"], haplotypes, rng)
+    rng_loose = np.random.default_rng(SEED)
+    labels_loose, _r2, _s2 = label_matrix(mat, pred, doc["calls"], haplotypes, rng_loose, acc_min=0.90, ci_min=0.80)
+    strict_counts = count_letters(labels_strict)
+    loose_counts = count_letters(labels_loose)
+    summary_path = out_dir / f"{window}.summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    if summary["counts"] != strict_counts:
+        raise SystemExit(f"{window}: recount of main labels drifted {summary['counts']} vs {strict_counts}")
+    summary["sensitivity_090_080"] = {
+        "accuracy": 0.90,
+        "ci_lo": 0.80,
+        "counts": loose_counts,
+        "note": "Same cells and leave-out panels. Only the imputable accuracy/CI gates change. Does not replace the 0.95/0.90 labels.",
+    }
+    pairs, related, rel_meta = flagged_pair_ids(window)
+    if rel_meta["n_flagged_pairs"] != rel_meta["audit_n_flagged_pairs"]:
+        print(f"{window}: flagged pair recount {rel_meta['n_flagged_pairs']} vs audit {rel_meta['audit_n_flagged_pairs']}", flush=True)
+    related_ids = set(related)
+    with_rel = {"I": 0, "R": 0, "A": 0, "?": 0, "n_haplotypes": 0}
+    without_rel = {"I": 0, "R": 0, "A": 0, "?": 0, "n_haplotypes": 0}
+    for hap, row in zip(haplotypes, labels_strict):
+        person = hap.rsplit("#", 1)[0]
+        bucket = with_rel if person in related_ids else without_rel
+        bucket["n_haplotypes"] += 1
+        for letter in row:
+            bucket[letter] += 1
+    summary["relatedness_stratified"] = {
+        **rel_meta,
+        "with_relative": with_rel,
+        "without_relative": without_rel,
+        "note": "Main 0.95/0.90 labels split by whether the target individual has a flagged relative in this window. Not a re-fit.",
+    }
+    write_json(summary_path, summary)
+    write_json(public_dir / f"{window}.summary.json", summary)
+
+    loo_path = out_dir / f"{window}.loo.json"
+    loo = json.loads(loo_path.read_text(encoding="utf-8"))
+    for row in loo["individuals"]:
+        rels = sorted(related.get(row["id"], ()))
+        row["n_flagged_relatives"] = len(rels)
+        row["flagged_relatives"] = rels[:8]
+    with_ids = {row["id"] for row in loo["individuals"] if row["n_flagged_relatives"] > 0}
+    without_ids = {row["id"] for row in loo["individuals"] if row["n_flagged_relatives"] == 0}
+    loo["relatedness_sensitivity"] = {
+        **rel_meta,
+        "n_with_relative": len(with_ids),
+        "n_without_relative": len(without_ids),
+        "mean_rare_drop_with_relative": mean_drop(loo["individuals"], with_ids),
+        "mean_rare_drop_without_relative": mean_drop(loo["individuals"], without_ids),
+        "attention_v2_relatedness_constrained": json.loads(
+            (ROOT / "results" / "models" / "human_m2_attention_v2.json").read_text(encoding="utf-8")
+        )["relatedness_constrained"]["per_window"][window]["summary"]["attention_v2"],
+        "note": "Relatives already in the panel can carry the same rare alleles, so unique drop can look smaller. Not a sequencing list. Constrained-split accuracy is the published model-card number, not a new decision-grid fit.",
+    }
+    print(f"{window}: hap-level reference drop", flush=True)
+    hap_drops = reference_drop_haps(mat, haplotypes, loo["targets"])
+    private_hap = private_rare_hap_counts(mat, haplotypes)
+    for row in hap_drops:
+        row["private_rare_alleles"] = private_hap[row["id"]]
+        row["n_target"] = N_TARGET if row["id"].rsplit("#", 1)[0] not in loo["targets"] else N_TARGET - 1
+        person = row["id"].rsplit("#", 1)[0]
+        row["n_flagged_relatives"] = len(related.get(person, ()))
+    loo["haplotypes"] = hap_drops
+    loo["hap_sort"] = "secondary_to_individual"
+    loo["protocol_version"] = protocol
+    write_json(loo_path, loo)
+    write_json(public_dir / f"{window}.loo.json", loo)
+    print(
+        f"{window}: 0.90/0.80 I {loose_counts['I']} (main {strict_counts['I']}); "
+        f"relatives {len(with_ids)}/{len(loo['individuals'])}",
+        flush=True,
+    )
 
 
 def score_against(query: np.ndarray, hat: np.ndarray, freqs: list[dict[int, float]]) -> dict[str, tuple[int, int]]:
@@ -1268,8 +1478,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Write decision packets from frozen attention_v2. No training.")
     parser.add_argument("window", nargs="?", default="c4", choices=(*WINDOWS, "compare", "all"))
     parser.add_argument("--sensitivity", action="store_true", help="Re-draw 64 LOO targets with seed 20261218. No training.")
+    parser.add_argument(
+        "--protocol-gaps",
+        action="store_true",
+        help="Recount 0.90/0.80 labels, hap-level C rank, and relatedness split. No training.",
+    )
     args = parser.parse_args()
     if args.window == "compare":
+        write_compare()
+    elif args.protocol_gaps:
+        windows = WINDOWS if args.window == "all" else (args.window,)
+        for window in windows:
+            fill_protocol_gaps(window)
         write_compare()
     elif args.sensitivity:
         windows = WINDOWS if args.window == "all" else (args.window,)

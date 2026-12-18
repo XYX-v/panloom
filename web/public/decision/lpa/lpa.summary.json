@@ -114402,5 +114402,38 @@
     "m": "10",
     "trained": false
   },
-  "not_clinical": true
+  "not_clinical": true,
+  "sensitivity_090_080": {
+    "accuracy": 0.9,
+    "ci_lo": 0.8,
+    "counts": {
+      "I": 1178674,
+      "R": 17499,
+      "A": 1345,
+      "?": 342962
+    },
+    "note": "Same cells and leave-out panels. Only the imputable accuracy/CI gates change. Does not replace the 0.95/0.90 labels."
+  },
+  "relatedness_stratified": {
+    "n_flagged_pairs": 51,
+    "n_split_across_folds_audit": 40,
+    "cutoff": 0.0014269443748758308,
+    "source": "results/models/human_m2_audit.json cutoff, pairs recomputed on this window matrix",
+    "audit_n_flagged_pairs": 51,
+    "with_relative": {
+      "I": 315730,
+      "R": 8686,
+      "A": 179,
+      "?": 93725,
+      "n_haplotypes": 126
+    },
+    "without_relative": {
+      "I": 852437,
+      "R": 19320,
+      "A": 1166,
+      "?": 249237,
+      "n_haplotypes": 338
+    },
+    "note": "Main 0.95/0.90 labels split by whether the target individual has a flagged relative in this window. Not a re-fit."
+  }
 }
