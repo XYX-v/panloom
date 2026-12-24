@@ -39,7 +39,7 @@ export const HELP: { key: string; zh: string; en: string }[] = [
   { key: "Ctrl/Cmd+K", zh: "命令面板", en: "Command palette" },
   { key: "?", zh: "打开快捷键", en: "Open this help" },
   { key: "1 / 2 / 3 / 4", zh: "总览 / 链 / 气泡 / 节点", en: "Overview / chain / bubble / node" },
-  { key: "d / r", zh: "PLAY / RESET", en: "PLAY / RESET" },
+  { key: "d / r", zh: "演示 / 重置", en: "Demo / Reset" },
   { key: "f", zh: "只保留选中路径", en: "Isolate selected path" },
   { key: "j / k", zh: "下一处 / 上一处难位或对账位点", en: "Next / previous hard or reconcile site" },
   { key: "Esc", zh: "关帮助、关搜索、清悬停", en: "Close help, search, hover" },

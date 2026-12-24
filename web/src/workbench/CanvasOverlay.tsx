@@ -76,13 +76,13 @@ export function CanvasOverlay({
   const [collapsed, setCollapsed] = useState(false);
 
   const zh = lang === "zh";
-  const occLow = token("--occ-low", "#f4e4b2");
-  const occMid = token("--occ-mid", "#c47b16");
-  const occHigh = token("--occ-high", "#1d3f66");
-  const navy = token("--navy", "#1d3f66");
-  const link = token("--link", "#3e6d8a");
-  const mute = token("--mute", "#5c6573");
-  const madder = token("--madder", "#b13507");
+  const occLow = token("--occ-low", "#e8eef6");
+  const occMid = token("--occ-mid", "#8aabc6");
+  const occHigh = token("--occ-high", "#3a5a96");
+  const navy = token("--navy", "#3a5a96");
+  const link = token("--link", "#3a5a96");
+  const mute = token("--mute", "#3d5474");
+  const madder = token("--madder", "#d64545");
 
   const mode = colorMode as ColorMode;
   const title =

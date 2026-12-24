@@ -14,6 +14,7 @@ import { Kbd } from "./ui/Kbd";
 import { MenuButton, type MenuItem } from "./ui/Menu";
 import { Tabs, type TabItem } from "./ui/Tabs";
 import { useBenchUi } from "./ui/benchUi";
+import { toast } from "./ui/toast";
 
 type TFn = (text: Record<Lang, string>) => string;
 
@@ -245,15 +246,20 @@ export function BottomPane({
                 placeholder={lang === "zh" ? "过滤单倍型" : "Filter haplotype"}
                 aria-label={lang === "zh" ? "过滤单倍型" : "Filter haplotype"}
               />
+              {displayRows.some((row) => row.id.startsWith("HG002")) ? (
               <button
                 type="button"
                 className={hapFilter === "HG002" || hapFilter.startsWith("HG002") ? "chip is-on" : "chip"}
                 data-surface="hap-chip"
                 data-chip="HG002"
-                onClick={() => setHapFilter("HG002")}
+                onClick={() => {
+                  setHapFilter("HG002");
+                  toast(lang === "zh" ? "矩阵只留 HG002 开头的行" : "Matrix filtered to HG002*");
+                }}
               >
                 HG002
               </button>
+              ) : null}
               <div className="matrix-tools__secondary">
                 <select value={hapSort} onChange={(event) => setHapSort(event.target.value as HapSort)} aria-label={lang === "zh" ? "排序" : "Sort"} disabled={cluster}>
                   <option value="id">id</option>
@@ -266,7 +272,22 @@ export function BottomPane({
                   data-surface="cluster"
                   aria-pressed={cluster}
                   disabled={!hap}
-                  onClick={() => setCluster((value) => !value)}
+                  title={!hap ? (lang === "zh" ? "先在矩阵里点一条单倍型，才能按它聚类" : "Select a haplotype first, then cluster") : t(BENCH.cluster)}
+                  onClick={() => {
+                    setCluster((value) => {
+                      const next = !value;
+                      toast(
+                        next
+                          ? lang === "zh"
+                            ? `已按 ${hap} 聚类相近单倍型`
+                            : `Clustered haplotypes near ${hap}`
+                          : lang === "zh"
+                            ? "已取消聚类"
+                            : "Cluster off",
+                      );
+                      return next;
+                    });
+                  }}
                 >
                   {t(BENCH.cluster)}
                 </button>
@@ -314,13 +335,13 @@ export function BottomPane({
               </div>
               {decisionRows && setDecisionFilter ? (
                 <>
-                  <button type="button" className={decisionFilter === "all" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="all" onClick={() => setDecisionFilter("all")}>
+                  <button type="button" className={decisionFilter === "all" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="all" onClick={() => { setDecisionFilter("all"); toast(lang === "zh" ? "矩阵显示全部位点" : "Showing all sites"); }}>
                     {lang === "zh" ? "全部" : "All"}
                   </button>
-                  <button type="button" className={decisionFilter === "hard" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="hard" onClick={() => setDecisionFilter("hard")}>
+                  <button type="button" className={decisionFilter === "hard" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="hard" onClick={() => { setDecisionFilter("hard"); toast(lang === "zh" ? "只强调难位，其余格子变淡" : "Hard sites kept, others dimmed"); }}>
                     {lang === "zh" ? "难位" : "Hard"}
                   </button>
-                  <button type="button" className={decisionFilter === "panel" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="panel" onClick={() => setDecisionFilter("panel")}>
+                  <button type="button" className={decisionFilter === "panel" ? "chip is-on" : "chip"} data-surface="decision-filter" data-filter="panel" title={lang === "zh" ? "只留 k=100 建议位点，其余变淡" : "Keep k=100 recommended sites, dim the rest"} onClick={() => { setDecisionFilter("panel"); toast(lang === "zh" ? "只留 k=100 面板位点，其余变淡" : "k=100 panel sites only; others dimmed"); }}>
                     {lang === "zh" ? "k=100" : "k=100"}
                   </button>
                 </>
@@ -438,6 +459,7 @@ export function BottomPane({
                 </div>
               </details>
             </div>
+            {filteredRows.length ? (
             <AlleleGrid
               bubbles={matrix.bubbles}
               columnBubbles={matrix.columnBubbles}
@@ -461,6 +483,14 @@ export function BottomPane({
               decisionFilter={decisionFilter}
               decisionKeep={decisionKeep}
             />
+            ) : (
+              <div className="plate plate--empty">
+                <p className="mono">{lang === "zh" ? `过滤「${hapFilter}」没有匹配的单倍型` : `No haplotypes match “${hapFilter}”`}</p>
+                <button type="button" className="chip" onClick={() => setHapFilter("")}>
+                  {lang === "zh" ? "清过滤" : "Clear filter"}
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="plate plate--empty mono">{lang === "zh" ? "这个区段没有矩阵。" : "No matrix for this region."}</div>

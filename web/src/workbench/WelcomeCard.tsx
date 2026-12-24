@@ -4,6 +4,7 @@ import { Icon } from "./ui/Icon";
 export function WelcomeCard({
   lang,
   facts,
+  tryLabel = "C4A",
   onTryC4A,
   onTour,
   onHelp,
@@ -11,6 +12,7 @@ export function WelcomeCard({
 }: {
   lang: Lang;
   facts?: readonly string[];
+  tryLabel?: string;
   onTryC4A: () => void;
   onTour: () => void;
   onHelp: () => void;
@@ -45,7 +47,7 @@ export function WelcomeCard({
         )}
         <div className="welcome__actions">
           <button type="button" className="btn" onClick={onTryC4A}>
-            {lang === "zh" ? "试试 C4A" : "Try C4A"}
+            {lang === "zh" ? `试试 ${tryLabel}` : `Try ${tryLabel}`}
           </button>
           <button type="button" className="btn btn--quiet" onClick={onTour}>
             {lang === "zh" ? "看 5 分钟路线" : "5-minute tour"}

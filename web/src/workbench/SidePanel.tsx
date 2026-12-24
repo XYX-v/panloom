@@ -252,6 +252,7 @@ export function SidePanel({
             lang={lang}
             t={t}
             usingGbz={usingGbz}
+            region={region}
             threads={threads}
             threadFilter={threadFilter}
             setThreadFilter={setThreadFilter}

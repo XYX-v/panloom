@@ -39,7 +39,8 @@ export function ActivityRail({ lang }: { lang: Lang }) {
             data-rail={item.id}
             onClick={() => setRail(item.id as RailSection)}
           >
-            <Icon name={item.icon} size={18} />
+            <Icon name={item.icon} size={16} />
+            <span className="wb-rail__name">{label}</span>
           </button>
         );
       })}

@@ -42,6 +42,8 @@ export function Inspector({
   onJumpHap,
   onTrySearch,
   onPickFork,
+  tryGene,
+  tryHap,
   onZoomNode,
   onLocateMatrix,
   onSetA,
@@ -83,6 +85,8 @@ export function Inspector({
   onJumpHap?: (id: string) => void;
   onTrySearch?: (query: string) => void;
   onPickFork?: () => void;
+  tryGene?: string | null;
+  tryHap?: string | null;
   onZoomNode?: () => void;
   onLocateMatrix?: () => void;
   onSetA?: (id: string) => void;
@@ -200,6 +204,8 @@ export function Inspector({
             onOpenCompare={() => setInspectorTab("compare")}
             onTrySearch={onTrySearch}
             onPickFork={onPickFork}
+            tryGene={tryGene}
+            tryHap={tryHap}
           />
         )}
       </div>

@@ -120,29 +120,25 @@ export function DataSection({
         </div>
       ) : null}
 
+      {region === "ecoli" ? null : canSwitchRef ? (
       <div>
         <Pills
           legend={t(BENCH.layoutRef)}
           value={layoutRef}
           onChange={(next) => {
-            if (isLayoutRef(next) && canSwitchRef) setLayoutRef(next);
+            if (isLayoutRef(next)) setLayoutRef(next);
           }}
           options={[
-            {
-              key: "GRCh38",
-              label: "GRCh38",
-              disabled: !canSwitchRef && layoutRef !== "GRCh38",
-              title: canSwitchRef ? undefined : lang === "zh" ? "path_names 没有第二条参考" : "path_names has no second reference",
-            },
-            {
-              key: "CHM13",
-              label: "CHM13",
-              disabled: !canSwitchRef && layoutRef !== "CHM13",
-              title: canSwitchRef ? undefined : lang === "zh" ? "path_names 没有第二条参考" : "path_names has no second reference",
-            },
+            { key: "GRCh38", label: "GRCh38" },
+            { key: "CHM13", label: "CHM13" },
           ]}
         />
       </div>
+      ) : (
+      <p className="wb-side__hint" title={lang === "zh" ? "path_names 没有第二条参考" : "path_names has no second reference"}>
+        {t(BENCH.layoutRef)} {layoutRef}
+      </p>
+      )}
 
       <dl className="wb-facts">
         <div>

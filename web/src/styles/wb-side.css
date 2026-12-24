@@ -3,8 +3,8 @@
 .wb-rail {
   display: flex;
   flex-direction: column;
-  width: 48px;
-  min-width: 48px;
+  width: 56px;
+  min-width: 56px;
   box-sizing: border-box;
   background: var(--panel);
 }
@@ -12,17 +12,29 @@
 .wb-rail__btn {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 48px;
+  gap: 2px;
+  width: 56px;
   min-height: 32px;
-  height: 48px;
+  height: 52px;
   margin: 0;
-  padding: 0;
+  padding: 4px 2px;
   border: 0;
   background: transparent;
   color: var(--mute);
   cursor: pointer;
+}
+
+.wb-rail__name {
+  font-size: 10px;
+  line-height: 1.2;
+  color: inherit;
+  max-width: 52px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wb-rail__btn:hover {
@@ -109,7 +121,7 @@
   margin: 0;
   color: var(--mute);
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .wb-side__status {
@@ -317,7 +329,8 @@
 .wb-task-card__go {
   color: var(--navy);
   font-size: 12px;
-  text-decoration: underline;
+  font-weight: 500;
+  text-decoration: none;
 }
 
 .wb-task-card.is-done {

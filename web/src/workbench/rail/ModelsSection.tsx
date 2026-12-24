@@ -72,64 +72,75 @@ export function ModelsSection({
   return (
     <div className="wb-side__stack">
       <div className={panel === "impute" ? "wb-side__block is-focus" : "wb-side__block"} data-block="impute">
-        <div className="wb-method-list" role="radiogroup" aria-label={lang === "zh" ? "M2 方法" : "M2 method"}>
-          {METHODS.map((item) => {
-            const on = method === item.key;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                role="radio"
-                className={on ? "wb-method is-on" : "wb-method"}
-                aria-checked={on}
-                onClick={() => {
-                  setMethod(item.key);
-                  setPanel("impute");
-                  setBottom("matrix");
-                }}
-              >
-                <span className="wb-method__name">{lang === "zh" ? item.zh : item.en}</span>
-                <span className="wb-method__blurb">{lang === "zh" ? METHOD_BLURB[item.key].zh : METHOD_BLURB[item.key].en}</span>
-              </button>
-            );
-          })}
-        </div>
-        {rareLoses ? (
-          <p className="wb-side__warn">
+        {region === "ecoli" ? (
+          <p className="wb-side__hint">
             {lang === "zh"
-              ? `稀有位点注意力 v2 ${acc(rareV2)} 输给最近邻 ${acc(rareNn)}（n=${count(rareN)}）。`
-              : `Rare sites: attention v2 ${acc(rareV2)} loses to NN ${acc(rareNn)} (n=${count(rareN)}).`}
+              ? "本图没有部署 M2 补全。合池 / 稀有位点数字属于人类 C4 矩阵，不写在大肠杆菌上。"
+              : "This graph has no deployed M2. Pooled and rare-site scores belong to the human C4 matrix, not E. coli."}
           </p>
-        ) : null}
-        <Pills
-          legend={lang === "zh" ? "遮蔽" : "Mask"}
-          value={mask}
-          onChange={(next: MaskPct) => {
-            setMask(next);
-            setPanel("impute");
-          }}
-          options={MASKS.map((item) => ({ key: item.pct, label: `${item.pct}%` }))}
-        />
-        <Pills
-          legend={lang === "zh" ? "矩阵" : "Matrix"}
-          value={viewMode}
-          onChange={(next: MatrixView) => {
-            setViewMode(next);
-            setPanel("impute");
-            setBottom("matrix");
-          }}
-          options={[
-            { key: "observed", label: t(BENCH.observedOnly) },
-            { key: "imputed", label: t(BENCH.withImpute) },
-          ]}
-        />
-        {masks ? (
-          <div className="wb-curve">
-            <MaskCurve masks={masks} method={method} maskKey={maskKey} />
-          </div>
-        ) : null}
+        ) : (
+          <>
+            <div className="wb-method-list" role="radiogroup" aria-label={lang === "zh" ? "M2 方法" : "M2 method"}>
+              {METHODS.map((item) => {
+                const on = method === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="radio"
+                    className={on ? "wb-method is-on" : "wb-method"}
+                    aria-checked={on}
+                    onClick={() => {
+                      setMethod(item.key);
+                      setPanel("impute");
+                      setBottom("matrix");
+                    }}
+                  >
+                    <span className="wb-method__name">{lang === "zh" ? item.zh : item.en}</span>
+                    <span className="wb-method__blurb">{lang === "zh" ? METHOD_BLURB[item.key].zh : METHOD_BLURB[item.key].en}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {rareLoses ? (
+              <p className="wb-side__warn">
+                {lang === "zh"
+                  ? `稀有位点注意力 v2 ${acc(rareV2)} 输给最近邻 ${acc(rareNn)}（n=${count(rareN)}）。`
+                  : `Rare sites: attention v2 ${acc(rareV2)} loses to NN ${acc(rareNn)} (n=${count(rareN)}).`}
+              </p>
+            ) : null}
+            <Pills
+              legend={lang === "zh" ? "遮蔽" : "Mask"}
+              value={mask}
+              onChange={(next: MaskPct) => {
+                setMask(next);
+                setPanel("impute");
+              }}
+              options={MASKS.map((item) => ({ key: item.pct, label: `${item.pct}%` }))}
+            />
+            <Pills
+              legend={lang === "zh" ? "矩阵" : "Matrix"}
+              value={viewMode}
+              onChange={(next: MatrixView) => {
+                setViewMode(next);
+                setPanel("impute");
+                setBottom("matrix");
+              }}
+              options={[
+                { key: "observed", label: t(BENCH.observedOnly) },
+                { key: "imputed", label: t(BENCH.withImpute) },
+              ]}
+            />
+            {masks ? (
+              <div className="wb-curve">
+                <MaskCurve masks={masks} method={method} maskKey={maskKey} />
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
 
+      {region === "ecoli" ? null : (
       <div className={panel === "audit" ? "wb-side__block is-focus" : "wb-side__block"} data-block="audit">
         <Pills
           legend={lang === "zh" ? "M1 审计轴" : "M1 audit axis"}
@@ -145,11 +156,16 @@ export function ModelsSection({
           ]}
         />
       </div>
+      )}
 
       <div className={panel === "results" ? "wb-side__block is-focus" : "wb-side__block"} data-block="results">
         <p className="wb-side__kicker">{lang === "zh" ? "结果图" : "Result figure"}</p>
         <ul className="wb-fig-list">
-          {FIGURES.filter((item) => item.key !== "decision" || isDecisionRegion(region)).map((item) => {
+          {FIGURES.filter((item) => {
+            if (item.key === "decision") return isDecisionRegion(region);
+            if (region === "ecoli") return item.key === "coverage" || item.key === "gene" || item.key === "mash" || item.key === "undeployed";
+            return true;
+          }).map((item) => {
             const on = item.key === fig;
             const deployed = figDeployed[item.key];
             return (

@@ -38,11 +38,11 @@ const HIT_GROUP: Record<SearchKind, { zh: string; en: string }> = {
   pos: { zh: "坐标", en: "Coordinates" },
 };
 
-const EXAMPLES: SearchHit[] = [
-  { kind: "gene", id: "C4A", label: "C4A", hint: "C4" },
-  { kind: "hap", id: "HG002#1", label: "HG002#1" },
-  { kind: "pos", id: "chr6:32010000", label: "chr6:32010000" },
-];
+function searchPlaceholder(lang: Lang, examples: readonly SearchHit[]): string {
+  const sample = examples.map((hit) => hit.label).slice(0, 3).join(lang === "zh" ? "、" : ", ");
+  if (lang === "zh") return sample ? `搜基因、节点、单倍型或坐标，如 ${sample}` : "搜基因、节点、单倍型或坐标";
+  return sample ? `Search gene, node, haplotype, or coord — ${sample}` : "Search gene, node, haplotype, or coord";
+}
 
 const WORKFLOW_ICON: Record<PanelId, IconName> = {
   look: "layers",
@@ -92,6 +92,7 @@ export function TopBar({
   searchRef,
   searchOpen,
   hits,
+  searchExamples = [],
   playing,
   sideOpen,
   inspectorOpen,
@@ -127,6 +128,7 @@ export function TopBar({
   searchRef: RefObject<HTMLInputElement | null>;
   searchOpen: boolean;
   hits: SearchHit[];
+  searchExamples?: readonly SearchHit[];
   playing: boolean;
   sideOpen: boolean;
   inspectorOpen: boolean;
@@ -155,10 +157,7 @@ export function TopBar({
   const regionLabel = current
     ? `${current.label} · ${current.coords}`
     : (REGIONS.find((item) => item.id === region)?.[lang] ?? region.toUpperCase());
-  const placeholder =
-    lang === "zh"
-      ? "搜基因、节点、单倍型或坐标，如 C4A、HG002#1、chr6:32010000"
-      : "Search gene, node, haplotype, or coord — C4A, HG002#1, chr6:32010000";
+  const placeholder = searchPlaceholder(lang, searchExamples);
 
   const regionMenu: MenuItem[] = regionItems.map((item) => ({
     key: item.id,
@@ -322,9 +321,10 @@ export function TopBar({
                         ))}
                       </li>
                     ) : null}
+                    {searchExamples.length ? (
                     <li>
                       <div className="search__group">{lang === "zh" ? "跳转示例" : "Examples"}</div>
-                      {EXAMPLES.map((hit) => (
+                      {searchExamples.map((hit) => (
                         <button
                           key={`ex-${hit.kind}-${hit.id}`}
                           type="button"
@@ -337,6 +337,7 @@ export function TopBar({
                         </button>
                       ))}
                     </li>
+                    ) : null}
                   </>
                 )}
           </ul>
@@ -364,7 +365,7 @@ export function TopBar({
           onClick={() => (playing ? stopPlay() : startPlay())}
         >
           <Icon name={playing ? "pause" : "play"} size={14} />
-          {t(BENCH.play)}
+          {playing ? t(BENCH.pause) : t(BENCH.play)}
         </button>
         <button type="button" className="bench__ghost-btn bench__reset-btn" onClick={resetAll}>
           <Icon name="undo" size={14} />
@@ -388,7 +389,7 @@ export function TopBar({
           title={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
         >
           <Icon name="globe" />
-          <span className="sr-only">{lang === "zh" ? "切换为英文" : "Switch to Chinese"}</span>
+          <span className="bench__lang-code">{lang === "zh" ? "EN" : "中"}</span>
         </button>
         <button
           type="button"

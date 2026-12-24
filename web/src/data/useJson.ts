@@ -24,10 +24,18 @@ export function useJson<T>(path: string, optional = false): JsonState<T> {
 
     setState({ data: null, error: null, loading: true });
     fetch(url, { signal: controller.signal })
-      .then((response) => {
-        if (optional && response.status === 404) return null;
+      .then(async (response) => {
+        if (optional && (response.status === 404 || response.status === 204)) return null;
         if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
-        return response.json() as Promise<T>;
+        const text = await response.text();
+        const trimmed = text.trimStart();
+        if (optional && (trimmed.startsWith("<!") || trimmed.startsWith("<html") || trimmed.startsWith("<HTML"))) return null;
+        try {
+          return JSON.parse(text) as T;
+        } catch (error) {
+          if (optional) return null;
+          throw error;
+        }
       })
       .then((data) => {
         if (alive) setState({ data, error: null, loading: false });

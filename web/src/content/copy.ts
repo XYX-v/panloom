@@ -31,9 +31,10 @@ export const NAV = {
 } satisfies Record<string, Bilingual>;
 
 export const BENCH = {
-  play: { zh: "PLAY", en: "PLAY" },
-  reset: { zh: "RESET", en: "RESET" },
-  playing: { zh: "正在演示缩放：总览 → 链 → 气泡 → 节点。PLAY 再按一次或 RESET 停止。", en: "Playing zoom: overview → chain → bubble → node. Press PLAY again or RESET to stop." },
+  play: { zh: "演示", en: "Demo" },
+  pause: { zh: "暂停", en: "Pause" },
+  reset: { zh: "重置", en: "Reset" },
+  playing: { zh: "正在演示缩放：总览 → 链 → 气泡 → 节点。再点暂停或重置可停。", en: "Demo zoom: overview → chain → bubble → node. Pause or Reset to stop." },
   cluster: { zh: "聚类", en: "Cluster" },
   exportSession: { zh: "导出会话 zip", en: "Export session zip" },
   zoomSelected: { zh: "缩放到选中", en: "Zoom to selected" },
@@ -57,7 +58,7 @@ export const BENCH = {
   none: { zh: "点图上的节点、底栏一行，或搜索 C4A", en: "Click a graph node, a matrix row, or search C4A" },
   selection: { zh: "选中详情", en: "Selection" },
   canvasHint: { zh: "拖动画布平移 · 滚轮缩放 · 单击选节点", en: "Drag to pan · wheel to zoom · click a node" },
-  done: { zh: "已经走完 C4 案例。可再 PLAY 或换区段。", en: "C4 case finished. PLAY again or switch region." },
+  done: { zh: "已经走完 C4 案例。可再点演示或换区段。", en: "C4 case finished. Run Demo again or switch region." },
   search: { zh: "C4A、HG002#1 或 chr:pos", en: "C4A, HG002#1, or chr:pos" },
   copyView: { zh: "复制视图链接", en: "Copy view link" },
   copiedView: { zh: "已复制视图", en: "View copied" },

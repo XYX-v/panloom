@@ -36,8 +36,8 @@ const GROUPS: { id: string; zh: string; en: string; items: { keys: string[]; zh:
     zh: "视图",
     en: "View",
     items: [
-      { keys: ["D"], zh: "PLAY / 暂停", en: "PLAY / pause" },
-      { keys: ["R"], zh: "RESET 视图", en: "RESET view" },
+      { keys: ["D"], zh: "演示 / 暂停", en: "Demo / pause" },
+      { keys: ["R"], zh: "重置视图", en: "Reset view" },
       { keys: ["F"], zh: "只保留选中路径", en: "Isolate selected path" },
       { keys: ["drag"], zh: "拖动平移画布", en: "Drag to pan" },
       { keys: ["wheel"], zh: "滚轮缩放", en: "Wheel to zoom" },

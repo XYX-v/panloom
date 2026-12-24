@@ -52,7 +52,7 @@ describe("readPanelSize", () => {
 
 describe("toast store", () => {
   afterEach(() => {
-    useToasts.setState({ items: [] });
+    useToasts.setState({ items: [], last: null });
   });
 
   it("toast() pushes outside React with default kind info", () => {
@@ -63,6 +63,7 @@ describe("toast store", () => {
     expect(items[0]?.msg).toBe("copied");
     expect(items[0]?.kind).toBe("ok");
     expect(items[1]?.kind).toBe("info");
+    expect(useToasts.getState().last).toBe("hello");
   });
 
   it("keeps at most 3 toasts", () => {

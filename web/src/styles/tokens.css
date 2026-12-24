@@ -41,22 +41,23 @@
 }
 
 :root {
+  /* Poster 1/4: blue–pink scientific palette. */
   --bg: #ffffff;
-  --ink: #1d2433;
-  --mute: #5c6573;
-  --navy: #1d3f66;
-  --navy-mid: #163250;
-  --link: #3e6d8a;
-  --gold: #c47b16;
-  --madder: #b13507;
-  --occ-low: #f4e4b2;
-  --occ-mid: #c47b16;
-  --occ-high: #1d3f66;
-  --edge: rgba(29, 63, 102, 0.35);
-  --rule: #d0d0d0;
-  --rule-strong: #b8b8b8;
-  --mast-rule: #dadada;
-  --soft: #f7f7f7;
+  --ink: #1a2f5c;
+  --mute: #3d5474;
+  --navy: #3a5a96;
+  --navy-mid: #1f3b73;
+  --link: #2f4d86;
+  --gold: #c45d78;
+  --madder: #d47a90;
+  --occ-low: #e8eef6;
+  --occ-mid: #8aabc6;
+  --occ-high: #3a5a96;
+  --edge: rgba(58, 90, 150, 0.28);
+  --rule: #dce4ee;
+  --rule-strong: #b0c4e0;
+  --mast-rule: #dce4ee;
+  --soft: #f5f7fb;
   --btn-fg: #ffffff;
 
   --text: var(--ink);
@@ -83,7 +84,7 @@
   --page-max: 1180px;
   --page-gutter: 24px;
   --measure: 40rem;
-  --radius: 3px;
+  --radius: 8px;
   --controls-w: 266px;
   --viz-min: 420px;
   --top-h: 50px;
@@ -132,23 +133,23 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #121212;
-  --ink: #eaeaea;
-  --mute: #b3b3b3;
-  --navy: #8bb4dc;
-  --navy-mid: #c5dcf0;
-  --link: #e0b03a;
-  --gold: #f0c14a;
-  --madder: #e0704a;
-  --occ-low: #5c4a1a;
-  --occ-mid: #e0b03a;
-  --occ-high: #8bb4dc;
-  --edge: rgba(139, 180, 220, 0.45);
-  --rule: #2a2a2a;
-  --rule-strong: #3a3a3a;
-  --mast-rule: #2a2a2a;
-  --soft: #1a1a1a;
-  --btn-fg: #121212;
-  --accent-deep: #c5dcf0;
+  --bg: #121826;
+  --ink: #eef2f8;
+  --mute: #8aabc6;
+  --navy: #8aabc6;
+  --navy-mid: #b0c4e0;
+  --link: #8aabc6;
+  --gold: #efa5b4;
+  --madder: #e3aebe;
+  --occ-low: #1a2438;
+  --occ-mid: #3a5a96;
+  --occ-high: #8aabc6;
+  --edge: rgba(138, 171, 198, 0.36);
+  --rule: #1e2a3c;
+  --rule-strong: #334866;
+  --mast-rule: #1e2a3c;
+  --soft: #161e2c;
+  --btn-fg: #121826;
+  --accent-deep: #b0c4e0;
   color-scheme: dark;
 }

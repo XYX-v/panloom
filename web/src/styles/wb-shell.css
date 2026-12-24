@@ -2,7 +2,7 @@
 
 .bench {
   --top-h: 44px;
-  --status-h: 24px;
+  --status-h: 26px;
   --rail-w: 0px;
   --side-w: 288px;
   --detail-w: 360px;
@@ -27,7 +27,7 @@
 
 .bench:has(> .bench__rail),
 .bench:has(> .wb-rail) {
-  --rail-w: 48px;
+  --rail-w: 56px;
 }
 
 .bench[data-side="off"] {
@@ -176,8 +176,8 @@
   background: var(--panel-2);
   color: var(--mute);
   font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 24px;
+  font-size: 12px;
+  line-height: 26px;
 }
 
 .bench > .wb-splitter[data-split="side"] {
@@ -287,7 +287,7 @@
   background: transparent;
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .omnibox input:focus {
@@ -414,6 +414,12 @@
 
 .bench__play-btn.is-on {
   box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.bench__lang-code {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
 }
 
 .bench__ghost-btn {
@@ -674,6 +680,18 @@
   color: var(--ink);
 }
 
+.bench__status-flash {
+  flex: none;
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--navy) 45%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--navy) 12%, var(--panel));
+  color: var(--ink);
+}
+
 .bench__status span[title] {
   cursor: default;
 }
@@ -733,24 +751,26 @@
 
 .welcome__card {
   pointer-events: none;
-  padding: 12px 14px;
-  border: 1px solid var(--line-strong);
+  padding: 14px 16px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-m);
   background: var(--panel);
   box-shadow: var(--shadow-pop);
+  color: var(--ink);
 }
 
 .welcome__card h2 {
   margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .welcome__card p,
 .welcome__facts {
   margin: 0 0 10px;
   color: var(--mute);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .welcome__facts {

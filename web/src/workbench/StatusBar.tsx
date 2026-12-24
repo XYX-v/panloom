@@ -4,6 +4,7 @@ import { BENCH } from "../content/copy";
 import { APP_LICENSE, APP_VERSION } from "../data/export";
 import { acc, count } from "../data/format";
 import { Icon } from "./ui/Icon";
+import { useToasts } from "./ui/toast";
 
 type TFn = (text: Record<Lang, string>) => string;
 
@@ -69,6 +70,7 @@ export function StatusBar({
       : lang === "zh"
         ? `M2 · ${method}${maskPct && pooled != null ? ` · 遮蔽 ${maskPct}% ${acc(pooled)}` : ""}${pooledAll != null ? ` · 合池 ${acc(pooledAll)}` : ""}`
         : `M2 · ${method}${maskPct && pooled != null ? ` · mask ${maskPct}% ${acc(pooled)}` : ""}${pooledAll != null ? ` · pooled ${acc(pooledAll)}` : ""}`;
+  const last = useToasts((s) => s.last);
   const caveat = lang === "zh" ? BENCH.notClinical.zh : BENCH.notClinical.en;
   const m2Title = !m2
     ? ""
@@ -83,6 +85,11 @@ export function StatusBar({
   return (
     <p className="bench__status mono" data-surface="status">
       <span className="bench__status-left">
+        {last ? (
+          <span className="bench__status-flash" data-surface="status-flash" title={last}>
+            {lang === "zh" ? `刚才 · ${last}` : `Just now · ${last}`}
+          </span>
+        ) : null}
         <span title={`${APP_VERSION} ${APP_LICENSE}`}>{`${APP_VERSION} · ${APP_LICENSE}`}</span>
         <span title={region}>{region.toUpperCase()}</span>
         <span title={coords}>{coords}</span>

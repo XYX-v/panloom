@@ -8,6 +8,7 @@ import { Icon } from "./ui/Icon";
 import { Kbd } from "./ui/Kbd";
 import { MenuButton, type MenuItem } from "./ui/Menu";
 import { useLayerStore } from "./ui/layerStore";
+import { toast } from "./ui/toast";
 
 type TFn = (text: Record<Lang, string>) => string;
 
@@ -88,6 +89,7 @@ export function GraphTools({
   setLayout,
   layoutRef,
   canSwitchRef,
+  humanRef = true,
   setLayoutRef,
   ghosts,
   setGhosts,
@@ -110,6 +112,7 @@ export function GraphTools({
   setLayout: (layout: LayoutMode) => void;
   layoutRef: LayoutRef;
   canSwitchRef: boolean;
+  humanRef?: boolean;
   setLayoutRef: (ref: LayoutRef) => void;
   ghosts: boolean;
   setGhosts: Dispatch<SetStateAction<boolean>>;
@@ -162,13 +165,24 @@ export function GraphTools({
       key: "isolate",
       label: isolate ? (zh ? "取消只看选中" : "Show all paths") : t(BENCH.isolate),
       icon: "filter",
-      onSelect: () => setIsolate((value) => !value),
+      onSelect: () =>
+        setIsolate((value) => {
+          const next = !value;
+          if (next && !selected) toast(zh ? "还没选路径，只看选中现在看不出变化" : "Nothing selected, isolate has no visible effect", "warn");
+          else toast(next ? (zh ? "只画选中路径" : "Showing selected paths only") : zh ? "已恢复全部路径" : "All paths visible");
+          return next;
+        }),
     },
     {
       key: "ghosts",
       label: ghosts ? (zh ? "隐藏淡影路径" : "Hide ghost paths") : t(BENCH.ghosts),
       icon: "layers",
-      onSelect: () => setGhosts((value) => !value),
+      onSelect: () =>
+        setGhosts((value) => {
+          const next = !value;
+          toast(next ? (zh ? "浅带：淡影路径打开" : "Ghost paths on") : zh ? "浅带已关" : "Ghost paths off");
+          return next;
+        }),
     },
     {
       key: "legend",
@@ -201,29 +215,29 @@ export function GraphTools({
             { key: "tubes", label: t(BENCH.tubes) },
           ]}
         />
+        {canSwitchRef ? (
         <span className="wb-viewbar__ref" data-surface="layout-ref">
           <Segment
             label={t(BENCH.layoutRef)}
             value={layoutRef}
             onChange={(next) => {
-              if (isLayoutRef(next) && canSwitchRef) setLayoutRef(next);
+              if (isLayoutRef(next)) setLayoutRef(next);
             }}
             options={[
-              {
-                key: "GRCh38",
-                label: "GRCh38",
-                disabled: !canSwitchRef,
-                title: canSwitchRef ? "GRCh38" : zh ? "path_names 没有第二条参考" : "path_names has no second reference",
-              },
-              {
-                key: "CHM13",
-                label: "CHM13",
-                disabled: !canSwitchRef,
-                title: canSwitchRef ? "CHM13" : zh ? "path_names 没有第二条参考" : "path_names has no second reference",
-              },
+              { key: "GRCh38", label: "GRCh38", title: "GRCh38" },
+              { key: "CHM13", label: "CHM13", title: "CHM13" },
             ]}
           />
         </span>
+        ) : humanRef ? (
+          <span
+            className="wb-viewbar__ref mono hint"
+            data-surface="layout-ref"
+            title={zh ? "path_names 没有第二条参考" : "path_names has no second reference"}
+          >
+            {layoutRef}
+          </span>
+        ) : null}
       </div>
       <div className="wb-viewbar__icons">
         <IconToggle title={zh ? "缩小" : "Zoom out"} label={zh ? "缩小" : "Zoom out"} icon="minus" onClick={() => onZoomOut?.()} />
@@ -254,14 +268,27 @@ export function GraphTools({
             title={t(BENCH.isolate)}
             label={t(BENCH.isolate)}
             icon="filter"
-            onClick={() => setIsolate((value) => !value)}
+            onClick={() =>
+              setIsolate((value) => {
+                const next = !value;
+                if (next && !selected) toast(zh ? "还没选路径，只看选中现在看不出变化" : "Nothing selected, isolate has no visible effect", "warn");
+                else toast(next ? (zh ? "只画选中路径" : "Showing selected paths only") : zh ? "已恢复全部路径" : "All paths visible");
+                return next;
+              })
+            }
           />
           <IconToggle
             pressed={ghosts}
             title={t(BENCH.ghosts)}
             label={t(BENCH.ghosts)}
             icon="layers"
-            onClick={() => setGhosts((value) => !value)}
+            onClick={() =>
+              setGhosts((value) => {
+                const next = !value;
+                toast(next ? (zh ? "浅带：淡影路径打开" : "Ghost paths on") : zh ? "浅带已关" : "Ghost paths off");
+                return next;
+              })
+            }
           />
           <IconToggle
             pressed={legend}

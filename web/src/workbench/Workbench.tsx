@@ -44,7 +44,7 @@ import {
 import { clusterHapRows, columnsCoveredByNode, geneNodeIds, geneOverlappingNode, genesOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
 import { alleleDistribution, isMissingAllele } from "../model/compare";
 import { columnEntropy, columnMissingness, decisionCells, fewestMissing, missingCount, mismatchCells, sortHapRows, type HapSort } from "../model/hapStats";
-import { searchHits, type SearchHit } from "../model/search";
+import { searchHits, type SearchCatalog, type SearchHit } from "../model/search";
 import { packedRefNames, threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
 import { REGIONS as REGION_WINDOWS } from "../model/catalog";
 import { BottomPane } from "./BottomPane";
@@ -57,7 +57,7 @@ import { StatusBar } from "./StatusBar";
 import { TopBar, type RegionOption } from "./TopBar";
 import { WelcomeCard } from "./WelcomeCard";
 import { DecisionPanel } from "./DecisionPanel";
-import { Splitter, ToastHost, toast, useBenchUi, useLayerStore, usePanelSize, type RailSection } from "./ui";
+import { Splitter, ToastHost, announce, toast, useBenchUi, useLayerStore, usePanelSize, type RailSection } from "./ui";
 import { isDecisionRegion } from "./types";
 import type {
   AllelesFile,
@@ -141,6 +141,13 @@ const WORKFLOW_RAIL: Record<PanelId, RailSection> = {
   impute: "models",
   audit: "audit",
   results: "models",
+};
+
+const RAIL_FOR_PANEL: Record<PanelId, readonly RailSection[]> = {
+  look: ["tasks", "data", "layers", "haps"],
+  impute: ["models", "haps", "layers"],
+  audit: ["audit", "data"],
+  results: ["models", "export", "audit"],
 };
 
 export function Workbench() {
@@ -237,7 +244,7 @@ export function Workbench() {
   const regionM2 = useJson<RegionM2>(`regions/${region}.m2.json`, true);
   const ecoliGenes = useJson<{ examples?: { name: string; nodes?: string[] }[] }>(region === "ecoli" ? "regions/ecoli.json" : "", true);
   const demo = useJson<CompletionFile>("api/demo/completion.json");
-  const alleles = useJson<AllelesFile>(`regions/${region}.alleles.json`, true);
+  const alleles = useJson<AllelesFile>(region === "ecoli" ? "" : `regions/${region}.alleles.json`, true);
   const sites = useJson<SitesFile>(region === "ecoli" ? "" : `regions/${region}.sites.json`, true);
   const v2 = useJson<{
     bins: Record<string, Record<string, number>>;
@@ -300,6 +307,11 @@ export function Workbench() {
     if (narrow || welcomed) return;
     openRail("tasks");
   }, [narrow, welcomed, openRail]);
+
+  useEffect(() => {
+    const rail = useBenchUi.getState().rail;
+    if (!RAIL_FOR_PANEL[panel].includes(rail)) openRail(WORKFLOW_RAIL[panel]);
+  }, [panel, region, openRail]);
 
   const hasOccupancy = Boolean(graph.data?.nodes.some((node) => node.occupancy != null));
   const disableReason: Partial<Record<ColorMode, string>> = {
@@ -557,7 +569,7 @@ export function Workbench() {
   const hoverPaths = useMemo<GraphPath[]>(() => {
     if (usingGbz) return NO_PATHS;
     if (!hoverRow || hoverRow === hap || hoverRow === hap2) return NO_PATHS;
-    return [pathOf(hoverRow, "#3e6d8a", true)];
+    return [pathOf(hoverRow, "#3a5a96", true)];
   }, [hoverRow, hap, hap2, pathOf, usingGbz]);
 
   const ghostPaths = useMemo<GraphPath[]>(() => {
@@ -613,14 +625,38 @@ export function Workbench() {
     }));
   }, [bubbleIds, alleles.data, matrix.siteCount, matrix.bubbles, matrix.rows]);
 
+  const geneCatalog = useMemo((): SearchCatalog["genes"] => {
+    if (genes.data?.genes?.length) return genes.data.genes;
+    return (ecoliGenes.data?.examples ?? []).map((item) => ({
+      symbol: item.name,
+      backbone: item.nodes ?? [],
+    }));
+  }, [genes.data, ecoliGenes.data]);
+
+  const tryGene = geneCatalog.find((gene) => gene.symbol === "C4A")?.symbol ?? geneCatalog[0]?.symbol ?? null;
+  const tryHap = displayRows.find((row) => row.id.startsWith("HG002"))?.id ?? displayRows[0]?.id ?? null;
+  const searchExamples = useMemo(() => {
+    const out: SearchHit[] = [];
+    if (tryGene) out.push({ kind: "gene", id: tryGene, label: tryGene });
+    if (tryHap) out.push({ kind: "hap", id: tryHap, label: tryHap });
+    if (region !== "ecoli") {
+      const win = REGION_WINDOWS.find((entry) => entry.id === region);
+      if (win) {
+        const pos = `${win.chrom}:${win.start}`;
+        out.push({ kind: "pos", id: pos, label: pos });
+      }
+    }
+    return out;
+  }, [tryGene, tryHap, region]);
+
   const hits = useMemo(
     () =>
       searchHits(query, {
         nodes: graph.data?.nodes ?? [],
         haplotypes: displayRows.map((row) => row.id),
-        genes: genes.data?.genes ?? [],
+        genes: geneCatalog,
       }),
-    [query, graph.data, displayRows, genes.data],
+    [query, graph.data, displayRows, geneCatalog],
   );
 
   const viewWindow = useMemo(() => {
@@ -663,10 +699,16 @@ export function Workbench() {
   const rareNn = bins?.rare?.nn;
   const rareN = bins?.rare?.n_scored;
   const rareLoses = rareV2 != null && rareNn != null && rareV2 < rareNn;
-  const stopPlay = useCallback(() => {
-    setPlaying(false);
-    setDemoIndex(0);
-  }, []);
+  const stopPlay = useCallback(
+    (silent = false) => {
+      setPlaying((was) => {
+        if (was && !silent) toast(lang === "zh" ? "演示已停" : "Demo stopped", "ok");
+        return false;
+      });
+      setDemoIndex(0);
+    },
+    [lang],
+  );
 
   const markCase = useCallback((step: CaseStep) => {
     setCaseDone((prev) => (prev[step] ? prev : { ...prev, [step]: true }));
@@ -674,14 +716,16 @@ export function Workbench() {
 
   const applyLevel = useCallback(
     (level: ZoomLevel, fromPlay = false) => {
-      if (!fromPlay) stopPlay();
+      if (!fromPlay) stopPlay(true);
       if (level !== "overview" && !selected && graph.data) {
         const focus = focusNode(graph.data.nodes);
         if (focus) setSelected(focus);
       }
       setZoom(level);
+      const names = { overview: lang === "zh" ? "总览" : "Overview", chain: lang === "zh" ? "链" : "Chain", bubble: lang === "zh" ? "气泡" : "Bubble", node: lang === "zh" ? "节点" : "Node" };
+      announce(lang === "zh" ? `缩放已切到「${names[level]}」` : `Zoom is now ${names[level]}`);
     },
-    [graph.data, selected, stopPlay],
+    [graph.data, selected, stopPlay, lang],
   );
 
   const startPlay = useCallback(() => {
@@ -691,7 +735,8 @@ export function Workbench() {
     setZoom("overview");
     setPlaying(true);
     setDockOpen(true);
-  }, [setPanel, setRegion, setDockOpen]);
+    toast(t(BENCH.playing));
+  }, [setPanel, setRegion, setDockOpen, t]);
 
   const resetAll = useCallback(() => {
     stopPlay();
@@ -721,13 +766,14 @@ export function Workbench() {
       const next = demoIndex + 1;
       if (next >= DEMO_STEPS.length) {
         setPlaying(false);
+        toast(lang === "zh" ? "演示走完了。点图或矩阵继续。" : "Demo finished. Click the graph or matrix next.", "ok");
         return;
       }
       setDemoIndex(next);
       setZoom(DEMO_STEPS[next].level);
     }, DEMO_MS);
     return () => window.clearTimeout(timer);
-  }, [playing, demoIndex]);
+  }, [playing, demoIndex, lang]);
 
   function onSelectNode(id: string | null) {
     stopPlay();
@@ -847,7 +893,7 @@ export function Workbench() {
     if (hit.kind === "gene") {
       setSelectedGene(hit.id);
       setColor("gene");
-      const item = genes.data?.genes?.find((g) => g.symbol === hit.id);
+      const item = geneCatalog.find((g) => g.symbol === hit.id);
       if (usingGbz) {
         const pos = item?.start;
         const cover = pos != null ? nodeCoveringPos(graph.data?.nodes ?? [], pos) : null;
@@ -897,6 +943,9 @@ export function Workbench() {
     setThread2(null);
     setCluster(false);
     setJoinColumn(null);
+    const rail = useBenchUi.getState().rail;
+    const allowed = RAIL_FOR_PANEL[panel];
+    if (!allowed.includes(rail)) openRail(WORKFLOW_RAIL[panel]);
     const label = REGIONS.find((item) => item.id === next)?.[lang] ?? next.toUpperCase();
     toast(lang === "zh" ? `已切换到 ${label}` : `Switched to ${label}`, "ok");
   }
@@ -1033,12 +1082,18 @@ export function Workbench() {
   function stepMismatch(dir: 1 | -1) {
     if (bottom === "reconcile") {
       const sites = (reconcile.data?.records ?? []).filter((rec) => rec.category === reconcileCat && rec.pos != null);
-      if (!sites.length) return;
-      jumpIndex.current = (jumpIndex.current + dir + sites.length) % sites.length;
-      const pos = sites[jumpIndex.current]?.pos;
-      if (pos != null) jumpToPos(pos);
+    if (!sites.length) {
+      toast(lang === "zh" ? "这一类对账没有可跳的位点" : "No reconcile site in this category", "warn");
       return;
     }
+    jumpIndex.current = (jumpIndex.current + dir + sites.length) % sites.length;
+    const pos = sites[jumpIndex.current]?.pos;
+    if (pos != null) {
+      jumpToPos(pos);
+      announce(lang === "zh" ? `对账位点 ${pos}` : `Reconcile site ${pos}`);
+    }
+    return;
+  }
     const panelSites = dPanel.data?.recommendations["rare-aware"]?.k100?.sites;
     const cells =
       decisionFilter === "panel" && hap && panelSites?.length
@@ -1046,13 +1101,17 @@ export function Workbench() {
         : decisionMaps.labels.size
           ? decisionCells(hap ? filteredRows.filter((row) => row.id === hap) : filteredRows, decisionMaps.labels)
           : mismatchCells(filteredRows);
-    if (!cells.length) return;
+    if (!cells.length) {
+      toast(lang === "zh" ? "没有可跳的难位。先选一条单倍型或改筛选。" : "No hard site to jump. Pick a haplotype or change the filter.", "warn");
+      return;
+    }
     jumpIndex.current = (jumpIndex.current + dir + cells.length) % cells.length;
     const cell = cells[jumpIndex.current];
     if (!cell) return;
     pickHaplotype(cell.hap);
     const bid = matrix.bubbles[cell.col];
     if (bid) onSelectColumn(bid);
+    announce(lang === "zh" ? `难位 ${cell.hap} · 列 ${cell.col + 1}` : `Hard site ${cell.hap} · col ${cell.col + 1}`);
   }
 
   useEffect(() => {
@@ -1148,6 +1207,11 @@ export function Workbench() {
     else setBottom("scores");
     if (next === "results" && decisionOn) setFig("decision");
     ui.setDockOpen(true);
+    toast(
+      lang === "zh"
+        ? `已打开「${titles[next]}」· 左栏和底栏跟着切了`
+        : `Opened ${titles[next]}. Sidebar and bottom pane followed.`,
+    );
   }
 
   function jumpQuery(q: string) {
@@ -1155,9 +1219,10 @@ export function Workbench() {
     const next = searchHits(q, {
       nodes: graph.data?.nodes ?? [],
       haplotypes: displayRows.map((row) => row.id),
-      genes: genes.data?.genes ?? [],
+      genes: geneCatalog,
     });
     if (next[0]) jumpHit(next[0]);
+    else if (q.trim()) toast(lang === "zh" ? `没有匹配「${q}」` : `No matches for “${q}”`, "warn");
   }
 
   const regionItems: RegionOption[] = REGIONS.map((item) => {
@@ -1382,9 +1447,13 @@ export function Workbench() {
     const next = searchHits(q, {
       nodes: graph.data.nodes,
       haplotypes: displayRows.map((row) => row.id),
-      genes: genes.data?.genes ?? [],
+      genes: geneCatalog,
     });
-    if (next[0]) jumpHit(next[0]);
+    if (next[0]) {
+      jumpHit(next[0]);
+    } else {
+      toast(lang === "zh" ? `没有匹配「${q}」` : `No matches for “${q}”`, "warn");
+    }
     return true;
   }
   const [pendingTry, setPendingTry] = useState<string | null>(null);
@@ -1593,6 +1662,7 @@ export function Workbench() {
         searchRef={searchRef}
         searchOpen={searchOpen}
         hits={hits}
+        searchExamples={searchExamples}
         playing={playing}
         setQuery={setQuery}
         setSearchOpen={setSearchOpen}
@@ -1728,6 +1798,7 @@ export function Workbench() {
           setLayout={setLayout}
           layoutRef={layoutRef}
           canSwitchRef={canSwitchRef}
+          humanRef={region !== "ecoli"}
           setLayoutRef={setLayoutRef}
           ghosts={ghosts}
           setGhosts={setGhosts}
@@ -1818,17 +1889,24 @@ export function Workbench() {
                   : lang === "zh"
                     ? "图、矩阵、详情联动。数字只来自已加载 JSON。"
                     : "Graph, matrix, and detail stay linked. Numbers come from loaded JSON.",
-                ...(rareV2 != null && rareNn != null
+                ...(region !== "ecoli" && rareV2 != null && rareNn != null
                   ? [
                       lang === "zh"
                         ? `稀有位点注意力 ${acc(rareV2)} ${rareV2 < rareNn ? "低于" : "对照"}最近邻 ${acc(rareNn)}（n=${rareN != null ? count(rareN) : "—"}）。`
                         : `Rare-site attention ${acc(rareV2)} ${rareV2 < rareNn ? "loses to" : "vs"} NN ${acc(rareNn)} (n=${rareN != null ? count(rareN) : "—"}).`,
                     ]
                   : []),
-                lang === "zh" ? "SAMPLE 未映射。thread 不是矩阵单倍型。" : "SAMPLE not mapped. Threads are not matrix haplotypes.",
+                region === "ecoli"
+                  ? lang === "zh"
+                    ? "大肠杆菌走法是构图 GAF 有序节点。"
+                    : "E. coli walks are construction GAF node order."
+                  : lang === "zh"
+                    ? "SAMPLE 未映射。thread 不是矩阵单倍型。"
+                    : "SAMPLE not mapped. Threads are not matrix haplotypes.",
               ]}
+              tryLabel={tryGene ?? "C4A"}
               onTryC4A={() => {
-                jumpQuery("C4A");
+                jumpQuery(tryGene ?? "C4A");
                 setWelcomed(true);
               }}
               onTour={() => {
@@ -2052,6 +2130,8 @@ export function Workbench() {
           else setReference(id);
         }}
         onTrySearch={trySearch}
+        tryGene={tryGene}
+        tryHap={tryHap}
         onZoomNode={() => {
           if (selected) setZoom("node");
         }}

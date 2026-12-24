@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { RegionId } from "../../app/prefs";
 import type { Lang } from "../../content/copy";
 import { BENCH } from "../../content/copy";
 import { HAP_COLORS } from "../../model/demo";
@@ -23,6 +24,7 @@ export function HapsSection({
   lang,
   t,
   usingGbz,
+  region,
   threads,
   threadFilter,
   setThreadFilter,
@@ -47,6 +49,7 @@ export function HapsSection({
   lang: Lang;
   t: TFn;
   usingGbz: boolean;
+  region: RegionId;
   threads: string[];
   threadFilter: string;
   setThreadFilter: (value: string) => void;
@@ -174,7 +177,7 @@ export function HapsSection({
         data-surface="thread-filter"
         value={filter}
         onChange={(event) => setFilter(event.target.value)}
-        placeholder={usingGbz ? "thread_0" : "HG002"}
+        placeholder={usingGbz ? "thread_0" : region === "ecoli" ? "lacZ" : "HG002"}
         aria-label={usingGbz ? t(BENCH.threads) : t(BENCH.haps)}
       />
 
@@ -197,6 +200,7 @@ export function HapsSection({
           className={cluster ? "wb-seg is-on" : "wb-seg"}
           aria-pressed={cluster}
           disabled={usingGbz}
+          title={usingGbz ? (lang === "zh" ? "GBZ thread 不能按缺失聚类" : "GBZ threads cannot cluster by missingness") : t(BENCH.cluster)}
           onClick={() => setCluster(!cluster)}
         >
           {t(BENCH.cluster)}

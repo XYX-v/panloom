@@ -14,8 +14,8 @@ test.describe("workbench", () => {
     await expect(page.locator(".bench__side")).toBeVisible();
     await expect(page.locator(".bench__main")).toBeVisible();
     await expect(page.locator(".bench__bottom")).toBeVisible();
-    await expect(page.getByRole("button", { name: "PLAY", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "RESET", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "演示", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "重置", exact: true })).toBeVisible();
     await expect(page.locator(".hero")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "开始试用" })).toHaveCount(0);
     const canvas = page.locator("canvas.graph-canvas");
@@ -48,12 +48,12 @@ test.describe("workbench", () => {
     await page.goto("/");
     await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
     await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-level", "chain");
-    await page.getByRole("button", { name: "PLAY" }).click();
+    await page.getByRole("button", { name: "演示" }).click();
     await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-playing", "1");
     await expect
       .poll(async () => page.locator("[data-bench=workbench]").getAttribute("data-level"), { timeout: 4000 })
       .toBe("overview");
-    await page.getByRole("button", { name: "RESET", exact: true }).click();
+    await page.getByRole("button", { name: "重置", exact: true }).click();
     await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-playing", "0");
     await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-level", "chain");
   });
@@ -223,7 +223,7 @@ test.describe("workbench", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "切换为英文" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("button", { name: "PLAY" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Demo" })).toBeVisible();
     await expect(page).toHaveURL(/lang=en/);
     await page.getByRole("button", { name: "Toggle colour theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -285,7 +285,7 @@ test.describe("workbench", () => {
     await context.setOffline(true);
     await page.reload();
     await expect(page.locator("[data-bench=workbench]")).toBeVisible();
-    await expect(page.getByRole("button", { name: "PLAY" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "演示" })).toBeVisible();
     await context.setOffline(false);
   });
 });
@@ -317,7 +317,7 @@ test("desktop and mobile workbench screenshots", async ({ page }) => {
   await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
   await expect.poll(async () => Number(await page.locator("[data-bench=workbench]").getAttribute("data-node-count"))).toBeGreaterThanOrEqual(1000);
   await page.screenshot({ path: "../docs/screens/desktop-bench.png", fullPage: false });
-  await page.getByRole("button", { name: "PLAY" }).click();
+  await page.getByRole("button", { name: "演示" }).click();
   await page.waitForTimeout(1620);
   await page.screenshot({ path: "../docs/screens/desktop-play.png", fullPage: false });
   await page.setViewportSize({ width: 390, height: 844 });

@@ -138,17 +138,17 @@
 
 .btn--quiet {
   background: transparent;
-  color: var(--link);
-  font-weight: 400;
+  color: var(--navy);
+  font-weight: 500;
   border-color: transparent;
   padding: 6px 8px;
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 .btn--quiet:hover {
-  background: var(--soft);
-  color: var(--navy);
-  border-color: var(--navy);
+  background: var(--hover);
+  color: var(--navy-mid);
+  border-color: transparent;
 }
 
 .btn--quiet:disabled {
@@ -659,7 +659,7 @@ html {
 
 .gene-track__item.is-on {
   background: var(--gold);
-  color: #1d2433;
+  color: #1a2f5c;
 }
 
 .div-track {
@@ -1076,6 +1076,16 @@ html {
 .allele td.is-on,
 .allele th.is-on {
   box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+:root:not([data-theme="dark"]) .allele th.is-on .allele__col,
+:root:not([data-theme="dark"]) .allele__col[aria-pressed="true"] {
+  font-weight: 500;
+}
+
+:root:not([data-theme="dark"]) .allele td.is-on,
+:root:not([data-theme="dark"]) .allele th.is-on {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--navy) 42%, transparent);
 }
 
 .cell {

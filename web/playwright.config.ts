@@ -8,15 +8,17 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: [["list"]],
   use: {
-    baseURL: "http://127.0.0.1:5192",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:5192",
     browserName: "chromium",
     viewport: { width: 1280, height: 800 },
     locale: "zh-CN",
   },
-  webServer: {
-    command: "npx vite preview --host 127.0.0.1 --port 5192 --strictPort",
-    url: "http://127.0.0.1:5192",
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command: "npx vite preview --host 127.0.0.1 --port 5192 --strictPort",
+        url: "http://127.0.0.1:5192",
+        reuseExistingServer: true,
+        timeout: 120_000,
+      },
 });

@@ -1,5 +1,5 @@
 export { Icon, type IconName } from "./Icon";
-export { toast, useToasts, ToastHost, type ToastKind, type ToastItem } from "./toast";
+export { toast, announce, useToasts, ToastHost, type ToastKind, type ToastItem } from "./toast";
 export { MenuButton, ContextMenu, type MenuItem, type MenuAlign } from "./Menu";
 export { Tabs, type TabItem, type TabsVariant, type TabsSize } from "./Tabs";
 export { usePanelSize, clampPanelSize, readPanelSize, PANEL_SIZE_KEY } from "./usePanelSize";

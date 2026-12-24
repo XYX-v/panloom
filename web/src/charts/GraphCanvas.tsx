@@ -295,18 +295,18 @@ export const GraphCanvas = forwardRef<
 
   function palette() {
     return {
-      navy: token("--navy", "#1d3f66"),
-      link: token("--link", "#3e6d8a"),
-      gold: token("--gold", "#e5a50a"),
-      mute: token("--mute", "#5c6573"),
-      rule: token("--rule", "#d0d0d0"),
+      navy: token("--navy", "#3a5a96"),
+      link: token("--link", "#3a5a96"),
+      gold: token("--gold", "#c45d78"),
+      mute: token("--mute", "#3d5474"),
+      rule: token("--rule", "#dce4ee"),
       bg: token("--bg", "#ffffff"),
-      ink: token("--ink", "#1d2433"),
-      madder: token("--madder", "#b13507"),
-      occLow: token("--occ-low", "#f4e4b2"),
-      occMid: token("--occ-mid", "#c47b16"),
-      occHigh: token("--occ-high", "#1d3f66"),
-      edge: token("--edge", "rgba(29, 63, 102, 0.35)"),
+      ink: token("--ink", "#1a2f5c"),
+      madder: token("--madder", "#d47a90"),
+      occLow: token("--occ-low", "#e8eef6"),
+      occMid: token("--occ-mid", "#8aabc6"),
+      occHigh: token("--occ-high", "#3a5a96"),
+      edge: token("--edge", "rgba(58, 90, 150, 0.28)"),
     };
   }
 
@@ -606,7 +606,7 @@ export const GraphCanvas = forwardRef<
     canvas.dataset.pathSource = pathSource;
 
     ctx.fillStyle = colors.mute;
-    ctx.font = "11px 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.font = "12px 'IBM Plex Mono', ui-monospace, monospace";
     const start = current.start;
     const end = current.end;
     const span = Math.max(end - start, 1);

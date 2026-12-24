@@ -12,6 +12,7 @@ export interface ToastItem {
 
 interface ToastState {
   items: ToastItem[];
+  last: string | null;
   push: (msg: string, kind?: ToastKind) => void;
   dismiss: (id: number) => void;
 }
@@ -22,9 +23,11 @@ let nextId = 1;
 
 export const useToasts = create<ToastState>((set, get) => ({
   items: [],
+  last: null,
   push: (msg, kind = "info") => {
     const id = nextId++;
     set((state) => ({
+      last: msg,
       items: [...state.items, { id, msg, kind }].slice(-MAX_TOASTS),
     }));
     if (typeof window !== "undefined") {
@@ -38,6 +41,10 @@ export const useToasts = create<ToastState>((set, get) => ({
 
 export function toast(msg: string, kind: ToastKind = "info"): void {
   useToasts.getState().push(msg, kind);
+}
+
+export function announce(msg: string): void {
+  useToasts.setState({ last: msg });
 }
 
 const KIND_ICON = {

@@ -201,6 +201,8 @@ export function DetailPanel({
   onOpenCompare,
   onTrySearch,
   onPickFork,
+  tryGene,
+  tryHap,
 }: {
   kind: InspectKind | null;
   node?: InspectorNode;
@@ -229,6 +231,8 @@ export function DetailPanel({
   onOpenCompare?: () => void;
   onTrySearch?: (query: string) => void;
   onPickFork?: () => void;
+  tryGene?: string | null;
+  tryHap?: string | null;
 }) {
   const marks = useBenchUi((s) => s.marks);
   const addMark = useBenchUi((s) => s.addMark);
@@ -530,9 +534,13 @@ export function DetailPanel({
       icon="info"
       title={tx(IX.emptyTitle, lang)}
       actions={[
-        { key: "c4a", label: tx(IX.tryC4a, lang), icon: "flag", onClick: () => onTrySearch?.("C4A") },
+        ...(tryGene
+          ? [{ key: "gene", label: lang === "zh" ? `选 ${tryGene}` : `Select ${tryGene}`, icon: "flag" as const, onClick: () => onTrySearch?.(tryGene) }]
+          : []),
         { key: "fork", label: tx(IX.tryFork, lang), icon: "target", onClick: () => onPickFork?.() },
-        { key: "hap", label: tx(IX.tryHap, lang), icon: "dna", onClick: () => onTrySearch?.("HG002#1") },
+        ...(tryHap
+          ? [{ key: "hap", label: lang === "zh" ? `选 ${tryHap}` : `Select ${tryHap}`, icon: "dna" as const, onClick: () => onTrySearch?.(tryHap) }]
+          : []),
       ]}
     />
   );

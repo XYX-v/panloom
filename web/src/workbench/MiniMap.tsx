@@ -54,10 +54,10 @@ export const MiniMap = forwardRef<
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    const bg = token("--panel-2", "#f3f5f8");
-    const navy = token("--navy", "#1d3f66");
-    const link = token("--link", "#3e6d8a");
-    const gold = token("--gold", "#c47b16");
+    const bg = token("--panel-2", "#f5f7fb");
+    const navy = token("--navy", "#3a5a96");
+    const link = token("--link", "#3a5a96");
+    const gold = token("--gold", "#c45d78");
     const line = token("--line", token("--rule", "#d0d0d0"));
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, width, height);
