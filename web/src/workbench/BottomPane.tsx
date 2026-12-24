@@ -203,7 +203,7 @@ export function BottomPane({
   }
 
   return (
-    <section className="bench__bottom" aria-label={lang === "zh" ? "第二视图" : "Second view"}>
+    <section className="bench__bottom" data-guide="dock" aria-label={lang === "zh" ? "第二视图" : "Second view"}>
       <div
         className="bench__bottom-bar"
         onDoubleClick={() => setDockMax(!dockMax)}

@@ -452,27 +452,6 @@
   height: 32px;
 }
 
-/* Welcome (SHELL) sits in the empty middle; never cover tracks / legend / zoom pad. */
-.bench__canvas > .welcome {
-  top: 42%;
-  bottom: auto;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 3;
-  width: min(320px, calc(100% - 120px));
-  max-height: calc(100% - 96px);
-  overflow: auto;
-  pointer-events: none;
-}
-
-.bench__canvas > .welcome .welcome__card {
-  pointer-events: none;
-}
-
-.bench__canvas > .welcome button {
-  pointer-events: auto;
-}
-
 .bubble-track__item {
   font-size: 11px;
 }

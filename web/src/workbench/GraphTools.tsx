@@ -193,7 +193,7 @@ export function GraphTools({
   ];
 
   return (
-    <div className="bench__tools wb-viewbar" data-surface="graph-tools">
+    <div className="bench__tools wb-viewbar" data-surface="graph-tools" data-guide="tools">
       <div className="wb-viewbar__main">
         <Segment
           label={zh ? "缩放级别" : "Zoom level"}

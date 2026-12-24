@@ -371,6 +371,14 @@
   flex-shrink: 0;
 }
 
+.bench__demo-group,
+.bench__share-group,
+.bench__pref-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .bench__more {
   display: none;
 }
@@ -737,86 +745,72 @@
   outline-offset: 1px;
 }
 
-/* Welcome: never intercepts clicks outside the card */
+/* First-visit guide: spotlight + card. Skip is always visible. */
 
-.welcome {
+.guide {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  pointer-events: none;
+}
+
+.guide__mask {
   position: absolute;
-  left: 50%;
-  bottom: 12px;
-  transform: translateX(-50%);
-  z-index: 6;
-  width: min(360px, calc(100% - 24px));
-  pointer-events: none;
-}
-
-.welcome__card {
-  pointer-events: none;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-m);
-  background: var(--panel);
-  box-shadow: var(--shadow-pop);
-  color: var(--ink);
-}
-
-.welcome__card h2 {
-  margin: 0 0 6px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.welcome__card p,
-.welcome__facts {
-  margin: 0 0 10px;
-  color: var(--mute);
-  font-size: 13px;
-}
-
-.welcome__facts {
-  padding: 0 0 0 1.1em;
-}
-
-.welcome__facts li {
-  margin: 0 0 4px;
-}
-
-.welcome__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.welcome__card button {
+  background: color-mix(in srgb, var(--ink) 46%, transparent);
   pointer-events: auto;
 }
 
-.welcome__x {
+.guide__hole {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  border-radius: 10px;
+  outline: 2px solid var(--navy);
+  pointer-events: none;
 }
 
-.wb-tour {
+.guide__card {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  z-index: 5;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 10px 12px;
+  width: min(380px, calc(100vw - 24px));
+  padding: 14px 16px 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-m);
   background: var(--panel);
+  color: var(--ink);
   box-shadow: var(--shadow-pop);
+  pointer-events: auto;
 }
 
-.wb-tour p {
-  margin: 0;
-  flex: 1;
-  font-size: 12px;
+.guide__card h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.guide__card p {
+  margin: 0 0 12px;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.guide__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.guide__count {
+  font-size: 11px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide__nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .wb-evidence {
@@ -1036,6 +1030,13 @@
   font-size: 13px;
 }
 
+.help__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 /* Tasks stay available when SIDE embeds CaseBar in the rail */
 
 .bench__tasks {
@@ -1232,9 +1233,12 @@
     z-index: 1;
   }
 
-  .welcome {
-    top: 8px;
-    bottom: auto;
+  .guide__card {
+    left: 12px !important;
+    right: 12px;
+    width: auto;
+    bottom: 12px;
+    top: auto !important;
   }
 
   .bench__workflow,
@@ -1353,7 +1357,7 @@
   .bench__side,
   .bench__detail,
   .bench__bottom,
-  .welcome__card {
+  .guide__card {
     transition: none;
   }
 }

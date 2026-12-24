@@ -7,10 +7,10 @@ export type Bookmark = { kind: "node" | "hap" | "gene" | "col"; id: string; labe
 
 const KEY = "panloom.bench.ui";
 
-type Persisted = { rail: RailSection; sideOpen: boolean; marks: Bookmark[]; welcomed: boolean };
+type Persisted = { rail: RailSection; sideOpen: boolean; marks: Bookmark[]; welcomed: boolean; guide: string };
 
 function load(): Persisted {
-  const fallback: Persisted = { rail: "tasks", sideOpen: true, marks: [], welcomed: false };
+  const fallback: Persisted = { rail: "tasks", sideOpen: true, marks: [], welcomed: false, guide: "" };
   if (typeof window === "undefined") return fallback;
   try {
     const raw = window.localStorage.getItem(KEY);
@@ -45,10 +45,12 @@ type BenchUi = Persisted & {
   removeMark: (kind: Bookmark["kind"], id: string) => void;
   isMarked: (kind: Bookmark["kind"], id: string) => boolean;
   setWelcomed: (value: boolean) => void;
+  setGuide: (value: string) => void;
 };
 
 const initial = load();
-const persist = (s: BenchUi) => save({ rail: s.rail, sideOpen: s.sideOpen, marks: s.marks, welcomed: s.welcomed });
+const persist = (s: BenchUi) =>
+  save({ rail: s.rail, sideOpen: s.sideOpen, marks: s.marks, welcomed: s.welcomed, guide: s.guide });
 
 export const useBenchUi = create<BenchUi>((set, get) => ({
   ...initial,
@@ -86,6 +88,10 @@ export const useBenchUi = create<BenchUi>((set, get) => ({
   isMarked: (kind, id) => get().marks.some((m) => m.kind === kind && m.id === id),
   setWelcomed: (welcomed) => {
     set({ welcomed });
+    persist(get());
+  },
+  setGuide: (guide) => {
+    set({ guide });
     persist(get());
   },
 }));

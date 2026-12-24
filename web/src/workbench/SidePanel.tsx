@@ -193,7 +193,7 @@ export function SidePanel({
   const title = railLabel(rail, lang);
 
   return (
-    <aside className="bench__side wb-side" aria-label={title}>
+    <aside className="bench__side wb-side" data-guide="side" aria-label={title}>
       <header className="wb-side__head">
         <h2 className="wb-side__title">{title}</h2>
         <button type="button" className="wb-icon-btn" aria-label={t(BENCH.collapse)} onClick={() => setSideOpen(false)}>

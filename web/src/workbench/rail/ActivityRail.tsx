@@ -23,7 +23,7 @@ export function ActivityRail({ lang }: { lang: Lang }) {
   }, [setRail]);
 
   return (
-    <nav className="wb-rail" role="tablist" aria-orientation="vertical" aria-label={lang === "zh" ? "工作台栏" : "Workbench rail"}>
+    <nav className="wb-rail" data-guide="rail" role="tablist" aria-orientation="vertical" aria-label={lang === "zh" ? "工作台栏" : "Workbench rail"}>
       {RAIL_META.map((item) => {
         const label = lang === "zh" ? item.zh : item.en;
         const selected = sideOpen && rail === item.id;

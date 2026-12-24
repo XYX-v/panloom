@@ -55,7 +55,8 @@ import { ActivityRail } from "./rail/ActivityRail";
 import { SidePanel } from "./SidePanel";
 import { StatusBar } from "./StatusBar";
 import { TopBar, type RegionOption } from "./TopBar";
-import { WelcomeCard } from "./WelcomeCard";
+import { GuideTour } from "./GuideTour";
+import { GUIDE_ID, type GuideStep } from "./guide";
 import { DecisionPanel } from "./DecisionPanel";
 import { Splitter, ToastHost, announce, toast, useBenchUi, useLayerStore, usePanelSize, type RailSection } from "./ui";
 import { isDecisionRegion } from "./types";
@@ -207,12 +208,12 @@ export function Workbench() {
   const inspectorOpen = useBenchUi((s) => s.inspectorOpen);
   const dockOpen = useBenchUi((s) => s.dockOpen);
   const dockMax = useBenchUi((s) => s.dockMax);
-  const welcomed = useBenchUi((s) => s.welcomed);
   const setSideOpen = useBenchUi((s) => s.setSideOpen);
   const setInspectorOpen = useBenchUi((s) => s.setInspectorOpen);
   const setDockOpen = useBenchUi((s) => s.setDockOpen);
   const openRail = useBenchUi((s) => s.openRail);
   const setWelcomed = useBenchUi((s) => s.setWelcomed);
+  const setGuide = useBenchUi((s) => s.setGuide);
   const [sideW, setSideW] = usePanelSize("side", 288, 220, 420);
   const [inspectW, setInspectW] = usePanelSize("inspect", 360, 280, 520);
   const [dockH, setDockH] = usePanelSize("dock", 280, 160, 900);
@@ -224,7 +225,13 @@ export function Workbench() {
   const [decisionCol, setDecisionCol] = useState<number | null>(null);
   const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("all");
   const [nodeSort, setNodeSort] = useState<NodeSort>("id");
-  const [tour, setTour] = useState<0 | 1 | 2 | 3 | 4 | null>(null);
+  const [guideOpen, setGuideOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const force = new URLSearchParams(window.location.search).has("guide");
+    if (force) return true;
+    if (navigator.webdriver) return false;
+    return useBenchUi.getState().guide !== GUIDE_ID;
+  });
   const jumpIndex = useRef(0);
 
   const usingGbz = region !== "ecoli" && graphKind === "gbz" && hasWalks(region);
@@ -304,9 +311,28 @@ export function Workbench() {
   }, [setInspectorOpen]);
 
   useEffect(() => {
-    if (narrow || welcomed) return;
-    openRail("tasks");
-  }, [narrow, welcomed, openRail]);
+    if (typeof navigator === "undefined" || !navigator.webdriver) return;
+    if (new URLSearchParams(window.location.search).has("guide")) return;
+    if (useBenchUi.getState().guide !== GUIDE_ID) setGuide(GUIDE_ID);
+  }, [setGuide]);
+
+  const applyGuideStep = useCallback(
+    (step: GuideStep) => {
+      setSideOpen(true);
+      if (!narrow) setInspectorOpen(true);
+      setDockOpen(true);
+      if (step.panel) setPanel(step.panel);
+      if (step.rail) openRail(step.rail);
+      if (step.bottom) setBottom(step.bottom);
+    },
+    [narrow, openRail, setDockOpen, setInspectorOpen, setPanel, setSideOpen],
+  );
+
+  const closeGuide = useCallback(() => {
+    setGuideOpen(false);
+    setGuide(GUIDE_ID);
+    setWelcomed(true);
+  }, [setGuide, setWelcomed]);
 
   useEffect(() => {
     const rail = useBenchUi.getState().rail;
@@ -1172,18 +1198,6 @@ export function Workbench() {
   }, [panel]);
 
   useEffect(() => {
-    if (welcomed || query || selected || hap || thread) return;
-    const pane = document.getElementById("graph-pane");
-    const onFirst = (event: PointerEvent) => {
-      const target = event.target;
-      if (target instanceof Element && target.closest(".welcome")) return;
-      setWelcomed(true);
-    };
-    pane?.addEventListener("pointerdown", onFirst);
-    return () => pane?.removeEventListener("pointerdown", onFirst);
-  }, [welcomed, query, selected, hap, thread, setWelcomed]);
-
-  useEffect(() => {
     const name = region === "ecoli" ? "E. coli" : region.toUpperCase();
     document.title = lang === "zh" ? `PanLoom · ${name} 泛基因组图工作台` : `PanLoom · ${name} pangenome graph workbench`;
   }, [lang, region]);
@@ -1240,9 +1254,6 @@ export function Workbench() {
     ].filter(Boolean);
     return { id: item.id, label: item[lang], coords: coordsHint, stats: parts.join(" · ") || undefined };
   });
-
-  const sessionJump = Boolean(query || selected || hap || thread);
-  const showWelcome = !welcomed && !sessionJump;
 
   const freqItems: BarItem[] = m1api.data
     ? [
@@ -1820,7 +1831,7 @@ export function Workbench() {
             {evidence}
           </p>
         ) : null}
-        <div className="bench__canvas">
+        <div className="bench__canvas" data-guide="canvas">
           {graph.data ? (
             <GraphCanvas
               ref={graphRef}
@@ -1878,98 +1889,6 @@ export function Workbench() {
               {graph.error ? (lang === "zh" ? `${t(BENCH.fetchFailed)}：${graph.error}` : `${t(BENCH.fetchFailed)}: ${graph.error}`) : t(BENCH.loading)}
             </div>
           )}
-          {showWelcome ? (
-            <WelcomeCard
-              lang={lang}
-              facts={[
-                dSummary.data
-                  ? lang === "zh"
-                    ? `${region.toUpperCase()} 单点留出可补 ${count(dSummary.data.counts.I)}。不是临床结论。`
-                    : `${region.toUpperCase()} single-site imputable ${count(dSummary.data.counts.I)}. Not clinical.`
-                  : lang === "zh"
-                    ? "图、矩阵、详情联动。数字只来自已加载 JSON。"
-                    : "Graph, matrix, and detail stay linked. Numbers come from loaded JSON.",
-                ...(region !== "ecoli" && rareV2 != null && rareNn != null
-                  ? [
-                      lang === "zh"
-                        ? `稀有位点注意力 ${acc(rareV2)} ${rareV2 < rareNn ? "低于" : "对照"}最近邻 ${acc(rareNn)}（n=${rareN != null ? count(rareN) : "—"}）。`
-                        : `Rare-site attention ${acc(rareV2)} ${rareV2 < rareNn ? "loses to" : "vs"} NN ${acc(rareNn)} (n=${rareN != null ? count(rareN) : "—"}).`,
-                    ]
-                  : []),
-                region === "ecoli"
-                  ? lang === "zh"
-                    ? "大肠杆菌走法是构图 GAF 有序节点。"
-                    : "E. coli walks are construction GAF node order."
-                  : lang === "zh"
-                    ? "SAMPLE 未映射。thread 不是矩阵单倍型。"
-                    : "SAMPLE not mapped. Threads are not matrix haplotypes.",
-              ]}
-              tryLabel={tryGene ?? "C4A"}
-              onTryC4A={() => {
-                jumpQuery(tryGene ?? "C4A");
-                setWelcomed(true);
-              }}
-              onTour={() => {
-                setTour(0);
-                setPanel("look");
-                setWelcomed(true);
-              }}
-              onHelp={() => {
-                setHelp(true);
-                setWelcomed(true);
-              }}
-              onDismiss={() => setWelcomed(true)}
-            />
-          ) : null}
-          {tour != null ? (
-            <div className="wb-tour" data-surface="tour" data-step={tour}>
-              <p>
-                {tour === 0
-                  ? lang === "zh"
-                    ? "第 1 步：看一个真实分叉。下一步会选中当前图里最长的非主干节点。"
-                    : "Step 1: look at a real fork. Next selects the longest non-backbone node on this graph."
-                  : tour === 1
-                    ? lang === "zh"
-                      ? "第 2 步：看补全。稀有位点上注意力仍低于最近邻，数字在结果页。"
-                      : "Step 2: imputation. On rare sites attention still loses to nearest-neighbour."
-                    : tour === 2
-                      ? lang === "zh"
-                        ? "第 3 步：对照两条有观测等位的单倍型，不是 thread_0。"
-                        : "Step 3: compare two haplotypes that have observed alleles, not thread_0."
-                      : tour === 3
-                        ? lang === "zh"
-                          ? "第 4 步：看对账。五类计数来自 JSON。点「仅图」看图上多出来的位点。"
-                          : "Step 4: reconcile. The five counts come from JSON. Graph-only sites are the extra ones."
-                        : lang === "zh"
-                          ? "第 5 步：结果页上的可补/稀有/缺来自冻结 attention_v2，不是临床结论。"
-                          : "Step 5: results I/R/A come from frozen attention_v2. Not clinical."}
-              </p>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => {
-                  if (tour === 0) startForkTask();
-                  if (tour === 1) {
-                    setPanel("impute");
-                    openRail("models");
-                  }
-                  if (tour === 2) startCompareTask();
-                  if (tour === 3) {
-                    setPanel("audit");
-                    openRail("audit");
-                    startReconcileTask();
-                  }
-                  if (tour === 4) setPanel("results");
-                  setTour(tour === 4 ? null : ((tour + 1) as 0 | 1 | 2 | 3 | 4));
-                }}
-              >
-                {tour === 4 ? (lang === "zh" ? "完成" : "Done") : lang === "zh" ? "下一步" : "Next"}
-              </button>
-              <button type="button" className="btn btn--quiet" onClick={() => setTour(null)}>
-                {lang === "zh" ? "退出" : "Exit"}
-              </button>
-            </div>
-          ) : null}
         </div>
         <Splitter
           name="dock"
@@ -2214,8 +2133,17 @@ export function Workbench() {
         onClose={() => setPaletteOpen(false)}
         lang={lang}
       />
+      {guideOpen ? <GuideTour lang={lang} onStep={applyGuideStep} onClose={closeGuide} /> : null}
       {help ? (
-        <HelpDialog lang={lang} t={t} onClose={() => setHelp(false)} />
+        <HelpDialog
+          lang={lang}
+          t={t}
+          onClose={() => setHelp(false)}
+          onReplayGuide={() => {
+            setHelp(false);
+            setGuideOpen(true);
+          }}
+        />
       ) : null}
     </main>
   );

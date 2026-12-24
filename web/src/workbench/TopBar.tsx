@@ -235,7 +235,7 @@ export function TopBar({
           Pan<em>Loom</em>
         </span>
       </AppLink>
-      <div className="bench__region">
+      <div className="bench__region" data-guide="region">
         <MenuButton label={regionLabel} icon="database" items={regionMenu} />
       </div>
       <button
@@ -247,7 +247,7 @@ export function TopBar({
       >
         <Icon name="search" />
       </button>
-      <div className={searchOpen ? "omnibox is-open" : "omnibox"}>
+      <div className={searchOpen ? "omnibox is-open" : "omnibox"} data-guide="search">
         <div className="omnibox__field">
           <Icon name="search" size={16} />
           <input
@@ -343,7 +343,7 @@ export function TopBar({
           </ul>
         ) : null}
       </div>
-      <div className="bench__workflow">
+      <div className="bench__workflow" data-guide="workflow">
         <Tabs
           variant="segment"
           size="sm"
@@ -358,62 +358,68 @@ export function TopBar({
         />
       </div>
       <div className="bench__top-actions">
-        <button
-          type="button"
-          className={playing ? "btn bench__play-btn is-on" : "btn bench__play-btn"}
-          aria-pressed={playing}
-          onClick={() => (playing ? stopPlay() : startPlay())}
-        >
-          <Icon name={playing ? "pause" : "play"} size={14} />
-          {playing ? t(BENCH.pause) : t(BENCH.play)}
-        </button>
-        <button type="button" className="bench__ghost-btn bench__reset-btn" onClick={resetAll}>
-          <Icon name="undo" size={14} />
-          {t(BENCH.reset)}
-        </button>
-        <button type="button" className="wb-icon-btn bench__share-btn" data-surface="copy-view" title={lang === "zh" ? "分享" : "Share"} aria-label={lang === "zh" ? "分享" : "Share"} onClick={() => void copyView()}>
-          <Icon name="share" />
-        </button>
-        <div className="bench__export">
-          <MenuButton label={lang === "zh" ? "导出" : "Export"} icon="download" align="end" items={exportMenu} />
+        <div className="bench__demo-group" data-guide="demo">
+          <button
+            type="button"
+            className={playing ? "btn bench__play-btn is-on" : "btn bench__play-btn"}
+            aria-pressed={playing}
+            onClick={() => (playing ? stopPlay() : startPlay())}
+          >
+            <Icon name={playing ? "pause" : "play"} size={14} />
+            {playing ? t(BENCH.pause) : t(BENCH.play)}
+          </button>
+          <button type="button" className="bench__ghost-btn bench__reset-btn" onClick={resetAll}>
+            <Icon name="undo" size={14} />
+            {t(BENCH.reset)}
+          </button>
         </div>
-        <button type="button" className="wb-icon-btn bench__help-btn" aria-label={t(BENCH.help)} title={t(BENCH.help)} onClick={() => setHelp(true)}>
-          <Icon name="help" />
-        </button>
-        <button
-          type="button"
-          className="wb-icon-btn bench__lang-btn"
-          onClick={() => setLang(lang === "zh" ? "en" : "zh")}
-          aria-pressed={lang === "en"}
-          aria-label={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
-          title={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
-        >
-          <Icon name="globe" />
-          <span className="bench__lang-code">{lang === "zh" ? "EN" : "中"}</span>
-        </button>
-        <button
-          type="button"
-          className="wb-icon-btn bench__theme-btn"
-          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-          aria-pressed={theme === "dark"}
-          aria-label={lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}
-          title={lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}
-        >
-          <Icon name={theme === "light" ? "sun" : "moon"} />
-          <span className="sr-only">{lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}</span>
-        </button>
-        <button
-          type="button"
-          className="wb-icon-btn bench__inspect-toggle"
-          aria-pressed={inspectorOpen}
-          aria-label={inspectorOpen ? (lang === "zh" ? "收起详情" : "Collapse inspector") : lang === "zh" ? "展开详情" : "Expand inspector"}
-          title={inspectorOpen ? (lang === "zh" ? "收起详情" : "Collapse inspector") : lang === "zh" ? "展开详情" : "Expand inspector"}
-          onClick={onToggleInspector}
-        >
-          <Icon name="panel-right" />
-        </button>
-        <div className="bench__more">
-          <MenuButton label={lang === "zh" ? "更多" : "More"} icon="more" align="end" compact items={overflowMenu} />
+        <div className="bench__share-group" data-guide="share">
+          <button type="button" className="wb-icon-btn bench__share-btn" data-surface="copy-view" title={lang === "zh" ? "分享" : "Share"} aria-label={lang === "zh" ? "分享" : "Share"} onClick={() => void copyView()}>
+            <Icon name="share" />
+          </button>
+          <div className="bench__export">
+            <MenuButton label={lang === "zh" ? "导出" : "Export"} icon="download" align="end" items={exportMenu} />
+          </div>
+          <button type="button" className="wb-icon-btn bench__help-btn" aria-label={t(BENCH.help)} title={t(BENCH.help)} onClick={() => setHelp(true)}>
+            <Icon name="help" />
+          </button>
+        </div>
+        <div className="bench__pref-group" data-guide="prefs">
+          <button
+            type="button"
+            className="wb-icon-btn bench__lang-btn"
+            onClick={() => setLang(lang === "zh" ? "en" : "zh")}
+            aria-pressed={lang === "en"}
+            aria-label={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
+            title={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
+          >
+            <Icon name="globe" />
+            <span className="bench__lang-code">{lang === "zh" ? "EN" : "中"}</span>
+          </button>
+          <button
+            type="button"
+            className="wb-icon-btn bench__theme-btn"
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            aria-pressed={theme === "dark"}
+            aria-label={lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}
+            title={lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}
+          >
+            <Icon name={theme === "light" ? "sun" : "moon"} />
+            <span className="sr-only">{lang === "zh" ? "切换明暗主题" : "Toggle colour theme"}</span>
+          </button>
+          <button
+            type="button"
+            className="wb-icon-btn bench__inspect-toggle"
+            aria-pressed={inspectorOpen}
+            aria-label={inspectorOpen ? (lang === "zh" ? "收起详情" : "Collapse inspector") : lang === "zh" ? "展开详情" : "Expand inspector"}
+            title={inspectorOpen ? (lang === "zh" ? "收起详情" : "Collapse inspector") : lang === "zh" ? "展开详情" : "Expand inspector"}
+            onClick={onToggleInspector}
+          >
+            <Icon name="panel-right" />
+          </button>
+          <div className="bench__more">
+            <MenuButton label={lang === "zh" ? "更多" : "More"} icon="more" align="end" compact items={overflowMenu} />
+          </div>
         </div>
       </div>
     </header>

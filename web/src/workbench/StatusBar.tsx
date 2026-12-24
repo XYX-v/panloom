@@ -83,7 +83,7 @@ export function StatusBar({
         : `${m2} · not deployed`;
 
   return (
-    <p className="bench__status mono" data-surface="status">
+    <p className="bench__status mono" data-surface="status" data-guide="status">
       <span className="bench__status-left">
         {last ? (
           <span className="bench__status-flash" data-surface="status-flash" title={last}>

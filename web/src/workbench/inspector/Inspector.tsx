@@ -135,6 +135,7 @@ export function Inspector({
       aria-label={tx(IX.panel, lang)}
       data-inspect={kind ?? ""}
       data-surface="inspector"
+      data-guide="inspector"
     >
       <header className="wb-inspect__head">
         <h2>{title}</h2>

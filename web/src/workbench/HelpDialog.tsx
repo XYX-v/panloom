@@ -70,7 +70,17 @@ const HOW = {
   ],
 };
 
-export function HelpDialog({ lang, t, onClose }: { lang: Lang; t: TFn; onClose: () => void }) {
+export function HelpDialog({
+  lang,
+  t,
+  onClose,
+  onReplayGuide,
+}: {
+  lang: Lang;
+  t: TFn;
+  onClose: () => void;
+  onReplayGuide?: () => void;
+}) {
   const [q, setQ] = useState("");
   const needle = q.trim().toLowerCase();
   const groups = useMemo(
@@ -125,9 +135,21 @@ export function HelpDialog({ lang, t, onClose }: { lang: Lang; t: TFn; onClose: 
         ) : (
           <p className="help__empty">{lang === "zh" ? "没有匹配的快捷键。" : "No matching shortcuts."}</p>
         )}
-        <button type="button" className="btn" onClick={onClose}>
-          {lang === "zh" ? "关闭" : "Close"}
-        </button>
+        <div className="help__actions">
+          <button
+            type="button"
+            className="btn btn--quiet"
+            data-guide-replay
+            onClick={() => {
+              onReplayGuide?.();
+            }}
+          >
+            {lang === "zh" ? "重新看导览" : "Replay guide"}
+          </button>
+          <button type="button" className="btn" onClick={onClose}>
+            {lang === "zh" ? "关闭" : "Close"}
+          </button>
+        </div>
       </div>
     </div>
   );

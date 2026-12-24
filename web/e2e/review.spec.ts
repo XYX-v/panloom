@@ -1,25 +1,37 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("ui review 2026-12-16", () => {
-  test("welcome buttons take a mouse click", async ({ page }) => {
-    await page.goto("/");
-    const card = page.locator("[data-surface=welcome]");
+  test("first-visit guide opens and can be skipped", async ({ page }) => {
+    await page.goto("/?guide=1");
+    const card = page.locator("[data-surface=guide]");
     await expect(card).toBeVisible();
-    await card.getByRole("button", { name: "试试 C4A" }).click();
+    await expect(card).toContainText("工作台导览");
+    await expect(card.getByRole("button", { name: "跳过" })).toBeVisible();
+    await card.getByRole("button", { name: "跳过" }).click();
     await expect(card).toHaveCount(0);
-    await expect(page.locator("[data-surface=search]")).toHaveValue("C4A");
   });
 
-  test("help and the tour open from the welcome card", async ({ page }) => {
+  test("guide next walks a control then skip", async ({ page }) => {
+    await page.goto("/?guide=1");
+    const card = page.locator("[data-surface=guide]");
+    await expect(card).toBeVisible();
+    await page.locator("[data-guide-next]").click();
+    await expect(card).toContainText("PanLoom");
+    await page.locator("[data-guide-skip]").click();
+    await expect(card).toHaveCount(0);
+  });
+
+  test("help can replay the guide", async ({ page }) => {
     await page.goto("/");
-    await page.locator("[data-surface=welcome]").getByRole("button", { name: "读快捷键" }).click();
+    await page.locator(".bench__help-btn").click();
     await expect(page.locator("[data-surface=help]")).toBeVisible();
-    await page.keyboard.press("Escape");
+    await page.locator("[data-guide-replay]").click();
+    await expect(page.locator("[data-surface=guide]")).toBeVisible();
+    await page.locator("[data-guide-skip]").click();
   });
 
   test("fork starter selects a node on the current graph", async ({ page }) => {
     await page.goto("/");
-    await page.locator("[data-surface=welcome]").getByRole("button", { name: "关闭" }).click();
     await page.getByRole("button", { name: "选一个分叉节点" }).click();
     const bench = page.locator("[data-bench=workbench]");
     await expect(bench).toHaveAttribute("data-level", "node");
@@ -63,7 +75,6 @@ test.describe("ui review 2026-12-16", () => {
 
   test("compare uses haplotypes that have observed alleles", async ({ page }) => {
     await page.goto("/");
-    await page.locator("[data-surface=welcome]").getByRole("button", { name: "关闭" }).click();
     await page.getByRole("button", { name: "打开对照" }).click();
     const bench = page.locator("[data-bench=workbench]");
     await expect(bench).toHaveAttribute("data-hap", "HG002#1");
