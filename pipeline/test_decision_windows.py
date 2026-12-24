@@ -37,7 +37,7 @@ class DecisionWindowPacketTests(unittest.TestCase):
         self.assertEqual(compare, public)
         self.assertFalse(compare["trained"])
         self.assertEqual(compare["model"], "attention_v2")
-        self.assertEqual(compare["skipped"], [{"id": "cfh", "reason": "no M2 matrix"}])
+        self.assertEqual(compare["skipped"], [])
         self.assertEqual([row["id"] for row in compare["windows"]], list(decision.WINDOWS))
         self.assertNotIn(POOLED_RARE, json.dumps(compare))
         for row in compare["windows"]:
@@ -147,6 +147,13 @@ class DecisionWindowPacketTests(unittest.TestCase):
         self.assertEqual(block["overlap_n"], len(set(loo["targets"]) & set(block["targets"])))
         self.assertLess(block["overlap_n"], 64)
         self.assertEqual(len(block["individuals"]), 232)
+        pop_block = loo["population_stratified"]
+        self.assertEqual(pop_block["target_rule"], "stratified_by_pop")
+        self.assertEqual(len(pop_block["targets"]), 64)
+        self.assertNotEqual(set(pop_block["targets"]), set(loo["targets"]))
+        self.assertEqual(pop_block["overlap_n"], len(set(loo["targets"]) & set(pop_block["targets"])))
+        self.assertLess(pop_block["overlap_n"], 64)
+        self.assertEqual(len(pop_block["individuals"]), 232)
         for row in loo["individuals"]:
             self.assertIn("private_rare_alleles", row)
             expect = 63 if row["id"] in loo["targets"] else 64
@@ -154,11 +161,21 @@ class DecisionWindowPacketTests(unittest.TestCase):
 
         self.assertEqual(samples["n_samples"], 232)
         self.assertEqual(samples["n_haplotypes"], 464)
-        self.assertEqual(sum(samples["population_counts"].values()), samples["n_matched"])
+        self.assertEqual(sum(samples["population_counts"].values()), samples["n_with_population"])
+        self.assertEqual(samples["n_matched_hprc"], 232)
+        self.assertEqual(samples["n_matched"], 232)
+        self.assertEqual(samples["n_matched_1000g"], 100)
         chm13 = next(row for row in samples["samples"] if row["id"] == "CHM13")
-        self.assertEqual(chm13["match"], "unmatched")
+        self.assertEqual(chm13["match"], "matched")
+        self.assertTrue(chm13["match_hprc"])
+        self.assertFalse(chm13["match_1000g"])
+        self.assertEqual(chm13["role"], "reference")
+        self.assertIsNone(chm13["pop"])
         hg002 = next(row for row in samples["samples"] if row["id"] == "HG002")
-        self.assertEqual(hg002["match"], "unmatched")
+        self.assertEqual(hg002["match"], "matched")
+        self.assertTrue(hg002["match_hprc"])
+        self.assertEqual(hg002["role"], "giab")
+        self.assertEqual(hg002["alternative_id"], "NA24385")
 
         self.assertIsNone(genes["cn"])
         self.assertEqual(genes["highlight"], decision.HIGHLIGHT[window])

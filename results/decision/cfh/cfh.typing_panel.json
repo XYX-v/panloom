@@ -1,0 +1,2183 @@
+{
+  "protocol_version": "m2-decision-1.0",
+  "generated_by": "pipeline/decision_c4.py",
+  "model": {
+    "name": "attention_v2",
+    "tau": 0.002,
+    "beta": 0.0,
+    "k": "all",
+    "m": 10,
+    "trained": false
+  },
+  "k_grid": [
+    0,
+    10,
+    25,
+    50,
+    100,
+    200,
+    400,
+    800,
+    1600,
+    2481
+  ],
+  "budget": "total_typed_sites = |must_type ∪ anchors|",
+  "default_k": [
+    100,
+    200
+  ],
+  "default_target": "rare-aware",
+  "curves": {
+    "random": [
+      {
+        "k": 0,
+        "panel": "majority",
+        "note": "No typed sites. NN has no distance, so the k=0 line is the training-fold majority.",
+        "overall": {
+          "accuracy": 0.9061168532082104,
+          "ci": [
+            0.8983059959565666,
+            0.9147234512657147
+          ],
+          "n_individuals": 232,
+          "n": 1148660,
+          "correct": 1040629,
+          "pooled_accuracy": 0.9059504117841659
+        },
+        "rare": {
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n_individuals": 231,
+          "n": 7741,
+          "correct": 0,
+          "pooled_accuracy": 0.0
+        },
+        "mid": {
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n_individuals": 218,
+          "n": 6101,
+          "correct": 0,
+          "pooled_accuracy": 0.0
+        },
+        "common": {
+          "accuracy": 0.9167994142927861,
+          "ci": [
+            0.9094973062002281,
+            0.9240630493330105
+          ],
+          "n_individuals": 232,
+          "n": 1134818,
+          "correct": 1040629,
+          "pooled_accuracy": 0.9170007877915225
+        }
+      },
+      {
+        "k": 10,
+        "panel": "random",
+        "n_repeats": 5,
+        "overall": {
+          "accuracy": 0.9521980394979856,
+          "ci": [
+            0.9491375636562216,
+            0.9551078650050036
+          ],
+          "n_individuals": 232,
+          "n": 5720150,
+          "correct": 5446473,
+          "pooled_accuracy": 0.9521556252895466
+        },
+        "rare": {
+          "accuracy": 0.09699208258596537,
+          "ci": [
+            0.0746587847048809,
+            0.12254408260122336
+          ],
+          "n_individuals": 231,
+          "n": 38562,
+          "correct": 11652,
+          "pooled_accuracy": 0.30216275089466316
+        },
+        "mid": {
+          "accuracy": 0.3785142207846638,
+          "ci": [
+            0.34935685459402654,
+            0.40669975113795714
+          ],
+          "n_individuals": 218,
+          "n": 30403,
+          "correct": 16884,
+          "pooled_accuracy": 0.5553399335591882
+        },
+        "common": {
+          "accuracy": 0.9586592014391621,
+          "ci": [
+            0.9559195447762067,
+            0.9613581167419839
+          ],
+          "n_individuals": 232,
+          "n": 5651185,
+          "correct": 5417937,
+          "pooled_accuracy": 0.9587258247606475
+        }
+      },
+      {
+        "k": 25,
+        "panel": "random",
+        "n_repeats": 5,
+        "overall": {
+          "accuracy": 0.9859172029821488,
+          "ci": [
+            0.9842392074994875,
+            0.9874506551475297
+          ],
+          "n_individuals": 232,
+          "n": 5685425,
+          "correct": 5605383,
+          "pooled_accuracy": 0.9859215450032319
+        },
+        "rare": {
+          "accuracy": 0.1660901599226998,
+          "ci": [
+            0.13112638682779315,
+            0.20563870824226646
+          ],
+          "n_individuals": 231,
+          "n": 38345,
+          "correct": 19110,
+          "pooled_accuracy": 0.49837006128569566
+        },
+        "mid": {
+          "accuracy": 0.693118294925484,
+          "ci": [
+            0.6591390652227093,
+            0.7281289681345883
+          ],
+          "n_individuals": 218,
+          "n": 29843,
+          "correct": 25120,
+          "pooled_accuracy": 0.8417384311228764
+        },
+        "common": {
+          "accuracy": 0.9899561655388109,
+          "ci": [
+            0.9887442684295716,
+            0.9911069082710896
+          ],
+          "n_individuals": 232,
+          "n": 5617237,
+          "correct": 5561153,
+          "pooled_accuracy": 0.9900157319336891
+        }
+      },
+      {
+        "k": 50,
+        "panel": "random",
+        "n_repeats": 5,
+        "overall": {
+          "accuracy": 0.9928586948694729,
+          "ci": [
+            0.9918172743319837,
+            0.993743552041707
+          ],
+          "n_individuals": 232,
+          "n": 5627550,
+          "correct": 5587373,
+          "pooled_accuracy": 0.9928606587236009
+        },
+        "rare": {
+          "accuracy": 0.19414728402673484,
+          "ci": [
+            0.15621803730133485,
+            0.23271753805659398
+          ],
+          "n_individuals": 231,
+          "n": 37906,
+          "correct": 21780,
+          "pooled_accuracy": 0.5745792222867092
+        },
+        "mid": {
+          "accuracy": 0.7204895949420048,
+          "ci": [
+            0.6846067182744722,
+            0.7586590546576532
+          ],
+          "n_individuals": 218,
+          "n": 29995,
+          "correct": 26132,
+          "pooled_accuracy": 0.8712118686447742
+        },
+        "common": {
+          "accuracy": 0.9963454382268732,
+          "ci": [
+            0.9957072999257832,
+            0.9968758656271574
+          ],
+          "n_individuals": 232,
+          "n": 5559649,
+          "correct": 5539461,
+          "pooled_accuracy": 0.9963688355146161
+        }
+      },
+      {
+        "k": 100,
+        "panel": "random",
+        "n_repeats": 5,
+        "overall": {
+          "accuracy": 0.9951601161358342,
+          "ci": [
+            0.9940622319414312,
+            0.9959852603645405
+          ],
+          "n_individuals": 232,
+          "n": 5511800,
+          "correct": 5485076,
+          "pooled_accuracy": 0.9951514931601292
+        },
+        "rare": {
+          "accuracy": 0.22314508222653312,
+          "ci": [
+            0.17961544641173657,
+            0.2662835226601381
+          ],
+          "n_individuals": 231,
+          "n": 36924,
+          "correct": 23258,
+          "pooled_accuracy": 0.6298884194561802
+        },
+        "mid": {
+          "accuracy": 0.7551240981242326,
+          "ci": [
+            0.720282181755268,
+            0.7915706243687326
+          ],
+          "n_individuals": 218,
+          "n": 29086,
+          "correct": 25391,
+          "pooled_accuracy": 0.8729629374957024
+        },
+        "common": {
+          "accuracy": 0.998262964834926,
+          "ci": [
+            0.9977310111572727,
+            0.9987106467507206
+          ],
+          "n_individuals": 232,
+          "n": 5445790,
+          "correct": 5436427,
+          "pooled_accuracy": 0.9982806902212534
+        }
+      },
+      {
+        "k": 200,
+        "panel": "random",
+        "n_repeats": 5,
+        "overall": {
+          "accuracy": 0.9955981957298112,
+          "ci": [
+            0.9945887553323133,
+            0.9964361173054042
+          ],
+          "n_individuals": 232,
+          "n": 5280300,
+          "correct": 5257013,
+          "pooled_accuracy": 0.995589833910952
+        },
+        "rare": {
+          "accuracy": 0.2591887079088614,
+          "ci": [
+            0.21916301467244773,
+            0.30387122011852896
+          ],
+          "n_individuals": 231,
+          "n": 35312,
+          "correct": 23055,
+          "pooled_accuracy": 0.6528942002718623
+        },
+        "mid": {
+          "accuracy": 0.7810440344392152,
+          "ci": [
+            0.7471171433653113,
+            0.8141712362474586
+          ],
+          "n_individuals": 218,
+          "n": 28147,
+          "correct": 25065,
+          "pooled_accuracy": 0.8905034284293175
+        },
+        "common": {
+          "accuracy": 0.9984637576785443,
+          "ci": [
+            0.9979519096478011,
+            0.9988693670443957
+          ],
+          "n_individuals": 232,
+          "n": 5216841,
+          "correct": 5208893,
+          "pooled_accuracy": 0.998476472639285
+        }
+      },
+      {
+        "k": 400,
+        "panel": "random",
+        "n_repeats": 5,
+        "overall": {
+          "accuracy": 0.9956907380626184,
+          "ci": [
+            0.9945190746333027,
+            0.9965344059867663
+          ],
+          "n_individuals": 232,
+          "n": 4817343,
+          "correct": 4796545,
+          "pooled_accuracy": 0.9956826823416974
+        },
+        "rare": {
+          "accuracy": 0.29006324693021046,
+          "ci": [
+            0.2509666483913905,
+            0.33092759785224635
+          ],
+          "n_individuals": 231,
+          "n": 32927,
+          "correct": 21743,
+          "pooled_accuracy": 0.6603395389801683
+        },
+        "mid": {
+          "accuracy": 0.8167184741403412,
+          "ci": [
+            0.7846557117315499,
+            0.847769254550749
+          ],
+          "n_individuals": 218,
+          "n": 25863,
+          "correct": 23410,
+          "pooled_accuracy": 0.9051540811197464
+        },
+        "common": {
+          "accuracy": 0.9984808908170444,
+          "ci": [
+            0.9979491799848688,
+            0.9989222527662756
+          ],
+          "n_individuals": 232,
+          "n": 4758553,
+          "correct": 4751392,
+          "pooled_accuracy": 0.9984951307676935
+        }
+      },
+      {
+        "k": 800,
+        "panel": "random",
+        "n_repeats": 5,
+        "overall": {
+          "accuracy": 0.9959110141288241,
+          "ci": [
+            0.9949026701602975,
+            0.9967835167175304
+          ],
+          "n_individuals": 232,
+          "n": 3891344,
+          "correct": 3875404,
+          "pooled_accuracy": 0.9959037288916117
+        },
+        "rare": {
+          "accuracy": 0.2992171396000388,
+          "ci": [
+            0.25768730889951563,
+            0.3423770623452593
+          ],
+          "n_individuals": 231,
+          "n": 26459,
+          "correct": 17700,
+          "pooled_accuracy": 0.6689595222797535
+        },
+        "mid": {
+          "accuracy": 0.8427291534287396,
+          "ci": [
+            0.8119169826429292,
+            0.8729391709524216
+          ],
+          "n_individuals": 218,
+          "n": 20731,
+          "correct": 18935,
+          "pooled_accuracy": 0.9133664560320294
+        },
+        "common": {
+          "accuracy": 0.9985852196160063,
+          "ci": [
+            0.9980505121521971,
+            0.9989852903834294
+          ],
+          "n_individuals": 232,
+          "n": 3844154,
+          "correct": 3838769,
+          "pooled_accuracy": 0.9985991716252782
+        }
+      },
+      {
+        "k": 1600,
+        "panel": "random",
+        "n_repeats": 5,
+        "overall": {
+          "accuracy": 0.9961309611414714,
+          "ci": [
+            0.9950187206386445,
+            0.9969392119536361
+          ],
+          "n_individuals": 232,
+          "n": 2039513,
+          "correct": 2031606,
+          "pooled_accuracy": 0.9961230940915797
+        },
+        "rare": {
+          "accuracy": 0.32777272361580223,
+          "ci": [
+            0.2873561005879514,
+            0.3688147519005108
+          ],
+          "n_individuals": 231,
+          "n": 13537,
+          "correct": 8989,
+          "pooled_accuracy": 0.6640319125360125
+        },
+        "mid": {
+          "accuracy": 0.8253437941216047,
+          "ci": [
+            0.7870485166372819,
+            0.8607263483170451
+          ],
+          "n_individuals": 217,
+          "n": 10706,
+          "correct": 9765,
+          "pooled_accuracy": 0.9121053614795441
+        },
+        "common": {
+          "accuracy": 0.99878780381518,
+          "ci": [
+            0.9983701219582577,
+            0.9991353010868923
+          ],
+          "n_individuals": 232,
+          "n": 2015270,
+          "correct": 2012852,
+          "pooled_accuracy": 0.998800160772502
+        }
+      },
+      {
+        "k": 2481,
+        "panel": "all_typed",
+        "note": "Upper bound: every site is typed, so the score is the observed call, not a model.",
+        "overall": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 232,
+          "n": 1148660,
+          "correct": 1148660,
+          "pooled_accuracy": 1.0
+        },
+        "rare": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 231,
+          "n": 7741,
+          "correct": 7741,
+          "pooled_accuracy": 1.0
+        },
+        "mid": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 218,
+          "n": 6101,
+          "correct": 6101,
+          "pooled_accuracy": 1.0
+        },
+        "common": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 232,
+          "n": 1134818,
+          "correct": 1134818,
+          "pooled_accuracy": 1.0
+        }
+      }
+    ],
+    "selected_overall": [
+      {
+        "k": 0,
+        "panel": "majority",
+        "note": "No typed sites. NN has no distance, so the k=0 line is the training-fold majority.",
+        "overall": {
+          "accuracy": 0.9061168532082104,
+          "ci": [
+            0.8983059959565666,
+            0.9147234512657147
+          ],
+          "n_individuals": 232,
+          "n": 1148660,
+          "correct": 1040629,
+          "pooled_accuracy": 0.9059504117841659
+        },
+        "rare": {
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n_individuals": 231,
+          "n": 7741,
+          "correct": 0,
+          "pooled_accuracy": 0.0
+        },
+        "mid": {
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n_individuals": 218,
+          "n": 6101,
+          "correct": 0,
+          "pooled_accuracy": 0.0
+        },
+        "common": {
+          "accuracy": 0.9167994142927861,
+          "ci": [
+            0.9094973062002281,
+            0.9240630493330105
+          ],
+          "n_individuals": 232,
+          "n": 1134818,
+          "correct": 1040629,
+          "pooled_accuracy": 0.9170007877915225
+        }
+      },
+      {
+        "k": 10,
+        "panel": "overall",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9918419512643307,
+          "ci": [
+            0.9895274841148833,
+            0.9938216738178322
+          ],
+          "n_individuals": 232,
+          "n": 1144030,
+          "correct": 1134679,
+          "pooled_accuracy": 0.9918262632972912
+        },
+        "rare": {
+          "accuracy": 0.20912433265444028,
+          "ci": [
+            0.169987822415404,
+            0.2516617703467192
+          ],
+          "n_individuals": 230,
+          "n": 7173,
+          "correct": 3897,
+          "pooled_accuracy": 0.5432873274780426
+        },
+        "mid": {
+          "accuracy": 0.7243994894753827,
+          "ci": [
+            0.6753599944941333,
+            0.7703486016518414
+          ],
+          "n_individuals": 186,
+          "n": 5642,
+          "correct": 4703,
+          "pooled_accuracy": 0.8335696561503013
+        },
+        "common": {
+          "accuracy": 0.9954108334408269,
+          "ci": [
+            0.9938603636969597,
+            0.996799024072121
+          ],
+          "n_individuals": 232,
+          "n": 1131215,
+          "correct": 1126079,
+          "pooled_accuracy": 0.9954597490309093
+        }
+      },
+      {
+        "k": 25,
+        "panel": "overall",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9958588386805868,
+          "ci": [
+            0.9947134633998511,
+            0.9967733004506999
+          ],
+          "n_individuals": 232,
+          "n": 1137085,
+          "correct": 1132368,
+          "pooled_accuracy": 0.9958516733577525
+        },
+        "rare": {
+          "accuracy": 0.2829585464521305,
+          "ci": [
+            0.23733700574387986,
+            0.33006445710214516
+          ],
+          "n_individuals": 230,
+          "n": 6939,
+          "correct": 4722,
+          "pooled_accuracy": 0.6805015131863381
+        },
+        "mid": {
+          "accuracy": 0.8173623780277597,
+          "ci": [
+            0.7728528069598822,
+            0.8571579717789631
+          ],
+          "n_individuals": 186,
+          "n": 5229,
+          "correct": 4833,
+          "pooled_accuracy": 0.9242685025817556
+        },
+        "common": {
+          "accuracy": 0.9981159324661799,
+          "ci": [
+            0.9974584059567833,
+            0.9986304046338976
+          ],
+          "n_individuals": 232,
+          "n": 1124917,
+          "correct": 1122813,
+          "pooled_accuracy": 0.9981296397867576
+        }
+      },
+      {
+        "k": 50,
+        "panel": "overall",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9964218073986054,
+          "ci": [
+            0.9953477735968504,
+            0.9972702678600471
+          ],
+          "n_individuals": 232,
+          "n": 1125510,
+          "correct": 1121476,
+          "pooled_accuracy": 0.9964158470382316
+        },
+        "rare": {
+          "accuracy": 0.3152477639095586,
+          "ci": [
+            0.2693078950872354,
+            0.36328550375240853
+          ],
+          "n_individuals": 230,
+          "n": 6763,
+          "correct": 4757,
+          "pooled_accuracy": 0.7033860712701464
+        },
+        "mid": {
+          "accuracy": 0.8349537574146944,
+          "ci": [
+            0.7885008743495213,
+            0.8788017123916826
+          ],
+          "n_individuals": 186,
+          "n": 4795,
+          "correct": 4489,
+          "pooled_accuracy": 0.9361835245046923
+        },
+        "common": {
+          "accuracy": 0.9984445751645803,
+          "ci": [
+            0.9979896964171843,
+            0.9988120221453355
+          ],
+          "n_individuals": 232,
+          "n": 1113952,
+          "correct": 1112230,
+          "pooled_accuracy": 0.9984541524230847
+        }
+      },
+      {
+        "k": 100,
+        "panel": "overall",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9965430871672857,
+          "ci": [
+            0.9955084058165543,
+            0.9974194971155658
+          ],
+          "n_individuals": 232,
+          "n": 1102360,
+          "correct": 1098542,
+          "pooled_accuracy": 0.9965365216444718
+        },
+        "rare": {
+          "accuracy": 0.2989442458066789,
+          "ci": [
+            0.2536218085990591,
+            0.34984251538758226
+          ],
+          "n_individuals": 229,
+          "n": 5723,
+          "correct": 3982,
+          "pooled_accuracy": 0.6957889218941115
+        },
+        "mid": {
+          "accuracy": 0.8463287573110149,
+          "ci": [
+            0.7997292064886801,
+            0.8893199320545141
+          ],
+          "n_individuals": 184,
+          "n": 4390,
+          "correct": 4120,
+          "pooled_accuracy": 0.9384965831435079
+        },
+        "common": {
+          "accuracy": 0.9983355683882649,
+          "ci": [
+            0.9978521014647986,
+            0.9987946181545607
+          ],
+          "n_individuals": 232,
+          "n": 1092247,
+          "correct": 1090440,
+          "pooled_accuracy": 0.9983456123019793
+        }
+      },
+      {
+        "k": 200,
+        "panel": "overall",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9967014494882295,
+          "ci": [
+            0.9956666666191589,
+            0.9975417665624102
+          ],
+          "n_individuals": 232,
+          "n": 1056060,
+          "correct": 1052570,
+          "pooled_accuracy": 0.9966952635266936
+        },
+        "rare": {
+          "accuracy": 0.29807678176319075,
+          "ci": [
+            0.2532226845189437,
+            0.3470853423654187
+          ],
+          "n_individuals": 228,
+          "n": 4892,
+          "correct": 3361,
+          "pooled_accuracy": 0.6870400654129191
+        },
+        "mid": {
+          "accuracy": 0.8589716837131072,
+          "ci": [
+            0.8178488914698746,
+            0.8967460775631869
+          ],
+          "n_individuals": 184,
+          "n": 4390,
+          "correct": 4154,
+          "pooled_accuracy": 0.9462414578587699
+        },
+        "common": {
+          "accuracy": 0.9983426446670831,
+          "ci": [
+            0.997644194025526,
+            0.9988534358756957
+          ],
+          "n_individuals": 232,
+          "n": 1046778,
+          "correct": 1045055,
+          "pooled_accuracy": 0.9983539967404741
+        }
+      },
+      {
+        "k": 400,
+        "panel": "overall",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9964092931785162,
+          "ci": [
+            0.994815892093653,
+            0.9975557748612514
+          ],
+          "n_individuals": 232,
+          "n": 963460,
+          "correct": 959993,
+          "pooled_accuracy": 0.996401511219978
+        },
+        "rare": {
+          "accuracy": 0.23060225213993057,
+          "ci": [
+            0.18873126043888588,
+            0.2745433233929331
+          ],
+          "n_individuals": 223,
+          "n": 2884,
+          "correct": 1557,
+          "pooled_accuracy": 0.539875173370319
+        },
+        "mid": {
+          "accuracy": 0.8664268913237494,
+          "ci": [
+            0.8251045195472605,
+            0.9051932920442431
+          ],
+          "n_individuals": 184,
+          "n": 4390,
+          "correct": 4152,
+          "pooled_accuracy": 0.9457858769931663
+        },
+        "common": {
+          "accuracy": 0.9980021779802123,
+          "ci": [
+            0.99676333876977,
+            0.9988973581932761
+          ],
+          "n_individuals": 232,
+          "n": 956186,
+          "correct": 954284,
+          "pooled_accuracy": 0.9980108472619343
+        }
+      },
+      {
+        "k": 800,
+        "panel": "overall",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9962228312235261,
+          "ci": [
+            0.9942855749018057,
+            0.9975472608413622
+          ],
+          "n_individuals": 232,
+          "n": 778260,
+          "correct": 775314,
+          "pooled_accuracy": 0.9962146326420477
+        },
+        "rare": {
+          "accuracy": 0.10852557114230148,
+          "ci": [
+            0.0748511091079763,
+            0.14366674137086735
+          ],
+          "n_individuals": 204,
+          "n": 1557,
+          "correct": 435,
+          "pooled_accuracy": 0.279383429672447
+        },
+        "mid": {
+          "accuracy": 0.8676365982627081,
+          "ci": [
+            0.8264930897713125,
+            0.9039523133626229
+          ],
+          "n_individuals": 184,
+          "n": 4390,
+          "correct": 4149,
+          "pooled_accuracy": 0.9451025056947608
+        },
+        "common": {
+          "accuracy": 0.9979359582665509,
+          "ci": [
+            0.996446259227151,
+            0.9990365039409903
+          ],
+          "n_individuals": 232,
+          "n": 772313,
+          "correct": 770730,
+          "pooled_accuracy": 0.9979503128912759
+        }
+      },
+      {
+        "k": 1600,
+        "panel": "overall",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9935804480902061,
+          "ci": [
+            0.9899184377426067,
+            0.9962908555658901
+          ],
+          "n_individuals": 232,
+          "n": 407860,
+          "correct": 405236,
+          "pooled_accuracy": 0.9935664198499485
+        },
+        "rare": {
+          "accuracy": 0.033915770609318996,
+          "ci": [
+            0.012244623655913977,
+            0.05871490442054958
+          ],
+          "n_individuals": 186,
+          "n": 922,
+          "correct": 52,
+          "pooled_accuracy": 0.05639913232104121
+        },
+        "mid": {
+          "accuracy": 0.868181016578881,
+          "ci": [
+            0.828162246949693,
+            0.9034092052188382
+          ],
+          "n_individuals": 184,
+          "n": 4390,
+          "correct": 4136,
+          "pooled_accuracy": 0.9421412300683372
+        },
+        "common": {
+          "accuracy": 0.9962202415005643,
+          "ci": [
+            0.9931574437558085,
+            0.9982657763725682
+          ],
+          "n_individuals": 232,
+          "n": 402548,
+          "correct": 401048,
+          "pooled_accuracy": 0.9962737362997705
+        }
+      },
+      {
+        "k": 2481,
+        "panel": "all_typed",
+        "note": "Upper bound: every site is typed, so the score is the observed call, not a model.",
+        "overall": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 232,
+          "n": 1148660,
+          "correct": 1148660,
+          "pooled_accuracy": 1.0
+        },
+        "rare": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 231,
+          "n": 7741,
+          "correct": 7741,
+          "pooled_accuracy": 1.0
+        },
+        "mid": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 218,
+          "n": 6101,
+          "correct": 6101,
+          "pooled_accuracy": 1.0
+        },
+        "common": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 232,
+          "n": 1134818,
+          "correct": 1134818,
+          "pooled_accuracy": 1.0
+        }
+      }
+    ],
+    "selected_rare_aware": [
+      {
+        "k": 0,
+        "panel": "majority",
+        "note": "No typed sites. NN has no distance, so the k=0 line is the training-fold majority.",
+        "overall": {
+          "accuracy": 0.9061168532082104,
+          "ci": [
+            0.8983059959565666,
+            0.9147234512657147
+          ],
+          "n_individuals": 232,
+          "n": 1148660,
+          "correct": 1040629,
+          "pooled_accuracy": 0.9059504117841659
+        },
+        "rare": {
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n_individuals": 231,
+          "n": 7741,
+          "correct": 0,
+          "pooled_accuracy": 0.0
+        },
+        "mid": {
+          "accuracy": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ],
+          "n_individuals": 218,
+          "n": 6101,
+          "correct": 0,
+          "pooled_accuracy": 0.0
+        },
+        "common": {
+          "accuracy": 0.9167994142927861,
+          "ci": [
+            0.9094973062002281,
+            0.9240630493330105
+          ],
+          "n_individuals": 232,
+          "n": 1134818,
+          "correct": 1040629,
+          "pooled_accuracy": 0.9170007877915225
+        }
+      },
+      {
+        "k": 10,
+        "panel": "rare-aware",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9844560451474739,
+          "ci": [
+            0.9812726846378665,
+            0.9875025060970501
+          ],
+          "n_individuals": 232,
+          "n": 1144030,
+          "correct": 1126211,
+          "pooled_accuracy": 0.984424359501062
+        },
+        "rare": {
+          "accuracy": 0.1231985330766622,
+          "ci": [
+            0.0937325974309778,
+            0.15630662087474395
+          ],
+          "n_individuals": 230,
+          "n": 7122,
+          "correct": 2086,
+          "pooled_accuracy": 0.29289525414209494
+        },
+        "mid": {
+          "accuracy": 0.6455967925232249,
+          "ci": [
+            0.588368446018866,
+            0.701020640532217
+          ],
+          "n_individuals": 186,
+          "n": 5707,
+          "correct": 4082,
+          "pooled_accuracy": 0.715261958997722
+        },
+        "common": {
+          "accuracy": 0.9900591081140264,
+          "ci": [
+            0.9876245827019068,
+            0.9922076270344325
+          ],
+          "n_individuals": 232,
+          "n": 1131201,
+          "correct": 1120043,
+          "pooled_accuracy": 0.9901361473336746
+        }
+      },
+      {
+        "k": 25,
+        "panel": "rare-aware",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9943661038566113,
+          "ci": [
+            0.9922734243287252,
+            0.9959309166426172
+          ],
+          "n_individuals": 232,
+          "n": 1137085,
+          "correct": 1130666,
+          "pooled_accuracy": 0.9943548635326295
+        },
+        "rare": {
+          "accuracy": 0.25517874457192863,
+          "ci": [
+            0.2099951176902095,
+            0.29987531982515786
+          ],
+          "n_individuals": 229,
+          "n": 6571,
+          "correct": 4307,
+          "pooled_accuracy": 0.6554557905950388
+        },
+        "mid": {
+          "accuracy": 0.8227707291537071,
+          "ci": [
+            0.7781100346519516,
+            0.8655079035642051
+          ],
+          "n_individuals": 185,
+          "n": 5389,
+          "correct": 4990,
+          "pooled_accuracy": 0.9259602894785675
+        },
+        "common": {
+          "accuracy": 0.9966283937348678,
+          "ci": [
+            0.9952645165229383,
+            0.9978629357690292
+          ],
+          "n_individuals": 232,
+          "n": 1125125,
+          "correct": 1121369,
+          "pooled_accuracy": 0.9966617042550827
+        }
+      },
+      {
+        "k": 50,
+        "panel": "rare-aware",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9952080437767111,
+          "ci": [
+            0.9936526026962368,
+            0.9964413899856703
+          ],
+          "n_individuals": 232,
+          "n": 1125510,
+          "correct": 1120106,
+          "pooled_accuracy": 0.9951986210695596
+        },
+        "rare": {
+          "accuracy": 0.2590997160616748,
+          "ci": [
+            0.21420288816744296,
+            0.3056778412374593
+          ],
+          "n_individuals": 229,
+          "n": 6082,
+          "correct": 3983,
+          "pooled_accuracy": 0.6548832620848405
+        },
+        "mid": {
+          "accuracy": 0.8440214572179636,
+          "ci": [
+            0.7987327713979209,
+            0.8801536065261159
+          ],
+          "n_individuals": 185,
+          "n": 5322,
+          "correct": 5021,
+          "pooled_accuracy": 0.9434423149192033
+        },
+        "common": {
+          "accuracy": 0.9972854363886196,
+          "ci": [
+            0.9962136189665128,
+            0.9981572214621753
+          ],
+          "n_individuals": 232,
+          "n": 1114106,
+          "correct": 1111102,
+          "pooled_accuracy": 0.9973036676940973
+        }
+      },
+      {
+        "k": 100,
+        "panel": "rare-aware",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9957003647392014,
+          "ci": [
+            0.9942923422408776,
+            0.9969082570728374
+          ],
+          "n_individuals": 232,
+          "n": 1102360,
+          "correct": 1097611,
+          "pooled_accuracy": 0.9956919699553685
+        },
+        "rare": {
+          "accuracy": 0.2763190505133615,
+          "ci": [
+            0.2312490261893137,
+            0.32629387847724023
+          ],
+          "n_individuals": 229,
+          "n": 5444,
+          "correct": 3768,
+          "pooled_accuracy": 0.692138133725202
+        },
+        "mid": {
+          "accuracy": 0.8357722590035085,
+          "ci": [
+            0.7930251859359663,
+            0.875926081366944
+          ],
+          "n_individuals": 185,
+          "n": 5190,
+          "correct": 4827,
+          "pooled_accuracy": 0.9300578034682081
+        },
+        "common": {
+          "accuracy": 0.9975034425436843,
+          "ci": [
+            0.9962006184219903,
+            0.9984205377260527
+          ],
+          "n_individuals": 232,
+          "n": 1091726,
+          "correct": 1089016,
+          "pooled_accuracy": 0.9975176921681814
+        }
+      },
+      {
+        "k": 200,
+        "panel": "rare-aware",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9957348492722154,
+          "ci": [
+            0.9942210500345587,
+            0.9969149775283912
+          ],
+          "n_individuals": 232,
+          "n": 1056060,
+          "correct": 1051547,
+          "pooled_accuracy": 0.9957265685661799
+        },
+        "rare": {
+          "accuracy": 0.27957722116616357,
+          "ci": [
+            0.23411605069317634,
+            0.32966729541513695
+          ],
+          "n_individuals": 228,
+          "n": 5041,
+          "correct": 3470,
+          "pooled_accuracy": 0.688355485022813
+        },
+        "mid": {
+          "accuracy": 0.835147055464662,
+          "ci": [
+            0.7931570040804828,
+            0.8739893480993556
+          ],
+          "n_individuals": 185,
+          "n": 4971,
+          "correct": 4627,
+          "pooled_accuracy": 0.9307986320659827
+        },
+        "common": {
+          "accuracy": 0.9975012201563561,
+          "ci": [
+            0.9962101585877648,
+            0.998446804317982
+          ],
+          "n_individuals": 232,
+          "n": 1046048,
+          "correct": 1043450,
+          "pooled_accuracy": 0.9975163663617731
+        }
+      },
+      {
+        "k": 400,
+        "panel": "rare-aware",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.996279835852572,
+          "ci": [
+            0.99483477052686,
+            0.997466327092549
+          ],
+          "n_individuals": 232,
+          "n": 963460,
+          "correct": 959868,
+          "pooled_accuracy": 0.9962717704938451
+        },
+        "rare": {
+          "accuracy": 0.20024238615419168,
+          "ci": [
+            0.15876547014557052,
+            0.24609252576312435
+          ],
+          "n_individuals": 223,
+          "n": 2817,
+          "correct": 1477,
+          "pooled_accuracy": 0.5243166489172879
+        },
+        "mid": {
+          "accuracy": 0.8590270486923044,
+          "ci": [
+            0.8141640595535257,
+            0.8982941494639272
+          ],
+          "n_individuals": 185,
+          "n": 4765,
+          "correct": 4496,
+          "pooled_accuracy": 0.9435466946484785
+        },
+        "common": {
+          "accuracy": 0.9979156308536202,
+          "ci": [
+            0.9965494716325247,
+            0.9988269142127145
+          ],
+          "n_individuals": 232,
+          "n": 955878,
+          "correct": 953895,
+          "pooled_accuracy": 0.997925467475975
+        }
+      },
+      {
+        "k": 800,
+        "panel": "rare-aware",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9961189859911163,
+          "ci": [
+            0.9941437891944581,
+            0.9975205311735993
+          ],
+          "n_individuals": 232,
+          "n": 778260,
+          "correct": 775233,
+          "pooled_accuracy": 0.9961105543134685
+        },
+        "rare": {
+          "accuracy": 0.09867502208017268,
+          "ci": [
+            0.06768281600324932,
+            0.1350927240971822
+          ],
+          "n_individuals": 203,
+          "n": 1552,
+          "correct": 427,
+          "pooled_accuracy": 0.27512886597938147
+        },
+        "mid": {
+          "accuracy": 0.8650312640349181,
+          "ci": [
+            0.8215771454237561,
+            0.9033875414072725
+          ],
+          "n_individuals": 184,
+          "n": 4486,
+          "correct": 4233,
+          "pooled_accuracy": 0.9436023183236737
+        },
+        "common": {
+          "accuracy": 0.997849565004107,
+          "ci": [
+            0.9962536865802626,
+            0.9989584196528926
+          ],
+          "n_individuals": 232,
+          "n": 772222,
+          "correct": 770573,
+          "pooled_accuracy": 0.9978646037020442
+        }
+      },
+      {
+        "k": 1600,
+        "panel": "rare-aware",
+        "must_type_median": 1725.0,
+        "must_type_min": 1633,
+        "must_type_max": 1747,
+        "overall": {
+          "accuracy": 0.9934801506225948,
+          "ci": [
+            0.9899327797692707,
+            0.9962228083578761
+          ],
+          "n_individuals": 232,
+          "n": 407860,
+          "correct": 405195,
+          "pooled_accuracy": 0.993465895160104
+        },
+        "rare": {
+          "accuracy": 0.033915770609318996,
+          "ci": [
+            0.013659274193548386,
+            0.058710797491039426
+          ],
+          "n_individuals": 186,
+          "n": 922,
+          "correct": 52,
+          "pooled_accuracy": 0.05639913232104121
+        },
+        "mid": {
+          "accuracy": 0.868181016578881,
+          "ci": [
+            0.8289214904024088,
+            0.9049894591936705
+          ],
+          "n_individuals": 184,
+          "n": 4390,
+          "correct": 4136,
+          "pooled_accuracy": 0.9421412300683372
+        },
+        "common": {
+          "accuracy": 0.9961193139517744,
+          "ci": [
+            0.992642109524709,
+            0.9982691023830917
+          ],
+          "n_individuals": 232,
+          "n": 402548,
+          "correct": 401007,
+          "pooled_accuracy": 0.9961718850919642
+        }
+      },
+      {
+        "k": 2481,
+        "panel": "all_typed",
+        "note": "Upper bound: every site is typed, so the score is the observed call, not a model.",
+        "overall": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 232,
+          "n": 1148660,
+          "correct": 1148660,
+          "pooled_accuracy": 1.0
+        },
+        "rare": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 231,
+          "n": 7741,
+          "correct": 7741,
+          "pooled_accuracy": 1.0
+        },
+        "mid": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 218,
+          "n": 6101,
+          "correct": 6101,
+          "pooled_accuracy": 1.0
+        },
+        "common": {
+          "accuracy": 1.0,
+          "ci": [
+            1.0,
+            1.0
+          ],
+          "n_individuals": 232,
+          "n": 1134818,
+          "correct": 1134818,
+          "pooled_accuracy": 1.0
+        }
+      }
+    ]
+  },
+  "recommendations": {
+    "overall": {
+      "k100": {
+        "k": 100,
+        "fit_on": "all_232_individuals",
+        "note": "This list is the panel a new sample would be offered. The curve above is leave-individual-out, with sites chosen inside each training fold.",
+        "n_must_type_in_panel": 100,
+        "n_must_type_available": 1726,
+        "sites": [
+          1885,
+          1267,
+          725,
+          937,
+          379,
+          624,
+          621,
+          1529,
+          2451,
+          1756,
+          2017,
+          968,
+          124,
+          1848,
+          658,
+          1942,
+          1509,
+          482,
+          1100,
+          1350,
+          609,
+          321,
+          430,
+          1831,
+          1651,
+          1320,
+          356,
+          1234,
+          1564,
+          709,
+          1876,
+          1276,
+          2106,
+          1778,
+          636,
+          1865,
+          1598,
+          1817,
+          1697,
+          450,
+          2413,
+          695,
+          2078,
+          855,
+          228,
+          620,
+          919,
+          1046,
+          645,
+          1415,
+          538,
+          688,
+          941,
+          1507,
+          617,
+          56,
+          646,
+          622,
+          344,
+          212,
+          1101,
+          171,
+          409,
+          1851,
+          1789,
+          168,
+          694,
+          644,
+          270,
+          2126,
+          396,
+          437,
+          439,
+          468,
+          503,
+          572,
+          602,
+          456,
+          544,
+          592,
+          662,
+          713,
+          1005,
+          1093,
+          1202,
+          2075,
+          2222,
+          2479,
+          1774,
+          2066,
+          14,
+          92,
+          779,
+          1748,
+          2286,
+          2429,
+          2457,
+          661,
+          2229,
+          1584
+        ]
+      },
+      "k200": {
+        "k": 200,
+        "fit_on": "all_232_individuals",
+        "note": "This list is the panel a new sample would be offered. The curve above is leave-individual-out, with sites chosen inside each training fold.",
+        "n_must_type_in_panel": 200,
+        "n_must_type_available": 1726,
+        "sites": [
+          1885,
+          1267,
+          725,
+          937,
+          379,
+          624,
+          621,
+          1529,
+          2451,
+          1756,
+          2017,
+          968,
+          124,
+          1848,
+          658,
+          1942,
+          1509,
+          482,
+          1100,
+          1350,
+          609,
+          321,
+          430,
+          1831,
+          1651,
+          1320,
+          356,
+          1234,
+          1564,
+          709,
+          1876,
+          1276,
+          2106,
+          1778,
+          636,
+          1865,
+          1598,
+          1817,
+          1697,
+          450,
+          2413,
+          695,
+          2078,
+          855,
+          228,
+          620,
+          919,
+          1046,
+          645,
+          1415,
+          538,
+          688,
+          941,
+          1507,
+          617,
+          56,
+          646,
+          622,
+          344,
+          212,
+          1101,
+          171,
+          409,
+          1851,
+          1789,
+          168,
+          694,
+          644,
+          270,
+          2126,
+          396,
+          437,
+          439,
+          468,
+          503,
+          572,
+          602,
+          456,
+          544,
+          592,
+          662,
+          713,
+          1005,
+          1093,
+          1202,
+          2075,
+          2222,
+          2479,
+          1774,
+          2066,
+          14,
+          92,
+          779,
+          1748,
+          2286,
+          2429,
+          2457,
+          661,
+          2229,
+          1584,
+          1626,
+          1637,
+          2477,
+          619,
+          142,
+          267,
+          268,
+          1635,
+          2142,
+          2164,
+          2294,
+          2459,
+          89,
+          184,
+          192,
+          215,
+          637,
+          1603,
+          1955,
+          1978,
+          2035,
+          2199,
+          2200,
+          2207,
+          2211,
+          2213,
+          2240,
+          2241,
+          2242,
+          2243,
+          172,
+          40,
+          641,
+          728,
+          1568,
+          1859,
+          2032,
+          2251,
+          2291,
+          2299,
+          1278,
+          1274,
+          196,
+          219,
+          976,
+          1401,
+          1403,
+          1556,
+          1557,
+          1565,
+          1581,
+          1725,
+          1763,
+          1779,
+          1957,
+          1976,
+          1991,
+          2013,
+          2014,
+          2050,
+          2113,
+          2131,
+          2148,
+          2293,
+          2295,
+          2298,
+          2301,
+          2302,
+          2308,
+          2314,
+          2319,
+          2324,
+          2330,
+          2344,
+          2345,
+          2346,
+          2347,
+          2349,
+          2370,
+          2371,
+          2372,
+          2441,
+          2473,
+          2474,
+          159,
+          177,
+          178,
+          181,
+          182,
+          183,
+          211,
+          440,
+          667,
+          708,
+          715,
+          717,
+          744,
+          745,
+          753,
+          758
+        ]
+      }
+    },
+    "rare-aware": {
+      "k100": {
+        "k": 100,
+        "fit_on": "all_232_individuals",
+        "note": "This list is the panel a new sample would be offered. The curve above is leave-individual-out, with sites chosen inside each training fold.",
+        "n_must_type_in_panel": 100,
+        "n_must_type_available": 1726,
+        "sites": [
+          1885,
+          1267,
+          624,
+          621,
+          646,
+          622,
+          1100,
+          1101,
+          1276,
+          2451,
+          482,
+          658,
+          725,
+          124,
+          1529,
+          1756,
+          56,
+          168,
+          694,
+          695,
+          270,
+          1848,
+          2126,
+          396,
+          437,
+          439,
+          468,
+          503,
+          572,
+          602,
+          620,
+          1851,
+          456,
+          544,
+          592,
+          644,
+          662,
+          713,
+          1005,
+          1093,
+          1202,
+          2075,
+          2222,
+          1789,
+          2017,
+          1774,
+          2066,
+          14,
+          92,
+          779,
+          937,
+          1748,
+          2286,
+          2429,
+          2457,
+          1584,
+          1626,
+          1637,
+          1942,
+          2477,
+          2479,
+          142,
+          267,
+          268,
+          636,
+          661,
+          1635,
+          2142,
+          2164,
+          2229,
+          89,
+          184,
+          192,
+          215,
+          617,
+          619,
+          637,
+          1603,
+          1831,
+          1955,
+          1978,
+          2035,
+          2199,
+          2200,
+          2207,
+          2211,
+          2213,
+          2240,
+          2241,
+          2242,
+          2243,
+          40,
+          641,
+          728,
+          1564,
+          1568,
+          1859,
+          2032,
+          2251,
+          2291
+        ]
+      },
+      "k200": {
+        "k": 200,
+        "fit_on": "all_232_individuals",
+        "note": "This list is the panel a new sample would be offered. The curve above is leave-individual-out, with sites chosen inside each training fold.",
+        "n_must_type_in_panel": 200,
+        "n_must_type_available": 1726,
+        "sites": [
+          1885,
+          1267,
+          624,
+          621,
+          646,
+          622,
+          1100,
+          1101,
+          1276,
+          2451,
+          482,
+          658,
+          725,
+          124,
+          1529,
+          1756,
+          56,
+          168,
+          694,
+          695,
+          270,
+          1848,
+          2126,
+          396,
+          437,
+          439,
+          468,
+          503,
+          572,
+          602,
+          620,
+          1851,
+          456,
+          544,
+          592,
+          644,
+          662,
+          713,
+          1005,
+          1093,
+          1202,
+          2075,
+          2222,
+          1789,
+          2017,
+          1774,
+          2066,
+          14,
+          92,
+          779,
+          937,
+          1748,
+          2286,
+          2429,
+          2457,
+          1584,
+          1626,
+          1637,
+          1942,
+          2477,
+          2479,
+          142,
+          267,
+          268,
+          636,
+          661,
+          1635,
+          2142,
+          2164,
+          2229,
+          89,
+          184,
+          192,
+          215,
+          617,
+          619,
+          637,
+          1603,
+          1831,
+          1955,
+          1978,
+          2035,
+          2199,
+          2200,
+          2207,
+          2211,
+          2213,
+          2240,
+          2241,
+          2242,
+          2243,
+          40,
+          641,
+          728,
+          1564,
+          1568,
+          1859,
+          2032,
+          2251,
+          2291,
+          2299,
+          172,
+          196,
+          219,
+          968,
+          976,
+          1401,
+          1403,
+          1556,
+          1557,
+          1565,
+          1581,
+          1725,
+          1763,
+          1779,
+          1957,
+          1976,
+          1991,
+          2013,
+          2014,
+          2050,
+          2078,
+          2113,
+          2131,
+          2148,
+          2293,
+          2294,
+          2295,
+          2298,
+          2301,
+          2302,
+          2308,
+          2314,
+          2319,
+          2324,
+          2330,
+          2344,
+          2345,
+          2346,
+          2347,
+          2349,
+          2370,
+          2371,
+          2372,
+          2441,
+          2459,
+          2473,
+          2474,
+          159,
+          177,
+          178,
+          181,
+          182,
+          183,
+          211,
+          344,
+          440,
+          667,
+          708,
+          709,
+          715,
+          717,
+          744,
+          745,
+          753,
+          758,
+          780,
+          788,
+          805,
+          827,
+          846,
+          852,
+          874,
+          876,
+          877,
+          878,
+          879,
+          891,
+          898,
+          913,
+          929,
+          946,
+          961,
+          972,
+          1007,
+          1021,
+          1028,
+          1055,
+          1077,
+          1115,
+          1177,
+          1188,
+          1217,
+          1218,
+          1234,
+          1274,
+          1338,
+          1346,
+          1441,
+          1469
+        ]
+      }
+    }
+  },
+  "not_clinical": true
+}

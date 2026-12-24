@@ -7,6 +7,7 @@ which is the same quantity as masking only the target site.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import sys
@@ -37,13 +38,14 @@ N_BOOT = 1000
 N_TARGET = 64
 K_GRID = (0, 10, 25, 50, 100, 200, 400, 800, 970)
 RANDOM_REPEATS = 5
-WINDOWS = ("c4", "mhc-ii", "amy1", "lpa", "kir")
+WINDOWS = ("c4", "mhc-ii", "amy1", "lpa", "kir", "cfh")
 HIGHLIGHT = {
     "c4": ["C4A", "C4B", "CYP21A2", "TNXB"],
     "mhc-ii": ["HLA-DRB1", "HLA-DRB5", "HLA-DRB6"],
     "amy1": ["AMY1B", "AMY1C", "AMYP1"],
     "lpa": ["LPA"],
     "kir": ["KIR2DL3", "KIR2DP1", "KIR2DL1", "KIR3DP1", "KIR2DL4", "KIR3DL1", "KIR2DS4"],
+    "cfh": ["CFH", "CFHR3", "CFHR1"],
 }
 PANEL_URL = (
     "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/release/20130502/"
@@ -53,11 +55,47 @@ PEDIGREE_URL = (
     "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/working/"
     "20130606_sample_info/20130606_sample_info.txt"
 )
+HPRC_URL = (
+    "https://raw.githubusercontent.com/human-pangenomics/"
+    "hprc_intermediate_assembly/main/data_tables/sample/"
+    "hprc_release2_sample_metadata.csv"
+)
+CN_REASON = (
+    "No public diploid copy-number table keyed to these 232 sample IDs passed a "
+    "match/concordance check. Gene overlap is not copy number."
+)
 UPSTREAM = ROOT / "results" / "decision" / "c4" / "upstream"
 
 
 def protocol_for(window: str) -> str:
     return PROTOCOL_C4 if window == "c4" else PROTOCOL_M2
+
+
+def relatedness_for(window: str) -> dict:
+    audit = json.loads((ROOT / "results" / "models" / "human_m2_audit.json").read_text(encoding="utf-8"))
+    block = audit["relatedness"]["per_window"]
+    if window in block:
+        return block[window]
+    cache = ROOT / "results" / "decision" / window / f"{window}.relatedness.json"
+    if cache.is_file():
+        return json.loads(cache.read_text(encoding="utf-8"))
+    import human_m2_audit as audit_mod
+
+    doc = human_m2.load_window(window)
+    haplotypes = list(doc["haplotypes"])
+    mat = human_m2.encode_calls(doc["calls"])
+    cfg = human_m2.load_config()
+    people = human_m2.unique_individuals(haplotypes)
+    folds = human_m2.individual_folds(people, int(cfg["n_folds"]), int(cfg["seed"]))
+    print(f"{window}: computing relatedness (not in frozen audit)", flush=True)
+    hap_d = audit_mod.hap_frac_dist(mat)
+    dist, people = audit_mod.individual_pair_dist(hap_d, haplotypes)
+    report = audit_mod.relatedness_report(dist, people, folds)
+    slim = {key: report[key] for key in report if key != "flagged_pairs"}
+    slim["generated_by"] = "pipeline/decision_c4.py relatedness_for"
+    slim["note"] = "Computed on this window because human_m2_audit.json has no CFH block. Same cutoff rule as the audit. flagged_pairs omitted."
+    write_json(cache, slim)
+    return slim
 
 
 def k_grid_for(n_site: int) -> tuple[int, ...]:
@@ -146,6 +184,46 @@ def load_synonyms(path: Path) -> dict[str, str]:
         out[parts[0]] = parts[1]
         out[parts[1]] = parts[0]
     return out
+
+
+def blank(value: str | None) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if text in {"", "N/A", "NA", ".", "None", "null"}:
+        return None
+    return text
+
+
+def load_hprc(path: Path) -> dict[str, dict[str, str]]:
+    rows: dict[str, dict[str, str]] = {}
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        for row in reader:
+            sid = (row.get("sample_id") or "").strip()
+            if not sid:
+                continue
+            rows[sid] = {key: (val or "").strip() for key, val in row.items()}
+    return rows
+
+
+def pop_to_super(panel: dict[str, dict[str, str]]) -> dict[str, str]:
+    mapping: dict[str, str] = {}
+    for row in panel.values():
+        pop = blank(row.get("pop"))
+        super_pop = blank(row.get("super_pop"))
+        if pop and super_pop:
+            mapping[pop] = super_pop
+    return mapping
+
+
+def sample_role(sample: str, hprc_row: dict[str, str] | None) -> str | None:
+    if sample == "CHM13":
+        return "reference"
+    collection = blank(hprc_row.get("collection") if hprc_row else None)
+    if collection == "GIAB":
+        return "giab"
+    return None
 
 
 def panel_size_after_leaveout(n_hap: int) -> int:
@@ -397,69 +475,94 @@ def stratified_sample(individuals: list[str], labels: dict[str, str], n: int, rn
     return picked[:n]
 
 
-def ensure_upstream() -> tuple[Path, Path]:
+def ensure_upstream() -> tuple[Path, Path, Path]:
     UPSTREAM.mkdir(parents=True, exist_ok=True)
     panel = UPSTREAM / "integrated_call_samples_v3.20130502.ALL.panel"
     pedigree = UPSTREAM / "20130606_sample_info.txt"
+    hprc = UPSTREAM / "hprc_release2_sample_metadata.csv"
     download(PANEL_URL, panel)
     download(PEDIGREE_URL, pedigree)
-    return panel, pedigree
+    download(HPRC_URL, hprc)
+    return panel, pedigree, hprc
 
 
-def build_samples(doc: dict, panel_path: Path, pedigree_path: Path, window: str = "c4") -> dict:
+def build_samples(doc: dict, panel_path: Path, pedigree_path: Path, window: str = "c4", hprc_path: Path | None = None) -> dict:
     panel = load_panel(panel_path)
     families = load_pedigree(pedigree_path)
     synonyms = load_synonyms(UPSTREAM / "synonyms.tsv")
-    audit = json.loads((ROOT / "results" / "models" / "human_m2_audit.json").read_text(encoding="utf-8"))
-    rel = audit["relatedness"]["per_window"][window]
+    hprc = load_hprc(hprc_path) if hprc_path and hprc_path.is_file() else {}
+    super_map = pop_to_super(panel)
+    rel = relatedness_for(window)
     samples = []
     pop_counts: dict[str, int] = defaultdict(int)
     unmatched = []
+    n_1000g = 0
+    n_hprc = 0
+    n_pop = 0
     for sample in doc["samples"]:
         key = sample
         if key not in panel and key in synonyms and synonyms[key] in panel:
             key = synonyms[key]
+        hprc_row = hprc.get(sample)
+        if hprc_row is None:
+            alias = synonyms.get(sample)
+            if alias:
+                hprc_row = hprc.get(alias)
+        kg = panel.get(key)
+        if kg is None and hprc_row:
+            alt = blank(hprc_row.get("alternative_id"))
+            if alt and alt in panel:
+                kg = panel[alt]
+                key = alt
         haps = [f"{sample}#1", f"{sample}#2"]
-        if key in panel:
-            row = panel[key]
-            samples.append(
-                {
-                    "id": sample,
-                    "haplotypes": haps,
-                    "match": "matched",
-                    "panel_id": key,
-                    "pop": row["pop"],
-                    "super_pop": row["super_pop"],
-                    "gender": row["gender"],
-                    "family_id": families.get(key),
-                    "role": None,
-                }
-            )
-            pop_counts[row["pop"]] += 1
-        else:
-            role = "reference" if sample == "CHM13" else None
-            samples.append(
-                {
-                    "id": sample,
-                    "haplotypes": haps,
-                    "match": "unmatched",
-                    "panel_id": None,
-                    "pop": None,
-                    "super_pop": None,
-                    "gender": None,
-                    "family_id": None,
-                    "role": role,
-                }
-            )
+        pop = blank(kg["pop"]) if kg else blank(hprc_row.get("population_abbreviation") if hprc_row else None)
+        super_pop = blank(kg["super_pop"]) if kg else (super_map.get(pop) if pop else None)
+        gender = blank(kg["gender"]) if kg else blank(hprc_row.get("sex") if hprc_row else None)
+        family = families.get(key) if kg else None
+        if family is None:
+            family = blank(hprc_row.get("family_id") if hprc_row else None)
+        hit_kg = kg is not None
+        hit_hprc = hprc_row is not None
+        if hit_kg:
+            n_1000g += 1
+        if hit_hprc:
+            n_hprc += 1
+        if pop:
+            pop_counts[pop] += 1
+            n_pop += 1
+        if not hit_kg and not hit_hprc:
             unmatched.append(sample)
+        samples.append(
+            {
+                "id": sample,
+                "haplotypes": haps,
+                "match": "matched" if (hit_kg or hit_hprc) else "unmatched",
+                "match_1000g": hit_kg,
+                "match_hprc": hit_hprc,
+                "panel_id": key if hit_kg else None,
+                "hprc_id": sample if hit_hprc else None,
+                "alternative_id": blank(hprc_row.get("alternative_id") if hprc_row else None),
+                "pop": pop,
+                "super_pop": super_pop,
+                "gender": gender,
+                "family_id": family,
+                "role": sample_role(sample, hprc_row),
+            }
+        )
     n = len(samples)
+    n_matched = n - len(unmatched)
     return {
         "protocol_version": protocol_for(window),
         "generated_by": "pipeline/decision_c4.py",
         "region": window,
         "n_samples": n,
         "n_haplotypes": n * 2,
-        "note": "Population fields are copied from the 1000 Genomes panel. They are not a genetic-ancestry call. Counts are individuals, not haplotypes.",
+        "note": (
+            "Roster matching uses HPRC Release 2 sample metadata plus the 1000 Genomes phase 3 panel. "
+            "Population abbreviations are copied from those tables. They are not a genetic-ancestry call. "
+            "Counts are individuals, not haplotypes. C targets stay the frozen simple-random 64 from when "
+            "only the 1000 Genomes exact match (0.431) was available."
+        ),
         "sources": {
             "panel": {"url": PANEL_URL, "sha256": sha256_file(panel_path), "fields": ["sample", "pop", "super_pop", "gender"]},
             "pedigree": {
@@ -467,12 +570,21 @@ def build_samples(doc: dict, panel_path: Path, pedigree_path: Path, window: str 
                 "sha256": sha256_file(pedigree_path),
                 "family_id": "Family ID" if families else None,
             },
+            "hprc": {
+                "url": HPRC_URL,
+                "sha256": sha256_file(hprc_path) if hprc_path and hprc_path.is_file() else None,
+                "fields": ["sample_id", "population_abbreviation", "sex", "collection", "alternative_id", "family_id"],
+            },
             "synonyms": {"path": "upstream/synonyms.tsv", "sha256": sha256_file(UPSTREAM / "synonyms.tsv")}
             if (UPSTREAM / "synonyms.tsv").is_file()
-            else {"path": None, "note": "No official synonym table was supplied. Exact sample id only."},
+            else {"path": None, "note": "Aliases come from HPRC alternative_id when present. No handwritten names."},
         },
-        "match_rate": (n - len(unmatched)) / n,
-        "n_matched": n - len(unmatched),
+        "match_rate": n_matched / n if n else 0.0,
+        "match_rate_1000g": n_1000g / n if n else 0.0,
+        "n_matched": n_matched,
+        "n_matched_1000g": n_1000g,
+        "n_matched_hprc": n_hprc,
+        "n_with_population": n_pop,
         "n_unmatched": len(unmatched),
         "unmatched": unmatched,
         "population_counts": dict(sorted(pop_counts.items())),
@@ -964,8 +1076,7 @@ def private_rare_hap_counts(mat: np.ndarray, haplotypes: list[str]) -> dict[str,
 
 
 def flagged_pair_ids(window: str) -> tuple[list[tuple[str, str]], dict[str, set[str]], dict]:
-    audit = json.loads((ROOT / "results" / "models" / "human_m2_audit.json").read_text(encoding="utf-8"))
-    rel = audit["relatedness"]["per_window"][window]
+    rel = relatedness_for(window)
     cutoff = float(rel["cutoff"])
     doc = human_m2.load_window(window)
     haplotypes = list(doc["haplotypes"])
@@ -1067,9 +1178,14 @@ def fill_protocol_gaps(window: str) -> None:
         "n_without_relative": len(without_ids),
         "mean_rare_drop_with_relative": mean_drop(loo["individuals"], with_ids),
         "mean_rare_drop_without_relative": mean_drop(loo["individuals"], without_ids),
-        "attention_v2_relatedness_constrained": json.loads(
-            (ROOT / "results" / "models" / "human_m2_attention_v2.json").read_text(encoding="utf-8")
-        )["relatedness_constrained"]["per_window"][window]["summary"]["attention_v2"],
+        "attention_v2_relatedness_constrained": (
+            json.loads((ROOT / "results" / "models" / "human_m2_attention_v2.json").read_text(encoding="utf-8"))
+            .get("relatedness_constrained", {})
+            .get("per_window", {})
+            .get(window, {})
+            .get("summary", {})
+            .get("attention_v2")
+        ),
         "note": "Relatives already in the panel can carry the same rare alleles, so unique drop can look smaller. Not a sequencing list. Constrained-split accuracy is the published model-card number, not a new decision-grid fit.",
     }
     print(f"{window}: hap-level reference drop", flush=True)
@@ -1274,6 +1390,8 @@ def build_compare() -> dict:
                 "n_must_type_available": rec.get("n_must_type_available"),
                 "n_must_type_in_panel": rec.get("n_must_type_in_panel"),
                 "match_rate": samples.get("match_rate"),
+                "match_rate_1000g": samples.get("match_rate_1000g"),
+                "n_matched_hprc": samples.get("n_matched_hprc"),
                 "cn": None,
             }
         )
@@ -1283,7 +1401,7 @@ def build_compare() -> dict:
         "model": "attention_v2",
         "not_clinical": True,
         "pooled_rare_not_used": "0.495/0.541 is the five-window pool and is not a per-window decision number.",
-        "skipped": [{"id": "cfh", "reason": "no M2 matrix"}],
+        "skipped": [],
         "windows": windows,
     }
 
@@ -1294,6 +1412,43 @@ def write_compare() -> dict:
     write_json(ROOT / "web" / "public" / "decision" / "compare.json", payload)
     print("wrote compare.json", flush=True)
     return payload
+
+
+def refresh_roster(window: str) -> dict:
+    """Rewrite samples.json from HPRC + 1000G. Do not redraw C or relabel cells."""
+    panel_path, pedigree_path, hprc_path = ensure_upstream()
+    doc = human_m2.load_window(window)
+    samples = build_samples(doc, panel_path, pedigree_path, window, hprc_path)
+    out_dir, public_dir = out_dirs(window)
+    by_id = {row["id"]: row for row in samples["samples"]}
+    loo_path = out_dir / f"{window}.loo.json"
+    if loo_path.is_file():
+        loo = json.loads(loo_path.read_text(encoding="utf-8"))
+        for row in loo.get("individuals") or []:
+            hit = by_id.get(row["id"])
+            if hit:
+                row["pop"] = hit["pop"]
+        loo["roster_note"] = (
+            "Population labels were filled from HPRC Release 2 after the frozen simple-random "
+            "64-target draw. Targets were not redrawn."
+        )
+        write_json(loo_path, loo)
+        write_json(public_dir / f"{window}.loo.json", loo)
+    genes_path = out_dir / f"{window}.genes.json"
+    if genes_path.is_file():
+        genes = json.loads(genes_path.read_text(encoding="utf-8"))
+        genes["cn"] = None
+        genes["cn_reason"] = CN_REASON
+        write_json(genes_path, genes)
+        write_json(public_dir / f"{window}.genes.json", genes)
+    write_json(out_dir / f"{window}.samples.json", samples)
+    write_json(public_dir / f"{window}.samples.json", samples)
+    print(
+        f"{window}: roster HPRC {samples['n_matched_hprc']}/{samples['n_samples']} "
+        f"1000G {samples['n_matched_1000g']}/{samples['n_samples']}",
+        flush=True,
+    )
+    return samples
 
 
 def run_sensitivity(window: str) -> dict:
@@ -1307,7 +1462,7 @@ def run_sensitivity(window: str) -> dict:
     mat = human_m2.encode_calls(doc["calls"])
     pop = {row["id"]: (row["pop"] or "unmatched") for row in samples["samples"]}
     individuals = human_m2.unique_individuals(haplotypes)
-    targets, target_rule = draw_targets(individuals, pop, samples["match_rate"], SEED_SENS)
+    targets, target_rule = draw_targets(individuals, pop, samples["match_rate_1000g"], SEED_SENS)
     print(f"{window}: sensitivity reference drop on {len(targets)} targets seed={SEED_SENS}", flush=True)
     drops = reference_drop(mat, haplotypes, targets)
     for row in drops:
@@ -1344,12 +1499,57 @@ def run_sensitivity(window: str) -> dict:
     return loo["sensitivity"]
 
 
+def run_pop_stratified(window: str) -> dict:
+    """Second C ranking with HPRC population labels. Does not replace the frozen random 64."""
+    protocol = protocol_for(window)
+    out_dir, public_dir = out_dirs(window)
+    loo_path = out_dir / f"{window}.loo.json"
+    loo = json.loads(loo_path.read_text(encoding="utf-8"))
+    samples = json.loads((out_dir / f"{window}.samples.json").read_text(encoding="utf-8"))
+    doc = human_m2.load_window(window)
+    haplotypes = list(doc["haplotypes"])
+    mat = human_m2.encode_calls(doc["calls"])
+    pop = {row["id"]: (row["pop"] or "unmatched") for row in samples["samples"]}
+    individuals = human_m2.unique_individuals(haplotypes)
+    pop_rate = samples["n_with_population"] / samples["n_samples"]
+    targets, target_rule = draw_targets(individuals, pop, pop_rate, SEED)
+    print(f"{window}: pop-stratified reference drop on {len(targets)} targets ({target_rule})", flush=True)
+    drops = reference_drop(mat, haplotypes, targets)
+    for row in drops:
+        row["n_target"] = N_TARGET if row["id"] not in targets else N_TARGET - 1
+        row["pop"] = pop.get(row["id"])
+        row["private_rare_alleles"] = next((item["private_rare_alleles"] for item in loo["individuals"] if item["id"] == row["id"]), 0)
+    primary = {row["id"]: row["rare"]["drop"] for row in loo["individuals"]}
+    second = {row["id"]: row["rare"]["drop"] for row in drops}
+    ids = [person for person in primary if primary[person] is not None and second.get(person) is not None]
+    rho = spearman([float(primary[i]) for i in ids], [float(second[i]) for i in ids])
+    overlap = sorted(set(loo["targets"]) & set(targets))
+    loo["population_stratified"] = {
+        "seed": SEED,
+        "n_target": N_TARGET,
+        "target_rule": target_rule,
+        "pop_rate": pop_rate,
+        "n_with_population": samples["n_with_population"],
+        "targets": targets,
+        "overlap_n": len(overlap),
+        "spearman_rare_drop": rho,
+        "note": "HPRC population labels now cover 229/232 people, so this redraw is stratified by pop. It does not replace the frozen simple-random 64. Not a sequencing list.",
+        "not_clinical": True,
+        "individuals": drops,
+    }
+    loo["protocol_version"] = protocol
+    write_json(loo_path, loo)
+    write_json(public_dir / f"{window}.loo.json", loo)
+    print(f"{window}: pop-stratified overlap {len(overlap)}/64 spearman {rho}", flush=True)
+    return loo["population_stratified"]
+
+
 def main(window: str = "c4") -> None:
     if window not in WINDOWS:
         raise SystemExit(f"window must be one of {WINDOWS}")
     protocol = protocol_for(window)
     out_dir, public_dir = out_dirs(window)
-    panel_path, pedigree_path = ensure_upstream()
+    panel_path, pedigree_path, hprc_path = ensure_upstream()
     doc = human_m2.load_window(window)
     haplotypes = list(doc["haplotypes"])
     if len(haplotypes) != 464 or len(doc["calls"]) != 464:
@@ -1376,7 +1576,7 @@ def main(window: str = "c4") -> None:
     rng = np.random.default_rng(SEED)
     labels, reasons, summary = label_matrix(mat, pred, doc["calls"], haplotypes, rng)
     genes_doc = json.loads((ROOT / "results" / window / "genes.json").read_text(encoding="utf-8"))
-    samples = build_samples(doc, panel_path, pedigree_path, window)
+    samples = build_samples(doc, panel_path, pedigree_path, window, hprc_path)
     labels_doc = {
         "protocol_version": protocol,
         "generated_by": "pipeline/decision_c4.py",
@@ -1397,7 +1597,7 @@ def main(window: str = "c4") -> None:
     budget = run_budget(mat, haplotypes, np.random.default_rng(SEED), grid, protocol)
     pop = {row["id"]: (row["pop"] or "unmatched") for row in samples["samples"]}
     individuals = human_m2.unique_individuals(haplotypes)
-    targets, target_rule = draw_targets(individuals, pop, samples["match_rate"], SEED)
+    targets, target_rule = draw_targets(individuals, pop, samples["match_rate_1000g"], SEED)
     private = private_rare_counts(mat, haplotypes)
     print(f"{window}: reference drop on {len(targets)} targets ({target_rule})", flush=True)
     drops = reference_drop(mat, haplotypes, targets)
@@ -1430,7 +1630,7 @@ def main(window: str = "c4") -> None:
         "start": genes_doc.get("start"),
         "end": genes_doc.get("end"),
         "cn": None,
-        "cn_reason": "v1.0 ships no copy-number table. Gene overlap is not copy number.",
+        "cn_reason": CN_REASON,
         "highlight": HIGHLIGHT[window],
         "genes": genes_doc["genes"],
     }
@@ -1483,8 +1683,28 @@ if __name__ == "__main__":
         action="store_true",
         help="Recount 0.90/0.80 labels, hap-level C rank, and relatedness split. No training.",
     )
+    parser.add_argument(
+        "--roster",
+        action="store_true",
+        help="Rebuild sample matching from HPRC Release 2 + 1000 Genomes. Does not relabel cells or redraw C.",
+    )
+    parser.add_argument(
+        "--pop-stratified",
+        action="store_true",
+        help="Extra C ranking with HPRC pop labels. Does not replace the frozen simple-random 64.",
+    )
     args = parser.parse_args()
     if args.window == "compare":
+        write_compare()
+    elif args.pop_stratified:
+        windows = WINDOWS if args.window == "all" else (args.window,)
+        for window in windows:
+            run_pop_stratified(window)
+        write_compare()
+    elif args.roster:
+        windows = WINDOWS if args.window == "all" else (args.window,)
+        for window in windows:
+            refresh_roster(window)
         write_compare()
     elif args.protocol_gaps:
         windows = WINDOWS if args.window == "all" else (args.window,)

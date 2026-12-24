@@ -2,19 +2,21 @@
 
 本文是后续执行的唯一清单。做完每一步都要按本文自检。不符合就停下来和用户讨论，不要绕过去。
 
-论文正文与福大排版不在当前执行范围（阶段 9 先不做）。人类走法、公开仓库平台、同学试用时间，必须先得到用户答复（阶段 0）。
+论文正文与福大排版不在当前执行范围（阶段 9 先不做）。同学试用、录屏、邮件仍要用户安排（阶段 7–10）。
 
-数字只引用 `results/`。不编造。不读、不改、不复制 `E:\生物信息学\landfall`。新文件先 HEAD 再下；GBZ 仍只在 Actions。不打开覆盖度训练关口，除非脚本在高置信区内写出过线标签并写入 `ml_feasibility.json`。不把 wave VCF 当独立线性集。不恢复工作台。不发明单倍型走法。执行顺序以 `docs/plan-v2.md` 为准。
+数字只引用 `results/`。不编造。不读、不改、不复制 `E:\生物信息学\landfall`。不打开覆盖度训练关口，除非脚本在高置信区内写出过线标签并写入 `ml_feasibility.json`。不把 wave VCF 当独立线性集。不发明 SAMPLE 名、拷贝数或单倍型走法。GBZ 二进制不进仓库；窗口图与 packed 走法在 `results/human/walks/` 与 `web/public/regions/`。执行顺序以 `docs/plan-v2.md` 为准。
 
 ---
 
-## 0. 总判定（2026-11-30）
+## 0. 总判定（2026-12-24）
 
 - **覆盖度/盲区 M1 仍不合格。** 大肠杆菌画布任务负类 203，低于约 300。类型特征单独就能打出高 AUROC，是标签诊断，不是盲区预测。GNN 弱于树模型，且依赖 occupancy。人类覆盖度标签以 `results/human/giab_highconf.json` 为准；未 compared 之前不得声称有覆盖度。
 - **位点级人类 M1 关口已开（任务改动）。** wave 位点对照 HGSVC3 SNV/indel：正类 16394，负类 10508，都过 300。部署 `type_snp` AUROC 0.682；GBDT 0.596，未部署。这不是覆盖度预测。
-- **M2 人类关口已开，走法仍缺。** 人类 wave VCF 按个体留出，部署 `attention`（合池 0.990，tau 0.002），优于最近邻（0.988）和众数（0.904）。GRU 0.901 低于众数，未部署。图画布 path_count 仍为 0。大肠杆菌基因块 MLP 0.954 对众数 0.937，只作诊断对照。数字见 `results/models/human_m2.json` 与 `human_m2_attention.json`。
-- **图页与对账能演示。** 导出已含 HTML/BED/GFA/VCF。验收材料里走法、公开仓库、试用、录屏、论文福大格式仍缺。
-- **任务改动已写明：** 人类 M1 改到位点级 SNV/indel；机器学习大肠杆菌线仍是探索。规格允许数据不足时改任务。是否被课程验收接受，仍要用户确认。
+- **M2 人类关口已开。** 决策台部署冻结 `attention_v2`（未重训）。六窗：C4 / MHC-II / AMY1 / LPA / KIR / CFH。合池稀有 0.495 vs 最近邻 0.541 不是窗口决策数。数字见 `results/decision/compare.json` 与 `results/models/human_m2_attention.json`。
+- **GBZ 走法已取得，SAMPLE 仍未映射。** `api/regions.json`：C4 inline 1921 节点 / 434 thread；MHC-II / AMY1 / LPA / KIR / CFH 为 deferred sidecar（AMY1 624、KIR 760）。占用是 GBWT thread 计数。`named_sample_paths=0`。人类 SV rGFA `path_count` 仍为 0。不把 `thread_i` 当样本名。
+- **工作台与公开页。** https://github.com/XYX-v/panloom ，demo https://xyx-v.github.io/panloom/ 。产品版本 `v1.12.1`。
+- **课程仍缺：** 用户测试 2 轮 × ≥3 人、3 分钟录屏、福大论文、邮件/QQ。
+- **仍做不到、也不做：** thread→SAMPLE、拷贝数（Yilmaz AMY1 只对上 99/232，未过 ≥100）、重训、临床声明。
 
 ---
 
@@ -44,7 +46,7 @@
 
 | 要求 | 现状 | 判定 |
 |---|---|---|
-| 单倍型 ≥40、个体 ≥20 | 人类 wave VCF 232 个个体；图走法仍 0 | 矩阵条件满足；走法仍不满足 |
+| 单倍型 ≥40、个体 ≥20 | 人类 wave VCF 232 个个体；GBZ 六窗 packed `thread_i` 走法已取得；SV `path_count` 仍 0；`sample_map` not_obtained | 矩阵满足；GBZ 走法满足（thread，不是样本名）；按样本着色仍不满足 |
 | 按个体留出 | 人类 leave-individual-out + 位点块；细菌仍有 leave-strain-out | 人类满足 |
 | 众数 / 最近邻 / Li–Stephens | 人类已做，分数在 `results/models/human_m2.json` | 满足 |
 | 序列模型 GRU/Transformer | 人类 GRU 低于众数，未部署；细菌仍是 sklearn MLP | 探索，未部署更差模型 |
@@ -64,8 +66,8 @@
 ### 满足
 
 - 图主画布、四级语义缩放、气泡展开折叠
-- 区段 ≥3（C4、MHC-II、AMY1、LPA、KIR），含复杂位点
-- 线性轨道、矩阵位置（人类为空）
+- 区段 ≥5（C4、MHC-II、AMY1、LPA、KIR、CFH），含复杂位点
+- 线性轨道、人类 wave 等位矩阵（464 单倍型）；GBZ 走法按窗 inline 或 deferred
 - 大肠杆菌 18 株构图、minimap2 独立线性对账、核心/壳/云
 - 文献复现 3 项（`results/reproduce.json`）
 - OpenAPI、CLI、Dockerfile、`CITATION.cff`、LICENSE、NOTICE、CONTRIBUTING、CHANGELOG
@@ -80,29 +82,28 @@
 - 会话导出：`panloom export` 写出 HTML、表、GFA、BED、对账 VCF、`reproduce.sh`；图页另导出会话 JSON/HTML 和本窗 BED/GFA/VCF
 - `docker compose up`：Docker Hub 拉 nginx 曾 401，未实测通过
 - 坐标往返：五个窗口 10 万点，结果在 `results/coordinates_roundtrip.json`（mapped 100000，mismatch 0）
-- 联动：`web/e2e/link.spec.ts` 按规格表七行各一条。路径切换断言 `path_count` 为 0，不编走法
+- 联动：`web/e2e/linkage.spec.ts`。GBZ 点 `thread_0` 断言 packed 走法；SV 示意仍断言 `path_count 0`。不编 SAMPLE
 - `make data`：有分项 target，不是一条命令从公开源重建且校验 sha256
 
 ### 不满足
 
-1. 按样本着色的人类走法（SV rGFA `path_count` 仍为 0。GBZ 窗口有 `thread_i` 局部走法，`sample_map` 为 `not_obtained`。对照比较 wave VCF 两行，不是走法。对账已对照 HGSVC3，状态 `compared`）
-2. 公开演示链接；GitHub Pages 未开
+1. 按样本着色的人类走法（SV rGFA `path_count` 仍为 0。GBZ 六窗有 `thread_i` 局部走法，`sample_map` 为 `not_obtained`。对照比较 wave VCF 两行，不是 GBZ 路径。对账已对照 HGSVC3，状态 `compared`）
+2. ~~公开演示链接~~ https://xyx-v.github.io/panloom/ （Pages 随 `master` 推送构建）
 3. ~~公开 GitHub 仓库~~ https://github.com/XYX-v/panloom
 4. ~~CI~~ `.github/workflows/ci.yml` 与 `gbz-walks.yml` 已在该仓库跑过
-5. release tag
-6. ~~`demo-data/`~~ 目录说明离线用 `web/public/regions/`；`pip install` 未实测
+5. ~~release tag~~ `v1.0.0` 起至 `v1.12.0` 已打；本版 `v1.12.1` 以 CHANGELOG / `CITATION.cff` 为准
+6. ~~`demo-data/`~~ 目录说明离线用 `web/public/regions/`；`pip install -e .` 已在 1.12.0 实测
 7. ~~大肠杆菌对账失败归因~~ 已写入 `docs/failures-attribution.md`（30 条，脚本统计 6803 条失败）
 8. ~~气泡分类核对 ≥40~~ 已写入 `docs/bubble-checks.md`（40 条一致，核对人：用户/协作者）
 9. 用户测试：2 轮 × ≥3 人，一次未做
 10. 3 分钟录屏
 11. ~~性能预算实测~~ 见 `results/perf.json`（C4 预览 5192）
 12. ~~Lighthouse/axe~~ 见 `results/lighthouse.json`、`results/axe.json`。axe 严重项 0。Lighthouse 无障碍 0.97；`target-size` 记为轨道/矩阵跨度的 essential 例外
-13. ~~Playwright E2E~~ `web/e2e/`，联动表七行、首屏/帧率、axe/Lighthouse
+13. ~~Playwright E2E~~ `web/e2e/`，含 C4 / MHC-II / AMY1 / KIR GBZ 走法加载
 14. ~~架构文档~~ `docs/architecture.md`、`data-dictionary.md`、`evaluation.md`、`paper-notes.md`
-15. ~~DATA_MANIFEST 的 sha256~~ 已填现有文件；GBZ 仍为 null（文件未取得）
+15. ~~DATA_MANIFEST 的 sha256~~ 已填现有文件；全基因组 GBZ 二进制仍为 null（不进仓库）
 16. 论文福大格式与案例图（阶段 9 暂不做）
 17. 邮件与 QQ 确认（阶段 10）
-18. 工作区未提交（HEAD 仍为旧提交）
 
 ---
 
@@ -171,10 +172,10 @@
 
 ### 阶段 6：发布
 
-32. 建公开仓库并推送，未登录状态打开验证（先有阶段 0-B）。
-33. 静态站点，未登录浏览器完成一个完整案例。
-34. README 顶部放链接；curl 示例实测。
-35. 打 `v1.0.0`，发布说明只引用 `results/`。
+32. ~~建公开仓库并推送~~ https://github.com/XYX-v/panloom
+33. ~~静态站点~~ https://xyx-v.github.io/panloom/ ；`pages.yml` 在 `master` 推送后构建。
+34. ~~README 顶部放链接；curl 示例实测~~
+35. ~~打 `v1.0.0`~~ 已存在；后续版本见 CHANGELOG。发布说明只引用 `results/`。
 
 ### 阶段 7：用户测试
 
@@ -210,5 +211,4 @@
 | 2026-11-20 | 阶段 2 第 7–8 步 | 不发明走法，不打开人类关口。第 7 步需要另下染色体图，是否算白名单要用户定。 | 停在第 7 步；第 8 步已按“没有走法”执行 |
 | 2026-11-20 | 阶段 0 答复 | A 先走法；B GitHub；C 试用暂无人；下一步曾选阶段 5 | 已记录 |
 | 2026-11-20 | 阶段 2 第 7 步体积 | 官方 chroms 仅 `.vg`/`.full.og`。chr1+chr6+chr19 的 `.vg` 合计约 78 GB（39.67+26.98+11.66）。剪裁全基因组 GFA 63.64 GB、GBZ 5.49 GB。开工包禁止下碱基级全 GFA/GBZ。未下载。 | **停下来讨论** |
-
-停下来讨论的条件：需要阶段 0 答复；白名单没有走法却有人要求编走法；测试失败且原因不是一眼能修；Docker/网络/账号必须用户操作。
+| 2026-12-24 | 阶段 2 走法 + 阶段 6 发布 | 本机 HPRC GBZ 5.115 GB 抽出六窗。AMY1/KIR packed sidecar deferred（624 / 760 thread），占用真实。`sample_map` 仍 not_obtained。验收本文改口径。工作台 `v1.12.1`。 | 走法取得（thread_i）；SAMPLE 仍缺；课程 7–10 未做 |

@@ -89,7 +89,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           python3 -c "import sys; sys.path.insert(0,'pipeline'); import gbz_walk_extract; gbz_walk_extract.guard_output_size()"
-          git add results/human/gbz_walks.json results/human/gbz_samples.json results/human/walks web/public/gbz_walks.json web/public/regions/*.gbz.json
+          # Packed walks are written before shrink. Do not re-run pack_walks.py
+          # on the shrunk graph.json — that would zero AMY1/KIR path bodies.
+          git add results/human/gbz_walks.json results/human/gbz_samples.json results/human/walks web/public/gbz_walks.json web/public/regions/*.gbz.json web/public/regions/*.walks.json web/public/regions/*.walks.paths.json
           if git diff --cached --quiet; then
             echo "no walk slices to commit"
             exit 0

@@ -434,19 +434,21 @@ export function DetailPanel({
             <Kv k={tx(IX.downstream, lang)}>
               <NeighbourChips ids={neighbours.outs} onJump={onJumpNode} moreLabel={tx(IX.more, lang)} />
             </Kv>
-            {m1Score != null ? (
-              <Kv k={tx(IX.m1, lang)}>
-                <span className="mono" data-surface="m1-score">
-                  {m1Score}
-                </span>
-              </Kv>
-            ) : (
-              <Kv k={tx(IX.m1, lang)}>
-                <span className="wb-inspect__hint" data-surface="m1-score">
-                  {tx(IX.noM1, lang)}
-                </span>
-              </Kv>
-            )}
+            {m1Score !== undefined ? (
+              m1Score != null ? (
+                <Kv k={tx(IX.m1, lang)}>
+                  <span className="mono" data-surface="m1-score">
+                    {m1Score}
+                  </span>
+                </Kv>
+              ) : (
+                <Kv k={tx(IX.m1, lang)}>
+                  <span className="wb-inspect__hint" data-surface="m1-score">
+                    {tx(IX.noM1, lang)}
+                  </span>
+                </Kv>
+              )
+            ) : null}
           </dl>
         </div>
         {node.preview ? (

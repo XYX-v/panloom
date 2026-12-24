@@ -29,7 +29,6 @@ export function bubbleForNode(bubbleIds: readonly string[], nodeId: string): str
 }
 
 export function demoFocusId(nodeIds: readonly string[]): string | null {
-  if (nodeIds.includes("s349695")) return "s349695";
   return nodeIds[0] ?? null;
 }
 

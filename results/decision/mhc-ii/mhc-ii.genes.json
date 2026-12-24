@@ -8,7 +8,7 @@
   "start": 32510000,
   "end": 32600000,
   "cn": null,
-  "cn_reason": "v1.0 ships no copy-number table. Gene overlap is not copy number.",
+  "cn_reason": "No public diploid copy-number table keyed to these 232 sample IDs passed a match/concordance check. Gene overlap is not copy number.",
   "highlight": [
     "HLA-DRB1",
     "HLA-DRB5",

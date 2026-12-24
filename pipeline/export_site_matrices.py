@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WINDOWS = ("c4", "mhc-ii", "amy1", "lpa", "kir")
+WINDOWS = ("c4", "mhc-ii", "amy1", "lpa", "kir", "cfh")
 
 
 def compact_sites(doc: dict) -> dict:

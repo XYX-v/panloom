@@ -23,6 +23,7 @@ WALKS_MAP = {
     "obtained": "inline",
     "inline": "inline",
     "deferred": "deferred",
+    "occupancy_only": "occupancy_only",
     "dropped_over_size": "dropped_over_size",
 }
 

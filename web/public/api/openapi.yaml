@@ -60,7 +60,7 @@ paths:
                             named_sample_paths: { type: integer }
                             walks:
                               type: string
-                              enum: [inline, deferred, dropped_over_size, none]
+                              enum: [inline, deferred, occupancy_only, dropped_over_size, none]
   /api/failures.json:
     get:
       summary: Non-match reconcile records and E. coli failure examples

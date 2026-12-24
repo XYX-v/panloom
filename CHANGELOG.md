@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.12.1
+
+- 样本名册改用 HPRC Release 2 官方表：232/232 对上。1000 Genomes phase 3 仍是 100/232。CHM13 标 reference，HG002 标 GIAB（alternative_id NA24385）。没有手写别名。C 的 64 个目标仍是当时按 1000G 0.431 冻结的随机抽，没有重抽。
+- CFH 从本机 wave VCF 抽出 464×2481 等位，用冻结 attention_v2 做决策包（未重训）。主标签 I 1,135,222。
+- 拷贝数仍是 null：Yilmaz et al. 2024 的 1KG AMY1 表只对上 99/232，未过 ≥100 关口，不填 cn。
+- 额外做了按 HPRC 人群分层的 C 重抽，不替换冻结的随机 64。
+- GBZ 抽取在 20 MB 收缩之前先写出 `*.walks.json` / `*.walks.paths.json`。Actions 提交这些 packed 文件，不再从已收缩的 graph.json 重 pack。thread→sample 仍是 not_obtained。AMY1/KIR 已从本机 GBZ 重新抽出：占用按真实 GBWT thread 计数；路径体放到 deferred sidecar（约 8.1 MB / 10.7 MB），不编 SAMPLE。
+- 工作台默认链级视口；欢迎卡写已加载 JSON 里的可补计数与稀有位点输给最近邻；5 步路线含对照与结果页；会话导出一个 zip；GitHub Pages 构建复制 `data.html` 等深链；compose 默认 `8088`。人类节点不再显示「无预计算 M1」。状态栏 `v1.12.1`。
+- `docs/acceptance.md` 改到当前口径：GBZ 六窗走法已取得，SAMPLE 仍未映射，Pages 已开。Playwright 覆盖 AMY1/KIR deferred sidecar。
+- 不做临床声明。
+
 ## 1.12.0
 
 - 五窗决策台（C4 / MHC-II / AMY1 / LPA / KIR）来自冻结 `attention_v2` 新推理，未重训。CFH 无 M2，未做。

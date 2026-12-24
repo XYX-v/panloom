@@ -3,12 +3,14 @@ import { Icon } from "./ui/Icon";
 
 export function WelcomeCard({
   lang,
+  facts,
   onTryC4A,
   onTour,
   onHelp,
   onDismiss,
 }: {
   lang: Lang;
+  facts?: readonly string[];
   onTryC4A: () => void;
   onTour: () => void;
   onHelp: () => void;
@@ -32,7 +34,15 @@ export function WelcomeCard({
           <Icon name="x" size={12} />
         </button>
         <h2>{title}</h2>
-        <p>{lead}</p>
+        {facts?.length ? (
+          <ul className="welcome__facts">
+            {facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>{lead}</p>
+        )}
         <div className="welcome__actions">
           <button type="button" className="btn" onClick={onTryC4A}>
             {lang === "zh" ? "试试 C4A" : "Try C4A"}

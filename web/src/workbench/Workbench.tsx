@@ -22,6 +22,7 @@ import {
   toBed,
   toGfa,
   toReconcileVcf,
+  zipStore,
 } from "../data/export";
 import { useJson } from "../data/useJson";
 import {
@@ -170,7 +171,7 @@ export function Workbench() {
   const resetView = useSession((s) => s.resetView);
   const graphRef = useRef<GraphHandle>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const [zoom, setZoom] = useState<ZoomLevel>("overview");
+  const [zoom, setZoom] = useState<ZoomLevel>("chain");
   const [thread2, setThread2] = useState<string | null>(null);
   const [threadFilter, setThreadFilter] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -216,7 +217,7 @@ export function Workbench() {
   const [decisionCol, setDecisionCol] = useState<number | null>(null);
   const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("all");
   const [nodeSort, setNodeSort] = useState<NodeSort>("id");
-  const [tour, setTour] = useState<0 | 1 | 2 | null>(null);
+  const [tour, setTour] = useState<0 | 1 | 2 | 3 | 4 | null>(null);
   const jumpIndex = useRef(0);
 
   const usingGbz = region !== "ecoli" && graphKind === "gbz" && hasWalks(region);
@@ -243,7 +244,7 @@ export function Workbench() {
     masks: Record<string, Record<string, number>>;
     paired_vs_nn?: { mean: number; ci: [number, number] };
   }>("human_m2_attention_v2.json");
-  const m1api = useJson<M1Api>("api/models/m1.json");
+  const m1api = useJson<M1Api>("api/models/m1.json", true);
   const m2api = useJson<M2Api>("api/models/m2.json");
   const coverage = useJson<Coverage>("ecoli_coverage.json");
   const mash = useJson<Mash>("ecoli_mash.json");
@@ -642,8 +643,10 @@ export function Workbench() {
       }
     }
     const span = Math.max(g.end - g.start, 1);
-    const origin = node ? (node.so ?? node.x) : g.start + span / 2;
-    const length = node?.length ?? 1;
+    const fallbackId = node ? null : focusNode(g.nodes);
+    const focus = node ?? (fallbackId ? g.nodes.find((item) => item.id === fallbackId) : undefined);
+    const origin = focus ? (focus.so ?? focus.x) : g.start + span / 2;
+    const length = focus?.length ?? 1;
     const frac = zoom === "node" ? 0.03 : zoom === "bubble" ? 0.12 : 0.35;
     const pad = Math.max(zoom === "node" ? Math.max(length * 8, 800) : 400, Math.round(span * frac));
     return {
@@ -692,7 +695,7 @@ export function Workbench() {
 
   const resetAll = useCallback(() => {
     stopPlay();
-    setZoom("overview");
+    setZoom("chain");
     resetView();
     setFilled(new Set());
     setReconcileCat(null);
@@ -886,7 +889,7 @@ export function Workbench() {
   function changeRegion(next: RegionId) {
     stopPlay();
     sessionChangeRegion(next);
-    setZoom("overview");
+    setZoom("chain");
     setFilled(new Set());
     setReconcileCat(null);
     setSelectedGene(null);
@@ -977,67 +980,54 @@ export function Workbench() {
           }
         : null,
     };
-    downloadBlob(`panloom-${region}-session.json`, new Blob([sessionJson(snapshot)], { type: "application/json" }));
-    downloadBlob(
-      `panloom-${region}-session.html`,
-      new Blob([sessionHtml(snapshot, lang === "zh" ? BENCH.limit.zh : BENCH.limit.en)], { type: "text/html" }),
-    );
-    if (displayRows.length) scheduleCsv(displayRows, matrix.bubbles, `panloom-${region}.csv`);
+    const files: { name: string; body: string }[] = [
+      { name: `panloom-${region}-session.json`, body: sessionJson(snapshot) },
+      { name: `panloom-${region}-session.html`, body: sessionHtml(snapshot, lang === "zh" ? BENCH.limit.zh : BENCH.limit.en) },
+    ];
+    if (displayRows.length) files.push({ name: `panloom-${region}.csv`, body: completionCsv(displayRows, matrix.bubbles) });
     if (dCells.data && decisionOn) {
-      downloadBlob(
-        `panloom-${region}-decision.csv`,
-        new Blob(
-          [
-            decisionCsv({
-              haplotypes: dCells.data.haplotypes,
-              labels: dCells.data.labels,
-              reasons: dCells.data.reasons,
-              observed: displayRows,
-              sites: dSummary.data?.sites ?? [],
-              hap,
-            }),
-          ],
-          { type: "text/csv" },
-        ),
-      );
+      files.push({
+        name: `panloom-${region}-decision.csv`,
+        body: decisionCsv({
+          haplotypes: dCells.data.haplotypes,
+          labels: dCells.data.labels,
+          reasons: dCells.data.reasons,
+          observed: displayRows,
+          sites: dSummary.data?.sites ?? [],
+          hap,
+        }),
+      });
     }
     const chrom = genes.data?.chrom ?? graph.data?.reference ?? region;
     const bedRows = (genes.data?.genes ?? [])
       .filter((gene) => gene.start != null && gene.end != null)
       .map((gene) => ({ chrom, start: gene.start, end: gene.end, name: gene.symbol }));
-    downloadBlob(`panloom-${region}.bed`, new Blob([toBed(bedRows)], { type: "text/plain" }));
+    files.push({ name: `panloom-${region}.bed`, body: toBed(bedRows) });
     if (graph.data) {
       const selectedWalk = graphPaths[0];
       const walk =
         selectedWalk && selectedWalk.nodes.length && (graph.data.path_count ?? 0) > 0
           ? { name: selectedWalk.id, nodes: selectedWalk.nodes }
           : null;
-      downloadBlob(
-        `panloom-${region}.gfa`,
-        new Blob(
-          [
-            toGfa(
-              {
-                region_id: graph.data.region_id,
-                reference: graph.data.reference,
-                path_count: graph.data.path_count,
-                nodes: graph.data.nodes,
-                edges: graph.data.edges,
-              },
-              walk,
-            ),
-          ],
-          { type: "text/plain" },
+      files.push({
+        name: `panloom-${region}.gfa`,
+        body: toGfa(
+          {
+            region_id: graph.data.region_id,
+            reference: graph.data.reference,
+            path_count: graph.data.path_count,
+            nodes: graph.data.nodes,
+            edges: graph.data.edges,
+          },
+          walk,
         ),
-      );
+      });
     }
-    downloadBlob(
-      `panloom-${region}.vcf`,
-      new Blob([toReconcileVcf(chrom, reconcile.data?.records ?? [])], { type: "text/plain" }),
-    );
-    downloadBlob("reproduce.sh", new Blob([reproduceSh(region)], { type: "text/plain" }));
+    files.push({ name: `panloom-${region}.vcf`, body: toReconcileVcf(chrom, reconcile.data?.records ?? []) });
+    files.push({ name: "reproduce.sh", body: reproduceSh(region) });
+    downloadBlob(`panloom-${region}-session.zip`, zipStore(files));
     markCase("export");
-    toast(lang === "zh" ? "已导出会话包" : "Exported session pack", "ok");
+    toast(lang === "zh" ? "已导出会话 zip" : "Exported session zip", "ok");
   }
 
   function stepMismatch(dir: 1 | -1) {
@@ -1388,11 +1378,6 @@ export function Workbench() {
   }, [graphBubbles, hierarchy.data]);
   function runTrySearch(q: string): boolean {
     if (!graph.data) return false;
-    if (q === "s349695" && graph.data.nodes.some((item) => item.id === "s349695")) {
-      onSelectNode("s349695");
-      setZoom("node");
-      return true;
-    }
     setQuery(q);
     const next = searchHits(q, {
       nodes: graph.data.nodes,
@@ -1825,6 +1810,23 @@ export function Workbench() {
           {showWelcome ? (
             <WelcomeCard
               lang={lang}
+              facts={[
+                dSummary.data
+                  ? lang === "zh"
+                    ? `${region.toUpperCase()} 单点留出可补 ${count(dSummary.data.counts.I)}。不是临床结论。`
+                    : `${region.toUpperCase()} single-site imputable ${count(dSummary.data.counts.I)}. Not clinical.`
+                  : lang === "zh"
+                    ? "图、矩阵、详情联动。数字只来自已加载 JSON。"
+                    : "Graph, matrix, and detail stay linked. Numbers come from loaded JSON.",
+                ...(rareV2 != null && rareNn != null
+                  ? [
+                      lang === "zh"
+                        ? `稀有位点注意力 ${acc(rareV2)} ${rareV2 < rareNn ? "低于" : "对照"}最近邻 ${acc(rareNn)}（n=${rareN != null ? count(rareN) : "—"}）。`
+                        : `Rare-site attention ${acc(rareV2)} ${rareV2 < rareNn ? "loses to" : "vs"} NN ${acc(rareNn)} (n=${rareN != null ? count(rareN) : "—"}).`,
+                    ]
+                  : []),
+                lang === "zh" ? "SAMPLE 未映射。thread 不是矩阵单倍型。" : "SAMPLE not mapped. Threads are not matrix haplotypes.",
+              ]}
               onTryC4A={() => {
                 jumpQuery("C4A");
                 setWelcomed(true);
@@ -1852,9 +1854,17 @@ export function Workbench() {
                     ? lang === "zh"
                       ? "第 2 步：看补全。稀有位点上注意力仍低于最近邻，数字在结果页。"
                       : "Step 2: imputation. On rare sites attention still loses to nearest-neighbour."
-                    : lang === "zh"
-                      ? "第 3 步：看对账。五类计数来自 JSON。点「仅图」看图上多出来的位点。"
-                      : "Step 3: reconcile. The five counts come from JSON. Graph-only sites are the extra ones."}
+                    : tour === 2
+                      ? lang === "zh"
+                        ? "第 3 步：对照两条有观测等位的单倍型，不是 thread_0。"
+                        : "Step 3: compare two haplotypes that have observed alleles, not thread_0."
+                      : tour === 3
+                        ? lang === "zh"
+                          ? "第 4 步：看对账。五类计数来自 JSON。点「仅图」看图上多出来的位点。"
+                          : "Step 4: reconcile. The five counts come from JSON. Graph-only sites are the extra ones."
+                        : lang === "zh"
+                          ? "第 5 步：结果页上的可补/稀有/缺来自冻结 attention_v2，不是临床结论。"
+                          : "Step 5: results I/R/A come from frozen attention_v2. Not clinical."}
               </p>
               <button
                 type="button"
@@ -1865,15 +1875,17 @@ export function Workbench() {
                     setPanel("impute");
                     openRail("models");
                   }
-                  if (tour === 2) {
+                  if (tour === 2) startCompareTask();
+                  if (tour === 3) {
                     setPanel("audit");
                     openRail("audit");
                     startReconcileTask();
                   }
-                  setTour(tour === 2 ? null : ((tour + 1) as 0 | 1 | 2));
+                  if (tour === 4) setPanel("results");
+                  setTour(tour === 4 ? null : ((tour + 1) as 0 | 1 | 2 | 3 | 4));
                 }}
               >
-                {tour === 2 ? (lang === "zh" ? "完成" : "Done") : lang === "zh" ? "下一步" : "Next"}
+                {tour === 4 ? (lang === "zh" ? "完成" : "Done") : lang === "zh" ? "下一步" : "Next"}
               </button>
               <button type="button" className="btn btn--quiet" onClick={() => setTour(null)}>
                 {lang === "zh" ? "退出" : "Exit"}
@@ -2012,7 +2024,7 @@ export function Workbench() {
         compareId={hap2}
         thread={thread}
         geneSymbols={overlapGenes.map((item) => item.symbol)}
-        m1Score={node && m1nodes.data?.nodes ? (m1nodes.data.nodes[node.id] ?? null) : null}
+        m1Score={node && m1nodes.data?.nodes ? (m1nodes.data.nodes[node.id] ?? null) : undefined}
         loading={graph.loading}
         error={graph.error}
         lang={lang}

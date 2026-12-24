@@ -33,6 +33,8 @@ test.describe("ui review 2026-12-16", () => {
     await page.goto("/");
     const bench = page.locator("[data-bench=workbench]");
     await expect.poll(async () => bench.getAttribute("data-window")).not.toBe("");
+    await page.getByRole("radio", { name: "总览", exact: true }).click();
+    await expect(bench).toHaveAttribute("data-level", "overview");
     const overview = await bench.getAttribute("data-window");
     await page.getByRole("radio", { name: "链", exact: true }).click();
     await expect(bench).toHaveAttribute("data-level", "chain");
@@ -114,12 +116,15 @@ test.describe("ui review 2026-12-16", () => {
     await expect(card).toContainText("k=200");
     await expect(card).toContainText("0.90/0.80");
     await expect(card).toContainText("次排序");
+    await expect(card).toContainText("人群分层");
     await expect(page.locator("[data-surface=decision-hap-rank]")).toBeVisible();
+    await expect(page.locator("[data-surface=decision-pop-rank]")).toBeVisible();
     await expect(page.locator("[data-surface=decision-sensitivity]")).toBeVisible();
     const table = page.locator("[data-surface=decision-compare]");
     await expect(table).toBeVisible();
     await expect(table.locator("[data-window=c4]")).toHaveAttribute("data-current", "1");
     await expect(table.locator("[data-window=amy1]")).toBeVisible();
+    await expect(table.locator("[data-window=cfh]")).toBeVisible();
   });
 
   test("AMY1 results panel uses that window's packet counts", async ({ page }) => {

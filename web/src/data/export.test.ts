@@ -8,6 +8,7 @@ import {
   toBed,
   toGfa,
   toReconcileVcf,
+  zipStore,
   type SessionSnapshot,
 } from "./export";
 
@@ -187,5 +188,22 @@ describe("session bundle strings", () => {
     expect(sh).toContain("python -m panloom export --region c4");
     expect(sh).not.toMatch(/AUROC/i);
     expect(sh).not.toContain("SAMPLE");
+  });
+});
+
+describe("zip store", () => {
+  it("packs named files without inventing extra members", async () => {
+    const blob = zipStore([
+      { name: "panloom-c4-session.json", body: sessionJson(snap) },
+      { name: "reproduce.sh", body: reproduceSh("c4") },
+    ]);
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const text = new TextDecoder().decode(bytes);
+    expect(text).toContain("panloom-c4-session.json");
+    expect(text).toContain("reproduce.sh");
+    expect(text).toContain('"region": "c4"');
+    expect(text).not.toMatch(/AUROC/i);
+    expect(bytes[0]).toBe(0x50);
+    expect(bytes[1]).toBe(0x4b);
   });
 });

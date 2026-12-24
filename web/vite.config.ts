@@ -17,8 +17,9 @@ function copyIndexTo404() {
     async closeBundle() {
       const dist = resolve(root, outDir);
       const src = resolve(dist, "index.html");
+      const copies = ["404.html", "data.html", "look.html", "impute.html", "audit.html", "results.html"];
       try {
-        await copyFile(src, resolve(dist, "404.html"));
+        for (const name of copies) await copyFile(src, resolve(dist, name));
       } catch (error) {
         const code = error && typeof error === "object" && "code" in error ? error.code : "";
         if (code !== "ENOENT") throw error;

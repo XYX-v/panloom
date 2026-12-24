@@ -159,13 +159,16 @@ class DecisionPacketTests(unittest.TestCase):
     def test_samples_are_individuals(self) -> None:
         self.assertEqual(self.samples["n_samples"], 232)
         self.assertEqual(self.samples["n_haplotypes"], 464)
-        self.assertEqual(sum(self.samples["population_counts"].values()), self.samples["n_matched"])
+        self.assertEqual(sum(self.samples["population_counts"].values()), self.samples["n_with_population"])
+        self.assertEqual(self.samples["n_matched_hprc"], 232)
         chm13 = next(row for row in self.samples["samples"] if row["id"] == "CHM13")
-        self.assertEqual(chm13["match"], "unmatched")
+        self.assertEqual(chm13["match"], "matched")
         self.assertEqual(chm13["role"], "reference")
         self.assertIsNone(chm13["pop"])
         hg002 = next(row for row in self.samples["samples"] if row["id"] == "HG002")
-        self.assertEqual(hg002["match"], "unmatched")
+        self.assertEqual(hg002["match"], "matched")
+        self.assertEqual(hg002["role"], "giab")
+        self.assertEqual(hg002["alternative_id"], "NA24385")
 
     def test_genes_cn_null_and_highlight(self) -> None:
         self.assertIsNone(self.genes["cn"])

@@ -4,12 +4,7 @@
   "model": "attention_v2",
   "not_clinical": true,
   "pooled_rare_not_used": "0.495/0.541 is the five-window pool and is not a per-window decision number.",
-  "skipped": [
-    {
-      "id": "cfh",
-      "reason": "no M2 matrix"
-    }
-  ],
+  "skipped": [],
   "windows": [
     {
       "id": "c4",
@@ -65,7 +60,9 @@
       },
       "n_must_type_available": 745,
       "n_must_type_in_panel": 100,
-      "match_rate": 0.43103448275862066,
+      "match_rate": 1.0,
+      "match_rate_1000g": 0.43103448275862066,
+      "n_matched_hprc": 232,
       "cn": null
     },
     {
@@ -122,7 +119,9 @@
       },
       "n_must_type_available": 1597,
       "n_must_type_in_panel": 100,
-      "match_rate": 0.43103448275862066,
+      "match_rate": 1.0,
+      "match_rate_1000g": 0.43103448275862066,
+      "n_matched_hprc": 232,
       "cn": null
     },
     {
@@ -179,7 +178,9 @@
       },
       "n_must_type_available": 3263,
       "n_must_type_in_panel": 100,
-      "match_rate": 0.43103448275862066,
+      "match_rate": 1.0,
+      "match_rate_1000g": 0.43103448275862066,
+      "n_matched_hprc": 232,
       "cn": null
     },
     {
@@ -236,7 +237,9 @@
       },
       "n_must_type_available": 2453,
       "n_must_type_in_panel": 100,
-      "match_rate": 0.43103448275862066,
+      "match_rate": 1.0,
+      "match_rate_1000g": 0.43103448275862066,
+      "n_matched_hprc": 232,
       "cn": null
     },
     {
@@ -293,7 +296,68 @@
       },
       "n_must_type_available": 3955,
       "n_must_type_in_panel": 100,
-      "match_rate": 0.43103448275862066,
+      "match_rate": 1.0,
+      "match_rate_1000g": 0.43103448275862066,
+      "n_matched_hprc": 232,
+      "cn": null
+    },
+    {
+      "id": "cfh",
+      "protocol_version": "m2-decision-1.0",
+      "n_haplotypes": 464,
+      "n_sites": 2481,
+      "n_cells": 1151184,
+      "counts": {
+        "I": 1135222,
+        "R": 12521,
+        "A": 917,
+        "?": 2524
+      },
+      "frac_I": 0.9861342756674867,
+      "frac_R": 0.010876627889199294,
+      "frac_A": 0.0007965711823652865,
+      "frac_unevaluable": 0.0021925252609487278,
+      "k100_rare_aware": {
+        "overall": {
+          "accuracy": 0.9957003647392014,
+          "ci": [
+            0.9942923422408776,
+            0.9969082570728374
+          ],
+          "n": 1102360
+        },
+        "rare": {
+          "accuracy": 0.2763190505133615,
+          "ci": [
+            0.2312490261893137,
+            0.32629387847724023
+          ],
+          "n": 5444
+        }
+      },
+      "k100_random": {
+        "overall": {
+          "accuracy": 0.9951601161358342,
+          "ci": [
+            0.9940622319414312,
+            0.9959852603645405
+          ],
+          "n": 5511800
+        },
+        "rare": {
+          "accuracy": 0.22314508222653312,
+          "ci": [
+            0.17961544641173657,
+            0.2662835226601381
+          ],
+          "n": 36924
+        }
+      },
+      "n_must_type_available": 1726,
+      "n_must_type_in_panel": 100,
+      "match_rate": 1.0,
+      "match_rate_1000g": 0.43103448275862066,
+      "n_matched_hprc": 232,
       "cn": null
     }
   ]

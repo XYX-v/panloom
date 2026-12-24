@@ -746,10 +746,19 @@
   font-weight: 700;
 }
 
-.welcome__card p {
+.welcome__card p,
+.welcome__facts {
   margin: 0 0 10px;
   color: var(--mute);
   font-size: 12px;
+}
+
+.welcome__facts {
+  padding: 0 0 0 1.1em;
+}
+
+.welcome__facts li {
+  margin: 0 0 4px;
 }
 
 .welcome__actions {

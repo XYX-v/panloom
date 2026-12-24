@@ -59,7 +59,13 @@ describe("static api", () => {
     expect(c4?.gbz.walks).toBe("inline");
     expect(c4?.gbz.named_sample_paths).toBe(0);
     const amy1 = api.regions.find((item) => item.id === "amy1");
-    expect(amy1?.gbz.walks).toBe("dropped_over_size");
+    expect(amy1?.gbz.walks).toBe("deferred");
+    expect(amy1?.gbz.path_count).toBeGreaterThan(0);
+    expect(amy1?.gbz.named_sample_paths).toBe(0);
+    const kir = api.regions.find((item) => item.id === "kir");
+    expect(kir?.gbz.walks).toBe("deferred");
+    expect(kir?.gbz.path_count).toBeGreaterThan(0);
+    expect(kir?.gbz.named_sample_paths).toBe(0);
     const ecoli = api.regions.find((item) => item.id === "ecoli");
     expect(ecoli?.gbz.walks).toBe("none");
   });

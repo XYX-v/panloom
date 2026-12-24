@@ -47,15 +47,15 @@ test.describe("workbench", () => {
   test("PLAY walks overview to chain and RESET returns", async ({ page }) => {
     await page.goto("/");
     await expect.poll(async () => page.locator("canvas.graph-canvas").getAttribute("data-ready")).toBe("1");
-    await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-level", "overview");
+    await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-level", "chain");
     await page.getByRole("button", { name: "PLAY" }).click();
     await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-playing", "1");
     await expect
       .poll(async () => page.locator("[data-bench=workbench]").getAttribute("data-level"), { timeout: 4000 })
-      .toBe("chain");
+      .toBe("overview");
     await page.getByRole("button", { name: "RESET", exact: true }).click();
     await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-playing", "0");
-    await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-level", "overview");
+    await expect(page.locator("[data-bench=workbench]")).toHaveAttribute("data-level", "chain");
   });
 
   test("graph and matrix stay linked on a column click", async ({ page }) => {

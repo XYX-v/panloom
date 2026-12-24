@@ -68,7 +68,7 @@ export function ExportSection({
       key: "session",
       icon: "download",
       label: t(BENCH.exportSession),
-      file: `JSON+HTML+BED+GFA+VCF+reproduce.sh`,
+      file: `panloom-${region}-session.zip`,
       surface: "export-session",
       onClick: () => run(`panloom-${region}-session.json`, exportSession),
     },

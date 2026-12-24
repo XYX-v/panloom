@@ -21,7 +21,7 @@ test("export-session triggers a download", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.locator("[data-surface=export-session]").first().click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/panloom-|reproduce\.sh/);
+  expect(file.suggestedFilename()).toMatch(/panloom-.*session\.zip/);
 });
 
 test("api/regions.json C4 gbz.node_count is at least 1000", async ({ request }) => {

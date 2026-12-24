@@ -90,7 +90,7 @@ Set-Location E:\生物信息学\panloom
 docker compose up --build
 ```
 
-图页 `http://127.0.0.1:8080/`。
+图页 `http://127.0.0.1:8088/`（`PANLOOM_WEB_PORT` 可改）。
 
 ## 局限（必须读）
 

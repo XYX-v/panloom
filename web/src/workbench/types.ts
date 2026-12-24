@@ -1,6 +1,6 @@
 export type BottomKind = "matrix" | "haps" | "nodes" | "reconcile" | "failures" | "bubbles" | "scores";
 export type DecisionFilter = "all" | "hard" | "panel";
-export const DECISION_REGIONS = ["c4", "mhc-ii", "amy1", "lpa", "kir"] as const;
+export const DECISION_REGIONS = ["c4", "mhc-ii", "amy1", "lpa", "kir", "cfh"] as const;
 export function isDecisionRegion(id: string): boolean {
   return (DECISION_REGIONS as readonly string[]).includes(id);
 }
@@ -83,6 +83,13 @@ export interface DecisionLoo {
     mean_rare_drop_without_relative: number | null;
     note: string;
   };
+  population_stratified?: {
+    seed: number;
+    target_rule: string;
+    overlap_n: number;
+    spearman_rare_drop: number | null;
+    individuals: { id: string; pop: string | null; private_rare_alleles: number; rare: { drop: number | null; n?: number } }[];
+  };
 }
 export interface DecisionCompareWindow {
   id: string;
@@ -105,8 +112,12 @@ export interface DecisionSamples {
   n_samples: number;
   n_haplotypes: number;
   n_matched: number;
+  n_matched_1000g?: number;
+  n_matched_hprc?: number;
+  n_with_population?: number;
   n_unmatched: number;
   match_rate: number;
+  match_rate_1000g?: number;
   unmatched: string[];
   population_counts: Record<string, number>;
   note: string;

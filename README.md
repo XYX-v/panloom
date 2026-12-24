@@ -17,7 +17,7 @@
 数字只引用 `results/`。模型限制写在 `docs/model-card-m1.md` 和 `docs/model-card-m2.md`。
 
 - **矩阵**是同一张 Minigraph-Cactus 图的 wave VCF：464 条单倍型 × 位点。C4 有 970 个位点。这不是独立的短读长变异集，也不是图走法。
-- **GBZ** C4 窗口：1921 节点、434 条 thread。占用是有多少 GBWT thread 经过该节点，不是独立覆盖度。`vg chunk -T` 把相同局部走法收成 `thread_i`；SAMPLE 未映射（`named_sample_paths=0`）。AMY1 / KIR 走法列表因体积丢掉，未编。
+- **GBZ** C4 窗口：1921 节点、434 条 thread（inline）。MHC-II / AMY1 / LPA / KIR / CFH 走法在 deferred sidecar（AMY1 624、KIR 760 thread）。占用是有多少 GBWT thread 经过该节点，不是独立覆盖度。`vg chunk -T` 把相同局部走法收成 `thread_i`；SAMPLE 未映射（`named_sample_paths=0`）。
 - **SV rGFA** 没有 P/W 行，窗口 `path_count` 为 0。
 - **大肠杆菌**图上有 18 条有序 GAF 走法（构图占用，不是独立样本）。40 株扩展的负类仍低于 300，训练关口仍关；18 株结果未覆盖。
 - **M2** 部署 `attention_v2`。合池超过最近邻，稀有位点仍输：0.495 vs 0.541（n=52023）。
@@ -39,7 +39,7 @@ npm run dev
 
 然后打开 `http://127.0.0.1:5191/`。预览和 Playwright 用 `5192`。不要占用 5173。
 
-REST 与 CLI 见 `docs/usage.md`。仓库根目录执行 `D:\Anaconda\python.exe -m panloom serve --port 8088`，或 `docker compose up --build` 后打开 `http://127.0.0.1:8080/`。`python -m panloom eval-m2` 打印已发表 M2 分数；`python -m panloom export-demo` 重写 `web/public/api/`。`panloom train` 在人类 `m1_train` 打开时拟合位点级 M1；大肠杆菌 `ecoli_m1_train` 仍关。
+REST 与 CLI 见 `docs/usage.md`。仓库根目录执行 `D:\Anaconda\python.exe -m panloom serve --port 8088`，或 `docker compose up --build` 后打开 `http://127.0.0.1:8088/`（`PANLOOM_WEB_PORT` 可改）。`python -m panloom eval-m2` 打印已发表 M2 分数；`python -m panloom export-demo` 重写 `web/public/api/`。`panloom train` 在人类 `m1_train` 打开时拟合位点级 M1；大肠杆菌 `ecoli_m1_train` 仍关。
 
 装有 GNU make 时，在仓库根目录执行 `make test`，它会跑同一套 `npm test`。`make stage-f` 写坐标往返和性能/无障碍结果，并在 `http://127.0.0.1:5192/` 跑 Playwright。
 

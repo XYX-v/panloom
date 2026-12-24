@@ -1,0 +1,111 @@
+{
+  "n_individuals": 232,
+  "nearest_median": 0.0008062890873867198,
+  "nearest_p5": 0.0,
+  "nearest_p50": 0.0008062890873867198,
+  "pair_p1": 0.0,
+  "cutoff": 0.0,
+  "cutoff_rule": "min(1st percentile of pairwise min-hap Hamming fraction, 0.5 * median nearest-individual distance)",
+  "n_flagged_pairs": 434,
+  "n_split_across_folds": 351,
+  "closest": [
+    {
+      "a": "CHM13",
+      "b": "HG01192",
+      "dist": 0.0,
+      "fold_a": 2,
+      "fold_b": 2,
+      "split_across_folds": false
+    },
+    {
+      "a": "CHM13",
+      "b": "HG02698",
+      "dist": 0.0,
+      "fold_a": 2,
+      "fold_b": 3,
+      "split_across_folds": true
+    },
+    {
+      "a": "CHM13",
+      "b": "HG03688",
+      "dist": 0.0,
+      "fold_a": 2,
+      "fold_b": 4,
+      "split_across_folds": true
+    },
+    {
+      "a": "CHM13",
+      "b": "NA20752",
+      "dist": 0.0,
+      "fold_a": 2,
+      "fold_b": 0,
+      "split_across_folds": true
+    },
+    {
+      "a": "CHM13",
+      "b": "NA20762",
+      "dist": 0.0,
+      "fold_a": 2,
+      "fold_b": 4,
+      "split_across_folds": true
+    },
+    {
+      "a": "CHM13",
+      "b": "NA21106",
+      "dist": 0.0,
+      "fold_a": 2,
+      "fold_b": 1,
+      "split_across_folds": true
+    },
+    {
+      "a": "CHM13",
+      "b": "NA21144",
+      "dist": 0.0,
+      "fold_a": 2,
+      "fold_b": 4,
+      "split_across_folds": true
+    },
+    {
+      "a": "HG002",
+      "b": "HG01261",
+      "dist": 0.0,
+      "fold_a": 3,
+      "fold_b": 2,
+      "split_across_folds": true
+    },
+    {
+      "a": "HG002",
+      "b": "NA20827",
+      "dist": 0.0,
+      "fold_a": 3,
+      "fold_b": 4,
+      "split_across_folds": true
+    },
+    {
+      "a": "HG00253",
+      "b": "HG01071",
+      "dist": 0.0,
+      "fold_a": 0,
+      "fold_b": 3,
+      "split_across_folds": true
+    },
+    {
+      "a": "HG00253",
+      "b": "HG01346",
+      "dist": 0.0,
+      "fold_a": 0,
+      "fold_b": 3,
+      "split_across_folds": true
+    },
+    {
+      "a": "HG00253",
+      "b": "HG01784",
+      "dist": 0.0,
+      "fold_a": 0,
+      "fold_b": 0,
+      "split_across_folds": false
+    }
+  ],
+  "generated_by": "pipeline/decision_c4.py relatedness_for",
+  "note": "Computed on this window because human_m2_audit.json has no CFH block. Same cutoff rule as the audit. flagged_pairs omitted."
+}

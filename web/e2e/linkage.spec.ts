@@ -30,6 +30,46 @@ test("MHC-II GBZ opens with >=1000 nodes and a thread walk loads", async ({ page
   await expect(canvas).toHaveAttribute("data-path-source", "walks");
 });
 
+for (const region of ["amy1", "kir"] as const) {
+  test(`${region} GBZ deferred sidecar thread walk loads`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.goto(`/?region=${region}`);
+    const bench = page.locator("[data-bench=workbench]");
+    const canvas = page.locator("canvas.graph-canvas");
+    await expect.poll(async () => canvas.getAttribute("data-ready"), { timeout: 90_000 }).toBe("1");
+    await expect.poll(async () => Number(await bench.getAttribute("data-node-count")), { timeout: 90_000 }).toBeGreaterThanOrEqual(1000);
+    await expect(page.locator("[data-surface=status]")).toContainText("SAMPLE not mapped");
+    await openRail(page, "haps");
+    await expect(page.locator("[data-surface=thread-picker]")).toBeVisible();
+    await page.locator("[data-surface=thread-row][data-thread=thread_0]").click();
+    await expect(bench).toHaveAttribute("data-thread", "thread_0");
+    await expect.poll(async () => Number(await bench.getAttribute("data-pathcount")), { timeout: 90_000 }).toBeGreaterThanOrEqual(1);
+    await expect(canvas).toHaveAttribute("data-path-source", "walks");
+  });
+}
+
+test("AMY1 and KIR publish deferred walk sidecars", async ({ request }) => {
+  for (const id of ["amy1", "kir"] as const) {
+    const index = await request.get(`/regions/${id}.walks.json`);
+    expect(index.ok()).toBeTruthy();
+    const body = (await index.json()) as {
+      walks: string;
+      path_walks: number;
+      named_sample_paths: number;
+      sample_map: string;
+    };
+    expect(body.walks).toBe("deferred");
+    expect(body.path_walks).toBeGreaterThan(0);
+    expect(body.named_sample_paths).toBe(0);
+    expect(body.sample_map).toBe("not_obtained");
+    const paths = await request.get(`/regions/${id}.walks.paths.json`);
+    expect(paths.ok()).toBeTruthy();
+    const packed = (await paths.json()) as { path_walks: number; region_id: string };
+    expect(packed.region_id).toBe(id);
+    expect(packed.path_walks).toBe(body.path_walks);
+  }
+});
+
 test("C4 default GBZ window, thread walk, and SV schematic toggle", async ({ page }) => {
   await page.goto("/");
   const bench = page.locator("[data-bench=workbench]");
@@ -102,7 +142,7 @@ test("gene track is visible and the status bar is not clinical", async ({ page }
   const status = page.locator("[data-surface=status]");
   await expect(status).toBeVisible();
   await expect(status).toContainText(/不能用于临床|not for clinical use/);
-  await expect(status).toContainText("v1.12.0");
+  await expect(status).toContainText("v1.12.1");
   await expect(status).toContainText("MIT");
   await expect(status).toContainText("SAMPLE not mapped");
 });

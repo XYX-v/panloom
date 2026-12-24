@@ -157,6 +157,7 @@ class GbzWalkExtractTests(unittest.TestCase):
             dest = walks / "tiny.graph.json"
             on_disk = json.loads(dest.read_text(encoding="utf-8"))
             public_doc = json.loads((public / "tiny.gbz.json").read_text(encoding="utf-8"))
+            packed = json.loads((public / "tiny.walks.json").read_text(encoding="utf-8"))
         self.assertEqual(payload["status"], "obtained")
         self.assertEqual(payload["path_status"], "obtained")
         self.assertEqual(on_disk["path_count"], payload["path_count"])
@@ -166,6 +167,9 @@ class GbzWalkExtractTests(unittest.TestCase):
         self.assertEqual(public_doc["node_count"], on_disk["node_count"])
         self.assertEqual(on_disk.get("sequences"), "dropped_over_size")
         self.assertTrue(all("preview" not in node for node in on_disk["nodes"]))
+        self.assertIn(packed.get("walks"), ("obtained", "deferred"))
+        self.assertGreater(packed.get("path_walks") or 0, 0)
+        self.assertTrue(any(node.get("occupancy", 0) > 0 for node in packed.get("nodes") or []))
 
     def test_shrink_drops_walk_lists_only_after_sequences_if_still_over(self) -> None:
         payload = {

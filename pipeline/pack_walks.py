@@ -4,8 +4,9 @@ Nodes become integer indices. Paths are lists of those indices (a JSON
 array of ints, or base64 of little-endian Uint16/Uint32 when that is
 smaller). Occupancy is how many packed paths visit the node — honest
 GBWT-thread occupancy, not an independent coverage. Previews are dropped
-or clipped to 16 bp. AMY1/KIR walks were dropped_over_size; names stay,
-node lists are not invented.
+or clipped to 16 bp. If extract packed first, AMY1/KIR keep deferred path
+bodies. If graph.json already says dropped_over_size, names stay and node
+lists are not invented.
 
 C4 uncompressed target: < 2.5 MB with all paths. Other windows that cannot
 fit ~3 MB with walks keep nodes+edges+occupancy and defer path bodies.
@@ -25,7 +26,7 @@ WALKS = ROOT / "results" / "human" / "walks"
 PUBLIC = ROOT / "web" / "public" / "regions"
 C4_MAX_BYTES = int(2.5 * 1024 * 1024)
 OTHER_MAX_BYTES = 3 * 1024 * 1024
-DEFER_MAX_BYTES = 6 * 1024 * 1024
+DEFER_MAX_BYTES = 12 * 1024 * 1024
 PREVIEW_BP = 16
 NOTE = (
     "Occupancy is how many packed GBWT threads visit the node. "

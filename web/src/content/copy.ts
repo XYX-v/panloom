@@ -35,7 +35,7 @@ export const BENCH = {
   reset: { zh: "RESET", en: "RESET" },
   playing: { zh: "正在演示缩放：总览 → 链 → 气泡 → 节点。PLAY 再按一次或 RESET 停止。", en: "Playing zoom: overview → chain → bubble → node. Press PLAY again or RESET to stop." },
   cluster: { zh: "聚类", en: "Cluster" },
-  exportSession: { zh: "导出会话", en: "Export session" },
+  exportSession: { zh: "导出会话 zip", en: "Export session zip" },
   zoomSelected: { zh: "缩放到选中", en: "Zoom to selected" },
   resetZoom: { zh: "复位缩放", en: "Reset zoom" },
   collapse: { zh: "收起左栏", en: "Collapse sidebar" },

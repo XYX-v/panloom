@@ -28,7 +28,8 @@ describe("demo play", () => {
     expect(bubbleMembers("b:s349695")).toEqual(["s349695"]);
     expect(bubbleMembers("b:s352179.s352180")).toEqual(["s352179", "s352180"]);
     expect(bubbleForNode(["b:s349695", "b:s353635"], "s353635")).toBe("b:s353635");
-    expect(demoFocusId(["s329760", "s349695"])).toBe("s349695");
+    expect(demoFocusId(["s329760", "s349695"])).toBe("s329760");
+    expect(demoFocusId([])).toBeNull();
     expect(
       focusNode([
         { id: "1", backbone: false, length: 1 },

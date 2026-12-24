@@ -386,8 +386,41 @@ def publish_graph_slice(graph: dict) -> None:
         dest.write_text(json.dumps(compact, indent=2) + "\n", encoding="utf-8")
 
 
+def write_packed_walks(payload: dict) -> dict | None:
+    """Pack browser walks while path node lists still exist. Never invents walks.
+
+    graph.json may later drop those lists under the 20 MB cap. Re-packing from
+    the shrunk file would zero occupancy; this write must happen first.
+    """
+    window = str(payload.get("window") or "")
+    if not window:
+        return None
+    if not payload.get("nodes") and not payload.get("paths"):
+        return None
+    import pack_walks
+
+    packed, deferred = pack_walks.pack_graph(payload)
+    PUBLIC_REGIONS.mkdir(parents=True, exist_ok=True)
+    dest = PUBLIC_REGIONS / f"{window}.walks.json"
+    dest.write_text(pack_walks.compact_json(packed) + "\n", encoding="utf-8")
+    paths_dest = PUBLIC_REGIONS / f"{window}.walks.paths.json"
+    if deferred:
+        paths_dest.write_text(pack_walks.compact_json(deferred) + "\n", encoding="utf-8")
+    elif paths_dest.is_file():
+        paths_dest.unlink()
+    return packed
+
+
 def write_graph_payload(payload: dict) -> dict:
     dest = graph_path(str(payload["window"]))
+    if dest.is_file() and payload.get("status") != "obtained":
+        try:
+            prev = json.loads(dest.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            prev = {}
+        if prev.get("status") == "obtained" and (prev.get("node_count") or 0) > 0:
+            return prev
+    write_packed_walks(payload)
     shrink_graph_payload(payload, MAX_OUTPUT_BYTES)
     dest.write_text(compact_json(payload), encoding="utf-8")
     if dest.stat().st_size > MAX_OUTPUT_BYTES:
@@ -973,25 +1006,33 @@ def extract_window_methods(window_id: str) -> dict:
         return payload
     payload["gbz_bytes"] = gbz_walks.GBZ.stat().st_size
     container = gbz_walks.start_vg_container()
+    graph_only = os.environ.get("PANLOOM_WALK_GRAPH_ONLY") == "1"
     try:
-        probe = probe_vg(container)
-        payload["vg"] = {"version": probe.get("version"), "flags": probe.get("flags")}
-        listed = gbz_walks.list_reference_paths(container)
-        help_paths = probe.get("help_text", {}).get("paths") or ""
-        help_gbwt = probe.get("help_text", {}).get("gbwt") or ""
-        help_chunk = probe.get("help_text", {}).get("chunk") or ""
-        help_find = probe.get("help_text", {}).get("find") or ""
-        payload["methods"]["chunk_t"] = run_chunk_t(region, listed, container)
-        payload["methods"]["chunk_paths"] = run_chunk_paths(region, listed, container)
-        payload["methods"]["gbwt_samples"] = run_gbwt_samples(container)
-        payload["methods"]["paths_list_metadata"] = run_paths_list_metadata(region, listed, container, help_paths)
-        payload["methods"]["gbwt_path_names"] = run_gbwt_path_names(region, container, help_gbwt)
-        payload["methods"]["chunk_gbwt_name"] = run_chunk_gbwt_name(region, listed, container, help_chunk, help_paths)
-        payload["methods"]["find_paths_by"] = run_find_paths_by(region, listed, container, help_find, help_paths)
-        obtained = any(row.get("status") == "obtained" for row in payload["methods"].values())
-        payload["status"] = "obtained" if obtained else "not_obtained"
-        graph = extract_window_graph(region, listed, container, sample_map_from_methods(payload))
-        payload["graph"] = graph_summary(graph)
+        if graph_only:
+            listed = gbz_walks.list_reference_paths(container)
+            graph = extract_window_graph(region, listed, container)
+            payload["graph"] = graph_summary(graph)
+            payload["status"] = "obtained" if graph.get("status") == "obtained" else "not_obtained"
+            payload["note"] = (payload.get("note") or "") + " PANLOOM_WALK_GRAPH_ONLY=1 skipped SAMPLE probes."
+        else:
+            probe = probe_vg(container)
+            payload["vg"] = {"version": probe.get("version"), "flags": probe.get("flags")}
+            listed = gbz_walks.list_reference_paths(container)
+            help_paths = probe.get("help_text", {}).get("paths") or ""
+            help_gbwt = probe.get("help_text", {}).get("gbwt") or ""
+            help_chunk = probe.get("help_text", {}).get("chunk") or ""
+            help_find = probe.get("help_text", {}).get("find") or ""
+            payload["methods"]["chunk_t"] = run_chunk_t(region, listed, container)
+            payload["methods"]["chunk_paths"] = run_chunk_paths(region, listed, container)
+            payload["methods"]["gbwt_samples"] = run_gbwt_samples(container)
+            payload["methods"]["paths_list_metadata"] = run_paths_list_metadata(region, listed, container, help_paths)
+            payload["methods"]["gbwt_path_names"] = run_gbwt_path_names(region, container, help_gbwt)
+            payload["methods"]["chunk_gbwt_name"] = run_chunk_gbwt_name(region, listed, container, help_chunk, help_paths)
+            payload["methods"]["find_paths_by"] = run_find_paths_by(region, listed, container, help_find, help_paths)
+            obtained = any(row.get("status") == "obtained" for row in payload["methods"].values())
+            payload["status"] = "obtained" if obtained else "not_obtained"
+            graph = extract_window_graph(region, listed, container, sample_map_from_methods(payload))
+            payload["graph"] = graph_summary(graph)
     except Exception as exc:
         payload["status"] = "error"
         payload["reason"] = str(exc)

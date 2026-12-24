@@ -79,6 +79,13 @@ interface LooFile {
     mean_rare_drop_without_relative: number | null;
     note: string;
   };
+  population_stratified?: {
+    seed: number;
+    target_rule: string;
+    overlap_n: number;
+    spearman_rare_drop: number | null;
+    individuals: { id: string; pop: string | null; private_rare_alleles: number; rare: { drop: number | null } }[];
+  };
 }
 
 interface CompareWindow {
@@ -100,8 +107,12 @@ interface SamplesFile {
   n_samples: number;
   n_haplotypes: number;
   n_matched: number;
+  n_matched_1000g?: number;
+  n_matched_hprc?: number;
+  n_with_population?: number;
   n_unmatched: number;
   match_rate: number;
+  match_rate_1000g?: number;
   unmatched: string[];
   population_counts: Record<string, number>;
   note: string;
@@ -110,6 +121,13 @@ interface SamplesFile {
 interface GenesFile {
   cn: null;
   cn_reason: string;
+  cn_partial?: {
+    gene: string;
+    n_matched: number;
+    n_samples: number;
+    unit: string;
+    note: string;
+  };
   highlight: string[];
 }
 
@@ -221,6 +239,7 @@ export function DecisionPanel({
   const rec200 = panel.recommendations["rare-aware"]?.k200;
   const ranked = [...loo.individuals].sort((a, b) => (b.rare.drop ?? -1) - (a.rare.drop ?? -1)).slice(0, 8);
   const rankedHaps = [...(loo.haplotypes ?? [])].sort((a, b) => (b.rare.drop ?? -1) - (a.rare.drop ?? -1)).slice(0, 8);
+  const rankedPop = [...(loo.population_stratified?.individuals ?? [])].sort((a, b) => (b.rare.drop ?? -1) - (a.rare.drop ?? -1)).slice(0, 8);
   const site = siteIndex != null ? summary.sites[siteIndex] : null;
   const letter = cellLabel && LETTER[cellLabel];
 
@@ -235,8 +254,8 @@ export function DecisionPanel({
         <table className="wb-decision__compare" data-surface="decision-compare">
           <caption>
             {lang === "zh"
-              ? "五窗对照。CFH 没有 M2 矩阵，未做。点一行切换区段。"
-              : "Five windows. CFH has no M2 matrix. Click a row to switch."}
+              ? "六窗对照（含 CFH）。点一行切换区段。"
+              : "Six windows including CFH. Click a row to switch."}
           </caption>
           <thead>
             <tr>
@@ -344,8 +363,8 @@ export function DecisionPanel({
           <h3>{lang === "zh" ? "C 谁在参考里最值钱" : "C Who is most valuable in the panel"}</h3>
           <p>
             {lang === "zh"
-              ? `${loo.name}，${count(loo.n_target)} 个目标个体。${loo.target_rule === "simple_random_match_rate_below_0.80" ? "人群表只对上 43%，所以目标是随机抽的。" : loo.target_rule} 不是“该新测谁”。`
-              : `${loo.name}, ${count(loo.n_target)} targets. Match rate below 80%, so targets are a simple random draw. Not a sequencing list.`}
+              ? `${loo.name}，${count(loo.n_target)} 个目标个体。${loo.target_rule === "simple_random_match_rate_below_0.80" ? "C 目标仍是 1000G 只对上 43% 时冻结的随机 64 人，没有按新名册重抽。" : loo.target_rule} 不是“该新测谁”。`
+              : `${loo.name}, ${count(loo.n_target)} targets. ${loo.target_rule === "simple_random_match_rate_below_0.80" ? "C targets stay the frozen random 64 from when 1000G matched 43%; the roster was not redrawn." : loo.target_rule} Not a sequencing list.`}
             {loo.sensitivity
               ? lang === "zh"
                 ? ` 敏感性种子 ${loo.sensitivity.seed}：与主目标重叠 ${count(loo.sensitivity.overlap_n)}/64，稀有 drop Spearman ${acc(loo.sensitivity.spearman_rare_drop, 2)}。`
@@ -355,6 +374,11 @@ export function DecisionPanel({
               ? lang === "zh"
                 ? ` 亲缘：${count(loo.relatedness_sensitivity.n_flagged_pairs)} 对，${count(loo.relatedness_sensitivity.n_with_relative)} 人有近亲在面板里；有近亲 mean Δrare ${acc(loo.relatedness_sensitivity.mean_rare_drop_with_relative, 4)}，无近亲 ${acc(loo.relatedness_sensitivity.mean_rare_drop_without_relative, 4)}。`
                 : ` Relatedness: ${count(loo.relatedness_sensitivity.n_flagged_pairs)} pairs, ${count(loo.relatedness_sensitivity.n_with_relative)} people with a relative in the panel; mean Δrare with relative ${acc(loo.relatedness_sensitivity.mean_rare_drop_with_relative, 4)}, without ${acc(loo.relatedness_sensitivity.mean_rare_drop_without_relative, 4)}.`
+              : ""}
+            {loo.population_stratified
+              ? lang === "zh"
+                ? ` 人群分层重抽（不替换主排序）：规则 ${loo.population_stratified.target_rule}，与冻结目标重叠 ${count(loo.population_stratified.overlap_n)}/64，稀有 drop Spearman ${acc(loo.population_stratified.spearman_rare_drop, 2)}。`
+                : ` Pop-stratified redraw (does not replace the frozen rank): ${loo.population_stratified.target_rule}, overlap ${count(loo.population_stratified.overlap_n)}/64, rare-drop Spearman ${acc(loo.population_stratified.spearman_rare_drop, 2)}.`
               : ""}
           </p>
           <ol className="wb-decision__rank">
@@ -371,6 +395,24 @@ export function DecisionPanel({
               </li>
             ))}
           </ol>
+          {rankedPop.length ? (
+            <>
+              <p className="muted">{lang === "zh" ? "人群分层次排序（HPRC pop，不替换冻结随机 64）。" : "Pop-stratified secondary rank (HPRC pop; does not replace the frozen random 64)."}</p>
+              <ol className="wb-decision__rank" data-surface="decision-pop-rank">
+                {rankedPop.map((row) => (
+                  <li key={row.id}>
+                    <button type="button" className="mono" onClick={() => onPickHap(`${row.id}#1`)}>
+                      {row.id}
+                    </button>
+                    <span>
+                      Δrare {row.rare.drop == null ? "—" : acc(row.rare.drop, 4)} · private {row.private_rare_alleles}
+                      {row.pop ? ` · ${row.pop}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
           {rankedHaps.length ? (
             <>
               <p className="muted">{lang === "zh" ? "次排序：单倍型（只去掉一条 hap）。" : "Secondary rank: haplotypes (drop one hap)."}</p>
@@ -392,8 +434,8 @@ export function DecisionPanel({
       </div>
       <p className="wb-decision__foot">
         {lang === "zh"
-          ? `1000 Genomes 精确匹配 ${count(samples.n_matched)} / ${count(samples.n_samples)}。CHM13、HG002 未匹配，没有手写别名。拷贝数 ${genes?.cn ?? "null"}。${genes?.cn_reason ?? ""} ${samples.note}`
-          : `1000 Genomes exact match ${count(samples.n_matched)} / ${count(samples.n_samples)}. CHM13 and HG002 unmatched; no invented aliases. Copy number ${genes?.cn ?? "null"}. ${genes?.cn_reason ?? ""} ${samples.note}`}
+          ? `HPRC Release 2 名册 ${count(samples.n_matched_hprc ?? samples.n_matched)} / ${count(samples.n_samples)}。1000 Genomes 精确匹配 ${count(samples.n_matched_1000g ?? 0)} / ${count(samples.n_samples)}。CHM13 是参考，HG002 是 GIAB（NA24385），别名来自 HPRC 表，没有手写。拷贝数 ${genes?.cn ?? "null"}。${genes?.cn_reason ?? ""} ${samples.note}`
+          : `HPRC Release 2 roster ${count(samples.n_matched_hprc ?? samples.n_matched)} / ${count(samples.n_samples)}. 1000 Genomes exact match ${count(samples.n_matched_1000g ?? 0)} / ${count(samples.n_samples)}. CHM13 is the reference, HG002 is GIAB (NA24385); aliases come from the HPRC table, none invented. Copy number ${genes?.cn ?? "null"}. ${genes?.cn_reason ?? ""} ${samples.note}`}
       </p>
     </div>
   );
