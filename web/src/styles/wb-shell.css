@@ -1357,3 +1357,20 @@
     transition: none;
   }
 }
+
+/* Light selected pills: never white-on-wash. Last file wins. */
+:root:not([data-theme="dark"]) .pill,
+:root:not([data-theme="dark"]) .wb-side .pill {
+  background: #ffffff;
+  border-color: #9eb4cc;
+  color: #122448;
+}
+
+:root:not([data-theme="dark"]) .pill.is-on,
+:root:not([data-theme="dark"]) .wb-side .pill.is-on,
+:root:not([data-theme="dark"]) .chip.is-on,
+:root:not([data-theme="dark"]) .chip[aria-pressed="true"] {
+  background: #173266;
+  border-color: #173266;
+  color: #ffffff;
+}

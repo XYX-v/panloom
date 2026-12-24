@@ -683,16 +683,25 @@
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-s);
   background: var(--panel);
+  color: var(--ink);
   cursor: pointer;
 }
 
 .wb-side .pill:hover {
   background: var(--hover);
+  color: var(--ink);
 }
 
 .wb-side .pill.is-on {
+  border-color: var(--navy-mid);
+  background: var(--navy-mid);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .wb-side .pill.is-on {
   border-color: var(--navy);
-  background: var(--active);
+  background: var(--navy);
+  color: var(--btn-fg);
 }
 
 :root[data-theme="dark"] .wb-rail__btn.is-on,

@@ -41,23 +41,23 @@
 }
 
 :root {
-  /* Poster 1/4: blue–pink scientific palette. */
-  --bg: #ffffff;
-  --ink: #1a2f5c;
-  --mute: #3d5474;
-  --navy: #3a5a96;
-  --navy-mid: #1f3b73;
-  --link: #2f4d86;
-  --gold: #c45d78;
-  --madder: #d47a90;
+  /* Poster 1/4 hues, light ink darkened so selected pills stay readable. */
+  --bg: #f6f8fc;
+  --ink: #122448;
+  --mute: #334a66;
+  --navy: #2a4a84;
+  --navy-mid: #173266;
+  --link: #1e3c72;
+  --gold: #b44c6a;
+  --madder: #c45d78;
   --occ-low: #e8eef6;
   --occ-mid: #8aabc6;
-  --occ-high: #3a5a96;
-  --edge: rgba(58, 90, 150, 0.28);
-  --rule: #dce4ee;
-  --rule-strong: #b0c4e0;
-  --mast-rule: #dce4ee;
-  --soft: #f5f7fb;
+  --occ-high: #2a4a84;
+  --edge: rgba(23, 50, 102, 0.28);
+  --rule: #d5deea;
+  --rule-strong: #9eb4cc;
+  --mast-rule: #d5deea;
+  --soft: #eef2f8;
   --btn-fg: #ffffff;
 
   --text: var(--ink);

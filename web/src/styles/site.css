@@ -513,6 +513,12 @@ html {
 }
 
 .pill.is-on {
+  background: var(--navy-mid);
+  border-color: var(--navy-mid);
+  color: #fff;
+}
+
+:root[data-theme="dark"] .pill.is-on {
   background: var(--navy);
   border-color: var(--navy);
   color: var(--btn-fg);

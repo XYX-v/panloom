@@ -2,12 +2,12 @@
 
 :root {
   --panel: #ffffff;
-  --panel-2: #f5f7fb;
-  --line: #dce4ee;
-  --line-strong: #b0c4e0;
-  --hover: rgba(58, 90, 150, 0.08);
-  --active: rgba(58, 90, 150, 0.14);
-  --focus-ring: #3a5a96;
+  --panel-2: #eef2f8;
+  --line: #d5deea;
+  --line-strong: #9eb4cc;
+  --hover: rgba(23, 50, 102, 0.08);
+  --active: rgba(23, 50, 102, 0.16);
+  --focus-ring: #2a4a84;
   --shadow-pop: 0 8px 24px rgba(58, 50, 44, 0.1);
   --radius-s: 6px;
   --radius-m: 10px;
