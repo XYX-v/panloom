@@ -1,10 +1,20 @@
+import { GENE_PALETTE } from "../workbench/constants";
+
 export interface GeneBlock {
   symbol: string;
   start?: number;
   end?: number;
 }
 
-const FALLBACK = ["#1a3a72", "#b44c6a", "#4d7ab0", "#7a5088", "#3d7a8c", "#4a6aa0", "#c45d78", "#5a6a82"];
+function inkOn(hex: string): string {
+  const n = hex.replace("#", "");
+  if (n.length < 6) return "#ffffff";
+  const r = Number.parseInt(n.slice(0, 2), 16);
+  const g = Number.parseInt(n.slice(2, 4), 16);
+  const b = Number.parseInt(n.slice(4, 6), 16);
+  const y = (r * 299 + g * 587 + b * 114) / 1000;
+  return y > 150 ? "#0c1830" : "#ffffff";
+}
 
 export function GeneTrack({
   genes,
@@ -13,7 +23,7 @@ export function GeneTrack({
   selected,
   onSelect,
   lang,
-  palette = FALLBACK,
+  palette = GENE_PALETTE,
 }: {
   genes: readonly GeneBlock[];
   start: number;
@@ -33,7 +43,7 @@ export function GeneTrack({
         const right = ((Math.min(b, end) - start) / span) * 100;
         const width = Math.max(right - left, 0.4);
         if (right <= 0 || left >= 100) return null;
-        const fill = palette[index % palette.length] ?? FALLBACK[0];
+        const fill = palette[index % palette.length] ?? "#8aabc6";
         return (
           <button
             key={gene.symbol}
@@ -42,7 +52,7 @@ export function GeneTrack({
             data-surface="gene-block"
             data-gene={gene.symbol}
             title={`${gene.symbol} ${a}–${b}`}
-            style={{ left: `${left}%`, width: `${width}%`, background: fill }}
+            style={{ left: `${left}%`, width: `${width}%`, background: fill, color: inkOn(fill) }}
             onClick={() => onSelect(gene.symbol)}
           >
             {gene.symbol}

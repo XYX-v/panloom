@@ -177,8 +177,8 @@ export function CanvasOverlay({
               ) : null}
               {mode === "blind" ? (
                 <Gradient
-                  low="rgba(196, 93, 120, 0.12)"
-                  mid="rgba(196, 93, 120, 0.45)"
+                  low="rgba(177, 53, 7, 0.12)"
+                  mid="rgba(177, 53, 7, 0.45)"
                   high={madder}
                   labels={zh ? ["低", "中", "高"] : ["low", "mid", "high"]}
                 />

@@ -8,7 +8,6 @@ import { useBenchUi } from "../workbench/ui/benchUi";
 import { useLayerStore } from "../workbench/ui/layerStore";
 import { BubbleTrack } from "./BubbleTrack";
 import { DiversityTrack, type ColumnStat } from "./DiversityTrack";
-import { GENE_PALETTE } from "../workbench/constants";
 import { GeneTrack, type GeneBlock } from "./GeneTrack";
 import { clampScale, panXToCenter, placeTip } from "./minimapMath";
 import { easeZoom, fitView, lerpView, motionOff, ZOOM_MS, type View } from "./viewMotion";
@@ -317,7 +316,7 @@ export const GraphCanvas = forwardRef<
     const score = riskRef.current?.[node.id];
     if (score != null) {
       const t = Math.max(0, Math.min(1, score));
-      return `rgba(196, 93, 120, ${0.12 + 0.72 * t})`;
+      return `rgba(177, 53, 7, ${0.12 + 0.72 * t})`;
     }
     if (colorRef.current === "occupancy" && node.occupancy != null) {
       return occupancyFill(node.occupancy, occMaxRef.current, colors.occLow, colors.occMid, colors.occHigh, colors.mute);
@@ -1154,7 +1153,7 @@ export const GraphCanvas = forwardRef<
         ) : null}
       </div>
       {geneOn ? (
-        <GeneTrack genes={genes} start={graph.start} end={graph.end} selected={selectedGene} onSelect={onSelectGene ?? (() => undefined)} lang={lang} palette={GENE_PALETTE} />
+        <GeneTrack genes={genes} start={graph.start} end={graph.end} selected={selectedGene} onSelect={onSelectGene ?? (() => undefined)} lang={lang} />
       ) : null}
       {divOn ? (
         <DiversityTrack columns={columnStats} selected={selectedBubble} onSelect={onSelectBubble ?? (() => undefined)} onHover={onHoverBubble} lang={lang} />

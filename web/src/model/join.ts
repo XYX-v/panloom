@@ -73,7 +73,7 @@ export function geneTintsByCoord(
   genes.forEach((gene, index) => {
     if (gene.start == null || gene.end == null) return;
     const span = geneHalfOpen(gene.start, gene.end);
-    const color = palette[index % palette.length] ?? "#1d3f66";
+    const color = palette[index % palette.length] ?? "#8aabc6";
     for (const node of nodes) {
       if (node.so == null) continue;
       if (!rangesOverlap(node.so, node.so + node.length, span.start, span.end)) continue;

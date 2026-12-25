@@ -3,7 +3,7 @@ import type { BottomKind } from "./types";
 import type { InspectorTab, RailSection } from "./ui/benchUi";
 
 /** Bump when tour content changes so returning visitors see it once. */
-export const GUIDE_ID = "use-2";
+export const GUIDE_ID = "use-3";
 
 export type GuideSide = "top" | "bottom" | "left" | "right";
 
@@ -40,8 +40,8 @@ export const GUIDE_STEPS: GuideStep[] = [
     target: "",
     title: { zh: "工作台导览", en: "Workbench guide" },
     body: {
-      zh: "按平时用法走一遍：选区段 → 看图 → 分叉/对照 → 矩阵。圈住的按钮可自己点，或点下一步代你点。随时可跳过。",
-      en: "A short path: region → graph → fork/compare → matrix. Click the circle, or press Next. Skip anytime.",
+      zh: "按平时用法：选区段 → 看图 → 搜基因 → 上色 → 分叉/对照 → 矩阵 → 分数。圈住的可自己点，或点下一步。随时可跳过。",
+      en: "Usual path: region → graph → search → colour → fork/compare → matrix → scores. Click the circle, or Next. Skip anytime.",
     },
   },
   {
@@ -73,6 +73,21 @@ export const GUIDE_STEPS: GuideStep[] = [
     },
   },
   {
+    id: "graph",
+    target: "[data-guide=canvas]",
+    lookAt: "canvas.graph-canvas",
+    panel: "look",
+    rail: "layers",
+    side: "right",
+    lookSide: "right",
+    needClick: false,
+    title: { zh: "中间是图", en: "The graph" },
+    body: {
+      zh: "选完区段先看这里。节点按坐标从左到右。先别点缩放。",
+      en: "After picking a region, look here. Nodes run left to right. Don’t zoom yet.",
+    },
+  },
+  {
     id: "search",
     target: "[data-surface=search]",
     lookAt: ["[data-surface=search-list]", "[data-guide=search]"],
@@ -99,6 +114,21 @@ export const GUIDE_STEPS: GuideStep[] = [
     after: {
       title: { zh: "看图上的颜色", en: "Look at the colours" },
       body: { zh: "左栏还能换主干、占用。占用不是拷贝数。", en: "The rail also has backbone and occupancy. Occupancy is not copy number." },
+    },
+  },
+  {
+    id: "gene-track",
+    target: "[data-surface=gene-block]",
+    lookAt: "canvas.graph-canvas",
+    panel: "look",
+    rail: "layers",
+    side: "bottom",
+    lookSide: "bottom",
+    title: { zh: "点图下的基因", en: "Click a gene on the track" },
+    body: { zh: "图下方那条是基因轨道。点一个会跳到它。", en: "The bar under the graph is the gene track. A click jumps to it." },
+    after: {
+      title: { zh: "看跳过去的图", en: "Look at the jump" },
+      body: { zh: "窗口对准这个基因。再点轨道可换一个。", en: "The window centres on that gene. Click another to switch." },
     },
   },
   {
@@ -239,6 +269,21 @@ export const GUIDE_STEPS: GuideStep[] = [
     },
   },
   {
+    id: "haps",
+    target: G.tab("dock", "haps"),
+    lookAt: "[data-guide=dock]",
+    panel: "look",
+    bottom: "matrix",
+    side: "top",
+    lookSide: "top",
+    title: { zh: "看单倍型表", en: "Haplotype table" },
+    body: { zh: "底栏换成每条单倍型的缺失计数。", en: "The dock lists haplotypes and missing counts." },
+    after: {
+      title: { zh: "看这张表", en: "Look at the table" },
+      body: { zh: "点一行会选中那条路径。thread 名不是样本 ID。", en: "A row selects that path. A thread name is not a sample ID." },
+    },
+  },
+  {
     id: "scores",
     target: G.tab("dock", "scores"),
     lookAt: "[data-guide=dock]",
@@ -251,6 +296,21 @@ export const GUIDE_STEPS: GuideStep[] = [
     after: {
       title: { zh: "看分数页", en: "Look at scores" },
       body: { zh: "点一行可换区段。和顶栏「结果」是同一份 JSON。", en: "Click a row to switch region. Same JSON as Results." },
+    },
+  },
+  {
+    id: "impute",
+    target: G.tab("workflow", "impute"),
+    lookAt: "[data-guide=side]",
+    panel: "look",
+    rail: "models",
+    side: "bottom",
+    lookSide: "right",
+    title: { zh: "看补全模型", en: "Imputation models" },
+    body: { zh: "顶栏切到补全。数字来自冻结的 JSON。", en: "Switch the top bar to Impute. Numbers come from frozen JSON." },
+    after: {
+      title: { zh: "看左栏模型", en: "Look at the models" },
+      body: { zh: "M2 是 attention_v2，没有现场重训。不是临床结论。", en: "M2 is attention_v2, not retrained here. Not clinical." },
     },
   },
   {
@@ -275,8 +335,8 @@ export const GUIDE_STEPS: GuideStep[] = [
     bottom: "matrix",
     title: { zh: "可以开始了", en: "You can start" },
     body: {
-      zh: "常见顺序：搜 C4A，或点分叉，再对照。",
-      en: "Typical next: search C4A, or Fork then Compare.",
+      zh: "常见顺序：选区段 → 搜 C4A → 按基因上色 → 分叉再对照。问号可重看。",
+      en: "Typical next: pick a region, search C4A, colour by gene, then Fork and Compare. ? replays this.",
     },
   },
 ];

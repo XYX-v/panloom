@@ -374,12 +374,12 @@ export function Workbench() {
       }
       const map: Record<string, string> = {};
       genes.data?.genes?.forEach((gene, index) => {
-        const fillColor = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#1d3f66";
+        const fillColor = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#8aabc6";
         for (const id of gene.backbone ?? []) map[id] = fillColor;
       });
       if (region === "ecoli") {
         ecoliGenes.data?.examples?.forEach((gene, index) => {
-          const fillColor = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#1d3f66";
+          const fillColor = GENE_PALETTE[index % GENE_PALETTE.length] ?? "#8aabc6";
           for (const id of gene.nodes ?? []) map[id] = fillColor;
         });
       }
@@ -391,7 +391,7 @@ export function Workbench() {
         const pos = rec.pos;
         if (pos == null) continue;
         const node = g.nodes.find((item) => item.so != null && pos >= item.so && pos < item.so + item.length);
-        if (node) map[node.id] = RECONCILE_COLOR[rec.category] ?? "#5a6a82";
+        if (node) map[node.id] = RECONCILE_COLOR[rec.category] ?? "#5c6573";
       }
       return map;
     }
