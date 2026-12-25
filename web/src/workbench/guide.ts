@@ -1,9 +1,14 @@
 import type { PanelId } from "../app/prefs";
 import type { BottomKind } from "./types";
-import type { RailSection } from "./ui/benchUi";
+import type { InspectorTab, RailSection } from "./ui/benchUi";
 
-/** Bump this when the tour content changes so returning visitors see it once. */
-export const GUIDE_ID = "full-1";
+/** Bump when tour content changes so returning visitors see it once. */
+export const GUIDE_ID = "live-1";
+
+export type GuideAction =
+  | { type: "click"; sel: string; optional?: boolean; after?: number }
+  | { type: "type"; sel: string; text: string; after?: number }
+  | { type: "wait"; ms: number };
 
 export type GuideStep = {
   id: string;
@@ -13,6 +18,16 @@ export type GuideStep = {
   rail?: RailSection;
   panel?: PanelId;
   bottom?: BottomKind;
+  inspectTab?: InspectorTab;
+  actions?: GuideAction[];
+};
+
+const G = {
+  zoom: (key: string) => `[data-surface=graph-tools] [data-key="${key}"]`,
+  color: (key: string) => `[data-color="${key}"]`,
+  toggle: (key: string) => `[data-toggle="${key}"]`,
+  tab: (scope: string, key: string) => `[data-guide=${scope}] [data-tab="${key}"]`,
+  filter: (key: string) => `[data-surface=decision-filter][data-filter="${key}"]`,
 };
 
 export const GUIDE_STEPS: GuideStep[] = [
@@ -21,57 +36,68 @@ export const GUIDE_STEPS: GuideStep[] = [
     target: "",
     title: { zh: "工作台导览", en: "Workbench guide" },
     body: {
-      zh: "这是泛基因组图工作台。顶栏、左栏、图、底栏、右侧详情是连在一起的。数字只来自已加载 JSON，不是临床结论。随时点「跳过」。",
-      en: "This is the pangenome graph workbench. Top bar, rail, graph, dock, and inspector stay linked. Numbers come from loaded JSON — not clinical. Skip anytime.",
+      zh: "接下来会真的点一遍会改画面的按钮，你先看图和底栏怎么动，再读说明。外壳类（标志、折叠、中英）合并讲。随时「跳过」。数字只来自已加载 JSON，不是临床结论。",
+      en: "The tour will actually click controls that change the view — watch the graph and dock first, then read. Chrome (logo, fold, language) is grouped. Skip anytime. Numbers come from loaded JSON, not clinical claims.",
     },
   },
   {
-    id: "home",
-    target: ".wordmark",
-    title: { zh: "PanLoom 标志", en: "PanLoom mark" },
+    id: "chrome",
+    target: "[data-guide=prefs]",
+    panel: "look",
+    rail: "layers",
+    title: { zh: "顶栏外壳", en: "Top-bar chrome" },
     body: {
-      zh: "点 P / PanLoom 回到封面页。工作台本身是单页；区段、选中、对照都写在 URL 里，刷新不会丢。",
-      en: "The mark goes back to the cover. The workbench is one page; region and selection live in the URL, so refresh keeps them.",
+      zh: "刚才主题闪过另一套配色，已切回。地球仪切中/英（这次没切，避免字跟着跑）。P 回封面；最左按钮只收左栏；右侧面板按钮开关详情。问号出快捷键，可重看本导览。",
+      en: "Theme just flashed the other palette and came back. Globe switches zh/en (not toggled, so the copy stays put). P goes to the cover; the left button only folds the rail; the right-panel button folds the inspector. ? opens shortcuts and can replay this guide.",
     },
-  },
-  {
-    id: "side-toggle",
-    target: ".bench__side-toggle",
-    title: { zh: "收起 / 展开左栏", en: "Collapse / expand the rail" },
-    body: {
-      zh: "最左侧这个按钮只开关左栏，不改区段。窄屏时左栏默认收起，可再点开。",
-      en: "This button only folds the left column. It does not change the region. On a narrow window the rail starts closed.",
-    },
+    actions: [
+      { type: "click", sel: ".bench__theme-btn", after: 700 },
+      { type: "click", sel: ".bench__theme-btn", after: 280 },
+    ],
   },
   {
     id: "region",
-    target: "[data-guide=region]",
+    target: ".wb-menu",
     panel: "look",
     rail: "data",
     title: { zh: "区段菜单", en: "Region menu" },
     body: {
-      zh: "切换 C4、MHC-II、AMY1、LPA、KIR、CFH 或大肠杆菌示例。每个窗口有自己的图和矩阵。人类窗口没有 SAMPLE→单倍型对照表，也没有拷贝数。",
-      en: "Switch C4, MHC-II, AMY1, LPA, KIR, CFH, or the E. coli example. Each window has its own graph and matrix. Human windows have no SAMPLE map and no copy numbers.",
+      zh: "菜单已打开：C4、MHC-II、AMY1、LPA、KIR、CFH、大肠杆菌。每个窗口有自己的图和矩阵。导览不换区段（换了要重新加载）。人类窗口没有 SAMPLE→单倍型对照表，也没有拷贝数。",
+      en: "The menu is open: C4, MHC-II, AMY1, LPA, KIR, CFH, E. coli. Each window has its own graph and matrix. The tour does not switch regions (that reloads). Human windows have no SAMPLE map and no copy numbers.",
     },
+    actions: [{ type: "click", sel: "[data-guide=region] .wb-menu-btn", after: 200 }],
   },
   {
     id: "search",
     target: "[data-guide=search]",
-    title: { zh: "搜索", en: "Search" },
+    panel: "look",
+    inspectTab: "genes",
+    title: { zh: "搜索跳转", en: "Search jump" },
     body: {
-      zh: "搜基因、节点、单倍型或坐标。人类可试 C4A、HG002#1、chr6:31980000；大肠杆菌用 eae、lacZ。没有匹配会提示，不会假装跳转。Ctrl+K 打开命令面板，/ 聚焦搜索。",
-      en: "Search a gene, node, haplotype, or coordinate. Human examples: C4A, HG002#1, chr6:31980000. E. coli: eae, lacZ. No match means no jump. Ctrl+K is the command palette; / focuses search.",
+      zh: "已输入 C4A 并点了第一条。右侧应落到基因，图上基因轨也会亮。可搜节点、单倍型、坐标（HG002#1、chr6:31980000）。没有匹配会明说，不会假装跳转。/ 聚焦，Ctrl+K 命令面板。",
+      en: "Typed C4A and picked the first hit. The inspector should land on the gene; the gene track lights up. You can also search a node, haplotype, or coordinate (HG002#1, chr6:31980000). No match means no jump. / focuses search; Ctrl+K is the command palette.",
     },
+    actions: [
+      { type: "click", sel: "[data-surface=search]", after: 80 },
+      { type: "type", sel: "[data-surface=search]", text: "C4A", after: 400 },
+      { type: "click", sel: "[data-surface=search-list] button", optional: true, after: 400 },
+    ],
   },
   {
     id: "workflow",
     target: "[data-guide=workflow]",
     panel: "look",
-    title: { zh: "看图 / 补全 / 审计 / 结果", en: "Look / Impute / Audit / Results" },
+    title: { zh: "四个工作流", en: "Four workflows" },
     body: {
-      zh: "四个工作流会带动左栏和底栏：看图→图层+矩阵；补全→模型；审计→对账；结果→决策计数。点了会有「刚才」提示，不是空白切换。",
-      en: "Four workflows drive the rail and dock: Look → layers + matrix; Impute → models; Audit → reconcile; Results → decision counts. A toast confirms the switch.",
+      zh: "刚按 补全→审计→结果→看图 走了一圈，每次左栏和底栏会跟着切，底栏会闪「刚才」。补全看模型；审计看图 vs 矩阵；结果看决策计数；看图回到图层+矩阵。",
+      en: "Just cycled Impute → Audit → Results → Look. Each switch moves the rail and dock, with a Just-now toast. Impute → models; Audit → graph vs matrix; Results → decision counts; Look → layers + matrix.",
     },
+    actions: [
+      { type: "click", sel: G.tab("workflow", "impute"), after: 520 },
+      { type: "click", sel: G.tab("workflow", "audit"), after: 520 },
+      { type: "click", sel: G.tab("workflow", "results"), after: 520 },
+      { type: "click", sel: G.tab("workflow", "look"), after: 280 },
+    ],
   },
   {
     id: "demo",
@@ -79,156 +105,198 @@ export const GUIDE_STEPS: GuideStep[] = [
     panel: "look",
     title: { zh: "演示 与 重置", en: "Demo and Reset" },
     body: {
-      zh: "「演示」按固定步骤轮播已有选中（快捷键 D），再点变成「暂停」。「重置」（R）清选中、对照和缩放，不改区段、不改数据。",
-      en: "Demo (D) walks fixed existing selections; it becomes Pause. Reset (R) clears selection, compare, and zoom. It does not change the region or reload data.",
+      zh: "「演示」已轮播了一下现有选中（快捷键 D），并已暂停。它不会发明新节点。「重置」（R）清选中、对照和缩放，不改区段、不改 JSON。",
+      en: "Demo (D) just walked existing selections and was paused. It does not invent nodes. Reset (R) clears selection, compare, and zoom — not the region or JSON.",
     },
+    actions: [
+      { type: "click", sel: ".bench__play-btn", after: 1100 },
+      { type: "click", sel: ".bench__play-btn", after: 280 },
+    ],
   },
   {
     id: "share",
-    target: "[data-guide=share]",
-    title: { zh: "分享、导出、快捷键", en: "Share, export, shortcuts" },
+    target: ".wb-menu",
+    title: { zh: "分享 与 导出", en: "Share and export" },
     body: {
-      zh: "分享复制当前 URL 会话。导出可选 PNG / SVG / CSV / 会话包 / eval-m2，只打包已加载内容。问号打开快捷键表，可从那里再看一遍本导览。",
-      en: "Share copies the URL session. Export writes PNG, SVG, CSV, a session pack, or eval-m2 from loaded files only. ? opens shortcuts; you can replay this guide from there.",
+      zh: "分享已把当前 URL 会话拷进剪贴板（刷新不丢选中）。导出菜单已打开：PNG / SVG / CSV / 会话包 / eval-m2，只打已加载文件，缺的不会假装生成。",
+      en: "Share copied the URL session (refresh keeps selection). The export menu is open: PNG / SVG / CSV / session pack / eval-m2 from loaded files only — missing files are not invented.",
     },
-  },
-  {
-    id: "prefs",
-    target: "[data-guide=prefs]",
-    title: { zh: "语言、主题、详情、更多", en: "Language, theme, inspector, more" },
-    body: {
-      zh: "地球仪切中/英。太阳/月亮切白天/夜间。右侧面板按钮开关详情栏。窄屏时这些收进「更多」菜单，功能一样。",
-      en: "Globe switches zh/en. Sun/moon switches light/dark. The right-panel button folds the inspector. On a narrow window these live under More.",
-    },
-  },
-  {
-    id: "rail",
-    target: "[data-guide=rail]",
-    panel: "look",
-    rail: "layers",
-    title: { zh: "六条轨", en: "Six rails" },
-    body: {
-      zh: "数据、图层、路径、模型、对账、导出。再点当前轨会收起左栏。Alt+1…6 也可切换。下面几步会逐个打开。",
-      en: "Data, Layers, Paths, Models, Audit, Export. Clicking the current rail collapses the column. Alt+1…6 also switches. The next steps open each one.",
-    },
+    actions: [
+      { type: "click", sel: "[data-surface=copy-view]", after: 350 },
+      { type: "click", sel: ".bench__export .wb-menu-btn", after: 200 },
+    ],
   },
   {
     id: "data",
-    target: "[data-guide=side]",
+    target: "[data-surface=layout-ref]",
     panel: "look",
     rail: "data",
-    title: { zh: "数据", en: "Data" },
+    title: { zh: "数据：参考与构图", en: "Data: reference and graph" },
     body: {
-      zh: "GBZ / SV 切换构图来源。有第二参考时才出现 GRCh38 / CHM13；没有就只显示当前参考名。大肠杆菌没有人类参考单选。",
-      en: "GBZ / SV switches the graph source. GRCh38 / CHM13 radios appear only when a second reference exists; otherwise the current name is shown. E. coli has no human-reference radios.",
+      zh: "图已切到 CHM13 坐标轴（下一步会切回 GRCh38）。GBZ 是真实走法窗口；SV 是气泡示意，不是 walk。没有第二条参考时只显示当前名。大肠杆菌没有人类参考单选。",
+      en: "The graph is now on the CHM13 axis (the next step restores GRCh38). GBZ is a real walk window; SV is a bubble schematic, not a walk. If there is no second reference, only the current name shows. E. coli has no human-reference radios.",
     },
+    actions: [{ type: "click", sel: G.zoom("CHM13"), optional: true, after: 450 }],
   },
   {
-    id: "layers",
+    id: "color",
     target: "[data-guide=side]",
     panel: "look",
     rail: "layers",
-    title: { zh: "图层", en: "Layers" },
+    title: { zh: "图层着色", en: "Layer colour" },
     body: {
-      zh: "着色：默认 / 占用 / 盲区。没有占用或盲区分数的按钮是灰的，点了会说明原因。幽灵路径、隔离选中路径也在这里。",
-      en: "Colour: default, occupancy, or blind-spot. Disabled modes say why. Ghost paths and isolate-selected also live here.",
+      zh: "已点「基因」：图按重叠基因上色。再点「占用」走法占用（低→高），不是拷贝数。灰掉的模式点了会说明缺哪份 JSON。左侧开关还控制基因轨、气泡轨、小地图。",
+      en: "Clicked Gene: the graph is coloured by overlapping genes. Occupancy is walk occupancy (low→high), not copy number. Disabled modes say which JSON is missing. Toggles also drive the gene / bubble tracks and minimap.",
     },
+    actions: [
+      { type: "click", sel: G.zoom("GRCh38"), optional: true, after: 200 },
+      { type: "click", sel: G.color("gene"), after: 700 },
+      { type: "click", sel: G.color("occupancy"), after: 400 },
+    ],
   },
   {
-    id: "haps",
-    target: "[data-guide=side]",
+    id: "zoom",
+    target: "[data-guide=tools]",
     panel: "look",
-    rail: "haps",
-    title: { zh: "路径", en: "Paths" },
+    rail: "layers",
+    title: { zh: "窗口 与 布局", en: "Window and layout" },
     body: {
-      zh: "列出当前图上的走法/单倍型。点一行会同步图和矩阵。thread 名不是矩阵单倍型；SAMPLE 未映射，不要把路径名当成样本 ID。",
-      en: "Lists walks or haplotypes on this graph. A click links graph and matrix. Thread names are not matrix haplotypes; SAMPLE is unmapped — a path name is not a sample ID.",
+      zh: "已切到「气泡」再切「管道」：1–4 改可见窗口，不是改数据；管道把路径画成管子，色块是默认。加号/减号/适应是画布缩放。分叉、对照、对账在右侧快捷条。",
+      en: "Switched to Bubble, then Tubes. Keys 1–4 change the visible window, not the data. Tubes draw paths as pipes; Blocks is the default. + / − / Fit zoom the canvas. Fork / Compare / Audit sit on the quick bar.",
     },
+    actions: [
+      { type: "click", sel: G.zoom("bubble"), after: 550 },
+      { type: "click", sel: G.zoom("tubes"), after: 450 },
+    ],
   },
   {
-    id: "models",
-    target: "[data-guide=side]",
-    panel: "impute",
-    rail: "models",
-    title: { zh: "模型", en: "Models" },
+    id: "fork",
+    target: "[data-guide=quick]",
+    panel: "look",
+    inspectTab: "detail",
+    title: { zh: "分叉", en: "Fork" },
     body: {
-      zh: "人类 M2 是冻结的 attention_v2，稀有位点 0.495 低于最近邻，没有现场重训。大肠杆菌页不显示人类 M2。数字与结果页、底栏分数一致。",
-      en: "Human M2 is frozen attention_v2. Rare-site 0.495 still loses to nearest neighbour; nothing is retrained here. The E. coli page hides human M2. Numbers match Results and the score dock.",
+      zh: "已点「分叉」：选中当前图最长的非主干节点，右侧详情填节点，底栏矩阵会跟上。这是图上真实节点，不是写死 SAMPLE。",
+      en: "Clicked Fork: the longest off-backbone node on this graph is selected. The inspector fills with that node; the matrix follows. It is a real node, not a hardcoded SAMPLE.",
     },
+    actions: [
+      { type: "click", sel: G.zoom("chain"), after: 160 },
+      { type: "click", sel: G.zoom("blocks"), after: 160 },
+      { type: "click", sel: "[data-guide-btn=fork]", after: 450 },
+    ],
   },
   {
-    id: "audit",
-    target: "[data-guide=side]",
+    id: "compare",
+    target: "[data-guide=quick]",
+    panel: "look",
+    inspectTab: "compare",
+    title: { zh: "对照", en: "Compare" },
+    body: {
+      zh: "已打开对照：两条有观测等位的单倍型并排，不一致位点可跳。对照用矩阵等位，不是把 thread 名当成样本 ID。",
+      en: "Compare is open: two haplotypes with observed alleles, side by side, with jumps to mismatch sites. Compare uses matrix alleles — a thread name is not a sample ID.",
+    },
+    actions: [{ type: "click", sel: "[data-surface=open-compare]", after: 400 }],
+  },
+  {
+    id: "reconcile",
+    target: "[data-guide=quick]",
     panel: "audit",
     rail: "audit",
     bottom: "reconcile",
     title: { zh: "对账", en: "Audit" },
     body: {
-      zh: "图 vs 矩阵的五类计数来自 JSON。可筛「仅图」等类别。失败列表、气泡表在底栏对应页签。",
-      en: "Five graph-vs-matrix counts come from JSON. Filter graph-only and other classes. Failures and bubbles have their own dock tabs.",
+      zh: "已打开对账：左栏五类计数来自 JSON（一致 / 仅图 / 仅线性 / 等位不符 / 不可比）。点一类会筛底栏位点。失败、气泡另有页签。",
+      en: "Audit is open. The five counts come from JSON (match / graph-only / linear-only / allele mismatch / incomparable). Click a class to filter dock sites. Failures and bubbles have their own tabs.",
     },
+    actions: [
+      { type: "click", sel: "[data-guide-btn=reconcile]", after: 400 },
+      { type: "click", sel: "[data-surface=reconcile-cat]", optional: true, after: 350 },
+    ],
   },
   {
-    id: "export-rail",
+    id: "overlays",
     target: "[data-guide=side]",
-    panel: "results",
-    rail: "export",
-    title: { zh: "导出（左栏）", en: "Export (rail)" },
-    body: {
-      zh: "和顶栏导出同一套动作：图 PNG/SVG、矩阵 CSV、对账、会话包。没有的文件不会假装生成。",
-      en: "Same actions as the top Export menu: graph PNG/SVG, matrix CSV, reconcile, session pack. Missing files are not invented.",
-    },
-  },
-  {
-    id: "tools",
-    target: "[data-guide=tools]",
     panel: "look",
     rail: "layers",
-    title: { zh: "图工具条", en: "Graph toolbar" },
+    title: { zh: "浅带、图例、放大", en: "Ghosts, legend, zoom" },
     body: {
-      zh: "总览 / 链 / 气泡 / 节点改窗口（快捷键 1–4）。布局、参考、幽灵、隔离、放大缩小都在这一条。「分叉 / 对照 / 对账」选当前图真实节点或有观测等位的单倍型，不是写死 SAMPLE。",
-      en: "Overview / chain / bubble / node change the window (keys 1–4). Layout, reference, ghosts, isolate, and zoom sit here. Fork / Compare / Audit pick a real node or haplotypes with observed alleles — not a hardcoded SAMPLE.",
+      zh: "已关掉浅带（淡影路径消失）、收起图例，并放大了一次画布。再点同一按钮会恢复。没有选中路径时，「只看选中」会提示看不出变化。",
+      en: "Ghost paths are off, the legend is collapsed, and the canvas zoomed in once. The same buttons restore them. Isolate-selected warns if nothing is selected.",
     },
+    actions: [
+      { type: "click", sel: G.toggle("ghosts"), after: 400 },
+      { type: "click", sel: G.toggle("legend"), after: 350 },
+      { type: "click", sel: "[data-guide-btn=zoom-in]", after: 350 },
+    ],
   },
   {
-    id: "canvas",
-    target: "[data-guide=canvas]",
+    id: "matrix",
+    target: "[data-guide=dock]",
     panel: "look",
-    title: { zh: "图", en: "Graph" },
+    rail: "layers",
+    bottom: "matrix",
+    title: { zh: "矩阵强调", en: "Matrix emphasis" },
     body: {
-      zh: "拖动画布，滚轮缩放。点节点会写到 URL、矩阵和详情。占用色来自 GBZ 走法或大肠构图节点；没有就不要当成拷贝数。",
-      en: "Drag to pan, wheel to zoom. Clicking a node writes the URL, matrix, and inspector. Occupancy comes from GBZ walks or E. coli construction nodes — it is not copy number.",
+      zh: "已点「难位」再点「k=100」：格子变淡，底层计数不变。全部 / 难位 / k=100 只改强调。点格子打开详情。有 HG002 行才出现芯片。J / K 跳上一处 / 下一处难位。",
+      en: "Clicked Hard, then k=100: cells dim; packet counts do not change. All / hard / k=100 only restyle. Click a cell for detail. The HG002 chip appears only when that row exists. J / K step hard sites.",
     },
+    actions: [
+      { type: "click", sel: G.filter("hard"), optional: true, after: 550 },
+      { type: "click", sel: G.filter("panel"), optional: true, after: 450 },
+    ],
   },
   {
     id: "dock",
     target: "[data-guide=dock]",
     panel: "look",
-    bottom: "matrix",
-    title: { zh: "底栏", en: "Dock" },
+    bottom: "haps",
+    title: { zh: "底栏页签", en: "Dock tabs" },
     body: {
-      zh: "矩阵、单倍型、节点、对账位点、失败、气泡、分数。矩阵上全部 / 难位 / k=100 只改强调，不改底层计数。点格子打开详情。没有 HG002 行时不会出现空芯片。双击页签条可最大化。",
-      en: "Matrix, haplotypes, nodes, reconcile sites, failures, bubbles, scores. All / hard / k=100 only restyle cells; they do not change packet counts. Click a cell for detail. The HG002 chip hides when that row is absent. Double-click the tab bar to maximize.",
+      zh: "已打开「单倍型」表，再切到「分数」（决策计数），然后回到矩阵。双击页签条可最大化底栏。节点 / 对账 / 失败 / 气泡是同一条底栏的不同表。",
+      en: "Opened the haplotype table, then Scores (decision counts), then back to the matrix. Double-click the tab bar to maximize. Nodes / reconcile / failures / bubbles are the other tables on this dock.",
     },
+    actions: [
+      { type: "click", sel: G.tab("dock", "haps"), after: 400 },
+      { type: "click", sel: "[data-surface=hap-row]", optional: true, after: 400 },
+      { type: "click", sel: G.tab("dock", "scores"), after: 500 },
+      { type: "click", sel: G.tab("dock", "matrix"), after: 280 },
+    ],
   },
   {
-    id: "inspector",
+    id: "inspect",
     target: "[data-guide=inspector]",
     panel: "look",
-    title: { zh: "详情", en: "Inspector" },
+    inspectTab: "detail",
+    title: { zh: "右侧详情", en: "Inspector" },
     body: {
-      zh: "详情 / 对照 / 基因 / 书签。决策格会写可补/稀有/缺，并标明不是临床结论。对照是两条有观测等位的单倍型。",
-      en: "Detail / compare / genes / bookmarks. Decision cells show imputable / rare / absent and say this is not clinical. Compare uses two haplotypes with observed alleles.",
+      zh: "已切过「基因」和「对照」页签。详情写可补 / 稀有 / 缺，并标明不是临床结论。书签可钉当前节点或基因。顶栏右侧按钮可把整栏收起。",
+      en: "Switched through Genes and Compare. Detail cells show imputable / rare / absent and say this is not clinical. Bookmarks pin the current node or gene. The top-right button folds the whole pane.",
     },
+    actions: [
+      { type: "click", sel: G.tab("inspector", "genes"), after: 400 },
+      { type: "click", sel: G.tab("inspector", "compare"), after: 400 },
+      { type: "click", sel: G.tab("inspector", "detail"), after: 200 },
+    ],
   },
   {
-    id: "status",
-    target: "[data-guide=status]",
-    title: { zh: "状态栏", en: "Status bar" },
+    id: "reset",
+    target: "[data-guide=demo]",
+    panel: "look",
+    rail: "layers",
+    bottom: "matrix",
+    title: { zh: "重置现场", en: "Reset the view" },
     body: {
-      zh: "构图来源、节点/单倍型/位点数、以及「刚才」最后一条提示。决策窗口会显示协议计数。点状态栏也可开关详情。",
-      en: "Graph source, node / haplotype / site counts, and the last toast under Just now. Decision windows show protocol counts. The bar can also toggle the inspector.",
+      zh: "已点「重置」，并把参考、着色、窗口、浅带、图例、矩阵强调恢复到常用状态。重置不改区段、不重新下载。底栏「刚才」会记这句。",
+      en: "Clicked Reset and restored reference, colour, window, ghosts, legend, and matrix emphasis. Reset does not change the region or reload files. Just now on the status bar records this.",
     },
+    actions: [
+      { type: "click", sel: ".bench__reset-btn", after: 280 },
+      { type: "click", sel: G.zoom("GRCh38"), optional: true, after: 160 },
+      { type: "click", sel: G.color("occupancy"), optional: true, after: 160 },
+      { type: "click", sel: G.zoom("chain"), optional: true, after: 160 },
+      { type: "click", sel: G.zoom("blocks"), optional: true, after: 160 },
+      { type: "click", sel: G.filter("all"), optional: true, after: 200 },
+    ],
   },
   {
     id: "done",
@@ -238,8 +306,8 @@ export const GUIDE_STEPS: GuideStep[] = [
     bottom: "matrix",
     title: { zh: "可以开始了", en: "You can start" },
     body: {
-      zh: "快捷键 ? 随时再打开说明。帮助里可以重新看本导览。跳过或完成后不会再自动弹出，除非清站点数据。",
-      en: "? opens shortcuts anytime. Help can replay this guide. After skip or finish it will not auto-open again unless site data is cleared.",
+      zh: "快捷键 ? 随时打开说明，帮助里可重新看本导览。跳过或完成后不会再自动弹出，除非清站点数据。先点一个分叉或搜 C4A 即可。",
+      en: "? opens shortcuts anytime. Help can replay this guide. After skip or finish it will not auto-open unless site data is cleared. Start with Fork or search C4A.",
     },
   },
 ];

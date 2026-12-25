@@ -16,7 +16,7 @@ test.describe("ui review 2026-12-16", () => {
     const card = page.locator("[data-surface=guide]");
     await expect(card).toBeVisible();
     await page.locator("[data-guide-next]").click();
-    await expect(card).toContainText("PanLoom");
+    await expect(card).toContainText("顶栏外壳");
     await page.locator("[data-guide-skip]").click();
     await expect(card).toHaveCount(0);
   });

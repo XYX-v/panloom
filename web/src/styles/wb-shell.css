@@ -779,9 +779,33 @@
   pointer-events: none;
 }
 
+.guide__hole.is-live {
+  outline-width: 3px;
+  animation: guide-pulse 0.9s ease;
+}
+
+@keyframes guide-pulse {
+  0% { outline-color: var(--gold); }
+  100% { outline-color: var(--navy); }
+}
+
+body.guide-on .wb-menu {
+  z-index: 130 !important;
+}
+
+body.guide-on .wb-toasts {
+  z-index: 130;
+}
+
+body.guide-on .search__list {
+  z-index: 130;
+}
+
 .guide__card {
   position: absolute;
-  width: min(380px, calc(100vw - 24px));
+  width: min(400px, calc(100vw - 24px));
+  max-height: min(360px, calc(100dvh - 24px));
+  overflow: auto;
   padding: 14px 16px 12px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-m);

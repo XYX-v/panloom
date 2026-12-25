@@ -84,6 +84,7 @@ export function LayersSection({
               type="button"
               role="radio"
               className={checked ? "wb-color-row is-on" : "wb-color-row"}
+              data-color={item.key}
               aria-checked={checked}
               disabled={disabled}
               title={disableReason[item.key]}
@@ -107,6 +108,7 @@ export function LayersSection({
             <button
               type="button"
               className={item.on ? "wb-toggle is-on" : "wb-toggle"}
+              data-toggle={item.key}
               aria-pressed={item.on}
               onClick={() => item.set(!item.on)}
             >

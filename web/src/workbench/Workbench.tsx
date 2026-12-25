@@ -215,6 +215,7 @@ export function Workbench() {
   const dockMax = useBenchUi((s) => s.dockMax);
   const setSideOpen = useBenchUi((s) => s.setSideOpen);
   const setInspectorOpen = useBenchUi((s) => s.setInspectorOpen);
+  const setInspectorTab = useBenchUi((s) => s.setInspectorTab);
   const setDockOpen = useBenchUi((s) => s.setDockOpen);
   const openRail = useBenchUi((s) => s.openRail);
   const setWelcomed = useBenchUi((s) => s.setWelcomed);
@@ -329,8 +330,14 @@ export function Workbench() {
       if (step.panel) setPanel(step.panel);
       if (step.rail) openRail(step.rail);
       if (step.bottom) setBottom(step.bottom);
+      if (step.inspectTab) setInspectorTab(step.inspectTab);
+      if (step.id === "reset" || step.id === "done") {
+        useLayerStore.getState().setGhosts(true);
+        useLayerStore.getState().setShowLegend(true);
+        useLayerStore.getState().setIsolate(false);
+      }
     },
-    [narrow, openRail, setDockOpen, setInspectorOpen, setPanel, setSideOpen],
+    [narrow, openRail, setDockOpen, setInspectorOpen, setInspectorTab, setPanel, setSideOpen],
   );
 
   const closeGuide = useCallback(() => {

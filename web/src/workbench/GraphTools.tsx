@@ -37,6 +37,7 @@ function Segment<T extends string>({
           key={option.key}
           type="button"
           role="radio"
+          data-key={option.key}
           className={option.key === value ? "wb-seg__btn is-on" : "wb-seg__btn"}
           aria-checked={option.key === value}
           disabled={option.disabled}
@@ -58,6 +59,7 @@ function IconToggle({
   icon,
   onClick,
   disabled,
+  mark,
 }: {
   pressed?: boolean;
   title: string;
@@ -65,6 +67,7 @@ function IconToggle({
   icon: Parameters<typeof Icon>[0]["name"];
   onClick: () => void;
   disabled?: boolean;
+  mark?: string;
 }) {
   return (
     <button
@@ -74,6 +77,7 @@ function IconToggle({
       aria-label={label}
       title={title}
       disabled={disabled}
+      data-guide-btn={mark}
       onClick={onClick}
     >
       <Icon name={icon} />
@@ -265,20 +269,20 @@ export function GraphTools({
         ) : null}
       </div>
       <div className="wb-viewbar__quick" data-guide="quick">
-        <button type="button" className="wb-quick-btn" aria-label={zh ? "选中分叉" : "Select fork"} title={zh ? "选当前图最长非主干节点" : "Longest non-backbone node on this graph"} onClick={onFork}>
+        <button type="button" className="wb-quick-btn" data-guide-btn="fork" aria-label={zh ? "选中分叉" : "Select fork"} title={zh ? "选当前图最长非主干节点" : "Longest non-backbone node on this graph"} onClick={onFork}>
           {zh ? "分叉" : "Fork"}
         </button>
         <button type="button" className="wb-quick-btn" data-surface="open-compare" aria-label={zh ? "打开对照" : "Open compare"} title={zh ? "对照两条有观测等位的单倍型" : "Compare two haplotypes with observed alleles"} onClick={onCompare}>
           {zh ? "对照" : "Compare"}
         </button>
-        <button type="button" className="wb-quick-btn" aria-label={zh ? "打开对账" : "Open reconcile"} title={zh ? "打开图 vs 矩阵对账" : "Open graph vs matrix reconcile"} onClick={onReconcile}>
+        <button type="button" className="wb-quick-btn" data-guide-btn="reconcile" aria-label={zh ? "打开对账" : "Open reconcile"} title={zh ? "打开图 vs 矩阵对账" : "Open graph vs matrix reconcile"} onClick={onReconcile}>
           {zh ? "对账" : "Audit"}
         </button>
       </div>
       <div className="wb-viewbar__icons">
-        <IconToggle title={zh ? "缩小" : "Zoom out"} label={zh ? "缩小" : "Zoom out"} icon="minus" onClick={() => onZoomOut?.()} />
-        <IconToggle title={zh ? "放大" : "Zoom in"} label={zh ? "放大" : "Zoom in"} icon="plus" onClick={() => onZoomIn?.()} />
-        <IconToggle title={zh ? "适应窗口" : "Fit"} label={zh ? "适应窗口" : "Fit"} icon="fit" onClick={() => onFit?.()} />
+        <IconToggle mark="zoom-out" title={zh ? "缩小" : "Zoom out"} label={zh ? "缩小" : "Zoom out"} icon="minus" onClick={() => onZoomOut?.()} />
+        <IconToggle mark="zoom-in" title={zh ? "放大" : "Zoom in"} label={zh ? "放大" : "Zoom in"} icon="plus" onClick={() => onZoomIn?.()} />
+        <IconToggle mark="fit" title={zh ? "适应窗口" : "Fit"} label={zh ? "适应窗口" : "Fit"} icon="fit" onClick={() => onFit?.()} />
         <span className="wb-viewbar__rare">
           <IconToggle
             title={t(BENCH.zoomSelected)}

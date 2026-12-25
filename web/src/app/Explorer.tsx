@@ -78,6 +78,7 @@ export function Pills<T extends string>({
             type="button"
             role="radio"
             className={option.key === value ? "pill is-on" : "pill"}
+            data-key={option.key}
             aria-checked={option.key === value}
             disabled={option.disabled}
             title={option.title}
