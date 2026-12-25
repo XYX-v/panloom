@@ -405,7 +405,7 @@ export const GraphCanvas = forwardRef<
     const hoverMembers = hoverBubbleRef.current ? new Set(hoverBubbleRef.current.replace(/^b:/, "").split(".").filter(Boolean)) : null;
     ctx.lineWidth = 1;
     ctx.strokeStyle = colors.edge;
-    ctx.globalAlpha = pathList.length ? 0.18 : 1;
+    ctx.globalAlpha = layerIsolate && pathList.length ? 0.12 : 1;
     const edgeCount = current.edges.length;
     const stride = thinEdgesRef.current && edgeCount > 4000 ? Math.ceil(edgeCount / 4000) : 1;
     const near = highlightRef.current;
@@ -498,9 +498,11 @@ export const GraphCanvas = forwardRef<
         continue;
       }
       const members = pathList.filter((path) => path.set.has(node.id) && !path.faint);
-      const faded = pathList.some((path) => !path.faint)
-        ? members.length === 0
-        : lit != null && !lit.has(node.id);
+      const faded = layerIsolate
+        ? pathList.some((path) => !path.faint)
+          ? members.length === 0
+          : lit != null && !lit.has(node.id)
+        : false;
       ctx.globalAlpha = faded ? 0.16 : 1;
       if (tubes) {
         ctx.fillStyle = colors.bg;

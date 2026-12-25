@@ -35,6 +35,8 @@
 
 .wb-viewbar__main {
   flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .wb-viewbar__icons {
@@ -119,6 +121,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   flex: none;
+  overflow: hidden;
 }
 
 .wb-seg__btn {
@@ -209,6 +212,12 @@
   align-items: center;
   gap: 4px;
   flex: none;
+  position: relative;
+  z-index: 2;
+  margin-inline-start: 4px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--line);
+  background: var(--panel);
 }
 
 .wb-quick-btn {
@@ -228,6 +237,12 @@
 
 .wb-quick-btn:hover {
   background: var(--hover);
+}
+
+.wb-quick-btn.is-on {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
 }
 
 :root[data-theme="dark"] .wb-icon-btn.is-on,
@@ -254,9 +269,18 @@
   }
 }
 
-@container viewbar (max-width: 700px) {
-  .wb-viewbar__rare,
+@container viewbar (max-width: 960px) {
   .wb-viewbar__ref {
+    display: none;
+  }
+
+  .wb-viewbar__more {
+    display: flex;
+  }
+}
+
+@container viewbar (max-width: 700px) {
+  .wb-viewbar__rare {
     display: none;
   }
 

@@ -628,11 +628,6 @@ export function Workbench() {
   }, [layout, ghosts, isolate, hap, hap2, matrix.rows, pathOf, usingGbz, thread, thread2, packed.data]);
 
   const highlight = useMemo(() => {
-    if (isolate && graphPaths.length) {
-      const next = new Set<string>();
-      for (const path of graphPaths) for (const id of path.nodes) next.add(id);
-      return next;
-    }
     if (graphPaths.length) {
       const next = new Set<string>();
       for (const path of graphPaths) for (const id of path.nodes) next.add(id);
@@ -641,7 +636,7 @@ export function Workbench() {
     if (linkedMembers && linkedMembers.size) return linkedMembers;
     if (selected) return new Set([selected]);
     return null;
-  }, [isolate, graphPaths, linkedMembers, selected]);
+  }, [graphPaths, linkedMembers, selected]);
 
   const columnStats = useMemo(() => {
     if (matrix.siteCount > 0 && matrix.rows.length && matrix.bubbles.length) {
@@ -1598,7 +1593,6 @@ export function Workbench() {
     setBottom("matrix");
     setInspectorOpen(true);
     setInspectorTab("compare");
-    setIsolate(true);
     markCase("compare");
     toast(
       lang === "zh"
@@ -1845,6 +1839,7 @@ export function Workbench() {
           isolate={isolate}
           setIsolate={setIsolate}
           selected={selected}
+          comparing={Boolean((hap && hap2) || (thread && thread2))}
           applyLevel={applyLevel}
           coords={coords}
           viewWindow={viewWindow}
@@ -1864,21 +1859,6 @@ export function Workbench() {
           </p>
         ) : null}
         <div className="bench__canvas" data-guide="canvas">
-          {hap && hap2 ? (
-            <p className="wb-compare-flag" data-guide="compare-flag">
-              <span className="wb-compare-flag__a">{hap}</span>
-              <span aria-hidden="true"> vs </span>
-              <span className="wb-compare-flag__b">{hap2}</span>
-              <span className="wb-compare-flag__hint">{lang === "zh" ? "图上两条路径 · 矩阵两行高亮" : "two graph paths · two matrix rows"}</span>
-            </p>
-          ) : usingGbz && thread && thread2 ? (
-            <p className="wb-compare-flag" data-guide="compare-flag">
-              <span className="wb-compare-flag__a">{thread}</span>
-              <span aria-hidden="true"> vs </span>
-              <span className="wb-compare-flag__b">{thread2}</span>
-              <span className="wb-compare-flag__hint">{lang === "zh" ? "图上两条走法" : "two walks on the graph"}</span>
-            </p>
-          ) : null}
           {graph.data ? (
             <GraphCanvas
               ref={graphRef}

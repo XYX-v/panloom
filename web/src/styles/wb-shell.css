@@ -127,45 +127,6 @@
   overflow: hidden;
 }
 
-.wb-compare-flag {
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  z-index: 6;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 6px 8px;
-  transform: translateX(-50%);
-  max-width: min(520px, calc(100% - 96px));
-  margin: 0;
-  padding: 6px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  background: var(--panel);
-  box-shadow: var(--shadow-pop);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 650;
-  pointer-events: none;
-}
-
-.wb-compare-flag__a {
-  color: var(--navy);
-}
-
-.wb-compare-flag__b {
-  color: var(--gold);
-}
-
-.wb-compare-flag__hint {
-  width: 100%;
-  text-align: center;
-  font-weight: 500;
-  font-size: 11px;
-}
-
 .bench__detail {
   grid-area: inspect;
   position: relative;

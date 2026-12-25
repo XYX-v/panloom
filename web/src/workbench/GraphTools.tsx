@@ -100,6 +100,7 @@ export function GraphTools({
   isolate,
   setIsolate,
   selected,
+  comparing = false,
   applyLevel,
   coords,
   viewWindow,
@@ -126,6 +127,7 @@ export function GraphTools({
   isolate: boolean;
   setIsolate: Dispatch<SetStateAction<boolean>>;
   selected: string | null;
+  comparing?: boolean;
   applyLevel: (level: ZoomLevel) => void;
   coords?: string;
   viewWindow?: { start: number; end: number } | null;
@@ -190,6 +192,21 @@ export function GraphTools({
       onSelect: () => onReconcile?.(),
     },
     { key: "sep", label: "", separator: true },
+    ...(canSwitchRef
+      ? [
+          {
+            key: "GRCh38",
+            label: "GRCh38",
+            onSelect: () => setLayoutRef("GRCh38"),
+          },
+          {
+            key: "CHM13",
+            label: "CHM13",
+            onSelect: () => setLayoutRef("CHM13"),
+          },
+          { key: "sep-ref", label: "", separator: true },
+        ]
+      : []),
     {
       key: "isolate",
       label: isolate ? (zh ? "取消只看选中" : "Show all paths") : t(BENCH.isolate),
@@ -197,8 +214,8 @@ export function GraphTools({
       onSelect: () =>
         setIsolate((value) => {
           const next = !value;
-          if (next && !selected) toast(zh ? "还没选路径，只看选中现在看不出变化" : "Nothing selected, isolate has no visible effect", "warn");
-          else toast(next ? (zh ? "只画选中路径" : "Showing selected paths only") : zh ? "已恢复全部路径" : "All paths visible");
+          if (next && !selected && !comparing) toast(zh ? "还没选路径，只看选中现在看不出变化" : "Nothing selected, isolate has no visible effect", "warn");
+          else toast(next ? (zh ? "其余路径变淡，只留选中" : "Other paths dimmed") : zh ? "已恢复全部路径" : "All paths visible");
           return next;
         }),
     },
@@ -272,7 +289,7 @@ export function GraphTools({
         <button type="button" className="wb-quick-btn" data-guide-btn="fork" aria-label={zh ? "选中分叉" : "Select fork"} title={zh ? "选当前图最长非主干节点" : "Longest non-backbone node on this graph"} onClick={onFork}>
           {zh ? "分叉" : "Fork"}
         </button>
-        <button type="button" className="wb-quick-btn" data-surface="open-compare" aria-label={zh ? "打开对照" : "Open compare"} title={zh ? "对照两条有观测等位的单倍型" : "Compare two haplotypes with observed alleles"} onClick={onCompare}>
+        <button type="button" className={comparing ? "wb-quick-btn is-on" : "wb-quick-btn"} data-surface="open-compare" aria-pressed={comparing} aria-label={zh ? "打开对照" : "Open compare"} title={zh ? "对照两条有观测等位的单倍型" : "Compare two haplotypes with observed alleles"} onClick={onCompare}>
           {zh ? "对照" : "Compare"}
         </button>
         <button type="button" className="wb-quick-btn" data-guide-btn="reconcile" aria-label={zh ? "打开对账" : "Open reconcile"} title={zh ? "打开图 vs 矩阵对账" : "Open graph vs matrix reconcile"} onClick={onReconcile}>
@@ -311,8 +328,8 @@ export function GraphTools({
             onClick={() =>
               setIsolate((value) => {
                 const next = !value;
-                if (next && !selected) toast(zh ? "还没选路径，只看选中现在看不出变化" : "Nothing selected, isolate has no visible effect", "warn");
-                else toast(next ? (zh ? "只画选中路径" : "Showing selected paths only") : zh ? "已恢复全部路径" : "All paths visible");
+                if (next && !selected && !comparing) toast(zh ? "还没选路径，只看选中现在看不出变化" : "Nothing selected, isolate has no visible effect", "warn");
+                else toast(next ? (zh ? "其余路径变淡，只留选中" : "Other paths dimmed") : zh ? "已恢复全部路径" : "All paths visible");
                 return next;
               })
             }

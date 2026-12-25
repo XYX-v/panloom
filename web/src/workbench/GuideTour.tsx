@@ -204,6 +204,30 @@ export function GuideTour({
     [onClose],
   );
 
+  const playTarget = useCallback(() => {
+    const el = document.querySelector(step.target);
+    if (clickable(el)) {
+      el.click();
+      setClicked(true);
+      return true;
+    }
+    setMissing(true);
+    return false;
+  }, [step.target]);
+
+  const onNext = useCallback(() => {
+    if (last) {
+      onClose();
+      return;
+    }
+    if (waiting) {
+      if (playTarget()) return;
+      go(1);
+      return;
+    }
+    go(1);
+  }, [go, last, onClose, playTarget, waiting]);
+
   useEffect(() => {
     if (!needClick || !step.target) return;
     const onClick = (event: MouseEvent) => {
@@ -226,11 +250,10 @@ export function GuideTour({
         return;
       }
       if (event.key === "ArrowRight" || event.key === "Enter") {
-        if (waiting) return;
+        if (event.key === "Enter" && event.target instanceof HTMLElement && event.target.closest("[data-guide-next]")) return;
         event.preventDefault();
         event.stopPropagation();
-        if (last) onClose();
-        else go(1);
+        onNext();
         return;
       }
       if (event.key === "ArrowLeft") {
@@ -241,27 +264,13 @@ export function GuideTour({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [go, last, onClose, waiting]);
+  }, [go, onClose, onNext]);
 
   const hole = box ? toHole(box, looking ? 4 : PAD) : null;
   const pop = hole ? placeCard(hole, cardSize, looking ? step.lookSide : step.side) : null;
   const n = index + 1;
   const total = GUIDE_STEPS.length;
-  const nextLabel = last
-    ? lang === "zh"
-      ? "完成"
-      : "Done"
-    : waiting
-      ? lang === "zh"
-        ? "点高亮按钮"
-        : "Click highlight"
-      : looking
-        ? lang === "zh"
-          ? "看完了"
-          : "Seen"
-        : lang === "zh"
-          ? "下一步"
-          : "Next";
+  const nextLabel = last ? (lang === "zh" ? "完成" : "Done") : lang === "zh" ? "下一步" : "Next";
 
   return (
     <div className="guide-root" data-surface="guide" data-guide-step={step.id} data-guide-wait={waiting ? "1" : "0"} data-guide-look={looking ? "1" : "0"} role="dialog" aria-modal="true" aria-labelledby="guide-title">
@@ -298,12 +307,12 @@ export function GuideTour({
           {waiting ? (
             <p className="guide__instruction">
               <span className="guide__dot" aria-hidden="true" />
-              {lang === "zh" ? "点圈里的按钮" : "Click the circled control"}
+              {lang === "zh" ? "点圈里的按钮，或点下一步代你点" : "Click the circle, or press Next to click it"}
             </p>
           ) : looking ? (
             <p className="guide__instruction">
               <span className="guide__dot" aria-hidden="true" />
-              {lang === "zh" ? "看圈住的变化，看完再点「看完了」" : "Look at the circled change, then press Seen"}
+              {lang === "zh" ? "看圈住的变化，看完点下一步" : "Look at the circled change, then press Next"}
             </p>
           ) : missing ? (
             <p className="guide__instruction">
@@ -314,7 +323,7 @@ export function GuideTour({
             <button type="button" className="btn btn--quiet" disabled={index === 0} onClick={() => go(-1)}>
               {lang === "zh" ? "上一步" : "Back"}
             </button>
-            <button type="button" className="btn" data-guide-next disabled={waiting && !last} onClick={() => (last ? onClose() : go(1))}>
+            <button type="button" className="btn" data-guide-next onClick={onNext}>
               {nextLabel}
             </button>
           </div>
