@@ -127,6 +127,45 @@
   overflow: hidden;
 }
 
+.wb-compare-flag {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100% - 96px));
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: var(--shadow-pop);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+  pointer-events: none;
+}
+
+.wb-compare-flag__a {
+  color: var(--navy);
+}
+
+.wb-compare-flag__b {
+  color: var(--gold);
+}
+
+.wb-compare-flag__hint {
+  width: 100%;
+  text-align: center;
+  font-weight: 500;
+  font-size: 11px;
+}
+
 .bench__detail {
   grid-area: inspect;
   position: relative;
@@ -772,18 +811,17 @@
   pointer-events: none;
 }
 
-.guide__mask {
-  position: absolute;
-  background: color-mix(in srgb, var(--ink) 22%, transparent);
-  pointer-events: auto;
-}
-
 .guide__hole {
   position: absolute;
   border-radius: 8px;
   outline: 2px solid var(--gold);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 40%, transparent);
   pointer-events: none;
+}
+
+.guide__hole.is-look {
+  outline: 2px dashed var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent);
 }
 
 .guide__hole.is-live {
@@ -977,8 +1015,13 @@ body.guide-on .search__list {
 
 .wb-decision__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px 20px;
+  align-items: start;
+}
+
+.wb-decision__c {
+  grid-column: 1 / -1;
 }
 
 .wb-decision__grid h3 {
@@ -1059,16 +1102,109 @@ body.guide-on .search__list {
 .wb-decision__compare th,
 .wb-decision__compare td {
   text-align: left;
-  padding: 4px 6px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
+  vertical-align: top;
+  white-space: nowrap;
 }
 
 .wb-decision__compare tr[data-current="1"] td {
   background: color-mix(in srgb, var(--navy) 8%, transparent);
 }
 
-@media (max-width: 899px) {
+.wb-decision__num {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.wb-decision__num b {
+  font-weight: 650;
+}
+
+.wb-decision__num small,
+.wb-decision__k small {
+  display: block;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.wb-decision__kline {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.wb-decision__k {
+  width: 100%;
+  margin: 0 0 10px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.wb-decision__k th,
+.wb-decision__k td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  vertical-align: top;
+}
+
+.wb-decision__must {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.wb-decision__chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.wb-decision__ranktab {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 0 10px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.wb-decision__ranktab th,
+.wb-decision__ranktab td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wb-decision__notes {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.wb-decision__notes summary {
+  cursor: pointer;
+  color: var(--navy);
+  font-weight: 650;
+}
+
+.wb-decision__notes p,
+.wb-decision__notes ol {
+  margin: 8px 0 0;
+}
+
+@media (max-width: 1100px) {
   .wb-decision__grid {
     grid-template-columns: 1fr;
   }

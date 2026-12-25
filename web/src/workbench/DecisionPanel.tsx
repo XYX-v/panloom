@@ -150,6 +150,15 @@ function pct(value: number): string {
   return `${(value * 100).toFixed(1)}%`;
 }
 
+function CountPct({ n, share }: { n: number; share: number }) {
+  return (
+    <span className="wb-decision__num">
+      <b>{count(n)}</b>
+      <small>{pct(share)}</small>
+    </span>
+  );
+}
+
 function Curve({
   random,
   selected,
@@ -277,12 +286,10 @@ export function DecisionPanel({
                 </td>
                 <td>{count(row.n_sites)}</td>
                 <td>
-                  {count(row.counts.I)}
-                  <span className="muted"> {pct(row.frac_I)}</span>
+                  <CountPct n={row.counts.I} share={row.frac_I} />
                 </td>
                 <td>
-                  {count(row.counts["?"])}
-                  <span className="muted"> {pct(row.frac_unevaluable)}</span>
+                  <CountPct n={row.counts["?"]} share={row.frac_unevaluable} />
                 </td>
                 <td>{acc(row.k100_rare_aware.rare.accuracy)}</td>
                 <td>{count(row.n_must_type_available)}</td>
@@ -302,20 +309,6 @@ export function DecisionPanel({
               </li>
             ))}
           </ul>
-          {summary.sensitivity_090_080 ? (
-            <p data-surface="decision-sensitivity">
-              {lang === "zh"
-                ? `敏感性 0.90/0.80（不替换主标签）：可补 ${count(summary.sensitivity_090_080.counts.I)}，稀有 ${count(summary.sensitivity_090_080.counts.R)}。`
-                : `Sensitivity 0.90/0.80 (does not replace main labels): imputable ${count(summary.sensitivity_090_080.counts.I)}, rare ${count(summary.sensitivity_090_080.counts.R)}.`}
-            </p>
-          ) : null}
-          {summary.relatedness_stratified ? (
-            <p>
-              {lang === "zh"
-                ? `亲缘分层：有近亲的 hap 可补 ${count(summary.relatedness_stratified.with_relative.I)}，无近亲 ${count(summary.relatedness_stratified.without_relative.I)}。${count(summary.relatedness_stratified.n_flagged_pairs)} 对 flagged。`
-                : `Relatedness split: imputable with a relative ${count(summary.relatedness_stratified.with_relative.I)}, without ${count(summary.relatedness_stratified.without_relative.I)}. ${count(summary.relatedness_stratified.n_flagged_pairs)} flagged pairs.`}
-            </p>
-          ) : null}
           {hap && site && letter ? (
             <p className="wb-decision__cell" data-letter={cellLabel ?? ""}>
               {hap} · pos {site.pos}
@@ -329,106 +322,174 @@ export function DecisionPanel({
           ) : (
             <p className="muted">{lang === "zh" ? "点矩阵一列看这个位点的格子标签。" : "Click a matrix column to see site labels."}</p>
           )}
+          {(summary.sensitivity_090_080 || summary.relatedness_stratified) ? (
+            <details className="wb-decision__notes">
+              <summary>{lang === "zh" ? "敏感性 / 亲缘（不替换主标签）" : "Sensitivity / relatedness (does not replace labels)"}</summary>
+              {summary.sensitivity_090_080 ? (
+                <p data-surface="decision-sensitivity">
+                  {lang === "zh"
+                    ? `0.90/0.80：可补 ${count(summary.sensitivity_090_080.counts.I)}，稀有 ${count(summary.sensitivity_090_080.counts.R)}。`
+                    : `0.90/0.80: imputable ${count(summary.sensitivity_090_080.counts.I)}, rare ${count(summary.sensitivity_090_080.counts.R)}.`}
+                </p>
+              ) : null}
+              {summary.relatedness_stratified ? (
+                <p>
+                  {lang === "zh"
+                    ? `有近亲 hap 可补 ${count(summary.relatedness_stratified.with_relative.I)}，无近亲 ${count(summary.relatedness_stratified.without_relative.I)}。${count(summary.relatedness_stratified.n_flagged_pairs)} 对 flagged。`
+                    : `Imputable with a relative ${count(summary.relatedness_stratified.with_relative.I)}, without ${count(summary.relatedness_stratified.without_relative.I)}. ${count(summary.relatedness_stratified.n_flagged_pairs)} flagged pairs.`}
+                </p>
+              ) : null}
+            </details>
+          ) : null}
         </section>
         <section>
           <h3>{lang === "zh" ? "B 只测 k 个位点" : "B Type only k sites"}</h3>
-          <p>
-            {lang === "zh" ? "默认 rare-aware，同时给 k=100 和 k=200，不单封最优 k。" : "Default rare-aware; k=100 and k=200 together, no single best k. "}
-            {k100 && k100r
-              ? lang === "zh"
-                ? `k=100 选择 overall ${acc(k100.overall.accuracy)}（n=${count(k100.overall.n)}，${ci(k100.overall.ci?.[0], k100.overall.ci?.[1])}）对随机 ${acc(k100r.overall.accuracy)}。稀有 ${acc(k100.rare.accuracy)}（n=${count(k100.rare.n)}）。`
-                : `k=100 selected overall ${acc(k100.overall.accuracy)} (n=${count(k100.overall.n)}, ${ci(k100.overall.ci?.[0], k100.overall.ci?.[1])}) vs random ${acc(k100r.overall.accuracy)}. Rare ${acc(k100.rare.accuracy)} (n=${count(k100.rare.n)}).`
-              : null}{" "}
-            {k200 && k200r
-              ? lang === "zh"
-                ? `k=200 选择 overall ${acc(k200.overall.accuracy)} 对随机 ${acc(k200r.overall.accuracy)}。稀有 ${acc(k200.rare.accuracy)}（n=${count(k200.rare.n)}）。`
-                : `k=200 selected overall ${acc(k200.overall.accuracy)} vs random ${acc(k200r.overall.accuracy)}. Rare ${acc(k200.rare.accuracy)} (n=${count(k200.rare.n)}).`
-              : null}
+          <p className="wb-decision__kline">
+            {lang === "zh" ? "rare-aware；k=100 与 k=200 并列，不单封最优 k。" : "Rare-aware; k=100 and k=200 together, no single best k."}
           </p>
+          {k100 && k100r ? (
+            <table className="wb-decision__k">
+              <thead>
+                <tr>
+                  <th>k</th>
+                  <th>{lang === "zh" ? "选择 overall" : "selected overall"}</th>
+                  <th>{lang === "zh" ? "随机" : "random"}</th>
+                  <th>{lang === "zh" ? "稀有" : "rare"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>100</td>
+                  <td>
+                    {acc(k100.overall.accuracy)}
+                    <small>
+                      n={count(k100.overall.n)} · {ci(k100.overall.ci?.[0], k100.overall.ci?.[1])}
+                    </small>
+                  </td>
+                  <td>{acc(k100r.overall.accuracy)}</td>
+                  <td>
+                    {acc(k100.rare.accuracy)}
+                    <small>n={count(k100.rare.n)}</small>
+                  </td>
+                </tr>
+                {k200 && k200r ? (
+                  <tr>
+                    <td>200</td>
+                    <td>{acc(k200.overall.accuracy)}</td>
+                    <td>{acc(k200r.overall.accuracy)}</td>
+                    <td>
+                      {acc(k200.rare.accuracy)}
+                      <small>n={count(k200.rare.n)}</small>
+                    </td>
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          ) : null}
           <Curve random={panel.curves.random} selected={panel.curves.selected_rare_aware} bin="rare" lang={lang} />
           {rec ? (
-            <p>
+            <p className="wb-decision__must">
               {lang === "zh"
-                ? `必须位点 ${count(rec.n_must_type_available)}；k=100 截 ${count(rec.n_must_type_in_panel)}，k=200 截 ${count(rec200?.n_must_type_in_panel)}。`
-                : `${count(rec.n_must_type_available)} must-type sites; k=100 keeps ${count(rec.n_must_type_in_panel)}, k=200 keeps ${count(rec200?.n_must_type_in_panel)}.`}
-              {rec.sites.slice(0, 8).map((index) => (
-                <button key={index} type="button" className="wb-decision__chip" onClick={() => onPickSite(index)}>
-                  {index + 1}
-                </button>
-              ))}
+                ? `必须位点 ${count(rec.n_must_type_available)} · k=100 留 ${count(rec.n_must_type_in_panel)} · k=200 留 ${count(rec200?.n_must_type_in_panel)}`
+                : `${count(rec.n_must_type_available)} must-type · k=100 keeps ${count(rec.n_must_type_in_panel)} · k=200 keeps ${count(rec200?.n_must_type_in_panel)}`}
+              <span className="wb-decision__chips">
+                {rec.sites.slice(0, 8).map((index) => (
+                  <button key={index} type="button" className="wb-decision__chip" onClick={() => onPickSite(index)}>
+                    {index + 1}
+                  </button>
+                ))}
+              </span>
             </p>
           ) : null}
         </section>
-        <section>
+        <section className="wb-decision__c">
           <h3>{lang === "zh" ? "C 谁在参考里最值钱" : "C Who is most valuable in the panel"}</h3>
-          <p>
+          <p className="wb-decision__kline">
             {lang === "zh"
-              ? `${loo.name}，${count(loo.n_target)} 个目标个体。${loo.target_rule === "simple_random_match_rate_below_0.80" ? "C 目标仍是 1000G 只对上 43% 时冻结的随机 64 人，没有按新名册重抽。" : loo.target_rule} 不是“该新测谁”。`
-              : `${loo.name}, ${count(loo.n_target)} targets. ${loo.target_rule === "simple_random_match_rate_below_0.80" ? "C targets stay the frozen random 64 from when 1000G matched 43%; the roster was not redrawn." : loo.target_rule} Not a sequencing list.`}
-            {loo.sensitivity
-              ? lang === "zh"
-                ? ` 敏感性种子 ${loo.sensitivity.seed}：与主目标重叠 ${count(loo.sensitivity.overlap_n)}/64，稀有 drop Spearman ${acc(loo.sensitivity.spearman_rare_drop, 2)}。`
-                : ` Sensitivity seed ${loo.sensitivity.seed}: overlap ${count(loo.sensitivity.overlap_n)}/64 with the primary targets, rare-drop Spearman ${acc(loo.sensitivity.spearman_rare_drop, 2)}.`
-              : ""}
-            {loo.relatedness_sensitivity
-              ? lang === "zh"
-                ? ` 亲缘：${count(loo.relatedness_sensitivity.n_flagged_pairs)} 对，${count(loo.relatedness_sensitivity.n_with_relative)} 人有近亲在面板里；有近亲 mean Δrare ${acc(loo.relatedness_sensitivity.mean_rare_drop_with_relative, 4)}，无近亲 ${acc(loo.relatedness_sensitivity.mean_rare_drop_without_relative, 4)}。`
-                : ` Relatedness: ${count(loo.relatedness_sensitivity.n_flagged_pairs)} pairs, ${count(loo.relatedness_sensitivity.n_with_relative)} people with a relative in the panel; mean Δrare with relative ${acc(loo.relatedness_sensitivity.mean_rare_drop_with_relative, 4)}, without ${acc(loo.relatedness_sensitivity.mean_rare_drop_without_relative, 4)}.`
-              : ""}
-            {loo.population_stratified
-              ? lang === "zh"
-                ? ` 人群分层重抽（不替换主排序）：规则 ${loo.population_stratified.target_rule}，与冻结目标重叠 ${count(loo.population_stratified.overlap_n)}/64，稀有 drop Spearman ${acc(loo.population_stratified.spearman_rare_drop, 2)}。`
-                : ` Pop-stratified redraw (does not replace the frozen rank): ${loo.population_stratified.target_rule}, overlap ${count(loo.population_stratified.overlap_n)}/64, rare-drop Spearman ${acc(loo.population_stratified.spearman_rare_drop, 2)}.`
-              : ""}
+              ? `${loo.name} · ${count(loo.n_target)} 个目标。${loo.target_rule === "simple_random_match_rate_below_0.80" ? "仍是 1000G 对上 43% 时冻结的随机 64 人，没有按新名册重抽。不是“该新测谁”。" : `${loo.target_rule}。不是“该新测谁”。`}`
+              : `${loo.name} · ${count(loo.n_target)} targets. ${loo.target_rule === "simple_random_match_rate_below_0.80" ? "Frozen random 64 from when 1000G matched 43%; roster not redrawn. Not a sequencing list." : `${loo.target_rule}. Not a sequencing list.`}`}
           </p>
-          <ol className="wb-decision__rank">
-            {ranked.map((row) => (
-              <li key={row.id}>
-                <button type="button" className="mono" onClick={() => onPickHap(`${row.id}#1`)}>
-                  {row.id}
-                </button>
-                <span>
-                  Δrare {row.rare.drop == null ? "—" : acc(row.rare.drop, 4)} · private {row.private_rare_alleles}
-                  {row.pop ? ` · ${row.pop}` : ""}
-                  {row.n_flagged_relatives ? ` · rel ${row.n_flagged_relatives}` : ""}
-                </span>
-              </li>
-            ))}
-          </ol>
-          {rankedPop.length ? (
-            <>
-              <p className="muted">{lang === "zh" ? "人群分层次排序（HPRC pop，不替换冻结随机 64）。" : "Pop-stratified secondary rank (HPRC pop; does not replace the frozen random 64)."}</p>
-              <ol className="wb-decision__rank" data-surface="decision-pop-rank">
-                {rankedPop.map((row) => (
-                  <li key={row.id}>
+          <table className="wb-decision__ranktab">
+            <thead>
+              <tr>
+                <th>{lang === "zh" ? "个体" : "id"}</th>
+                <th>Δrare</th>
+                <th>private</th>
+                <th>pop</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranked.map((row) => (
+                <tr key={row.id}>
+                  <td>
                     <button type="button" className="mono" onClick={() => onPickHap(`${row.id}#1`)}>
                       {row.id}
                     </button>
-                    <span>
-                      Δrare {row.rare.drop == null ? "—" : acc(row.rare.drop, 4)} · private {row.private_rare_alleles}
-                      {row.pop ? ` · ${row.pop}` : ""}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : null}
-          {rankedHaps.length ? (
-            <>
-              <p className="muted">{lang === "zh" ? "次排序：单倍型（只去掉一条 hap）。" : "Secondary rank: haplotypes (drop one hap)."}</p>
-              <ol className="wb-decision__rank" data-surface="decision-hap-rank">
-                {rankedHaps.map((row) => (
-                  <li key={row.id}>
-                    <button type="button" className="mono" onClick={() => onPickHap(row.id)}>
-                      {row.id}
-                    </button>
-                    <span>
-                      Δrare {row.rare.drop == null ? "—" : acc(row.rare.drop, 4)} · private {row.private_rare_alleles}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </>
+                  </td>
+                  <td>{row.rare.drop == null ? "—" : acc(row.rare.drop, 4)}</td>
+                  <td>{row.private_rare_alleles}</td>
+                  <td>
+                    {row.pop ?? "—"}
+                    {row.n_flagged_relatives ? ` · rel ${row.n_flagged_relatives}` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {(loo.sensitivity || loo.relatedness_sensitivity || loo.population_stratified || rankedPop.length || rankedHaps.length) ? (
+            <details className="wb-decision__notes">
+              <summary>{lang === "zh" ? "敏感性、亲缘、次排序（不替换主表）" : "Sensitivity, relatedness, secondary ranks"}</summary>
+              {loo.sensitivity ? (
+                <p>
+                  {lang === "zh"
+                    ? `种子 ${loo.sensitivity.seed}：重叠 ${count(loo.sensitivity.overlap_n)}/64，稀有 drop Spearman ${acc(loo.sensitivity.spearman_rare_drop, 2)}。`
+                    : `Seed ${loo.sensitivity.seed}: overlap ${count(loo.sensitivity.overlap_n)}/64, rare-drop Spearman ${acc(loo.sensitivity.spearman_rare_drop, 2)}.`}
+                </p>
+              ) : null}
+              {loo.relatedness_sensitivity ? (
+                <p>
+                  {lang === "zh"
+                    ? `亲缘 ${count(loo.relatedness_sensitivity.n_flagged_pairs)} 对，${count(loo.relatedness_sensitivity.n_with_relative)} 人有近亲；有近亲 mean Δrare ${acc(loo.relatedness_sensitivity.mean_rare_drop_with_relative, 4)}，无近亲 ${acc(loo.relatedness_sensitivity.mean_rare_drop_without_relative, 4)}。`
+                    : `Relatedness: ${count(loo.relatedness_sensitivity.n_flagged_pairs)} pairs, ${count(loo.relatedness_sensitivity.n_with_relative)} with a relative; mean Δrare with ${acc(loo.relatedness_sensitivity.mean_rare_drop_with_relative, 4)}, without ${acc(loo.relatedness_sensitivity.mean_rare_drop_without_relative, 4)}.`}
+                </p>
+              ) : null}
+              {loo.population_stratified ? (
+                <p>
+                  {lang === "zh"
+                    ? `人群分层重抽（不替换主排序）：${loo.population_stratified.target_rule}，重叠 ${count(loo.population_stratified.overlap_n)}/64，Spearman ${acc(loo.population_stratified.spearman_rare_drop, 2)}。`
+                    : `Pop-stratified redraw (does not replace rank): ${loo.population_stratified.target_rule}, overlap ${count(loo.population_stratified.overlap_n)}/64, Spearman ${acc(loo.population_stratified.spearman_rare_drop, 2)}.`}
+                </p>
+              ) : null}
+              {rankedPop.length ? (
+                <ol className="wb-decision__rank" data-surface="decision-pop-rank">
+                  {rankedPop.map((row) => (
+                    <li key={row.id}>
+                      <button type="button" className="mono" onClick={() => onPickHap(`${row.id}#1`)}>
+                        {row.id}
+                      </button>
+                      <span>
+                        Δrare {row.rare.drop == null ? "—" : acc(row.rare.drop, 4)} · private {row.private_rare_alleles}
+                        {row.pop ? ` · ${row.pop}` : ""}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              {rankedHaps.length ? (
+                <ol className="wb-decision__rank" data-surface="decision-hap-rank">
+                  {rankedHaps.map((row) => (
+                    <li key={row.id}>
+                      <button type="button" className="mono" onClick={() => onPickHap(row.id)}>
+                        {row.id}
+                      </button>
+                      <span>
+                        Δrare {row.rare.drop == null ? "—" : acc(row.rare.drop, 4)} · private {row.private_rare_alleles}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+            </details>
           ) : null}
         </section>
       </div>

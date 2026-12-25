@@ -1262,8 +1262,16 @@ export function Workbench() {
     const nodes = item.id === region ? (graph.data?.node_count ?? row?.node_count) : row?.node_count;
     const haps = item.id === region && displayRows.length ? displayRows.length : undefined;
     const parts = [
-      nodes != null ? `${count(nodes)} n` : "",
-      haps != null ? `${count(haps)} hap` : row?.path_count ? `${count(row.path_count)} th` : "",
+      nodes != null ? (lang === "zh" ? `${count(nodes)} 节点` : `${count(nodes)} nodes`) : "",
+      haps != null
+        ? lang === "zh"
+          ? `${count(haps)} 单倍型`
+          : `${count(haps)} haplotypes`
+        : row?.path_count
+          ? lang === "zh"
+            ? `${count(row.path_count)} 路径`
+            : `${count(row.path_count)} paths`
+          : "",
     ].filter(Boolean);
     return { id: item.id, label: item[lang], coords: coordsHint, stats: parts.join(" · ") || undefined };
   });
@@ -1585,7 +1593,14 @@ export function Workbench() {
     setInspect("hap");
     setBottom("matrix");
     setInspectorOpen(true);
+    setInspectorTab("compare");
+    setIsolate(true);
     markCase("compare");
+    toast(
+      lang === "zh"
+        ? `对照 ${a.id} 和 ${b.id}。图上两条路径，矩阵两行，右侧是差异列。`
+        : `Compare ${a.id} and ${b.id}. Two graph paths, two matrix rows, diffs on the right.`,
+    );
   }
 
   function startReconcileTask() {
@@ -1845,6 +1860,21 @@ export function Workbench() {
           </p>
         ) : null}
         <div className="bench__canvas" data-guide="canvas">
+          {hap && hap2 ? (
+            <p className="wb-compare-flag" data-guide="compare-flag">
+              <span className="wb-compare-flag__a">{hap}</span>
+              <span aria-hidden="true"> vs </span>
+              <span className="wb-compare-flag__b">{hap2}</span>
+              <span className="wb-compare-flag__hint">{lang === "zh" ? "图上两条路径 · 矩阵两行高亮" : "two graph paths · two matrix rows"}</span>
+            </p>
+          ) : usingGbz && thread && thread2 ? (
+            <p className="wb-compare-flag" data-guide="compare-flag">
+              <span className="wb-compare-flag__a">{thread}</span>
+              <span aria-hidden="true"> vs </span>
+              <span className="wb-compare-flag__b">{thread2}</span>
+              <span className="wb-compare-flag__hint">{lang === "zh" ? "图上两条走法" : "two walks on the graph"}</span>
+            </p>
+          ) : null}
           {graph.data ? (
             <GraphCanvas
               ref={graphRef}

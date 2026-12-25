@@ -162,7 +162,7 @@ export function TopBar({
   const regionMenu: MenuItem[] = regionItems.map((item) => ({
     key: item.id,
     label: item.label,
-    hint: item.stats ? `${item.coords} · ${item.stats}` : item.coords,
+    hint: item.coords,
     onSelect: () => changeRegion(item.id),
   }));
 

@@ -793,10 +793,12 @@ html {
 
 .allele tr.is-on {
   background: color-mix(in srgb, var(--navy) 12%, var(--bg));
+  box-shadow: inset 4px 0 0 var(--navy);
 }
 
 .allele tr.is-compare {
   background: color-mix(in srgb, var(--gold) 22%, var(--bg));
+  box-shadow: inset 4px 0 0 var(--gold);
 }
 
 .allele__pick {
@@ -1537,10 +1539,12 @@ html {
 
 .data-table tr.is-on {
   background: color-mix(in srgb, var(--navy) 12%, var(--bg));
+  box-shadow: inset 4px 0 0 var(--navy);
 }
 
 .data-table tr.is-compare {
   background: color-mix(in srgb, var(--gold) 22%, var(--bg));
+  box-shadow: inset 4px 0 0 var(--gold);
 }
 
 .bench__status {

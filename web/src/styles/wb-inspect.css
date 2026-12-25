@@ -326,6 +326,22 @@
   background: var(--hover);
 }
 
+.wb-inspect__compare-banner {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--gold) 16%, var(--panel));
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.wb-inspect__compare-banner b {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
 .wb-inspect__stats {
   display: grid;
   grid-template-columns: 1fr 1fr;

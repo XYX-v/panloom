@@ -196,6 +196,19 @@ export function ComparePanel({
         </div>
       </div>
 
+      {hasPair ? (
+        <p className="wb-inspect__compare-banner">
+          {lang === "zh" ? "正在对照" : "Comparing"}{" "}
+          <b>{a}</b>
+          {" vs "}
+          <b>{b}</b>
+          {hasCalls
+            ? lang === "zh"
+              ? ` · ${stats.differing} 列不同`
+              : ` · ${stats.differing} columns differ`
+            : ""}
+        </p>
+      ) : null}
       {!hasPair ? (
         <EmptyState icon="swap" title={tx(usingGbz ? IX.pickPairGbz : IX.pickPair, lang)} />
       ) : !hasCalls ? (
