@@ -48,14 +48,20 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never let this worker serve a cached copy of itself, or deploys stall.
+  if (url.pathname.endsWith("/sw.js")) {
+    event.respondWith(fetch(request, { cache: "reload" }));
+    return;
+  }
+
   if (request.mode === "navigate") {
-    // Network first so a fresh deploy is picked up on the next page load;
-    // fall back to the cached shell when offline.
+    // Bypass HTTP cache so a fresh GitHub Pages deploy is not hidden behind
+    // a 10-minute index.html. Fall back to the cached shell when offline.
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE);
         try {
-          const response = await fetch(request);
+          const response = await fetch(request, { cache: "reload" });
           if (response.ok) await store(cache, `${BASE}index.html`, response.clone());
           return response;
         } catch {

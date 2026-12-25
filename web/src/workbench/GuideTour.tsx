@@ -48,8 +48,8 @@ function placeCard(
   const startX = cx < vw / 3 ? hole.left : cx > (2 * vw) / 3 ? hole.left + hole.width - w : cx - w / 2;
   const startY = cy < vh / 3 ? hole.top : cy > (2 * vh) / 3 ? hole.top + hole.height - h : cy - h / 2;
 
-  let top = 0;
-  let left = 0;
+  let top: number;
+  let left: number;
   if (side === "bottom") {
     top = hole.top + hole.height + GAP;
     left = startX;
