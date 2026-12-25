@@ -1,8 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { Lang } from "../content/copy";
-import { GUIDE_STEPS, type GuideStep } from "./guide";
+import { GUIDE_STEPS, type GuideSide, type GuideStep } from "./guide";
 
 const PAD = 6;
+const GAP = 14;
+const MARGIN = 12;
+const CARD_W = 280;
+
+type Side = GuideSide;
 
 function visible(el: Element | null): el is HTMLElement {
   if (!(el instanceof HTMLElement)) return false;
@@ -10,10 +15,59 @@ function visible(el: Element | null): el is HTMLElement {
   return box.width >= 2 && box.height >= 2;
 }
 
-function hintPos(hole: { top: number; left: number; width: number; height: number }): { top: number; left: number } {
-  const top = hole.top + hole.height + 8;
-  if (top + 28 < window.innerHeight - 12) return { top, left: hole.left };
-  return { top: Math.max(12, hole.top - 28), left: hole.left };
+function clamp(n: number, lo: number, hi: number) {
+  return Math.min(Math.max(n, lo), hi);
+}
+
+function placeCard(
+  hole: { top: number; left: number; width: number; height: number },
+  size: { w: number; h: number },
+  prefer?: Side,
+): { top: number; left: number; side: Side; arrow: number } {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const w = size.w;
+  const h = size.h;
+  const space: Record<Side, number> = {
+    bottom: vh - (hole.top + hole.height) - MARGIN,
+    top: hole.top - MARGIN,
+    right: vw - (hole.left + hole.width) - MARGIN,
+    left: hole.left - MARGIN,
+  };
+  const order: Side[] = prefer ? [prefer, "bottom", "top", "right", "left"] : ["bottom", "top", "right", "left"];
+  const seen = new Set<Side>();
+  const ranked = order.filter((side) => {
+    if (seen.has(side)) return false;
+    seen.add(side);
+    return true;
+  });
+  const side = ranked.find((s) => space[s] >= h + GAP) ?? [...ranked].sort((a, b) => space[b] - space[a])[0] ?? "bottom";
+
+  const cx = hole.left + hole.width / 2;
+  const cy = hole.top + hole.height / 2;
+  const startX = cx < vw / 3 ? hole.left : cx > (2 * vw) / 3 ? hole.left + hole.width - w : cx - w / 2;
+  const startY = cy < vh / 3 ? hole.top : cy > (2 * vh) / 3 ? hole.top + hole.height - h : cy - h / 2;
+
+  let top = 0;
+  let left = 0;
+  if (side === "bottom") {
+    top = hole.top + hole.height + GAP;
+    left = startX;
+  } else if (side === "top") {
+    top = hole.top - h - GAP;
+    left = startX;
+  } else if (side === "right") {
+    left = hole.left + hole.width + GAP;
+    top = startY;
+  } else {
+    left = hole.left - w - GAP;
+    top = startY;
+  }
+  left = clamp(left, MARGIN, Math.max(MARGIN, vw - w - MARGIN));
+  top = clamp(top, MARGIN, Math.max(MARGIN, vh - h - MARGIN));
+
+  const arrow = side === "top" || side === "bottom" ? clamp(cx - left, 16, w - 16) : clamp(cy - top, 16, h - 16);
+  return { top, left, side, arrow };
 }
 
 export function GuideTour({
@@ -29,10 +83,14 @@ export function GuideTour({
   const [box, setBox] = useState<DOMRect | null>(null);
   const [clicked, setClicked] = useState(false);
   const [missing, setMissing] = useState(false);
+  const [cardSize, setCardSize] = useState({ w: CARD_W, h: 140 });
+  const cardRef = useRef<HTMLDivElement>(null);
   const step = GUIDE_STEPS[index] ?? GUIDE_STEPS[0]!;
   const last = index === GUIDE_STEPS.length - 1;
   const needClick = Boolean(step.target) && step.needClick !== false;
+  const autoNext = step.autoNext !== false;
   const waiting = needClick && !clicked && !missing;
+  const goRef = useRef<(delta: number) => void>(() => undefined);
 
   const measure = useCallback(() => {
     if (!step.target) {
@@ -44,6 +102,7 @@ export function GuideTour({
       setBox(null);
       return;
     }
+    el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
     setBox(el.getBoundingClientRect());
   }, [step.target]);
 
@@ -68,6 +127,13 @@ export function GuideTour({
     };
   }, [step, onStep, measure]);
 
+  useLayoutEffect(() => {
+    const node = cardRef.current;
+    if (!node) return;
+    const next = { w: node.offsetWidth, h: node.offsetHeight };
+    if (next.w !== cardSize.w || next.h !== cardSize.h) setCardSize(next);
+  }, [index, waiting, clicked, cardSize.h, cardSize.w]);
+
   useEffect(() => {
     window.addEventListener("resize", measure);
     window.addEventListener("scroll", measure, true);
@@ -77,20 +143,9 @@ export function GuideTour({
     };
   }, [measure]);
 
-  useEffect(() => {
-    if (!needClick || !step.target) return;
-    const onClick = (event: MouseEvent) => {
-      const el = document.querySelector(step.target);
-      const node = event.target;
-      if (!(el instanceof HTMLElement) || !(node instanceof Node)) return;
-      if (el === node || el.contains(node)) setClicked(true);
-    };
-    document.addEventListener("click", onClick, true);
-    return () => document.removeEventListener("click", onClick, true);
-  }, [needClick, step.target]);
-
   const go = useCallback(
     (delta: number) => {
+      document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
       setIndex((cur) => {
         const next = cur + delta;
         if (next < 0) return 0;
@@ -103,6 +158,27 @@ export function GuideTour({
     },
     [onClose],
   );
+  goRef.current = go;
+
+  useEffect(() => {
+    if (!needClick || !step.target) return;
+    let advance: number | undefined;
+    const onClick = (event: MouseEvent) => {
+      const el = document.querySelector(step.target);
+      const node = event.target;
+      if (!(el instanceof HTMLElement) || !(node instanceof Node)) return;
+      if (el !== node && !el.contains(node)) return;
+      setClicked(true);
+      if (autoNext && !last) {
+        advance = window.setTimeout(() => goRef.current(1), 480);
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      if (advance) window.clearTimeout(advance);
+    };
+  }, [needClick, step.target, autoNext, last]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -146,43 +222,71 @@ export function GuideTour({
         { top: hole.top, left: hole.left + hole.width, right: 0, height: hole.height },
       ]
     : [{ top: 0, left: 0, right: 0, bottom: 0 }];
-  const point = hole ? hintPos(hole) : null;
+  const pop = hole ? placeCard(hole, cardSize, step.side) : null;
   const n = index + 1;
   const total = GUIDE_STEPS.length;
-  const body = clicked && step.after ? (lang === "zh" ? step.after.zh : step.after.en) : lang === "zh" ? step.body.zh : step.body.en;
+  const nextLabel = last
+    ? lang === "zh"
+      ? "完成"
+      : "Done"
+    : waiting
+      ? lang === "zh"
+        ? "点高亮按钮"
+        : "Click highlight"
+      : lang === "zh"
+        ? "下一步"
+        : "Next";
 
   return (
-    <div className="guide" data-surface="guide" data-guide-step={step.id} data-guide-wait={waiting ? "1" : "0"} role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div className="guide-root" data-surface="guide" data-guide-step={step.id} data-guide-wait={waiting ? "1" : "0"} role="dialog" aria-modal="true" aria-labelledby="guide-title">
+      <div className="guide" aria-hidden="true">
       {shades.map((style, i) => (
         <div key={i} className="guide__mask" style={style} />
       ))}
       {hole ? <div className={waiting ? "guide__hole is-live" : "guide__hole"} style={hole} /> : null}
-      {point && waiting ? (
-        <div className="guide__point" style={point}>
-          {lang === "zh" ? "点这里" : "Click here"}
-        </div>
-      ) : null}
-      <div className="guide__card">
+      </div>
+      {!step.target || hole || missing ? (
+      <div
+        ref={cardRef}
+        className={hole ? "guide__card" : "guide__card is-center"}
+        data-side={pop?.side ?? "bottom"}
+        style={
+          pop
+            ? ({
+                top: pop.top,
+                left: pop.left,
+                ["--guide-arrow" as string]: `${pop.arrow}px`,
+              } as CSSProperties)
+            : undefined
+        }
+      >
+        <div className="guide__arrow" aria-hidden="true" />
         <div className="guide__meta">
           <span className="guide__count">
             {n} / {total}
-            {waiting ? (lang === "zh" ? " · 请点圈内" : " · click the circle") : ""}
           </span>
           <button type="button" className="btn btn--quiet" data-guide-skip onClick={onClose}>
             {lang === "zh" ? "跳过" : "Skip"}
           </button>
         </div>
         <h2 id="guide-title">{lang === "zh" ? step.title.zh : step.title.en}</h2>
-        <p>{body}</p>
+        <p>{lang === "zh" ? step.body.zh : step.body.en}</p>
+        {waiting ? (
+          <p className="guide__instruction">
+            <span className="guide__dot" aria-hidden="true" />
+            {lang === "zh" ? "点高亮的按钮" : "Click the highlighted control"}
+          </p>
+        ) : null}
         <div className="guide__nav">
           <button type="button" className="btn btn--quiet" disabled={index === 0} onClick={() => go(-1)}>
             {lang === "zh" ? "上一步" : "Back"}
           </button>
           <button type="button" className="btn" data-guide-next disabled={waiting && !last} onClick={() => (last ? onClose() : go(1))}>
-            {last ? (lang === "zh" ? "完成" : "Done") : waiting ? (lang === "zh" ? "先点圈内" : "Click first") : lang === "zh" ? "下一步" : "Next"}
+            {nextLabel}
           </button>
         </div>
       </div>
+      ) : null}
     </div>
   );
 }
