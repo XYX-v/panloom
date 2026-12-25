@@ -344,6 +344,10 @@ export function Workbench() {
     setBottom("matrix");
     useLayerStore.getState().setGhosts(true);
     useLayerStore.getState().setShowLegend(true);
+    useLayerStore.getState().setShowGenes(true);
+    useLayerStore.getState().setShowBubbles(true);
+    useLayerStore.getState().setShowDiversity(true);
+    useLayerStore.getState().setShowMinimap(true);
     useLayerStore.getState().setIsolate(false);
   }, [openRail, setBottom, setGuide, setPanel, setWelcomed]);
 

@@ -801,6 +801,9 @@
    opened menu can sit above the dimmer without covering the coach mark. */
 
 .guide-root {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
   pointer-events: none;
 }
 
@@ -820,8 +823,17 @@
 }
 
 .guide__hole.is-look {
-  outline: 2px dashed var(--gold);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent);
+  outline: 3px solid var(--navy);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 28%, transparent);
+  animation: none;
+}
+
+.guide__hole.is-look.is-live {
+  animation: none;
+}
+
+.guide__hole.is-look::after {
+  display: none;
 }
 
 .guide__hole.is-live {
@@ -875,6 +887,14 @@ body.guide-on .search__list {
   box-shadow: var(--shadow-pop);
   pointer-events: auto;
   z-index: 10020;
+}
+
+.guide__card[data-mode="wait"] {
+  border-color: var(--gold);
+}
+
+.guide__card[data-mode="look"] {
+  border-color: var(--navy);
 }
 
 .guide__card.is-center {

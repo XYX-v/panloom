@@ -61,7 +61,7 @@ export function ToastHost({ lang }: { lang: Lang }) {
   return (
     <div className="wb-toasts" aria-live="polite">
       {items.map((item) => (
-        <div key={item.id} className={`wb-toast wb-toast--${item.kind}`} data-kind={item.kind} role="status">
+        <div key={item.id} className={`wb-toast wb-toast--${item.kind}`} data-kind={item.kind} data-surface="toast" role="status">
           <Icon name={KIND_ICON[item.kind]} size={14} />
           <span className="wb-toast__msg">{item.msg}</span>
           <button type="button" className="wb-toast__x" onClick={() => dismiss(item.id)} aria-label={close}>

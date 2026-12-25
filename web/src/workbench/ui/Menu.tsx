@@ -71,6 +71,7 @@ function MenuSurface({
       ref={listRef}
       className="wb-menu"
       role="menu"
+      data-surface="float-menu"
       aria-labelledby={labelledBy}
       style={style}
       onKeyDown={handleKey}

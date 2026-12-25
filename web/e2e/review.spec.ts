@@ -21,6 +21,22 @@ test.describe("ui review 2026-12-16", () => {
     await expect(card).toHaveCount(0);
   });
 
+  test("guide waits for a click then holds on the change", async ({ page }) => {
+    await page.goto("/?guide=1");
+    const card = page.locator("[data-surface=guide]");
+    await expect(card).toBeVisible();
+    await page.locator("[data-guide-next]").click();
+    await expect(card).toContainText("顶栏外壳");
+    await page.locator("[data-guide-next]").click();
+    await expect(card).toHaveAttribute("data-guide-wait", "1");
+    await expect(page.locator("[data-guide-next]")).toBeDisabled();
+    await page.locator("[data-guide=region] .wb-menu-btn").click();
+    await expect(card).toHaveAttribute("data-guide-look", "1");
+    await expect(card).toContainText("看完了");
+    await page.locator("[data-guide-next]").click();
+    await expect(card).not.toContainText("看这个菜单");
+  });
+
   test("help can replay the guide", async ({ page }) => {
     await page.goto("/");
     await page.locator(".bench__help-btn").click();

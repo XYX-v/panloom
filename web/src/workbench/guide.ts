@@ -3,24 +3,27 @@ import type { BottomKind } from "./types";
 import type { InspectorTab, RailSection } from "./ui/benchUi";
 
 /** Bump when tour content changes so returning visitors see it once. */
-export const GUIDE_ID = "coach-2";
+export const GUIDE_ID = "see-1";
 
 export type GuideSide = "top" | "bottom" | "left" | "right";
+
+export type GuideCopy = { zh: string; en: string };
 
 export type GuideStep = {
   id: string;
   target: string;
-  /** Area that changes after the click — dashed ring, no dimming. */
-  lookAt?: string;
-  title: { zh: string; en: string };
-  body: { zh: string; en: string };
+  /** After the click, spotlight this instead of the button. Wait for Next. */
+  lookAt?: string | string[];
+  title: GuideCopy;
+  body: GuideCopy;
+  after?: { title: GuideCopy; body: GuideCopy };
   rail?: RailSection;
   panel?: PanelId;
   bottom?: BottomKind;
   inspectTab?: InspectorTab;
   side?: GuideSide;
+  lookSide?: GuideSide;
   needClick?: boolean;
-  autoNext?: boolean;
 };
 
 const G = {
@@ -29,6 +32,7 @@ const G = {
   tab: (scope: string, key: string) => `[data-guide=${scope}] [data-tab="${key}"]`,
   filter: (key: string) => `[data-surface=decision-filter][data-filter="${key}"]`,
   toggle: (key: string) => `[data-toggle="${key}"]`,
+  ref: (key: string) => `[data-surface=layout-ref] [data-key="${key}"]`,
 };
 
 export const GUIDE_STEPS: GuideStep[] = [
@@ -37,8 +41,8 @@ export const GUIDE_STEPS: GuideStep[] = [
     target: "",
     title: { zh: "工作台导览", en: "Workbench guide" },
     body: {
-      zh: "实线圈是要点的按钮。虚线圈是变化会出现的地方。没有灰罩，页面还能看。随时可跳过。",
-      en: "Solid ring = click this. Dashed ring = watch the change there. No dim overlay. Skip anytime.",
+      zh: "每次先点一个圈住的按钮，然后圈会移到变化的地方。你看完再点「看完了」。随时可跳过。",
+      en: "Click the circled control. The ring then moves to what changed. Press Seen when ready. Skip anytime.",
     },
   },
   {
@@ -57,28 +61,30 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "region",
     target: "[data-guide=region] .wb-menu-btn",
-    lookAt: "[data-guide=side]",
+    lookAt: "[data-surface=float-menu]",
     panel: "look",
     rail: "data",
     side: "right",
-    autoNext: false,
+    lookSide: "right",
     title: { zh: "点区段名", en: "Click the region" },
-    body: {
-      zh: "打开六个窗口。左栏虚线圈是当前区段的数据。先别换。",
-      en: "Opens the six windows. Dashed ring = this region’s data. Don’t switch yet.",
+    body: { zh: "打开六个窗口的菜单。先别换区段。", en: "Opens the six-window menu. Don’t switch yet." },
+    after: {
+      title: { zh: "看这个菜单", en: "Look at the menu" },
+      body: { zh: "六个窗口加大肠杆菌。每个有自己的图和矩阵。点「看完了」继续。", en: "Six windows plus E. coli. Each has its own graph and matrix. Press Seen." },
     },
   },
   {
     id: "search",
     target: "[data-surface=search]",
-    lookAt: "[data-guide=inspector]",
+    lookAt: ["[data-surface=search-list]", "[data-guide=search]"],
     panel: "look",
     side: "bottom",
-    autoNext: false,
+    lookSide: "bottom",
     title: { zh: "点搜索框", en: "Click search" },
-    body: {
-      zh: "输入 C4A，再点第一条。右侧虚线圈会跳到基因。",
-      en: "Type C4A, then the first hit. Inspector (dashed) jumps to the gene.",
+    body: { zh: "点开以后可以输入。", en: "Click, then you can type." },
+    after: {
+      title: { zh: "看下拉列表", en: "Look at the list" },
+      body: { zh: "可先搜 C4A。点一条会跳图。也可直接「看完了」。", en: "Optionally search C4A. A hit jumps the graph. Or press Seen." },
     },
   },
   {
@@ -87,87 +93,237 @@ export const GUIDE_STEPS: GuideStep[] = [
     lookAt: "[data-guide=side]",
     panel: "look",
     side: "bottom",
+    lookSide: "right",
     title: { zh: "点「补全」", en: "Click Impute" },
-    body: {
-      zh: "左栏虚线圈切到模型。M2 冻结，不能现场重训。",
-      en: "The rail (dashed) switches to models. M2 is frozen.",
+    body: { zh: "左栏会切到模型。", en: "The rail switches to models." },
+    after: {
+      title: { zh: "看左栏模型", en: "Look at models" },
+      body: { zh: "M2 是冻结的 attention_v2，不能现场重训。", en: "M2 is frozen attention_v2 — not retrained here." },
+    },
+  },
+  {
+    id: "audit-tab",
+    target: G.tab("workflow", "audit"),
+    lookAt: "[data-guide=side]",
+    panel: "impute",
+    side: "bottom",
+    lookSide: "right",
+    title: { zh: "点「审计」", en: "Click Audit" },
+    body: { zh: "左栏切到对账。", en: "The rail switches to reconcile." },
+    after: {
+      title: { zh: "看左栏对账", en: "Look at reconcile" },
+      body: { zh: "五类计数来自 JSON。点一类会筛底栏。", en: "Five counts from JSON. Click a class to filter the dock." },
+    },
+  },
+  {
+    id: "results-tab",
+    target: G.tab("workflow", "results"),
+    lookAt: "[data-guide=dock]",
+    panel: "audit",
+    bottom: "scores",
+    side: "bottom",
+    lookSide: "top",
+    title: { zh: "点「结果」", en: "Click Results" },
+    body: { zh: "底栏会切到决策计数。", en: "The dock switches to decision counts." },
+    after: {
+      title: { zh: "看底栏分数", en: "Look at scores" },
+      body: { zh: "和分数页签同一份 JSON。不是临床结论。", en: "Same JSON as the Scores tab. Not clinical." },
     },
   },
   {
     id: "look",
     target: G.tab("workflow", "look"),
     lookAt: "[data-guide=side]",
-    panel: "impute",
+    panel: "results",
+    rail: "layers",
+    bottom: "matrix",
     side: "bottom",
+    lookSide: "right",
     title: { zh: "点「看图」", en: "Click Look" },
-    body: {
-      zh: "左栏回到图层。",
-      en: "The rail returns to layers.",
+    body: { zh: "回到图层和矩阵。", en: "Back to layers and the matrix." },
+    after: {
+      title: { zh: "看左栏图层", en: "Look at layers" },
+      body: { zh: "着色、浅带、基因轨都在这里。", en: "Colour, ghosts, and tracks live here." },
     },
   },
   {
     id: "demo",
     target: ".bench__play-btn",
-    lookAt: "[data-guide=canvas]",
+    lookAt: "canvas.graph-canvas",
     panel: "look",
     rail: "layers",
     side: "bottom",
+    lookSide: "bottom",
     title: { zh: "点「演示」", en: "Click Demo" },
-    body: {
-      zh: "中间图画已有选中，不会发明节点。再点即暂停。",
-      en: "The graph walks existing selections only. Click again to pause.",
+    body: { zh: "中间图开始轮播已有选中。", en: "The graph walks existing selections." },
+    after: {
+      title: { zh: "看中间图", en: "Look at the graph" },
+      body: { zh: "只走已有节点，不会发明 SAMPLE。再点按钮可暂停。", en: "Existing nodes only — no invented SAMPLE. Click Demo again to pause." },
     },
   },
   {
     id: "color",
     target: G.color("gene"),
-    lookAt: "[data-guide=canvas]",
+    lookAt: "canvas.graph-canvas",
     panel: "look",
     rail: "layers",
     side: "right",
+    lookSide: "right",
     title: { zh: "点「基因」", en: "Click Gene" },
-    body: {
-      zh: "中间图按重叠基因上色。占用不是拷贝数。",
-      en: "The graph colours overlapping genes. Occupancy is not copy number.",
+    body: { zh: "图会按重叠基因上色。", en: "The graph colours by overlapping genes." },
+    after: {
+      title: { zh: "看中间图颜色", en: "Look at the colours" },
+      body: { zh: "占用不是拷贝数。灰掉的模式点了会说明缺哪份 JSON。", en: "Occupancy is not copy number. Disabled modes say which JSON is missing." },
     },
   },
   {
     id: "zoom",
     target: G.zoom("bubble"),
-    lookAt: "[data-guide=canvas]",
+    lookAt: "canvas.graph-canvas",
     panel: "look",
     rail: "layers",
     side: "bottom",
+    lookSide: "bottom",
     title: { zh: "点「气泡」", en: "Click Bubble" },
-    body: {
-      zh: "中间图窗口收窄。只改可见范围，不改数据。",
-      en: "The graph window narrows. Visible range only — not the data.",
+    body: { zh: "只改可见窗口。", en: "Changes the visible window only." },
+    after: {
+      title: { zh: "看中间图窗口", en: "Look at the window" },
+      body: { zh: "图应收窄。数据没变。1 总览、2 链、4 节点。", en: "The window should have narrowed. Data unchanged. 1 / 2 / 4 for other levels." },
+    },
+  },
+  {
+    id: "node",
+    target: G.zoom("node"),
+    lookAt: "canvas.graph-canvas",
+    panel: "look",
+    rail: "layers",
+    side: "bottom",
+    lookSide: "bottom",
+    title: { zh: "点「节点」", en: "Click Node" },
+    body: { zh: "再收一档，看到单个节点。", en: "One more zoom-in, down to nodes." },
+    after: {
+      title: { zh: "看节点窗口", en: "Look at nodes" },
+      body: { zh: "仍是同一张图，只是窗口更小。", en: "Same graph, smaller window." },
     },
   },
   {
     id: "tubes",
     target: G.zoom("tubes"),
-    lookAt: "[data-guide=canvas]",
+    lookAt: "canvas.graph-canvas",
     panel: "look",
     rail: "layers",
     side: "bottom",
+    lookSide: "bottom",
     title: { zh: "点「管道」", en: "Click Tubes" },
-    body: {
-      zh: "路径画成管子。中间图会换画法。",
-      en: "Paths become tubes. The graph redraws.",
+    body: { zh: "路径改画成管子。", en: "Paths redraw as tubes." },
+    after: {
+      title: { zh: "看管道布局", en: "Look at tubes" },
+      body: { zh: "有选中时管子更明显。色块可改回去。", en: "Tubes are clearer with a selection. Blocks puts it back." },
+    },
+  },
+  {
+    id: "ref",
+    target: G.ref("CHM13"),
+    lookAt: "canvas.graph-canvas",
+    panel: "look",
+    rail: "layers",
+    side: "bottom",
+    lookSide: "bottom",
+    title: { zh: "点 CHM13", en: "Click CHM13" },
+    body: { zh: "换主干参考。", en: "Switch the backbone reference." },
+    after: {
+      title: { zh: "看参考切换", en: "Look at the reference" },
+      body: { zh: "图按 CHM13 重排。不是换区段。可点回 GRCh38。", en: "The graph re-lays on CHM13. Not a region switch. GRCh38 puts it back." },
     },
   },
   {
     id: "ghosts",
     target: G.toggle("ghosts"),
-    lookAt: "[data-guide=canvas]",
+    lookAt: "canvas.graph-canvas",
     panel: "look",
     rail: "layers",
     side: "right",
+    lookSide: "right",
     title: { zh: "点「浅带」", en: "Click Ghosts" },
-    body: {
-      zh: "浅色路径开或关。看中间图。",
-      en: "Faint extra paths on/off. Watch the graph.",
+    body: { zh: "淡影路径开或关。", en: "Faint extra paths on or off." },
+    after: {
+      title: { zh: "看浅带", en: "Look at ghosts" },
+      body: { zh: "中间图的淡路径应有变化。", en: "Faint paths on the graph should have changed." },
+    },
+  },
+  {
+    id: "genes",
+    target: G.toggle("genes"),
+    lookAt: ["[data-surface=gene-track]", "canvas.graph-canvas"],
+    panel: "look",
+    rail: "layers",
+    side: "right",
+    lookSide: "top",
+    title: { zh: "点「基因轨」", en: "Click Gene track" },
+    body: { zh: "图上方的基因条开或关。", en: "Toggles the gene bar above the graph." },
+    after: {
+      title: { zh: "看图顶", en: "Look at the top of the graph" },
+      body: { zh: "C4A / C4B 色条应消失。再点开关可开回去。", en: "The C4A / C4B bar should vanish. Click the switch again to restore." },
+    },
+  },
+  {
+    id: "bubbles",
+    target: G.toggle("bubbles"),
+    lookAt: ["[data-surface=bubble-track]", "canvas.graph-canvas"],
+    panel: "look",
+    rail: "layers",
+    side: "right",
+    lookSide: "top",
+    title: { zh: "点「气泡轨」", en: "Click Bubble track" },
+    body: { zh: "图上的气泡条开或关。", en: "Toggles the bubble bar on the graph." },
+    after: {
+      title: { zh: "看气泡轨", en: "Look at the bubble track" },
+      body: { zh: "气泡条应消失。再点可开回去。", en: "The bubble bar should vanish. Click again to restore." },
+    },
+  },
+  {
+    id: "diversity",
+    target: G.toggle("diversity"),
+    lookAt: ["[data-surface=div-track]", "canvas.graph-canvas"],
+    panel: "look",
+    rail: "layers",
+    side: "right",
+    lookSide: "top",
+    title: { zh: "点「多样性轨」", en: "Click Diversity track" },
+    body: { zh: "位点多样性条开或关。", en: "Toggles the diversity bar." },
+    after: {
+      title: { zh: "看多样性轨", en: "Look at diversity" },
+      body: { zh: "那一条应消失。再点可开回去。", en: "That bar should vanish. Click again to restore." },
+    },
+  },
+  {
+    id: "legend",
+    target: G.toggle("legend"),
+    lookAt: ["[data-surface=graph-legend]", "canvas.graph-canvas"],
+    panel: "look",
+    rail: "layers",
+    side: "right",
+    lookSide: "left",
+    title: { zh: "点「图例」", en: "Click Legend" },
+    body: { zh: "图上的图例开或关。", en: "Toggles the on-graph legend." },
+    after: {
+      title: { zh: "看图例", en: "Look at the legend" },
+      body: { zh: "图角图例应消失。再点可开回去。", en: "The corner legend should vanish. Click again to restore." },
+    },
+  },
+  {
+    id: "minimap",
+    target: G.toggle("minimap"),
+    lookAt: ["[data-surface=minimap]", "canvas.graph-canvas"],
+    panel: "look",
+    rail: "layers",
+    side: "right",
+    lookSide: "top",
+    title: { zh: "点「小地图」", en: "Click Minimap" },
+    body: { zh: "图上的缩略图开或关。", en: "Toggles the inset overview." },
+    after: {
+      title: { zh: "看小地图", en: "Look at the minimap" },
+      body: { zh: "缩略图应消失。再点可开回去。", en: "The inset should vanish. Click again to restore." },
     },
   },
   {
@@ -177,24 +333,43 @@ export const GUIDE_STEPS: GuideStep[] = [
     panel: "look",
     inspectTab: "detail",
     side: "bottom",
+    lookSide: "left",
     title: { zh: "点「分叉」", en: "Click Fork" },
-    body: {
-      zh: "选中真实旁路节点。右侧虚线圈填详情。",
-      en: "Selects a real off-backbone node. Inspector (dashed) fills.",
+    body: { zh: "选中图上真实的最长旁路节点。", en: "Selects a real off-backbone node." },
+    after: {
+      title: { zh: "看右侧详情", en: "Look at the inspector" },
+      body: { zh: "节点号、序列、矩阵列都在这里。不是写死 SAMPLE。", en: "Node id, sequence, matrix column. Not a hardcoded SAMPLE." },
     },
   },
   {
     id: "compare",
     target: "[data-surface=open-compare]",
-    lookAt: "[data-guide=canvas]",
+    lookAt: ["[data-guide=compare-flag]", "canvas.graph-canvas"],
     panel: "look",
     inspectTab: "compare",
     bottom: "matrix",
     side: "bottom",
+    lookSide: "bottom",
     title: { zh: "点「对照」", en: "Click Compare" },
-    body: {
-      zh: "图上两条路径、矩阵两行、右侧差异。thread 名不是样本 ID。",
-      en: "Two graph paths, two matrix rows, diffs on the right. A thread name is not a sample ID.",
+    body: { zh: "挑两条有观测等位的单倍型。", en: "Picks two haplotypes with observed alleles." },
+    after: {
+      title: { zh: "看对照条", en: "Look at the compare bar" },
+      body: { zh: "图顶 vs 条、图上两条路径、矩阵两行。thread 名不是样本 ID。", en: "vs banner, two graph paths, two matrix rows. A thread name is not a sample ID." },
+    },
+  },
+  {
+    id: "isolate",
+    target: G.toggle("isolate"),
+    lookAt: "canvas.graph-canvas",
+    panel: "look",
+    rail: "layers",
+    side: "right",
+    lookSide: "right",
+    title: { zh: "点「只看选中路径」", en: "Click Isolate" },
+    body: { zh: "现在已有对照，只画那几条。", en: "Compare is on — draw those paths only." },
+    after: {
+      title: { zh: "看隔离后的图", en: "Look at isolate" },
+      body: { zh: "其余路径应收起。再点开关可恢复。", en: "Other paths should tuck away. Click the switch again to restore." },
     },
   },
   {
@@ -204,24 +379,88 @@ export const GUIDE_STEPS: GuideStep[] = [
     panel: "look",
     rail: "audit",
     side: "bottom",
+    lookSide: "right",
     title: { zh: "点「对账」", en: "Click Audit" },
-    body: {
-      zh: "左栏虚线圈出现图 vs 矩阵五类计数。",
-      en: "Five graph-vs-matrix counts open in the rail (dashed).",
+    body: { zh: "打开图 vs 矩阵计数。", en: "Opens graph-vs-matrix counts." },
+    after: {
+      title: { zh: "看五类计数", en: "Look at the five counts" },
+      body: { zh: "左栏每一类来自 JSON。失败、气泡在底栏另有页签。", en: "Each class is from JSON. Failures and bubbles have dock tabs." },
     },
   },
   {
     id: "matrix",
     target: G.filter("hard"),
-    lookAt: "[data-guide=dock]",
+    lookAt: ".gridwrap",
     panel: "look",
     rail: "layers",
     bottom: "matrix",
     side: "top",
+    lookSide: "top",
     title: { zh: "点「难位」", en: "Click Hard" },
-    body: {
-      zh: "底栏矩阵其余格子变淡，计数不变。",
-      en: "Other matrix cells dim. Packet counts stay the same.",
+    body: { zh: "其余格子变淡。", en: "Other cells dim." },
+    after: {
+      title: { zh: "看矩阵", en: "Look at the matrix" },
+      body: { zh: "底层计数不变。点「全部」可恢复。", en: "Packet counts stay the same. All restores it." },
+    },
+  },
+  {
+    id: "panel",
+    target: G.filter("panel"),
+    lookAt: ".gridwrap",
+    panel: "look",
+    bottom: "matrix",
+    side: "top",
+    lookSide: "top",
+    title: { zh: "点 k=100", en: "Click k=100" },
+    body: { zh: "只留建议位点。", en: "Keeps recommended sites only." },
+    after: {
+      title: { zh: "看面板位点", en: "Look at panel sites" },
+      body: { zh: "其余变淡。J / K 跳上一处 / 下一处。", en: "Others dim. J / K step sites." },
+    },
+  },
+  {
+    id: "hg002",
+    target: "[data-surface=hap-chip][data-chip=HG002]",
+    lookAt: ".gridwrap",
+    panel: "look",
+    bottom: "matrix",
+    side: "top",
+    lookSide: "top",
+    title: { zh: "点 HG002", en: "Click HG002" },
+    body: { zh: "矩阵只留 HG002 开头的行。", en: "Keeps HG002* rows in the matrix." },
+    after: {
+      title: { zh: "看过滤后的行", en: "Look at the filtered rows" },
+      body: { zh: "行数应变少。清空过滤框可恢复。", en: "Fewer rows. Clear the filter box to restore." },
+    },
+  },
+  {
+    id: "haps",
+    target: G.tab("dock", "haps"),
+    lookAt: "[data-guide=dock] .data-table",
+    panel: "look",
+    bottom: "matrix",
+    side: "top",
+    lookSide: "top",
+    title: { zh: "点「单倍型」", en: "Click Haps" },
+    body: { zh: "底栏换成单倍型表。", en: "The dock becomes the haplotype table." },
+    after: {
+      title: { zh: "看单倍型表", en: "Look at haplotypes" },
+      body: { zh: "点一行会选中这条。thread 名不是样本 ID。", en: "Click a row to select it. A thread name is not a sample ID." },
+    },
+  },
+  {
+    id: "nodes",
+    target: G.tab("dock", "nodes"),
+    lookAt: "[data-guide=dock] .data-table",
+    panel: "look",
+    bottom: "haps",
+    side: "top",
+    lookSide: "top",
+    title: { zh: "点「节点」", en: "Click Nodes" },
+    body: { zh: "底栏换成节点表。", en: "The dock becomes the node table." },
+    after: {
+      title: { zh: "看节点表", en: "Look at nodes" },
+      body: { zh: "点一行会跳到那个节点。", en: "Click a row to jump to that node." },
     },
   },
   {
@@ -231,10 +470,12 @@ export const GUIDE_STEPS: GuideStep[] = [
     panel: "look",
     bottom: "scores",
     side: "top",
+    lookSide: "top",
     title: { zh: "点「分数」", en: "Click Scores" },
-    body: {
-      zh: "底栏换成决策计数，和结果页同一份 JSON。",
-      en: "The dock shows decision counts — same JSON as Results.",
+    body: { zh: "底栏换成决策计数。", en: "The dock shows decision counts." },
+    after: {
+      title: { zh: "看分数页", en: "Look at scores" },
+      body: { zh: "六窗对照和 A/B/C 都在这里。点一行可换区段。", en: "Six-window table and A/B/C. Click a row to switch region." },
     },
   },
   {
@@ -243,24 +484,71 @@ export const GUIDE_STEPS: GuideStep[] = [
     lookAt: "[data-guide=inspector]",
     panel: "look",
     side: "left",
+    lookSide: "left",
     title: { zh: "点右侧「基因」", en: "Click Genes" },
-    body: {
-      zh: "右侧列出本窗口基因。不是临床结论。",
-      en: "The inspector lists genes in this window. Not clinical.",
+    body: { zh: "列出本窗口基因。", en: "Lists genes in this window." },
+    after: {
+      title: { zh: "看基因列表", en: "Look at the gene list" },
+      body: { zh: "点一个基因会跳图。不是临床结论。", en: "Click a gene to jump on the graph. Not clinical." },
+    },
+  },
+  {
+    id: "marks",
+    target: G.tab("inspector", "marks"),
+    lookAt: "[data-guide=inspector]",
+    panel: "look",
+    inspectTab: "genes",
+    side: "left",
+    lookSide: "left",
+    title: { zh: "点「书签」", en: "Click Bookmarks" },
+    body: { zh: "本页会话里钉过的节点/基因。", en: "Nodes and genes pinned in this session." },
+    after: {
+      title: { zh: "看书签", en: "Look at bookmarks" },
+      body: { zh: "空着也正常。详情页可以把当前项钉进来。", en: "Empty is fine. Detail can pin the current item." },
+    },
+  },
+  {
+    id: "share",
+    target: "[data-surface=copy-view]",
+    lookAt: [".wb-toast", "[data-surface=copy-view]"],
+    panel: "look",
+    side: "bottom",
+    lookSide: "left",
+    title: { zh: "点分享", en: "Click Share" },
+    body: { zh: "复制当前视图链接。", en: "Copies the current view URL." },
+    after: {
+      title: { zh: "看复制提示", en: "Look at the toast" },
+      body: { zh: "右下角会闪一条「已复制」。链接带区段和选中。", en: "A Copied toast appears. The URL keeps region and selection." },
+    },
+  },
+  {
+    id: "export",
+    target: ".bench__export .wb-menu-btn",
+    lookAt: "[data-surface=float-menu]",
+    panel: "look",
+    side: "bottom",
+    lookSide: "left",
+    title: { zh: "点「导出」", en: "Click Export" },
+    body: { zh: "打开可下载的文件列表。", en: "Opens the downloadable files." },
+    after: {
+      title: { zh: "看导出菜单", en: "Look at the export menu" },
+      body: { zh: "图、矩阵、决策 JSON 都在这里。先别下。", en: "Graph, matrix, and decision JSON. Don’t download yet." },
     },
   },
   {
     id: "reset",
     target: ".bench__reset-btn",
-    lookAt: "[data-guide=canvas]",
+    lookAt: "canvas.graph-canvas",
     panel: "look",
     rail: "layers",
     bottom: "matrix",
     side: "bottom",
+    lookSide: "bottom",
     title: { zh: "点「重置」", en: "Click Reset" },
-    body: {
-      zh: "清选中和缩放。中间图回到默认，区段不变。",
-      en: "Clears selection and zoom. Graph resets. Region stays.",
+    body: { zh: "清选中和缩放。", en: "Clears selection and zoom." },
+    after: {
+      title: { zh: "看重置后的图", en: "Look at the reset graph" },
+      body: { zh: "区段没变，对照和缩放清掉了。", en: "Region stays. Compare and zoom are cleared." },
     },
   },
   {
