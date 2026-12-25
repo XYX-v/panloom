@@ -3,7 +3,7 @@ import type { BottomKind } from "./types";
 import type { InspectorTab, RailSection } from "./ui/benchUi";
 
 /** Bump when tour content changes so returning visitors see it once. */
-export const GUIDE_ID = "use-1";
+export const GUIDE_ID = "use-2";
 
 export type GuideSide = "top" | "bottom" | "left" | "right";
 
@@ -117,6 +117,21 @@ export const GUIDE_STEPS: GuideStep[] = [
     },
   },
   {
+    id: "tubes",
+    target: G.zoom("tubes"),
+    lookAt: "canvas.graph-canvas",
+    panel: "look",
+    rail: "layers",
+    side: "bottom",
+    lookSide: "bottom",
+    title: { zh: "改成管道", en: "Switch to tubes" },
+    body: { zh: "路径改画成管子，分叉更好认。", en: "Paths redraw as tubes, forks read more clearly." },
+    after: {
+      title: { zh: "看管道布局", en: "Look at tubes" },
+      body: { zh: "有选中时更明显。色块可改回去。", en: "Clearer with a selection. Blocks puts it back." },
+    },
+  },
+  {
     id: "fork",
     target: "[data-guide-btn=fork]",
     lookAt: "[data-guide=inspector]",
@@ -129,6 +144,21 @@ export const GUIDE_STEPS: GuideStep[] = [
     after: {
       title: { zh: "看右侧详情", en: "Look at the inspector" },
       body: { zh: "节点号和序列在这里。不是写死 SAMPLE。", en: "Node id and sequence. Not a hardcoded SAMPLE." },
+    },
+  },
+  {
+    id: "inspect-genes",
+    target: G.tab("inspector", "genes"),
+    lookAt: "[data-guide=inspector]",
+    panel: "look",
+    inspectTab: "detail",
+    side: "left",
+    lookSide: "left",
+    title: { zh: "看本窗基因", en: "Genes in this window" },
+    body: { zh: "右侧列出重叠基因。", en: "The inspector lists overlapping genes." },
+    after: {
+      title: { zh: "看基因列表", en: "Look at the gene list" },
+      body: { zh: "点一个会跳图。不是临床结论。", en: "Click a gene to jump. Not clinical." },
     },
   },
   {
@@ -163,6 +193,21 @@ export const GUIDE_STEPS: GuideStep[] = [
     },
   },
   {
+    id: "reconcile",
+    target: "[data-guide-btn=reconcile]",
+    lookAt: "[data-guide=side]",
+    panel: "look",
+    rail: "audit",
+    side: "bottom",
+    lookSide: "right",
+    title: { zh: "图 vs 矩阵", en: "Graph vs matrix" },
+    body: { zh: "打开五类对账计数。", en: "Opens the five reconcile counts." },
+    after: {
+      title: { zh: "看左栏对账", en: "Look at reconcile" },
+      body: { zh: "每一类来自 JSON。点一类会筛底栏。", en: "Each class is from JSON. Click a class to filter the dock." },
+    },
+  },
+  {
     id: "matrix",
     target: G.filter("hard"),
     lookAt: ".gridwrap",
@@ -176,6 +221,21 @@ export const GUIDE_STEPS: GuideStep[] = [
     after: {
       title: { zh: "看矩阵", en: "Look at the matrix" },
       body: { zh: "计数不变。点「全部」恢复。这是决策标签，不是临床结论。", en: "Counts stay. All restores it. Decision labels, not clinical." },
+    },
+  },
+  {
+    id: "panel",
+    target: G.filter("panel"),
+    lookAt: ".gridwrap",
+    panel: "look",
+    bottom: "matrix",
+    side: "top",
+    lookSide: "top",
+    title: { zh: "只留 k=100", en: "Keep k=100" },
+    body: { zh: "建议位点留下，其余变淡。", en: "Recommended sites stay, others dim." },
+    after: {
+      title: { zh: "看面板位点", en: "Look at panel sites" },
+      body: { zh: "J / K 跳上一处 / 下一处。", en: "J / K step sites." },
     },
   },
   {

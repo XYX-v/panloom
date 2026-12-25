@@ -9,13 +9,13 @@ import { useLayerStore } from "../ui/layerStore";
 type TFn = (text: Record<Lang, string>) => string;
 
 const SWATCH: Record<ColorMode, string> = {
-  backbone: "linear-gradient(90deg,#1d3f66,#1d3f66)",
-  length: "linear-gradient(90deg,#cfd8e3,#1d3f66)",
-  occupancy: "linear-gradient(90deg,#f4e4b2,#c47b16,#1d3f66)",
-  gene: "linear-gradient(90deg,#1d3f66,#b13507,#c47b16,#2f6f4e,#8a5a3e)",
-  reconcile: "linear-gradient(90deg,#1d3f66,#e5a50a,#b13507,#5c6573)",
-  blind: "linear-gradient(90deg,#f4e4b2,#b13507)",
-  confidence: "linear-gradient(90deg,#d0d0d0,#2f6f4e)",
+  backbone: "linear-gradient(90deg,#1a3a72,#1a3a72)",
+  length: "linear-gradient(90deg,#e8eef6,#1a3a72)",
+  occupancy: "linear-gradient(90deg,#e8eef6,#8aabc6,#2a4a84)",
+  gene: "linear-gradient(90deg,#1a3a72,#b44c6a,#4d7ab0,#7a5088,#3d7a8c)",
+  reconcile: "linear-gradient(90deg,#1a3a72,#b44c6a,#c45d78,#5a6a82)",
+  blind: "linear-gradient(90deg,#e8eef6,#c45d78)",
+  confidence: "linear-gradient(90deg,#d5deea,#1a3a72)",
 };
 
 const LEGEND: Record<ColorMode, { zh: string; en: string }> = {

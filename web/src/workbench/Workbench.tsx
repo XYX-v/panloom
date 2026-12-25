@@ -391,7 +391,7 @@ export function Workbench() {
         const pos = rec.pos;
         if (pos == null) continue;
         const node = g.nodes.find((item) => item.so != null && pos >= item.so && pos < item.so + item.length);
-        if (node) map[node.id] = RECONCILE_COLOR[rec.category] ?? "#5c6573";
+        if (node) map[node.id] = RECONCILE_COLOR[rec.category] ?? "#5a6a82";
       }
       return map;
     }

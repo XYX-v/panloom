@@ -14,14 +14,15 @@ export const COLORS: { key: ColorMode; zh: string; en: string }[] = [
   { key: "confidence", zh: "补全置信", en: "Impute conf." },
 ];
 
-export const GENE_PALETTE = ["#1d3f66", "#b13507", "#c47b16", "#2f6f4e", "#8a5a3e", "#5c6573", "#6b8f71"];
-export const GHOST_COLORS = ["#1d3f66", "#3e6d8a", "#5c6573", "#6b8f71", "#8a5a3e", "#b13507", "#e5a50a", "#1d2433"];
+/** Same navy–rose family as the workbench tokens, not the old mustard/rust set. */
+export const GENE_PALETTE = ["#1a3a72", "#b44c6a", "#4d7ab0", "#7a5088", "#3d7a8c", "#4a6aa0", "#c45d78", "#5a6a82"];
+export const GHOST_COLORS = ["#1a3a72", "#4d7ab0", "#6b8cc4", "#7a8aa0", "#8a6a7a", "#b44c6a", "#3d7a8c", "#5a6a82"];
 export const RECONCILE_COLOR: Record<string, string> = {
-  match: "#1d3f66",
-  graph_only: "#e5a50a",
-  linear_only: "#b13507",
-  allele_mismatch: "#b13507",
-  incomparable: "#5c6573",
+  match: "#1a3a72",
+  graph_only: "#b44c6a",
+  linear_only: "#c45d78",
+  allele_mismatch: "#8a3d5c",
+  incomparable: "#5a6a82",
 };
 
 export const FIGURES: { key: FigKey; zh: string; en: string; src: string }[] = [

@@ -18,7 +18,7 @@ export type AlleleRow = {
 export type ImputeMethod = "majority" | "nn" | "attention_v2";
 export type MaskPct = "5" | "20" | "50";
 
-export const HAP_COLORS = ["#1d3f66", "#e5a50a"] as const;
+export const HAP_COLORS = ["#1a3a72", "#b44c6a"] as const;
 
 export function bubbleMembers(id: string): string[] {
   return id.replace(/^b:/, "").split(".").filter(Boolean);
