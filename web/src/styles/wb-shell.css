@@ -768,25 +768,39 @@
 
 .guide__mask {
   position: absolute;
-  background: color-mix(in srgb, var(--ink) 46%, transparent);
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
   pointer-events: auto;
 }
 
 .guide__hole {
   position: absolute;
-  border-radius: 10px;
-  outline: 2px solid var(--navy);
+  border-radius: 8px;
+  outline: 2px solid var(--gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent);
   pointer-events: none;
 }
 
 .guide__hole.is-live {
-  outline-width: 3px;
-  animation: guide-pulse 0.9s ease;
+  animation: guide-pulse 1.2s ease infinite;
 }
 
 @keyframes guide-pulse {
-  0% { outline-color: var(--gold); }
-  100% { outline-color: var(--navy); }
+  0%,
+  100% { outline-color: var(--gold); }
+  50% { outline-color: var(--navy); }
+}
+
+.guide__point {
+  position: absolute;
+  z-index: 112;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: var(--btn-fg);
+  font-size: 11px;
+  font-weight: 650;
+  pointer-events: none;
+  white-space: nowrap;
 }
 
 body.guide-on .wb-menu {
@@ -802,17 +816,20 @@ body.guide-on .search__list {
 }
 
 .guide__card {
-  position: absolute;
-  width: min(400px, calc(100vw - 24px));
-  max-height: min(360px, calc(100dvh - 24px));
+  position: fixed;
+  right: 16px;
+  bottom: 44px;
+  width: min(300px, calc(100vw - 32px));
+  max-height: min(280px, calc(100dvh - 72px));
   overflow: auto;
-  padding: 14px 16px 12px;
+  padding: 12px 14px 10px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-m);
   background: var(--panel);
   color: var(--ink);
   box-shadow: var(--shadow-pop);
   pointer-events: auto;
+  z-index: 112;
 }
 
 .guide__card h2 {
