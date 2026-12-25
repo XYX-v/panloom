@@ -205,7 +205,8 @@
 }
 
 .wb-tab:not([aria-selected="true"]) {
-  color: var(--mute);
+  color: var(--ink);
+  opacity: 1;
 }
 
 .wb-tabs--sm .wb-tab {
@@ -242,7 +243,7 @@
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--panel-2);
-  color: var(--mute);
+  color: var(--ink);
   font-size: 10px;
   line-height: 16px;
   text-align: center;
@@ -385,7 +386,7 @@
 }
 
 .wb-empty__body {
-  color: var(--mute);
+  color: var(--ink);
   max-width: none;
 }
 
@@ -549,7 +550,7 @@
 .wb-field__label {
   flex: none;
   width: 7.5rem;
-  color: var(--mute);
+  color: var(--ink);
   font-size: 12px;
 }
 
@@ -672,19 +673,19 @@
 .cell[data-decision="R"] {
   background-color: color-mix(in srgb, var(--gold) 55%, var(--bg));
   background-image: none;
-  color: #1a2f5c;
+  color: var(--ink);
   border-color: var(--gold);
 }
 .cell[data-decision="A"] {
   background-color: var(--madder);
   background-image: none;
-  color: #fff8f4;
+  color: var(--btn-fg);
   border-color: var(--madder);
 }
 .cell[data-decision="?"] {
   background-color: color-mix(in srgb, var(--mute) 16%, var(--bg));
   background-image: none;
-  color: var(--mute);
+  color: var(--ink);
   border-color: var(--line);
 }
 .allele thead th[data-decision="A"] .allele__col { color: var(--madder); }

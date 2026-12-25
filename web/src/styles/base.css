@@ -90,8 +90,8 @@ button {
 }
 
 ::placeholder {
-  color: var(--mute);
-  opacity: 1;
+  color: var(--ink);
+  opacity: 0.72;
 }
 
 :focus-visible {

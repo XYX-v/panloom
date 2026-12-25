@@ -44,7 +44,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   background: var(--panel);
-  color: var(--mute);
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -105,7 +105,7 @@
   margin: 0;
   font-size: 12px;
   line-height: 1.4;
-  color: var(--mute);
+  color: var(--ink);
   padding-top: 2px;
 }
 
@@ -224,7 +224,7 @@
 .wb-inspect__hint {
   margin: 0;
   font-size: 12px;
-  color: var(--mute);
+  color: var(--ink);
 }
 
 .wb-inspect__alleles {
@@ -426,7 +426,7 @@
 }
 
 .wb-inspect__meta {
-  color: var(--mute);
+  color: var(--ink);
   font: var(--wb-mono);
   font-size: 12px;
 }

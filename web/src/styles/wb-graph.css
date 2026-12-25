@@ -62,7 +62,7 @@
   flex: 0 1 22ch;
   max-width: 28ch;
   margin: 0;
-  color: var(--mute);
+  color: var(--ink);
   font: var(--wb-mono);
   white-space: nowrap;
   overflow: hidden;
@@ -88,7 +88,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   background: var(--panel-2);
-  color: var(--mute);
+  color: var(--ink);
   font-size: 12px;
   line-height: 1.2;
   white-space: nowrap;
@@ -130,7 +130,7 @@
   border: 0;
   border-radius: var(--radius-s);
   background: transparent;
-  color: var(--mute);
+  color: var(--ink);
   cursor: pointer;
   font: var(--wb-font);
   font-size: 12px;
@@ -412,7 +412,7 @@
 }
 
 .wb-legend__mode {
-  color: var(--mute);
+  color: var(--ink);
   font-weight: 400;
 }
 
@@ -459,7 +459,7 @@
   justify-content: space-between;
   font: var(--wb-mono);
   font-size: 11px;
-  color: var(--mute);
+  color: var(--ink);
 }
 
 .wb-zoom-pad {

@@ -41,13 +41,13 @@
 }
 
 :root {
-  /* Poster 1/4 hues, light ink darkened so selected pills stay readable. */
+  /* Poster 1/4 hues. Ink/mute stay dark enough for 12px chrome on pale panels. */
   --bg: #f6f8fc;
-  --ink: #122448;
-  --mute: #334a66;
-  --navy: #2a4a84;
-  --navy-mid: #173266;
-  --link: #1e3c72;
+  --ink: #0c1830;
+  --mute: #1a3354;
+  --navy: #1a3a72;
+  --navy-mid: #122848;
+  --link: #16325f;
   --gold: #b44c6a;
   --madder: #c45d78;
   --occ-low: #e8eef6;
@@ -134,11 +134,11 @@
 
 :root[data-theme="dark"] {
   --bg: #121826;
-  --ink: #eef2f8;
-  --mute: #8aabc6;
-  --navy: #8aabc6;
-  --navy-mid: #b0c4e0;
-  --link: #8aabc6;
+  --ink: #f4f7fb;
+  --mute: #c5d4e6;
+  --navy: #a8c0d8;
+  --navy-mid: #d0dcec;
+  --link: #c5d4e6;
   --gold: #efa5b4;
   --madder: #e3aebe;
   --occ-low: #1a2438;
@@ -149,7 +149,7 @@
   --rule-strong: #334866;
   --mast-rule: #1e2a3c;
   --soft: #161e2c;
-  --btn-fg: #121826;
-  --accent-deep: #b0c4e0;
+  --btn-fg: #0c1422;
+  --accent-deep: #d0dcec;
   color-scheme: dark;
 }

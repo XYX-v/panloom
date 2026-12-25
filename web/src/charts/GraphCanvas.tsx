@@ -605,7 +605,7 @@ export const GraphCanvas = forwardRef<
     canvas.dataset.nodeCount = String(current.node_count);
     canvas.dataset.pathSource = pathSource;
 
-    ctx.fillStyle = colors.mute;
+    ctx.fillStyle = colors.ink;
     ctx.font = "12px 'IBM Plex Mono', ui-monospace, monospace";
     const start = current.start;
     const end = current.end;

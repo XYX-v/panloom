@@ -178,7 +178,7 @@
   white-space: nowrap;
   border-top: 1px solid var(--line);
   background: var(--panel-2);
-  color: var(--mute);
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 26px;
@@ -303,7 +303,7 @@
   align-items: center;
   gap: 4px;
   flex: none;
-  color: var(--mute);
+  color: var(--ink);
 }
 
 .search__list {
@@ -325,7 +325,7 @@
 
 .search__group {
   padding: 4px 10px 2px;
-  color: var(--mute);
+  color: var(--ink);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -616,7 +616,7 @@
   gap: 4px;
   min-height: 22px;
   font: var(--wb-mono);
-  color: var(--mute);
+  color: var(--ink);
 }
 
 .bench__bottom .gridwrap {
@@ -743,7 +743,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--mute);
+  color: var(--ink);
   cursor: pointer;
 }
 
@@ -800,7 +800,7 @@
 
 .guide__card p {
   margin: 0 0 12px;
-  color: var(--mute);
+  color: var(--ink);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -815,7 +815,7 @@
 
 .guide__count {
   font-size: 11px;
-  color: var(--mute);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -829,7 +829,7 @@
   margin: 0;
   padding: 6px 12px;
   border-bottom: 1px solid var(--line);
-  color: var(--mute);
+  color: var(--ink);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -843,7 +843,7 @@
 .wb-decision__lead,
 .wb-decision__foot {
   margin: 0 0 8px;
-  color: var(--mute);
+  color: var(--ink);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -925,7 +925,7 @@
 .wb-decision__compare caption {
   caption-side: top;
   text-align: left;
-  color: var(--mute);
+  color: var(--ink);
   padding: 0 0 6px;
 }
 
@@ -949,7 +949,7 @@
 
 .search__empty {
   padding: 10px 12px;
-  color: var(--mute);
+  color: var(--ink);
   font-size: 12px;
 }
 
@@ -984,7 +984,7 @@
 .help__how {
   margin: 0 0 12px;
   padding: 0;
-  color: var(--mute);
+  color: var(--ink);
   font-size: 13px;
 }
 
@@ -1038,7 +1038,7 @@
 }
 
 .help__empty {
-  color: var(--mute);
+  color: var(--ink);
   font-size: 13px;
 }
 
@@ -1379,14 +1379,23 @@
 :root:not([data-theme="dark"]) .wb-side .pill {
   background: #ffffff;
   border-color: #9eb4cc;
-  color: #122448;
+  color: #0c1830;
 }
 
 :root:not([data-theme="dark"]) .pill.is-on,
 :root:not([data-theme="dark"]) .wb-side .pill.is-on,
 :root:not([data-theme="dark"]) .chip.is-on,
 :root:not([data-theme="dark"]) .chip[aria-pressed="true"] {
-  background: #173266;
-  border-color: #173266;
+  background: #122848;
+  border-color: #122848;
   color: #ffffff;
+}
+
+:root[data-theme="dark"] .pill.is-on,
+:root[data-theme="dark"] .wb-side .pill.is-on,
+:root[data-theme="dark"] .chip.is-on,
+:root[data-theme="dark"] .chip[aria-pressed="true"] {
+  background: #d0dcec;
+  border-color: #d0dcec;
+  color: #0c1422;
 }
