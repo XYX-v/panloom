@@ -116,8 +116,7 @@ export function Splitter({
   };
 
   const onDoubleClick = () => {
-    const next = resetValue ?? mounted.current;
-    onChange(clampPanelSize(next, min, max));
+    onChange(resetValue ?? mounted.current);
   };
 
   const label =

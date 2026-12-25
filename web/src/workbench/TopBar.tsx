@@ -393,7 +393,7 @@ export function TopBar({
             aria-label={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
             title={lang === "zh" ? "切换为英文" : "Switch to Chinese"}
           >
-            <Icon name="globe" />
+            <Icon name="globe" size={14} />
             <span className="bench__lang-code">{lang === "zh" ? "EN" : "中"}</span>
           </button>
           <button

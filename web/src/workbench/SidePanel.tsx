@@ -2,7 +2,6 @@ import type { ColorMode, GraphKind, LayoutRef, MaskPct, MethodKey, PanelId, Regi
 import type { MatrixView } from "../charts/AlleleGrid";
 import type { Lang } from "../content/copy";
 import { BENCH } from "../content/copy";
-import type { CaseDone, CaseStep } from "../model/demo";
 import type { HapSort } from "../model/hapStats";
 import { ActivityRail } from "./rail/ActivityRail";
 import { AuditSection } from "./rail/AuditSection";
@@ -12,7 +11,6 @@ import { HapsSection } from "./rail/HapsSection";
 import { LayersSection } from "./rail/LayersSection";
 import { ModelsSection } from "./rail/ModelsSection";
 import { railLabel } from "./rail/meta";
-import { TasksSection } from "./rail/TasksSection";
 import type { Axis, BottomKind, FigKey } from "./types";
 import { useBenchUi } from "./ui/benchUi";
 import { Icon } from "./ui/Icon";
@@ -94,14 +92,6 @@ export function SidePanel({
   graphStats,
   hapCount,
   siteCount,
-  caseDone,
-  stepNow,
-  allDone,
-  status,
-  onStartFork,
-  onStartCompare,
-  onStartReconcile,
-  onResetCase,
   jumpToPos,
   reconcileSites,
 }: {
@@ -177,14 +167,6 @@ export function SidePanel({
   graphStats: { nodes?: number; edges?: number; paths?: number; reference?: string; start?: number; end?: number };
   hapCount: number;
   siteCount: number;
-  caseDone: CaseDone;
-  stepNow: CaseStep;
-  allDone: boolean;
-  status: string;
-  onStartFork: () => void;
-  onStartCompare: () => void;
-  onStartReconcile: () => void;
-  onResetCase: () => void;
   jumpToPos: (pos: number) => void;
   reconcileSites: { pos?: number; ref?: string; alt?: string; category?: string }[];
 }) {
@@ -201,20 +183,6 @@ export function SidePanel({
         </button>
       </header>
       <div className="wb-side__body">
-        {rail === "tasks" ? (
-          <TasksSection
-            lang={lang}
-            t={t}
-            caseDone={caseDone}
-            stepNow={stepNow}
-            allDone={allDone}
-            status={status}
-            onStartFork={onStartFork}
-            onStartCompare={onStartCompare}
-            onStartReconcile={onStartReconcile}
-            onResetCase={onResetCase}
-          />
-        ) : null}
         {rail === "data" ? (
           <DataSection
             lang={lang}

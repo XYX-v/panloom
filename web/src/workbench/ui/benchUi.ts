@@ -1,6 +1,13 @@
 import { create } from "zustand";
 
-export type RailSection = "tasks" | "data" | "layers" | "haps" | "models" | "audit" | "export";
+export type RailSection = "data" | "layers" | "haps" | "models" | "audit" | "export";
+
+const RAILS: readonly RailSection[] = ["data", "layers", "haps", "models", "audit", "export"];
+
+function asRail(value: unknown): RailSection {
+  return RAILS.includes(value as RailSection) ? (value as RailSection) : "layers";
+}
+
 export type InspectorTab = "detail" | "compare" | "genes" | "marks";
 
 export type Bookmark = { kind: "node" | "hap" | "gene" | "col"; id: string; label: string };
@@ -10,12 +17,13 @@ const KEY = "panloom.bench.ui";
 type Persisted = { rail: RailSection; sideOpen: boolean; marks: Bookmark[]; welcomed: boolean; guide: string };
 
 function load(): Persisted {
-  const fallback: Persisted = { rail: "tasks", sideOpen: true, marks: [], welcomed: false, guide: "" };
+  const fallback: Persisted = { rail: "layers", sideOpen: true, marks: [], welcomed: false, guide: "" };
   if (typeof window === "undefined") return fallback;
   try {
     const raw = window.localStorage.getItem(KEY);
     if (!raw) return fallback;
-    return { ...fallback, ...(JSON.parse(raw) as Partial<Persisted>) };
+    const parsed = JSON.parse(raw) as Partial<Persisted>;
+    return { ...fallback, ...parsed, rail: asRail(parsed.rail) };
   } catch {
     return fallback;
   }

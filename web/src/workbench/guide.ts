@@ -105,22 +105,11 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "rail",
     target: "[data-guide=rail]",
     panel: "look",
-    rail: "tasks",
-    title: { zh: "七条轨", en: "Seven rails" },
+    rail: "layers",
+    title: { zh: "六条轨", en: "Six rails" },
     body: {
-      zh: "任务、数据、图层、路径、模型、对账、导出。再点当前轨会收起左栏。Alt+1…7 也可切换。下面几步会逐个打开。",
-      en: "Tasks, Data, Layers, Paths, Models, Audit, Export. Clicking the current rail collapses the column. Alt+1…7 also switches. The next steps open each one.",
-    },
-  },
-  {
-    id: "tasks",
-    target: "[data-guide=side]",
-    panel: "look",
-    rail: "tasks",
-    title: { zh: "任务", en: "Tasks" },
-    body: {
-      zh: "「选一个分叉节点」选当前图里最长的非主干节点，不是写死的 SAMPLE。「打开对照」挑两条有观测等位的单倍型，不会用 thread_0 冒充矩阵行。",
-      en: "Pick a fork selects the longest non-backbone node on this graph — not a hardcoded SAMPLE. Open compare picks two haplotypes with observed alleles, never thread_0 as a matrix row.",
+      zh: "数据、图层、路径、模型、对账、导出。再点当前轨会收起左栏。Alt+1…6 也可切换。下面几步会逐个打开。",
+      en: "Data, Layers, Paths, Models, Audit, Export. Clicking the current rail collapses the column. Alt+1…6 also switches. The next steps open each one.",
     },
   },
   {
@@ -197,8 +186,8 @@ export const GUIDE_STEPS: GuideStep[] = [
     rail: "layers",
     title: { zh: "图工具条", en: "Graph toolbar" },
     body: {
-      zh: "总览 / 链 / 气泡 / 节点改窗口（快捷键 1–4）。布局、参考、幽灵、隔离、放大缩小、适配、对准选中都在这一条。坐标只读，来自当前切片。",
-      en: "Overview / chain / bubble / node change the window (keys 1–4). Layout, reference, ghosts, isolate, zoom, fit, and zoom-to-selection sit here. Coordinates are read-only from the current slice.",
+      zh: "总览 / 链 / 气泡 / 节点改窗口（快捷键 1–4）。布局、参考、幽灵、隔离、放大缩小都在这一条。「分叉 / 对照 / 对账」选当前图真实节点或有观测等位的单倍型，不是写死 SAMPLE。",
+      en: "Overview / chain / bubble / node change the window (keys 1–4). Layout, reference, ghosts, isolate, and zoom sit here. Fork / Compare / Audit pick a real node or haplotypes with observed alleles — not a hardcoded SAMPLE.",
     },
   },
   {
@@ -245,7 +234,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     id: "done",
     target: "",
     panel: "look",
-    rail: "tasks",
+    rail: "layers",
     bottom: "matrix",
     title: { zh: "可以开始了", en: "You can start" },
     body: {

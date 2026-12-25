@@ -75,9 +75,6 @@ test.describe("workbench", () => {
     const canvas = page.locator("canvas.graph-canvas");
     await expect.poll(async () => canvas.getAttribute("data-ready")).toBe("1");
     await expect(bench).toHaveAttribute("data-graph-source", "sv");
-    await openRail(page, "tasks");
-    await expect(page.locator("[data-surface=task-bar]")).toBeVisible();
-    await expect(page.locator("[data-surface=task-now]")).toContainText("现在请：点图上的一个分叉");
     const tools = page.locator("[data-surface=graph-tools]");
     await expect(tools).toBeVisible();
 
@@ -95,7 +92,6 @@ test.describe("workbench", () => {
     await expect(page.locator(".bench__detail h2")).toHaveText(sampleId);
     await expect(bench).not.toHaveAttribute("data-bubble", "");
     await expect(page.locator("[data-surface=track-bubble].is-on, [data-surface=matrix-col][aria-pressed=true]").first()).toBeVisible();
-    await expect(page.locator("[data-step=fork]")).toHaveClass(/is-done/);
 
     await expect.poll(async () => Number(await bench.getAttribute("data-hap-total"))).toBeGreaterThanOrEqual(100);
     await expect
@@ -116,7 +112,6 @@ test.describe("workbench", () => {
     await haps.nth(1).click();
     await expect(bench).toHaveAttribute("data-hap2", "HG002#2");
     await expect.poll(async () => bench.getAttribute("data-paths")).toContain("HG002#2");
-    await expect(page.locator("[data-step=compare]")).toHaveClass(/is-done/);
 
     await openRail(page, "models");
     await page.getByRole("radio", { name: "含补全" }).click();
@@ -126,8 +121,6 @@ test.describe("workbench", () => {
     const before = (await page.locator(".bench__m2").textContent()) ?? "";
     await pred.click();
     await expect(bench).not.toHaveAttribute("data-filled", "0");
-    await openRail(page, "tasks");
-    await expect(page.locator("[data-step=impute]")).toHaveClass(/is-done/);
     await openRail(page, "models");
     await page.getByRole("radio", { name: "仅观测" }).click();
     await expect(bench).toHaveAttribute("data-view", "observed");
@@ -142,13 +135,9 @@ test.describe("workbench", () => {
     await expect(page.locator("[data-surface=reconcile-site]").first()).toBeVisible();
     await page.locator("[data-surface=reconcile-site]").first().click();
     await expect(bench).not.toHaveAttribute("data-selected", "");
-    await openRail(page, "tasks");
-    await expect(page.locator("[data-step=reconcile]")).toHaveClass(/is-done/);
 
     await openRail(page, "export");
     await page.locator("[data-surface=export-csv]").first().click();
-    await openRail(page, "tasks");
-    await expect(page.locator("[data-step=export]")).toHaveClass(/is-done/);
   });
 
   test("search, 464 hap matrix, hover tip, tubes, node table, and view URL", async ({ page }) => {

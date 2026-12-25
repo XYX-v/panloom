@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { CommandPalette, type PaletteCommand } from "../app/CommandPalette";
 import { Inspector } from "../app/Inspector";
 import { graphAsset, hasWalks, REGIONS, maskKeyOf } from "../app/prefs";
-import type { ColorMode, InspectKind, PanelId, RegionId, ZoomLevel } from "../app/prefs";
+import type { ColorMode, InspectKind, LayoutMode, PanelId, RegionId, ZoomLevel } from "../app/prefs";
 import { useTrial } from "../app/trial";
 import { useSession } from "../session/store";
 import type { MatrixView } from "../charts/AlleleGrid";
@@ -145,11 +145,16 @@ const WORKFLOW_RAIL: Record<PanelId, RailSection> = {
 };
 
 const RAIL_FOR_PANEL: Record<PanelId, readonly RailSection[]> = {
-  look: ["tasks", "data", "layers", "haps"],
+  look: ["data", "layers", "haps"],
   impute: ["models", "haps", "layers"],
   audit: ["audit", "data"],
   results: ["models", "export", "audit"],
 };
+
+function preferredCanvasH(layout: LayoutMode, zoom: ZoomLevel, vpH: number): number {
+  const ratio = layout === "tubes" ? 0.42 : zoom === "node" || zoom === "bubble" ? 0.38 : 0.3;
+  return Math.round(Math.min(Math.max(vpH * ratio, 220), vpH * 0.48));
+}
 
 export function Workbench() {
   const { t, lang, theme, setLang, setTheme, region, setRegion, method, setMethod, mask, setMask, panel, setPanel } = useTrial();
@@ -216,7 +221,7 @@ export function Workbench() {
   const setGuide = useBenchUi((s) => s.setGuide);
   const [sideW, setSideW] = usePanelSize("side", 288, 220, 420);
   const [inspectW, setInspectW] = usePanelSize("inspect", 360, 280, 520);
-  const [dockH, setDockH] = usePanelSize("dock", 280, 160, 900);
+  const [dockH, setDockH] = usePanelSize("dockv", -1, -1, 900);
   const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches);
   const [vpH, setVpH] = useState(() => (typeof window !== "undefined" ? window.innerHeight : 800));
   const [bottom, setBottom] = useState<BottomKind>(panel === "audit" || panel === "results" ? "scores" : "matrix");
@@ -1580,10 +1585,14 @@ export function Workbench() {
   }
 
   const dockMaxPx = Math.max(160, Math.floor(vpH * 0.7));
+  const graphH = preferredCanvasH(layout, zoom, vpH);
+  const dockPinned = dockH >= 160;
+  const dockPx = dockPinned ? Math.min(dockH, dockMaxPx) : Math.max(160, vpH - 110 - graphH);
   const benchStyle = {
     "--side-w": narrow ? "0px" : sideOpen ? `${sideW}px` : "0px",
     "--detail-w": narrow ? "0px" : inspectorOpen ? `${inspectW}px` : "0px",
-    ...(dockOpen && !dockMax ? { "--dock-h": `${Math.min(dockH, dockMaxPx)}px` } : {}),
+    ...(dockOpen && !dockMax && dockPinned ? { "--dock-h": `${dockPx}px` } : {}),
+    ...(dockOpen && !dockMax && !dockPinned ? { "--graph-h": `${graphH}px` } : {}),
   } as CSSProperties;
 
   useEffect(() => {
@@ -1624,6 +1633,7 @@ export function Workbench() {
       data-detail={inspectorOpen ? "on" : "off"}
       data-bottom={dockOpen ? "on" : "off"}
       data-dock-max={dockMax ? "1" : "0"}
+      data-dock-pin={dockPinned ? "1" : "0"}
       data-case="off"
       data-narrow={narrow ? "1" : "0"}
       style={benchStyle}
@@ -1785,14 +1795,6 @@ export function Workbench() {
         graphStats={graphStats}
         hapCount={displayRows.length}
         siteCount={matrix.siteCount}
-        caseDone={caseDone}
-        stepNow={stepNow}
-        allDone={allDone}
-        status={status}
-        onStartFork={startForkTask}
-        onStartCompare={startCompareTask}
-        onStartReconcile={startReconcileTask}
-        onResetCase={() => setCaseDone({ ...EMPTY_CASE })}
         jumpToPos={jumpToPos}
         reconcileSites={reconcileSites}
       />
@@ -1825,6 +1827,9 @@ export function Workbench() {
           onFit={() => graphRef.current?.fit()}
           onZoomSelected={() => graphRef.current?.zoomToSelected()}
           onReset={() => graphRef.current?.fit()}
+          onFork={startForkTask}
+          onCompare={startCompareTask}
+          onReconcile={startReconcileTask}
         />
         {evidence ? (
           <p className="wb-evidence" data-surface="evidence">
@@ -1894,12 +1899,12 @@ export function Workbench() {
           name="dock"
           axis="y"
           reverse
-          value={Math.min(dockH, dockMaxPx)}
+          value={dockPx}
           onChange={setDockH}
           live={{ target: "main", dir: "rows", index: -1 }}
           min={160}
           max={dockMaxPx}
-          resetValue={280}
+          resetValue={-1}
         />
         <BottomPane
           lang={lang}

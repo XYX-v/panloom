@@ -45,10 +45,11 @@ test.describe("ui review 2026-12-16", () => {
     await page.goto("/");
     const bench = page.locator("[data-bench=workbench]");
     await expect.poll(async () => bench.getAttribute("data-window")).not.toBe("");
-    await page.getByRole("radio", { name: "总览", exact: true }).click();
+    const tools = page.locator("[data-surface=graph-tools]");
+    await tools.getByRole("radio", { name: "总览", exact: true }).click();
     await expect(bench).toHaveAttribute("data-level", "overview");
     const overview = await bench.getAttribute("data-window");
-    await page.getByRole("radio", { name: "链", exact: true }).click();
+    await tools.getByRole("radio", { name: "链", exact: true }).click();
     await expect(bench).toHaveAttribute("data-level", "chain");
     await expect.poll(async () => bench.getAttribute("data-window")).not.toBe(overview);
   });
@@ -75,7 +76,7 @@ test.describe("ui review 2026-12-16", () => {
 
   test("compare uses haplotypes that have observed alleles", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "打开对照" }).click();
+    await page.locator("[data-surface=open-compare]").click();
     const bench = page.locator("[data-bench=workbench]");
     await expect(bench).toHaveAttribute("data-hap", "HG002#1");
     const hap2 = await bench.getAttribute("data-hap2");

@@ -1,9 +1,8 @@
 import type { Page } from "@playwright/test";
 
-export type RailName = "tasks" | "data" | "layers" | "haps" | "models" | "audit" | "export";
+export type RailName = "data" | "layers" | "haps" | "models" | "audit" | "export";
 
 const RAIL_NAME: Record<RailName, RegExp> = {
-  tasks: /任务|Tasks/,
   data: /数据|Data/,
   layers: /图层|Layers/,
   haps: /路径|单倍型|Paths|Haplotypes/,
@@ -18,7 +17,7 @@ export async function skipGuide(page: Page): Promise<void> {
   if (await skip.count()) await skip.click();
 }
 
-/** Open a left-rail section. Default rail is tasks; other panels need this first. */
+/** Open a left-rail section. Default rail is layers; other panels need this first. */
 export async function openRail(page: Page, section: RailName): Promise<void> {
   await skipGuide(page);
   const tab = page
