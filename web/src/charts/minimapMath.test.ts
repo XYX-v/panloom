@@ -88,4 +88,13 @@ describe("placeTip", () => {
     const overlaps = pos.left < box.x + box.w && pos.left + 200 > box.x && pos.top < box.y + box.h && pos.top + 80 > box.y;
     expect(overlaps).toBe(false);
   });
+
+  it("keeps a tall tip inside the view", () => {
+    const box = { x: 40, y: 220, w: 48, h: 18 };
+    const pos = placeTip(box, 260, 170, 740, 336);
+    expect(pos.top).toBeGreaterThanOrEqual(8);
+    expect(pos.top + 170).toBeLessThanOrEqual(336 - 8);
+    expect(pos.left).toBeGreaterThanOrEqual(8);
+    expect(pos.left + 260).toBeLessThanOrEqual(740 - 8);
+  });
 });

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { copyText } from "../data/export";
 import { downloadFigure } from "../data/figure";
 import { CanvasOverlay } from "../workbench/CanvasOverlay";
@@ -268,6 +268,8 @@ export const GraphCanvas = forwardRef<
   const onPickARef = useRef(onPickA);
   const onPickBRef = useRef(onPickB);
   const [tip, setTip] = useState<{ node: ViewNode; left: number; top: number } | null>(null);
+  const tipElRef = useRef<HTMLDivElement | null>(null);
+  const tipSizeRef = useRef({ w: 220, h: 92 });
   const [menu, setMenu] = useState<{ x: number; y: number; node: ViewNode; path: GraphPath | null } | null>(null);
   const [hitSample, setHitSample] = useState<{ id: string; x: number; y: number } | null>(null);
   const [canvasReady, setCanvasReady] = useState(false);
@@ -807,7 +809,8 @@ export const GraphCanvas = forwardRef<
       setTip((prev) => {
         if (!node) return prev;
         const box = rectOf(node, viewRef.current);
-        const pos = placeTip(box, 220, 92, viewW, viewH);
+        const size = tipSizeRef.current;
+        const pos = placeTip(box, size.w, size.h, viewW, viewH);
         if (prev?.node.id === node.id && Math.abs(prev.left - pos.left) < 2 && Math.abs(prev.top - pos.top) < 2) return prev;
         return { node, left: pos.left, top: pos.top };
       });
@@ -1004,6 +1007,19 @@ export const GraphCanvas = forwardRef<
   const stack = geneOn && divOn && bubbleOn;
   const gene = tip ? geneOfRef.current[tip.node.id] : undefined;
   const bubble = tip ? bubbleOfRef.current[tip.node.id] : undefined;
+  useLayoutEffect(() => {
+    const el = tipElRef.current;
+    const canvas = canvasRef.current;
+    if (!tip || !el || !canvas) return;
+    const width = el.offsetWidth;
+    const height = el.offsetHeight;
+    tipSizeRef.current = { w: width, h: height };
+    const box = rectOf(tip.node, viewRef.current);
+    const pos = placeTip(box, width, height, canvas.clientWidth, canvas.clientHeight);
+    if (Math.abs(pos.left - tip.left) > 0.5 || Math.abs(pos.top - tip.top) > 0.5) {
+      setTip({ node: tip.node, left: pos.left, top: pos.top });
+    }
+  }, [tip]);
   const zh = lang === "zh";
   const menuItems: MenuItem[] = menu
     ? [
@@ -1112,6 +1128,7 @@ export const GraphCanvas = forwardRef<
         />
         {tip ? (
           <div
+            ref={tipElRef}
             className="graph-tip"
             data-surface="graph-tip"
             style={{ left: tip.left, top: tip.top }}

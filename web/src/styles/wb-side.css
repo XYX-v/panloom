@@ -21,8 +21,8 @@
   height: 52px;
   margin: 0;
   padding: 4px 2px;
-  border: 0;
-  background: transparent;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
   color: var(--ink);
   cursor: pointer;
 }

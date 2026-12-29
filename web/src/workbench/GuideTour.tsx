@@ -124,11 +124,13 @@ export function GuideTour({
   const measure = useCallback(() => {
     // While looking, only the opened result counts. Falling back to the canvas frames the wrong place.
     const selectors = looking ? asList(step.lookAt) : step.target ? [step.target] : [];
-    const el = firstVisible(selectors.filter(Boolean));
-    if (!el) {
+    if (selectors.length === 0) {
       setBox(null);
       return;
     }
+    const el = firstVisible(selectors.filter(Boolean));
+    // Keep the previous hole until the next target is on screen, so the card does not jump to the center.
+    if (!el) return;
     el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: looking ? "smooth" : "auto" });
     setBox(el.getBoundingClientRect());
   }, [looking, step.lookAt, step.target]);
@@ -183,8 +185,9 @@ export function GuideTour({
   useEffect(() => {
     if (!looking) return;
     let busy = false;
+    let cancelled = false;
     const restore = () => {
-      if (busy) return;
+      if (cancelled || busy) return;
       if (firstVisible(asList(step.lookAt))) {
         measure();
         return;
@@ -206,13 +209,14 @@ export function GuideTour({
       }, 160);
     };
     const observer = new MutationObserver(() => {
-      if (!firstVisible(asList(step.lookAt))) window.setTimeout(restore, 0);
+      if (!cancelled && !firstVisible(asList(step.lookAt))) window.setTimeout(restore, 0);
     });
     observer.observe(document.body, { childList: true, subtree: true });
     const retry = window.setInterval(() => {
-      if (!firstVisible(asList(step.lookAt))) restore();
+      if (!cancelled && !firstVisible(asList(step.lookAt))) restore();
     }, 280);
     return () => {
+      cancelled = true;
       observer.disconnect();
       window.clearInterval(retry);
     };

@@ -18,8 +18,8 @@
 :root[data-theme="dark"] {
   --panel: #161e2c;
   --panel-2: #1a2438;
-  --line: #1e2a3c;
-  --line-strong: #334866;
+  --line: #3d5270;
+  --line-strong: #6d8aab;
   --hover: rgba(138, 171, 198, 0.12);
   --active: rgba(138, 171, 198, 0.2);
   --focus-ring: #8aabc6;
@@ -234,10 +234,16 @@
   border-bottom-color: var(--accent);
 }
 
+.wb-tabs--segment .wb-tab {
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+}
+
 .wb-tabs--segment .wb-tab[aria-selected="true"] {
   color: var(--ink);
-  background: var(--panel);
-  box-shadow: 0 0 0 1px var(--line);
+  background: var(--active);
+  border-color: var(--navy);
+  box-shadow: none;
 }
 
 .wb-tab:hover {
