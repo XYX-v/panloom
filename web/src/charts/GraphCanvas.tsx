@@ -813,6 +813,15 @@ export const GraphCanvas = forwardRef<
       });
     };
     const onMove = (event: MouseEvent) => {
+      if (document.body.classList.contains("guide-on")) {
+        if (hoverIdRef.current) {
+          hoverIdRef.current = null;
+          canvas.classList.remove("is-over");
+          draw();
+        }
+        setTip(null);
+        return;
+      }
       if (drag) {
         viewRef.current.panX = drag.panX + event.clientX - drag.x;
         viewRef.current.panY = drag.panY + event.clientY - drag.y;

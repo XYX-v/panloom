@@ -221,6 +221,11 @@ export function TopBar({
   const flat = query.trim() ? grouped.flatMap((group) => group.items) : [...recent, ...searchExamples];
   const [cursor, setCursor] = useState(0);
   useEffect(() => setCursor(0), [query, searchOpen]);
+  useEffect(() => {
+    const close = () => setSearchOpen(false);
+    window.addEventListener("panloom-dismiss", close);
+    return () => window.removeEventListener("panloom-dismiss", close);
+  }, []);
   const active = flat.length ? Math.min(cursor, flat.length - 1) : -1;
   const isActive = (hit: SearchHit) => (flat[active] === hit ? "is-active" : undefined);
 
@@ -280,7 +285,12 @@ export function TopBar({
               setSearchOpen(true);
             }}
             onFocus={() => setSearchOpen(true)}
-            onBlur={() => window.setTimeout(() => setSearchOpen(false), 120)}
+            onBlur={() =>
+              window.setTimeout(() => {
+                if (document.activeElement === searchRef.current) return;
+                setSearchOpen(false);
+              }, 120)
+            }
             onKeyDown={(event) => {
               if ((event.key === "ArrowDown" || event.key === "ArrowUp") && flat.length) {
                 event.preventDefault();

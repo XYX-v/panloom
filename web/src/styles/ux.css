@@ -27,7 +27,7 @@
   gap: 6px 12px;
   min-width: 0;
   padding: 6px 10px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
   background: var(--panel);
 }
 
@@ -563,30 +563,10 @@ button.wordmark {
   animation: wb-rise 220ms ease-out backwards;
 }
 
-.bench__canvas.is-fresh::after,
-.bench__side.is-fresh::after,
-.bench__detail.is-fresh::after,
-.bench__bottom.is-fresh::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  z-index: 30;
-  border: 2px solid var(--gold);
-  border-radius: 8px;
-  pointer-events: none;
-  animation: wb-ring 950ms ease-out forwards;
-}
-
 :root[data-motion="off"] *,
 :root[data-motion="off"] *::after {
   animation-duration: 1ms !important;
   transition-duration: 1ms !important;
-}
-
-/* The ring is information, so it stays visible (without movement) when motion is reduced. */
-:root[data-motion="off"] .is-fresh::after {
-  animation: wb-fade 900ms steps(1, end) reverse forwards !important;
-  animation-duration: 900ms !important;
 }
 
 /* ---------- mid widths: keep every top-bar action reachable ---------- */

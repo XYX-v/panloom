@@ -53,8 +53,8 @@ function placeCard(
   size: { w: number; h: number },
   prefer?: Side,
 ): { top: number; left: number; side: Side; arrow: number } {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = window.visualViewport?.width ?? window.innerWidth;
+  const vh = window.visualViewport?.height ?? window.innerHeight;
   const w = size.w;
   const h = size.h;
   const space: Record<Side, number> = {
@@ -138,13 +138,21 @@ export function GuideTour({
     return () => document.body.classList.remove("guide-on");
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setClicked(false);
     setMissing(false);
     // Close a menu left open by the previous step, after this step is already showing.
     document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    const search = document.querySelector("[data-surface=search]");
+    if (search instanceof HTMLElement) search.blur();
+    window.dispatchEvent(new Event("panloom-dismiss"));
     onStep(step);
   }, [step, onStep]);
+
+  // Measure before paint. A delayed measure leaves the previous step's hole on screen.
+  useLayoutEffect(() => {
+    measure();
+  }, [measure]);
 
   useEffect(() => {
     const id = window.setTimeout(measure, 60);
@@ -184,18 +192,30 @@ export function GuideTour({
       const target = document.querySelector(step.target);
       if (!clickable(target)) return;
       busy = true;
-      target.click();
-      target.focus({ preventScroll: true });
+      // A focused search box does not fire focus again, so the list stays shut.
+      if (step.target.includes("search")) {
+        target.blur();
+        target.focus({ preventScroll: true });
+      } else {
+        target.click();
+        target.focus({ preventScroll: true });
+      }
       window.setTimeout(() => {
         busy = false;
         measure();
       }, 160);
     };
     const observer = new MutationObserver(() => {
-      if (!firstVisible(asList(step.lookAt))) restore();
+      if (!firstVisible(asList(step.lookAt))) window.setTimeout(restore, 0);
     });
     observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    const retry = window.setInterval(() => {
+      if (!firstVisible(asList(step.lookAt))) restore();
+    }, 280);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(retry);
+    };
   }, [looking, measure, step.lookAt, step.target]);
 
   useLayoutEffect(() => {
@@ -203,6 +223,17 @@ export function GuideTour({
     if (!node) return;
     const next = { w: node.offsetWidth, h: node.offsetHeight };
     if (next.w !== cardSize.w || next.h !== cardSize.h) setCardSize(next);
+    const rect = node.getBoundingClientRect();
+    const vw = window.visualViewport?.width ?? window.innerWidth;
+    const vh = window.visualViewport?.height ?? window.innerHeight;
+    let left = rect.left;
+    let top = rect.top;
+    if (rect.right > vw - MARGIN) left -= rect.right - (vw - MARGIN);
+    if (left < MARGIN) left = MARGIN;
+    if (rect.bottom > vh - MARGIN) top -= rect.bottom - (vh - MARGIN);
+    if (top < MARGIN) top = MARGIN;
+    if (Math.abs(left - rect.left) > 0.5) node.style.left = `${Math.round(left)}px`;
+    if (Math.abs(top - rect.top) > 0.5) node.style.top = `${Math.round(top)}px`;
   }, [index, waiting, looking, cardSize.h, cardSize.w, copy.title.zh]);
 
   useEffect(() => {
@@ -216,6 +247,8 @@ export function GuideTour({
 
   const go = useCallback(
     (delta: number) => {
+      setClicked(false);
+      setMissing(false);
       setIndex((cur) => {
         const next = cur + delta;
         if (next < 0) return 0;
@@ -303,8 +336,7 @@ export function GuideTour({
       <div className="guide" aria-hidden="true">
         {hole ? <div className={waiting ? "guide__hole is-live" : looking ? "guide__hole is-look" : "guide__hole"} style={hole} /> : null}
       </div>
-      {!step.target || hole || missing ? (
-        <div
+      <div
           ref={cardRef}
           className={hole ? "guide__card" : "guide__card is-center"}
           data-side={pop?.side ?? "bottom"}
@@ -354,8 +386,7 @@ export function GuideTour({
               {nextLabel}
             </button>
           </div>
-        </div>
-      ) : null}
+      </div>
     </div>
   );
 }

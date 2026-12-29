@@ -41,6 +41,9 @@ test.describe("ui review 2026-12-16", () => {
     await page.locator("[data-guide-next]").click();
     await expect(card).not.toContainText("看这个菜单");
     await expect(page.locator("[data-surface=float-menu]")).toHaveCount(0);
+    const hole = await page.locator(".guide__hole").boundingBox();
+    const search = await page.locator("[data-surface=search]").boundingBox();
+    expect(hole && search && hole.height < 80 && hole.y <= search.y + 8 && hole.y + hole.height >= search.y + search.height - 8).toBeTruthy();
   });
 
   test("help can replay the guide", async ({ page }) => {

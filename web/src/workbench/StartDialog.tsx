@@ -20,7 +20,6 @@ export function StartDialog({ lang, cards, onClose }: { lang: Lang; cards: Start
     panel.current?.querySelector<HTMLButtonElement>(".wb-start__card")?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (document.body.classList.contains("guide-on")) return;
         event.preventDefault();
         onClose();
         return;
@@ -49,9 +48,7 @@ export function StartDialog({ lang, cards, onClose }: { lang: Lang; cards: Start
     <div
       className="wb-modal"
       data-surface="start"
-      onClick={() => {
-        if (!document.body.classList.contains("guide-on")) onClose();
-      }}
+      onClick={onClose}
     >
       <div
         ref={panel}
@@ -69,9 +66,7 @@ export function StartDialog({ lang, cards, onClose }: { lang: Lang; cards: Start
           <button
             type="button"
             className="wb-icon-btn"
-            onClick={() => {
-              if (!document.body.classList.contains("guide-on")) onClose();
-            }}
+            onClick={onClose}
             aria-label={zh ? "关闭" : "Close"}
             title={zh ? "关闭" : "Close"}
           >
@@ -87,7 +82,6 @@ export function StartDialog({ lang, cards, onClose }: { lang: Lang; cards: Start
               style={{ animationDelay: `${i * 35}ms` }}
               data-start={card.key}
               onClick={() => {
-                if (document.body.classList.contains("guide-on")) return;
                 onClose();
                 card.onClick();
               }}

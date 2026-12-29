@@ -45,7 +45,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     target: "[data-guide=prefs]",
     panel: "look",
     rail: "layers",
-    side: "bottom",
+    side: "left",
     needClick: false,
     title: { zh: "顶栏外壳", en: "Top-bar chrome" },
     body: {

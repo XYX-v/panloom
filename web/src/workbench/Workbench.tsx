@@ -234,6 +234,7 @@ export function Workbench() {
   const searchRef = useRef<HTMLInputElement>(null);
   const [zoom, setZoom] = useState<ZoomLevel>(() => urlChoice("z", ZOOMS) ?? "chain");
   const [startOpen, setStartOpen] = useState(false);
+  const [taskOpen, setTaskOpen] = useState(true);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [desk, setDesk] = useState<"sites" | "sample" | null>(null);
   const [pendingFork, setPendingFork] = useState(false);
@@ -387,6 +388,7 @@ export function Workbench() {
       if (step.bottom) setBottom(step.bottom);
       if (step.inspectTab) setInspectorTab(step.inspectTab);
       setStartOpen(false);
+      setTaskOpen(true);
     },
     [narrow, openRail, setDockOpen, setInspectorOpen, setInspectorTab, setPanel, setSideOpen, setStartOpen],
   );
@@ -1394,6 +1396,7 @@ export function Workbench() {
 
   function onWorkflow(next: PanelId) {
     setPanel(next);
+    setTaskOpen(true);
     const want = WORKFLOW_RAIL[next];
     const ui = useBenchUi.getState();
     showRail(want);
@@ -1404,10 +1407,14 @@ export function Workbench() {
     } else setBottom("scores");
     if (next === "results" && decisionOn) setFig("decision");
     ui.setDockOpen(true);
-    window.setTimeout(() => {
-      flash(".bench__side");
-      flash(".bench__bottom");
-    }, 30);
+  }
+
+  function onWorkflowTab(next: PanelId) {
+    if (next === panel) {
+      setTaskOpen((open) => !open);
+      return;
+    }
+    onWorkflow(next);
   }
 
   function jumpQuery(q: string) {
@@ -1994,16 +2001,25 @@ export function Workbench() {
               { key: "pack", label: zh ? "导出结果包" : "Export results pack", title: zh ? "下载会话、决策表和复现脚本" : "Download session, decision table and reproduce script", icon: "download" as const, onClick: exportSession },
             ];
 
+  const leaveGuideForTask = () => {
+    if (!guideOpen) return;
+    guideSnap.current = null;
+    setGuideOpen(false);
+    setGuide(GUIDE_ID);
+    setWelcomed(true);
+    writeUrl({ guide: null });
+  };
+
   const startCards: StartCard[] = [
     ...(human
       ? [
-          { key: "sample", icon: "download" as const, title: zh ? "补全我的样本" : "Impute my sample", body: zh ? "我只测了一部分位点，想知道其余位点大概是什么。" : "I typed some sites and want the rest inferred.", onClick: () => { onWorkflow("impute"); setDesk("sample"); } },
-          { key: "sites", icon: "list" as const, title: zh ? "该测哪些位点" : "What should I type", body: zh ? "下载建议直接分型的位点清单。" : "Download the list of sites to type directly.", onClick: () => { onWorkflow("results"); setDesk("sites"); } },
+          { key: "sample", icon: "download" as const, title: zh ? "补全我的样本" : "Impute my sample", body: zh ? "我只测了一部分位点，想知道其余位点大概是什么。" : "I typed some sites and want the rest inferred.", onClick: () => { leaveGuideForTask(); onWorkflow("impute"); setDesk("sample"); } },
+          { key: "sites", icon: "list" as const, title: zh ? "该测哪些位点" : "What should I type", body: zh ? "下载建议直接分型的位点清单。" : "Download the list of sites to type directly.", onClick: () => { leaveGuideForTask(); onWorkflow("results"); setDesk("sites"); } },
         ]
       : []),
-    { key: "look", icon: "search", title: zh ? "找一个基因" : "Find a gene", body: zh ? "在图上定位基因，看它附近有哪些分叉。" : "Locate a gene and see the variation around it.", onClick: () => { onWorkflow("look"); window.setTimeout(() => searchRef.current?.focus(), 60); } },
-    { key: "compare", icon: "swap", title: zh ? "对照两条单倍型" : "Compare two haplotypes", body: zh ? "两条彩线画在图上，右侧列出不同处。" : "Two coloured paths with the differences listed.", onClick: () => { onWorkflow("look"); startCompareTask(); } },
-    { key: "audit", icon: "shield", title: zh ? "审计图和线性参考" : "Audit graph vs linear", body: zh ? "查两种参考说法不一致的位点。" : "Find where the two references disagree.", onClick: () => { onWorkflow("audit"); startReconcileTask(); } },
+    { key: "look", icon: "search", title: zh ? "找一个基因" : "Find a gene", body: zh ? "在图上定位基因，看它附近有哪些分叉。" : "Locate a gene and see the variation around it.", onClick: () => { leaveGuideForTask(); onWorkflow("look"); window.setTimeout(() => searchRef.current?.focus(), 60); } },
+    { key: "compare", icon: "swap", title: zh ? "对照两条单倍型" : "Compare two haplotypes", body: zh ? "两条彩线画在图上，右侧列出不同处。" : "Two coloured paths with the differences listed.", onClick: () => { leaveGuideForTask(); onWorkflow("look"); startCompareTask(); } },
+    { key: "audit", icon: "shield", title: zh ? "审计图和线性参考" : "Audit graph vs linear", body: zh ? "查两种参考说法不一致的位点。" : "Find where the two references disagree.", onClick: () => { leaveGuideForTask(); onWorkflow("audit"); startReconcileTask(); } },
     { key: "guide", icon: "help", title: zh ? "带我走一遍" : "Walk me through", body: zh ? "一分钟导览，随时可以跳过。" : "A one-minute tour. Skip anytime.", onClick: () => setGuideOpen(true) },
   ];
 
@@ -2088,6 +2104,7 @@ export function Workbench() {
       data-side={sideOpen ? "on" : "off"}
       data-detail={inspectorOpen ? "on" : "off"}
       data-bottom={dockOpen ? "on" : "off"}
+      data-taskbar={taskOpen ? "on" : "off"}
       data-dock-max={dockMax ? "1" : "0"}
       data-dock-pin={dockPinned ? "1" : "0"}
       data-case="off"
@@ -2152,7 +2169,7 @@ export function Workbench() {
         setLang={setLang}
         setTheme={setTheme}
         setHelp={setHelp}
-        onWorkflow={onWorkflow}
+        onWorkflow={onWorkflowTab}
         changeRegion={changeRegion}
         exportPng={exportPng}
         exportSvg={exportSvg}
@@ -2294,7 +2311,7 @@ export function Workbench() {
           onReconcile={startReconcileTask}
           setLayoutForGhosts={() => setLayout("tubes")}
         />
-        <TaskBar lang={lang} panel={panel} actions={taskActions} note={evidence} chips={pathChips} />
+        {taskOpen ? <TaskBar lang={lang} panel={panel} actions={taskActions} note={evidence} chips={pathChips} /> : null}
         </div>
         <div className="bench__canvas" data-guide="canvas">
           {playing ? (

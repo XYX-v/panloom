@@ -13,7 +13,7 @@
   padding: 2px 8px;
   overflow: hidden;
   background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
   container-type: inline-size;
   container-name: viewbar;
   z-index: 1;
@@ -379,6 +379,10 @@
 
 .graph-tip {
   position: absolute;
+  box-sizing: border-box;
+  max-width: min(280px, calc(100% - 16px));
+  overflow: hidden;
+  padding: 6px 8px;
   font-size: 12px;
   color: var(--ink);
   background: var(--panel);
@@ -386,6 +390,16 @@
   box-shadow: var(--shadow-pop);
   z-index: 8;
   pointer-events: none;
+}
+
+.graph-tip p,
+.graph-tip__seq {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+body.guide-on .graph-tip {
+  display: none;
 }
 
 .wb-legend,

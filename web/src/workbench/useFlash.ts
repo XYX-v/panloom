@@ -1,15 +1,8 @@
 import { useEffect, useRef } from "react";
 
-/** Pulse a ring around the region that just changed, so a click is never silent. */
-export function flash(selector: string): void {
-  if (typeof document === "undefined") return;
-  const el = document.querySelector<HTMLElement>(selector);
-  if (!el) return;
-  el.classList.remove("is-fresh");
-  // Restart the animation when the same region changes twice in a row.
-  void el.offsetWidth;
-  el.classList.add("is-fresh");
-  window.setTimeout(() => el.classList.remove("is-fresh"), 1000);
+/** Normal use does not draw a ring. The guide keeps its own spotlight. */
+export function flash(_selector: string): void {
+  return;
 }
 
 /** Clicking what is already selected changes nothing, so point at what it controls. */
