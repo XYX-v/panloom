@@ -370,6 +370,19 @@
   background: var(--active);
 }
 
+.wb-audit-cats .wb-audit-card.is-on {
+  border-color: var(--navy);
+  background: color-mix(in srgb, var(--navy) 14%, var(--panel));
+  box-shadow: none;
+  color: var(--ink);
+}
+
+:root[data-theme="dark"] .wb-audit-cats .wb-audit-card.is-on {
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--navy) 32%, var(--panel));
+  color: var(--ink);
+}
+
 .wb-facts {
   display: grid;
   grid-template-columns: 1fr 1fr;
