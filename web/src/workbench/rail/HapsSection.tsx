@@ -1,3 +1,4 @@
+import { naturalOrder } from "../../model/naturalOrder";
 import { useMemo, useState } from "react";
 import type { RegionId } from "../../app/prefs";
 import type { Lang } from "../../content/copy";
@@ -83,12 +84,12 @@ export function HapsSection({
     if (usingGbz) {
       const list = (needle ? threads.filter((name) => name.toLowerCase().includes(needle)) : threads)
         .slice()
-        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
+        .sort((a, b) => naturalOrder(a, b));
       return list.map((id) => ({ id, missing: 0 }));
     }
     const list = needle ? hapRows.filter((row) => row.id.toLowerCase().includes(needle)) : hapRows;
-    if (hapSort === "missing") return [...list].sort((a, b) => b.missing - a.missing || a.id.localeCompare(b.id, undefined, { numeric: true }));
-    return [...list].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: "base" }));
+    if (hapSort === "missing") return [...list].sort((a, b) => b.missing - a.missing || naturalOrder(a.id, b.id));
+    return [...list].sort((a, b) => naturalOrder(a.id, b.id));
   }, [usingGbz, threads, hapRows, filter, hapSort]);
 
   const shown = rows.slice(0, limit);

@@ -1,3 +1,4 @@
+import { naturalOrder } from "../model/naturalOrder";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CommandPalette, type PaletteCommand } from "../app/CommandPalette";
 import { Inspector } from "../app/Inspector";
@@ -1543,16 +1544,18 @@ export function Workbench() {
       gene: geneOf[item.id] ?? "",
       occupancy: item.occupancy ?? null,
     }));
+    // Only the open table needs an order; the tab badge just counts.
+    if (bottom !== "nodes") return list;
     const copy = [...list];
     copy.sort((a, b) => {
       if (nodeSort === "bp") return b.bp - a.bp;
       if (nodeSort === "backbone") return Number(b.backbone) - Number(a.backbone) || a.id.localeCompare(b.id);
       if (nodeSort === "gene") return a.gene.localeCompare(b.gene) || a.id.localeCompare(b.id);
       if (nodeSort === "occupancy") return (b.occupancy ?? -1) - (a.occupancy ?? -1);
-      return a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: "base" });
+      return naturalOrder(a.id, b.id);
     });
     return copy;
-  }, [graph.data, geneOf, nodeSort]);
+  }, [graph.data, geneOf, nodeSort, bottom]);
 
   const inspectKind: InspectKind | null = inspect === "hap" && hap ? "hap" : inspect === "gene" && gene ? "gene" : node ? "node" : null;
   const graphSource = region === "ecoli" ? "gaf" : usingGbz ? "gbz" : "sv";
@@ -1815,7 +1818,7 @@ export function Workbench() {
   function startCompareTask() {
     const usable = displayRows.filter((row) => row.observed.length > 0 && missingCount(row.observed) < row.observed.length);
     const ranked = [...usable].sort(
-      (a, b) => missingCount(a.observed) - missingCount(b.observed) || a.id.localeCompare(b.id, undefined, { numeric: true }),
+      (a, b) => missingCount(a.observed) - missingCount(b.observed) || naturalOrder(a.id, b.id),
     );
     const named = (id: string) => ranked.find((row) => row.id === id);
     const a = named("HG002#1") ?? ranked[0];

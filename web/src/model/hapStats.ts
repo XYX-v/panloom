@@ -1,11 +1,20 @@
+import { naturalOrder } from "./naturalOrder";
+
 export type HapSort = "id" | "missing" | "diff";
 
+/** Sorting asks for the same rows thousands of times; large windows have ~10k sites per row. */
+const missingCache = new Map<string, number>();
+
 export function missingCount(observed: string): number {
+  const known = missingCache.get(observed);
+  if (known !== undefined) return known;
   let n = 0;
   for (let i = 0; i < observed.length; i += 1) {
     const ch = observed[i];
     if (ch === "." || ch === "u" || ch === "?") n += 1;
   }
+  if (missingCache.size > 8000) missingCache.clear();
+  missingCache.set(observed, n);
   return n;
 }
 
@@ -63,7 +72,7 @@ export function sortHapRows<T extends { id: string; observed: string }>(
   referenceObserved?: string,
 ): T[] {
   const copy = [...rows];
-  if (sort === "id") return copy.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true, sensitivity: "base" }));
+  if (sort === "id") return copy.sort((a, b) => naturalOrder(a.id, b.id));
   if (sort === "missing") return copy.sort((a, b) => missingCount(a.observed) - missingCount(b.observed) || a.id.localeCompare(b.id));
   const ref = referenceObserved ?? "";
   return copy.sort((a, b) => {
@@ -104,3 +113,4 @@ export function mismatchCells(rows: readonly { id: string; observed: string; pre
   }
   return out;
 }
+

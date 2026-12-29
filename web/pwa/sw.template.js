@@ -84,7 +84,8 @@ self.addEventListener("fetch", (event) => {
       if (hit) return hit;
       try {
         const response = await fetch(request);
-        if (response.ok && response.type === "basic") await store(cache, url.pathname, response.clone());
+        // Hand the response over first; saving a large file must not delay the page.
+        if (response.ok && response.type === "basic") event.waitUntil(store(cache, url.pathname, response.clone()));
         return response;
       } catch {
         return new Response("", { status: 504, statusText: "offline" });

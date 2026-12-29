@@ -269,7 +269,8 @@ test.describe("workbench", () => {
           }),
         { timeout: 30_000 },
       )
-      .toBeGreaterThan(50);
+      // Only the app and the first view are precached, not the whole data set.
+      .toBeGreaterThan(30);
 
     await context.setOffline(true);
     await page.reload();
