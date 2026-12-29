@@ -774,7 +774,8 @@
   position: fixed;
   inset: 0;
   z-index: 10030;
-  pointer-events: none;
+  /* Catch clicks so the page under the tour cannot be used. The card keeps its own pointer events. */
+  pointer-events: auto;
 }
 
 .guide {

@@ -399,7 +399,7 @@ export function GuideTour({
           {waiting ? (
             <p className="guide__instruction">
               <span className="guide__dot" aria-hidden="true" />
-              {lang === "zh" ? "点圈里的按钮，或点下一步代你点" : "Click the circle, or press Next to click it"}
+              {lang === "zh" ? "点下一步，我会代你点" : "Press Next and I will click it"}
             </p>
           ) : looking ? (
             <p className="guide__instruction">
