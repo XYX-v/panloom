@@ -288,6 +288,9 @@ export function TopBar({
             onBlur={() =>
               window.setTimeout(() => {
                 if (document.activeElement === searchRef.current) return;
+                // Next takes focus before the click. Closing the list here leaves the old hole on screen.
+                const guide = document.querySelector("[data-surface=guide]");
+                if (guide?.getAttribute("data-guide-step") === "search" && guide.getAttribute("data-guide-look") === "1") return;
                 setSearchOpen(false);
               }, 120)
             }
