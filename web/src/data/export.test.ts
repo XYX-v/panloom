@@ -1,6 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { GENE_PALETTE, RECONCILE_COLOR } from "../workbench/constants";
+import { FIGURE_GENE_COLORS, FIGURE_RECONCILE_COLORS, figureSvg } from "./figure";
+import { provenanceHeader } from "./provenance";
 import {
+  APP_VERSION,
   RECONCILE_CATS,
+  completionCsv,
   decisionCsv,
   reproduceSh,
   sessionHtml,
@@ -151,12 +158,49 @@ describe("session bundle strings", () => {
   it("writes GFA H/S/L and a P line only for a loaded walk", () => {
     const gfa = toGfa(graph, { name: "thread_0", nodes: ["n1", "n2"] });
     expect(gfa).toMatch(/^H\t/m);
-    expect(gfa).toContain("S\tn1\tACGT\tLN:i:10\tSO:i:100");
-    expect(gfa).toContain("S\tn2\tN\tLN:i:4");
+    expect(gfa).toContain("S\tn1\t*\tLN:i:10\tSO:i:100");
+    expect(gfa).toContain("S\tn2\t*\tLN:i:4");
     expect(gfa).toContain("L\tn1\t+\tn2\t+\t0M");
     expect(gfa).toContain("P\tthread_0\tn1+,n2+\t*");
     expect(gfa).not.toContain("SAMPLE");
     expect(gfa).not.toMatch(/AUROC/i);
+  });
+
+  it("writes a sequence only when it covers the whole node", () => {
+    const gfa = toGfa({
+      ...graph,
+      nodes: [
+        { id: "full", length: 4, preview: "ACGT" },
+        { id: "clipped", length: 40, preview: "ACGTACGTACGTACGT" },
+        { id: "seq", length: 2, sequence: "GG" },
+      ],
+      edges: [],
+    });
+    expect(gfa).toContain("S\tfull\tACGT\tLN:i:4");
+    expect(gfa).toContain("S\tclipped\t*\tLN:i:40");
+    expect(gfa).toContain("S\tseq\tGG\tLN:i:2");
+    expect(gfa).not.toMatch(/^S\t\S+\tN\t/m);
+  });
+
+  it("cuts a walk where no link exists and marks reverse pieces", () => {
+    const nodes = ["a", "b", "c", "d"].map((id) => ({ id, length: 1 }));
+    const gfa = toGfa(
+      { path_count: 2, nodes, edges: [{ from: "a", to: "b" }, { from: "c", to: "d" }], paths: [{ name: "back", nodes: ["d", "c"] }] },
+      { name: "gap", nodes: ["a", "b", "c", "d"] },
+    );
+    expect(gfa).toContain("P\tgap_part1\ta+,b+\t*");
+    expect(gfa).toContain("P\tgap_part2\tc+,d+\t*");
+    expect(gfa).toContain("P\tback\td-,c-\t*");
+    expect(gfa).toContain("# paths written: 2 of 2 in this graph");
+  });
+
+  it("uses link orientation when the graph carries it", () => {
+    const gfa = toGfa(
+      { path_count: 1, nodes: [{ id: "a" }, { id: "b" }], edges: [{ from: "a", to: "b", from_orient: "+", to_orient: "-" }] },
+      { name: "w", nodes: ["a", "b"] },
+    );
+    expect(gfa).toContain("L\ta\t+\tb\t-\t0M");
+    expect(gfa).toContain("P\tw\ta+,b-\t*");
   });
 
   it("does not write P lines when path_count is 0 or the walk is missing", () => {
@@ -182,12 +226,100 @@ describe("session bundle strings", () => {
     expect(vcf).not.toContain("SAMPLE");
   });
 
-  it("writes reproduce.sh with eval-m2 and export --region", () => {
+  it("writes a runnable reproduce.sh with --out and the decision script", () => {
     const sh = reproduceSh("c4");
-    expect(sh).toContain("python -m panloom eval-m2");
-    expect(sh).toContain("python -m panloom export --region c4");
+    const run = sh.split("\n").filter((line) => !line.startsWith("#"));
+    expect(run).toContain('"$PY" -m panloom export --region c4 --out "$OUT"/bundle');
+    expect(run).toContain(`"$PY" pipeline/decision_verify.py c4 --out "$OUT" --app-version ${APP_VERSION}`);
+    expect(run.join("\n")).not.toContain("eval-m2");
+    expect(sh).toContain("c4-decision-1.0");
+    expect(sh).toContain("results/c4/alleles.json");
+    expect(sh).toContain(APP_VERSION);
+    expect(reproduceSh("ecoli")).not.toContain("decision_verify.py");
     expect(sh).not.toMatch(/AUROC/i);
     expect(sh).not.toContain("SAMPLE");
+  });
+});
+
+describe("download provenance", () => {
+  const stamp = [APP_VERSION, "GRCh38 chr6:31980000-32050000", "Not for clinical use", "source files"];
+
+  it("adds comment headers without changing the data of decision and completion CSV", () => {
+    const decision = decisionCsv({ haplotypes: ["x#1"], labels: ["R"], reasons: ["r"], observed: [], sites: [{ pos: 5 }], region: "c4" });
+    for (const word of [...stamp, "c4-decision-1.0", "reason r: rare_unreliable", "allele symbols"]) expect(decision).toContain(word);
+    expect(decision.split("\n").filter((line) => !line.startsWith("#"))).toEqual(["haplotype,site_index,pos,allele,label,reason,genes", "x#1,0,5,,R,r,", ""]);
+    const plain = completionCsv([{ id: "x#1", observed: "0", predicted: "0", masked: "1" }], ["s:5"]);
+    expect(plain.startsWith("haplotype,bubble")).toBe(true);
+    const header = provenanceHeader("panloom-c4-completion.csv");
+    for (const word of [...stamp, "method", "mask", "predicted column"]) expect(header).toContain(word);
+    expect(header.split("\n").filter(Boolean).every((line) => line.startsWith("#"))).toBe(true);
+    expect(provenanceHeader("panloom-c4.csv")).toContain("completion matrix");
+    expect(provenanceHeader("panloom-mhc-ii.bed")).toContain("GRCh38 chr6:32510000-32600000");
+    expect(provenanceHeader("panloom-c4-decision.csv")).toBe("");
+    expect(provenanceHeader("panloom-c4-session.zip")).toBe("");
+  });
+
+  it("stamps zipped CSV files and records provenance in session JSON", async () => {
+    const text = await zipStore([{ name: "panloom-c4.bed", body: toBed([]) }]).text();
+    expect(text).toContain("# app: PanLoom");
+    const json = JSON.parse(sessionJson(snap)) as { provenance: { app_version: string; coordinates: string; not_for_clinical_use: boolean } };
+    expect(json.provenance.app_version).toBe(APP_VERSION);
+    expect(json.provenance.coordinates).toBe("GRCh38 chr6:31980000-32050000");
+    expect(json.provenance.not_for_clinical_use).toBe(true);
+  });
+
+  it("states how many reconcile records are listed", () => {
+    const vcf = toReconcileVcf("chr6", [{ pos: 1, ref: "A", alt: "G", category: "match" }], { region: "c4", nRecords: 1238 });
+    expect(vcf.startsWith("##fileformat=VCFv4.2\n")).toBe(true);
+    expect(vcf).toContain("##panloom_records_listed: 1 of 1238");
+    expect(vcf).toContain("##panloom_coordinates: GRCh38 chr6:31980000-32050000");
+  });
+
+  it("publishes every human reconcile record", () => {
+    for (const region of ["c4", "mhc-ii", "amy1", "lpa", "kir"]) {
+      const doc = JSON.parse(readFileSync(join(__dirname, `../../public/regions/${region}.reconcile.json`), "utf8")) as {
+        records: { category: string }[];
+        n_records: number;
+        totals: Record<string, number>;
+      };
+      expect(doc.records).toHaveLength(doc.n_records);
+      for (const [key, total] of Object.entries(doc.totals)) expect(doc.records.filter((row) => row.category === key)).toHaveLength(total);
+    }
+  });
+});
+
+describe("exported figure", () => {
+  const figure = figureSvg({
+    graph: {
+      region_id: "c4",
+      start: 31980000,
+      end: 32050000,
+      nodes: [
+        { id: "a", length: 52000, so: 31932655, x: 31932655, y: 0, backbone: true },
+        { id: "b", length: 9000, so: null, x: 32049000, y: 2, backbone: false },
+      ],
+      edges: [{ from: "a", to: "b" }],
+    },
+    genes: [{ symbol: "C4A", start: 31982057, end: 32002681, strand: "+" }],
+    colorMode: "backbone",
+  });
+
+  it("has title, coordinates, gene track, legend and footnote as text", () => {
+    for (const word of ["PanLoom C4", "GRCh38 chr6:31980000-32050000", "C4A (+)", "reference backbone", "Not for clinical use", "colour mode: backbone"]) {
+      expect(figure).toContain(word);
+    }
+  });
+
+  it("keeps every node inside the canvas", () => {
+    const width = Number(figure.match(/viewBox="0 0 (\d+) /)![1]);
+    const rects = [...figure.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)];
+    expect(rects.length).toBeGreaterThan(2);
+    for (const [, x, w] of rects) expect(Number(x) + Number(w)).toBeLessThanOrEqual(width);
+  });
+
+  it("uses the same gene and reconcile colours as the workbench", () => {
+    expect(FIGURE_GENE_COLORS).toEqual(GENE_PALETTE);
+    expect(FIGURE_RECONCILE_COLORS).toEqual(RECONCILE_COLOR);
   });
 });
 

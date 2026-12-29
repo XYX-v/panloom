@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Lang } from "../content/copy";
 import { BENCH } from "../content/copy";
 import { Kbd } from "./ui/Kbd";
+import { useDialogFocus } from "./ui/useDialogFocus";
 
 type TFn = (text: Record<Lang, string>) => string;
 
@@ -29,6 +30,9 @@ const GROUPS: { id: string; zh: string; en: string; items: { keys: string[]; zh:
       { keys: ["K"], zh: "上一处不一致或对账位点", en: "Previous mismatch or reconcile site" },
       { keys: ["click"], zh: "点节点或矩阵行选中", en: "Click a node or matrix row" },
       { keys: ["2× row"], zh: "第一行主单倍型，第二行对照", en: "First row is hap, second is compare" },
+      { keys: ["←↑↓→"], zh: "矩阵里移动（Tab 进出矩阵只算一站）", en: "Move inside the matrix (it is a single tab stop)" },
+      { keys: ["Home", "End", "PgUp", "PgDn"], zh: "矩阵行首、行尾、翻页", en: "Matrix row start, row end, page" },
+      { keys: ["Enter", "Space"], zh: "选中当前矩阵格", en: "Activate the focused matrix cell" },
     ],
   },
   {
@@ -82,6 +86,9 @@ export function HelpDialog({
   onReplayGuide?: () => void;
 }) {
   const [q, setQ] = useState("");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const filterRef = useRef<HTMLInputElement>(null);
+  useDialogFocus(true, rootRef, onClose, filterRef);
   const needle = q.trim().toLowerCase();
   const groups = useMemo(
     () =>
@@ -97,7 +104,7 @@ export function HelpDialog({
   );
 
   return (
-    <div className="help" data-surface="help" role="dialog" aria-label={t(BENCH.help)}>
+    <div className="help" data-surface="help" role="dialog" aria-modal="true" aria-label={t(BENCH.help)} ref={rootRef}>
       <div className="help__panel">
         <h2>{t(BENCH.help)}</h2>
         <ol className="help__how">
@@ -106,6 +113,7 @@ export function HelpDialog({
           ))}
         </ol>
         <input
+          ref={filterRef}
           className="help__filter"
           value={q}
           onChange={(event) => setQ(event.target.value)}

@@ -16,6 +16,40 @@ const ENDPOINTS = [
 
 const LIMIT = 4000;
 
+/** Published decision-desk files, `decision/<region>/<region>.<name>.json`. */
+const DECISION_REGIONS = ["c4", "mhc-ii", "amy1", "lpa", "kir", "cfh"] as const;
+const DECISION_FILES = ["provenance", "summary", "cells", "loo", "samples", "typing_panel", "genes"] as const;
+
+function DecisionDownloads({ lang }: { lang: "zh" | "en" }) {
+  const zh = lang === "zh";
+  const link = (path: string, label: string) => (
+    <a key={path} className="btn btn--quiet" href={publicUrl(path)} download={path.split("/").pop()}>
+      {label}
+    </a>
+  );
+  return (
+    <div id="decision-files">
+      <h3>{zh ? "决策台与来源文件" : "Decision desk and provenance files"}</h3>
+      <p className="hint">
+        {zh
+          ? "provenance：脚本、模型参数、种子与输入文件的 sha256；summary：逐位点计数；cells：逐单元格标签与原因码；loo：逐个体留一；samples：样本信息；typing_panel：分型位点组合；genes：基因坐标；reconcile：图与线性对账清单。仅供研究与教学，不用于临床。"
+          : "provenance: script, model settings, seed and input sha256; summary: per-site counts; cells: per-cell labels and reason codes; loo: leave-one-individual-out; samples: sample information; typing_panel: typing site sets; genes: gene coordinates; reconcile: graph vs linear list. Research and teaching only. Not for clinical use."}
+      </p>
+      <ul>
+        {DECISION_REGIONS.map((region) => (
+          <li key={region}>
+            <span className="mono">{region}</span>{" "}
+            {DECISION_FILES.map((name) => link(`decision/${region}/${region}.${name}.json`, name))}
+            {region === "c4" ? link("decision/c4/c4.labels.json", "labels") : null}
+            {link(`regions/${region}.reconcile.json`, "reconcile")}
+          </li>
+        ))}
+        <li>{link("decision/compare.json", "compare.json")}</li>
+      </ul>
+    </div>
+  );
+}
+
 export function Data() {
   const { lang, t } = useTrial();
   const [path, setPath] = useState<(typeof ENDPOINTS)[number]["path"]>("api/regions.json");
@@ -91,6 +125,7 @@ export function Data() {
           ? "点左侧端点预览 JSON。curl Pages 对应公开站点。"
           : "Preview JSON from the list. curl Pages hits the public site."
       }
+      next={<DecisionDownloads lang={lang} />}
     >
       <pre className="json-preview">
         <code>{preview}</code>

@@ -1,7 +1,5 @@
 import type { RefObject } from "react";
-import { useMemo } from "react";
-import { AppLink } from "../app/AppLink";
-import { PATHS } from "../app/paths";
+import { useEffect, useMemo, useState } from "react";
 import type { PanelId, RegionId, Theme } from "../app/prefs";
 import { REGIONS } from "../app/prefs";
 import type { Lang } from "../content/copy";
@@ -116,6 +114,8 @@ export function TopBar({
   exportCmd,
   onToggleSide,
   onToggleInspector,
+  onHome,
+  emptyActions = [],
 }: {
   lang: Lang;
   theme: Theme;
@@ -152,10 +152,16 @@ export function TopBar({
   exportCmd: () => void;
   onToggleSide: () => void;
   onToggleInspector: () => void;
+  onHome: () => void;
+  /** Offered when a search finds nothing here, e.g. the gene lives in another region. */
+  emptyActions?: { label: string; onClick: () => void }[];
 }) {
   const current = regionItems.find((item) => item.id === region);
+  const compact = typeof window !== "undefined" && window.innerWidth < 1200;
   const regionLabel = current
-    ? `${current.label} · ${current.coords}`
+    ? compact
+      ? current.label
+      : `${current.label} · ${current.coords}`
     : (REGIONS.find((item) => item.id === region)?.[lang] ?? region.toUpperCase());
   const placeholder = searchPlaceholder(lang, searchExamples);
 
@@ -212,6 +218,12 @@ export function TopBar({
     else jumpHit(hit);
   }
 
+  const flat = query.trim() ? grouped.flatMap((group) => group.items) : [...recent, ...searchExamples];
+  const [cursor, setCursor] = useState(0);
+  useEffect(() => setCursor(0), [query, searchOpen]);
+  const active = flat.length ? Math.min(cursor, flat.length - 1) : -1;
+  const isActive = (hit: SearchHit) => (flat[active] === hit ? "is-active" : undefined);
+
   function openSearch() {
     setSearchOpen(true);
     window.setTimeout(() => searchRef.current?.focus(), 0);
@@ -229,12 +241,19 @@ export function TopBar({
       >
         <Icon name="panel-left" />
       </button>
-      <AppLink className="wordmark" to={PATHS.cover} aria-label="PanLoom">
+      <button
+        type="button"
+        className="wordmark"
+        data-surface="home"
+        aria-label={lang === "zh" ? "PanLoom 开始页" : "PanLoom start page"}
+        title={lang === "zh" ? "开始页：选一个任务" : "Start page: pick a task"}
+        onClick={onHome}
+      >
         <span className="wordmark__mark">P</span>
         <span className="wordmark__full">
           Pan<em>Loom</em>
         </span>
-      </AppLink>
+      </button>
       <div className="bench__region" data-guide="region">
         <MenuButton label={regionLabel} icon="database" items={regionMenu} />
       </div>
@@ -263,9 +282,15 @@ export function TopBar({
             onFocus={() => setSearchOpen(true)}
             onBlur={() => window.setTimeout(() => setSearchOpen(false), 120)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && hits[0]) {
+              if ((event.key === "ArrowDown" || event.key === "ArrowUp") && flat.length) {
                 event.preventDefault();
-                pick(hits[0]);
+                setSearchOpen(true);
+                const step = event.key === "ArrowDown" ? 1 : -1;
+                setCursor((active + step + flat.length) % flat.length);
+              }
+              if (event.key === "Enter" && flat[active]) {
+                event.preventDefault();
+                pick(flat[active]);
               }
               if (event.key === "Escape") {
                 setSearchOpen(false);
@@ -282,7 +307,13 @@ export function TopBar({
           <ul className="search__list" data-surface="search-list">
             {query.trim() && hits.length === 0 ? (
               <li className="search__empty" data-surface="search-empty">
-                {lang === "zh" ? `没有匹配「${query.trim()}」` : `No matches for “${query.trim()}”`}
+                {lang === "zh" ? `当前区段没有「${query.trim()}」` : `Nothing called “${query.trim()}” in this region`}
+                {emptyActions.map((action) => (
+                  <button key={action.label} type="button" onMouseDown={(event) => event.preventDefault()} onClick={action.onClick}>
+                    <Icon name="database" size={14} />
+                    <span>{action.label}</span>
+                  </button>
+                ))}
               </li>
             ) : query.trim() ? (
               grouped.map((group) => (
@@ -292,6 +323,7 @@ export function TopBar({
                       <button
                         key={`${hit.kind}-${hit.id}`}
                         type="button"
+                        className={isActive(hit)}
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => pick(hit)}
                       >
@@ -311,6 +343,7 @@ export function TopBar({
                           <button
                             key={`recent-${hit.kind}-${hit.id}`}
                             type="button"
+                            className={isActive(hit)}
                             onMouseDown={(event) => event.preventDefault()}
                             onClick={() => pick(hit)}
                           >
@@ -328,6 +361,7 @@ export function TopBar({
                         <button
                           key={`ex-${hit.kind}-${hit.id}`}
                           type="button"
+                          className={isActive(hit)}
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => pick(hit)}
                         >
@@ -368,7 +402,7 @@ export function TopBar({
             <Icon name={playing ? "pause" : "play"} size={14} />
             {playing ? t(BENCH.pause) : t(BENCH.play)}
           </button>
-          <button type="button" className="bench__ghost-btn bench__reset-btn" onClick={resetAll}>
+          <button type="button" className="bench__ghost-btn bench__reset-btn" title={lang === "zh" ? "回到刚打开的样子" : "Back to how it first opened"} onClick={resetAll}>
             <Icon name="undo" size={14} />
             {t(BENCH.reset)}
           </button>

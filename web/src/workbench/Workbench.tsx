@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { CommandPalette, type PaletteCommand } from "../app/CommandPalette";
 import { Inspector } from "../app/Inspector";
-import { graphAsset, hasWalks, REGIONS, maskKeyOf } from "../app/prefs";
+import { defaultGraphKind, graphAsset, hasWalks, REGIONS, maskKeyOf } from "../app/prefs";
 import type { ColorMode, InspectKind, LayoutMode, PanelId, RegionId, ZoomLevel } from "../app/prefs";
 import { useTrial } from "../app/trial";
 import { useSession } from "../session/store";
@@ -41,6 +41,7 @@ import {
   type CaseDone,
   type CaseStep,
 } from "../model/demo";
+import { attentionRows } from "../model/siteRows";
 import { clusterHapRows, columnsCoveredByNode, geneNodeIds, geneOverlappingNode, genesOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
 import { alleleDistribution, isMissingAllele } from "../model/compare";
 import { columnEntropy, columnMissingness, decisionCells, fewestMissing, missingCount, mismatchCells, sortHapRows, type HapSort } from "../model/hapStats";
@@ -55,6 +56,9 @@ import { ActivityRail } from "./rail/ActivityRail";
 import { SidePanel } from "./SidePanel";
 import { StatusBar } from "./StatusBar";
 import { TopBar, type RegionOption } from "./TopBar";
+import { TaskBar, type TaskAction } from "./TaskBar";
+import { ShareDialog, StartDialog, type StartCard } from "./StartDialog";
+import { echoSelected, flash, useFlash } from "./useFlash";
 import { GuideTour } from "./GuideTour";
 import { GUIDE_ID, type GuideStep } from "./guide";
 import { DecisionPanel } from "./DecisionPanel";
@@ -92,6 +96,41 @@ import type {
 } from "./types";
 
 const NO_PATHS: GraphPath[] = [];
+
+const WorkDesk = lazy(() => import("./desk/WorkDesk"));
+
+const ZOOMS: readonly ZoomLevel[] = ["overview", "chain", "bubble", "node"];
+const DOCKS: readonly BottomKind[] = ["matrix", "haps", "nodes", "reconcile", "failures", "bubbles", "scores"];
+const CELL_FILTERS: readonly DecisionFilter[] = ["all", "hard", "panel"];
+
+/** Genes that can be searched for from any region window. */
+const REGION_GENES: Partial<Record<RegionId, readonly string[]>> = {
+  c4: ["C4A", "C4B", "CYP21A2", "TNXB", "STK19"],
+  "mhc-ii": ["HLA-DRB1", "HLA-DRB5", "HLA-DRB6"],
+  amy1: ["AMY1B", "AMY1C"],
+  lpa: ["LPA"],
+  kir: ["KIR2DL1", "KIR2DL3", "KIR2DL4", "KIR2DS4", "KIR3DL1"],
+  cfh: ["CFH", "CFHR1", "CFHR3"],
+};
+
+/** View state that lives in the URL but is owned by this component. */
+function urlChoice<T extends string>(key: string, allowed: readonly T[]): T | null {
+  if (typeof window === "undefined") return null;
+  const value = new URLSearchParams(window.location.search).get(key) as T | null;
+  return value != null && allowed.includes(value) ? value : null;
+}
+
+function writeUrl(values: Record<string, string | null>): void {
+  const url = new URL(window.location.href);
+  let changed = false;
+  for (const [key, value] of Object.entries(values)) {
+    if (value ? url.searchParams.get(key) === value : !url.searchParams.has(key)) continue;
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+    changed = true;
+  }
+  if (changed) window.history.replaceState(window.history.state, "", url);
+}
 
 function typingTarget(target: EventTarget | null): boolean {
   const el = target instanceof HTMLElement ? target : null;
@@ -151,9 +190,17 @@ const RAIL_FOR_PANEL: Record<PanelId, readonly RailSection[]> = {
   results: ["models", "export", "audit"],
 };
 
-function preferredCanvasH(layout: LayoutMode, zoom: ZoomLevel, vpH: number): number {
-  const ratio = layout === "tubes" ? 0.42 : zoom === "node" || zoom === "bubble" ? 0.38 : 0.3;
-  return Math.round(Math.min(Math.max(vpH * ratio, 220), vpH * 0.48));
+function preferredCanvasH(layout: LayoutMode, zoom: ZoomLevel, vpH: number, panel: PanelId): number {
+  if (panel === "results" || panel === "audit") return Math.round(Math.min(Math.max(vpH * 0.28, 220), vpH * 0.4));
+  const ratio = layout === "tubes" ? 0.46 : zoom === "node" || zoom === "bubble" ? 0.43 : 0.4;
+  return Math.round(Math.min(Math.max(vpH * ratio, 230), vpH * 0.52));
+}
+
+/** Point the left column at a section. On phones it is a full-screen drawer, so it stays closed. */
+function showRail(section: RailSection): void {
+  const ui = useBenchUi.getState();
+  ui.openRail(section);
+  if (window.matchMedia("(max-width: 899px)").matches) ui.setSideOpen(false);
 }
 
 export function Workbench() {
@@ -184,7 +231,12 @@ export function Workbench() {
   const resetView = useSession((s) => s.resetView);
   const graphRef = useRef<GraphHandle>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  const [zoom, setZoom] = useState<ZoomLevel>("chain");
+  const [zoom, setZoom] = useState<ZoomLevel>(() => urlChoice("z", ZOOMS) ?? "chain");
+  const [startOpen, setStartOpen] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [desk, setDesk] = useState<"sites" | "sample" | null>(null);
+  const [pendingFork, setPendingFork] = useState(false);
+  const [pendingGene, setPendingGene] = useState<string | null>(null);
   const [thread2, setThread2] = useState<string | null>(null);
   const [threadFilter, setThreadFilter] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -225,11 +277,13 @@ export function Workbench() {
   const [dockH, setDockH] = usePanelSize("dockv", -1, -1, 900);
   const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 899px)").matches);
   const [vpH, setVpH] = useState(() => (typeof window !== "undefined" ? window.innerHeight : 800));
-  const [bottom, setBottom] = useState<BottomKind>(panel === "audit" || panel === "results" ? "scores" : "matrix");
+  const [bottom, setBottom] = useState<BottomKind>(
+    () => urlChoice("dock", DOCKS) ?? (panel === "audit" ? "reconcile" : panel === "results" ? "scores" : "matrix"),
+  );
   const [axis, setAxis] = useState<Axis>("freq");
   const [fig, setFig] = useState<FigKey>(isDecisionRegion(region) ? "decision" : "m2");
   const [decisionCol, setDecisionCol] = useState<number | null>(null);
-  const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>("all");
+  const [decisionFilter, setDecisionFilter] = useState<DecisionFilter>(() => urlChoice("cells", CELL_FILTERS) ?? "all");
   const [nodeSort, setNodeSort] = useState<NodeSort>("id");
   const [guideOpen, setGuideOpen] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -335,10 +389,44 @@ export function Workbench() {
     [narrow, openRail, setDockOpen, setInspectorOpen, setInspectorTab, setPanel, setSideOpen],
   );
 
+  const guideSnap = useRef<ReturnType<typeof useSession.getState> | null>(null);
+  const guideZoom = useRef<ZoomLevel>("chain");
+  useEffect(() => {
+    if (!guideOpen) return;
+    guideSnap.current = useSession.getState();
+    guideZoom.current = zoom;
+    setStartOpen(false);
+    setDesk(null);
+    // Snapshot once per opening; later zoom changes belong to the tour.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guideOpen]);
+
   const closeGuide = useCallback(() => {
     setGuideOpen(false);
     setGuide(GUIDE_ID);
     setWelcomed(true);
+    writeUrl({ guide: null });
+    const was = guideSnap.current;
+    if (was) {
+      useSession.setState({
+        region: was.region,
+        color: was.color,
+        layout: was.layout,
+        graph: was.graph,
+        hap: was.hap,
+        hap2: was.hap2,
+        node: was.node,
+        bubble: was.bubble,
+        thread: was.thread,
+        q: was.q,
+        inspect: was.inspect,
+      });
+      setZoom(guideZoom.current);
+    }
+    setSelectedGene(null);
+    setDecisionFilter("all");
+    setJoinColumn(null);
+    setFilled(new Set());
     setPanel("look");
     openRail("layers");
     setBottom("matrix");
@@ -353,7 +441,7 @@ export function Workbench() {
 
   useEffect(() => {
     const rail = useBenchUi.getState().rail;
-    if (!RAIL_FOR_PANEL[panel].includes(rail)) openRail(WORKFLOW_RAIL[panel]);
+    if (!RAIL_FOR_PANEL[panel].includes(rail)) showRail(WORKFLOW_RAIL[panel]);
   }, [panel, region, openRail]);
 
   const hasOccupancy = Boolean(graph.data?.nodes.some((node) => node.occupancy != null));
@@ -468,7 +556,11 @@ export function Workbench() {
     return { bubbles: ids, columnBubbles: ids, rows: [] as { id: string; observed: string; predicted: string; masked: string }[], note: regionM2.data?.note ?? "", siteCount: 0 };
   }, [region, demo.data, regionM2.data, alleles.data, sites.data, graphBubbles]);
 
-  const displayRows = useMemo(() => lazyRows(matrix.rows, method, mask), [matrix.rows, method, mask]);
+  // Site matrices carry no stored predictions, so attention_v2 runs here on the rows that are read.
+  const displayRows = useMemo(
+    () => (matrix.siteCount && method === "attention_v2" ? attentionRows(matrix.rows, mask) : lazyRows(matrix.rows, method, mask)),
+    [matrix.rows, matrix.siteCount, method, mask],
+  );
   const paintImputed = viewMode === "imputed" || filled.size > 0;
   const gridRows = paintImputed ? displayRows : matrix.rows;
 
@@ -789,8 +881,27 @@ export function Workbench() {
     setThread2(null);
     setCluster(false);
     setJoinColumn(null);
-    toast(lang === "zh" ? "视图已重置" : "View reset", "ok");
-  }, [stopPlay, resetView, lang]);
+    setColor("occupancy");
+    setLayout("blocks");
+    setGraphKind(defaultGraphKind(region));
+    setDecisionFilter("all");
+    setDecisionCol(null);
+    setViewMode("observed");
+    setHapFilter("");
+    setHapSort("id");
+    setThreadFilter("");
+    setPendingFork(false);
+    setBottom(panel === "audit" ? "reconcile" : panel === "results" ? "scores" : "matrix");
+    const layers = useLayerStore.getState();
+    layers.setGhosts(true);
+    layers.setShowLegend(true);
+    layers.setShowGenes(true);
+    layers.setShowBubbles(true);
+    layers.setShowDiversity(true);
+    layers.setShowMinimap(true);
+    window.setTimeout(() => graphRef.current?.fit(), 0);
+    toast(lang === "zh" ? "已回到刚打开的样子" : "Back to how it first opened", "ok");
+  }, [stopPlay, resetView, lang, region, panel, setColor, setLayout, setGraphKind, setIsolate]);
 
   useEffect(() => {
     if (!playing || !graph.data || region !== DEMO_REGION) return;
@@ -809,14 +920,15 @@ export function Workbench() {
       }
       setDemoIndex(next);
       setZoom(DEMO_STEPS[next].level);
-    }, DEMO_MS);
+    }, DEMO_MS * 2);
     return () => window.clearTimeout(timer);
   }, [playing, demoIndex, lang]);
 
-  function onSelectNode(id: string | null) {
+  /** reveal: open the phone drawer for the node. Off when the user asked to see the graph itself. */
+  function onSelectNode(id: string | null, reveal = true) {
     stopPlay();
     setSelected(id);
-    if (id && narrow) setInspectorOpen(true);
+    if (id && narrow && reveal) setInspectorOpen(true);
     if (usingGbz) {
       setBubble(null);
       const hit = id ? graph.data?.nodes.find((item) => item.id === id) : undefined;
@@ -857,8 +969,10 @@ export function Workbench() {
       }
       return;
     }
-    setBubble(id);
-    const members = id ? bubbleMembers(id) : [];
+    const site = id?.startsWith("s:") ? matrix.bubbles.indexOf(id) : -1;
+    const bubbleId = site >= 0 ? matrix.columnBubbles[site] || null : id;
+    setBubble(bubbleId);
+    const members = bubbleId ? bubbleMembers(bubbleId) : [];
     const hit = members.find((member) => graph.data?.nodes.some((item) => item.id === member));
     if (hit) {
       setSelected(hit);
@@ -962,12 +1076,23 @@ export function Workbench() {
         markCase("compare");
       }
     }
+    const key = cellKey(id, index);
+    const undo = filled.has(key);
     setFilled((prev) => {
       const next = new Set(prev);
-      next.add(cellKey(id, index));
+      if (undo) next.delete(key);
+      else next.add(key);
       return next;
     });
     markCase("impute");
+    const zh = lang === "zh";
+    const label = decisionMaps.labels.get(id)?.[index];
+    const col = index + 1;
+    if (undo) toast(zh ? `第 ${col} 列已撤销推测` : `Guess removed from column ${col}`);
+    else if (label === "A") toast(zh ? `第 ${col} 列：参考面板里没有这种等位，推测不可信` : `Column ${col}: this allele is absent from the panel; do not trust the guess`, "warn");
+    else if (label === "R") toast(zh ? `第 ${col} 列已填推测值。稀有或低可靠，建议直接测` : `Column ${col} filled. Rare or low confidence: type it directly`, "warn");
+    else if ((displayRows.find((row) => row.id === id)?.predicted[index] ?? ".") === ".") toast(zh ? `第 ${col} 列：相近的参考单倍型在这里也没有观测值，推不出来` : `Column ${col}: no close reference was observed here, so nothing can be inferred`, "warn");
+    else toast(zh ? `第 ${col} 列已用参考单倍型推测填上，再点一次撤销` : `Column ${col} filled from reference haplotypes. Click again to undo`, "ok");
   }
 
   function changeRegion(next: RegionId) {
@@ -981,9 +1106,12 @@ export function Workbench() {
     setThread2(null);
     setCluster(false);
     setJoinColumn(null);
+    setDecisionCol(null);
+    setDecisionFilter("all");
+    setPendingFork(false);
     const rail = useBenchUi.getState().rail;
     const allowed = RAIL_FOR_PANEL[panel];
-    if (!allowed.includes(rail)) openRail(WORKFLOW_RAIL[panel]);
+    if (!allowed.includes(rail)) showRail(WORKFLOW_RAIL[panel]);
     const label = REGIONS.find((item) => item.id === next)?.[lang] ?? next.toUpperCase();
     toast(lang === "zh" ? `已切换到 ${label}` : `Switched to ${label}`, "ok");
   }
@@ -991,8 +1119,9 @@ export function Workbench() {
   function jumpToPos(pos: number) {
     const hit = nodeCoveringPos(graph.data?.nodes ?? [], pos);
     if (hit) {
-      onSelectNode(hit.id);
+      onSelectNode(hit.id, false);
       setZoom("node");
+      if (narrow) flash(".bench__canvas");
     }
   }
 
@@ -1004,16 +1133,28 @@ export function Workbench() {
     markCase("reconcile");
   }
 
+  async function exportFigure(kind: "png" | "svg") {
+    const canvas = graphRef.current;
+    const label = kind.toUpperCase();
+    if (!canvas) {
+      toast(lang === "zh" ? `当前视图没有图可导出，先切回图视图再导出 ${label}` : `No graph in this view. Switch to the graph first to export ${label}`, "warn");
+      return;
+    }
+    try {
+      await (kind === "png" ? canvas.exportPng() : canvas.exportSvg());
+      markCase("export");
+      toast(lang === "zh" ? `已导出 ${label}（含标题、基因、图例）` : `Exported ${label} with title, genes and legend`, "ok");
+    } catch {
+      toast(lang === "zh" ? `${label} 导出失败` : `${label} export failed`, "warn");
+    }
+  }
+
   function exportPng() {
-    void graphRef.current?.exportPng();
-    markCase("export");
-    toast(lang === "zh" ? "已导出 PNG" : "Exported PNG", "ok");
+    void exportFigure("png");
   }
 
   function exportSvg() {
-    graphRef.current?.exportSvg();
-    markCase("export");
-    toast(lang === "zh" ? "已导出 SVG" : "Exported SVG", "ok");
+    void exportFigure("svg");
   }
 
   function exportCsv() {
@@ -1034,15 +1175,23 @@ export function Workbench() {
     if (ok) {
       markCase("export");
       toast(lang === "zh" ? "已复制 eval-m2 命令" : "Copied eval-m2 command", "ok");
+    } else {
+      toast(lang === "zh" ? "浏览器不让复制。命令是：python -m panloom eval-m2" : "Copy blocked. The command is: python -m panloom eval-m2", "warn");
     }
   }
 
   async function copyView() {
     const ok = await copyText(window.location.href);
-    if (ok) toast(lang === "zh" ? "已复制链接" : "Link copied", "ok");
+    if (ok) toast(lang === "zh" ? "链接已复制，打开就是现在这个画面" : "Link copied. It opens this exact view", "ok");
+    else setShareUrl(window.location.href);
   }
 
-  function exportSession() {
+  async function exportSession() {
+    toast(lang === "zh" ? "正在打包，大区段要几秒…" : "Packing; large regions take a few seconds…");
+    for (let i = 0; i < displayRows.length; i += 8) {
+      for (const row of displayRows.slice(i, i + 8)) void row.predicted;
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+    }
     const totals = reconcile.data?.totals;
     const snapshot = {
       region,
@@ -1082,13 +1231,14 @@ export function Workbench() {
           observed: displayRows,
           sites: dSummary.data?.sites ?? [],
           hap,
+          region,
         }),
       });
     }
     const chrom = genes.data?.chrom ?? graph.data?.reference ?? region;
     const bedRows = (genes.data?.genes ?? [])
       .filter((gene) => gene.start != null && gene.end != null)
-      .map((gene) => ({ chrom, start: gene.start, end: gene.end, name: gene.symbol }));
+      .map((gene) => ({ chrom, start: gene.start! - 1, end: gene.end, name: gene.symbol }));
     files.push({ name: `panloom-${region}.bed`, body: toBed(bedRows) });
     if (graph.data) {
       const selectedWalk = graphPaths[0];
@@ -1105,12 +1255,13 @@ export function Workbench() {
             path_count: graph.data.path_count,
             nodes: graph.data.nodes,
             edges: graph.data.edges,
+            paths: graph.data.paths,
           },
           walk,
         ),
       });
     }
-    files.push({ name: `panloom-${region}.vcf`, body: toReconcileVcf(chrom, reconcile.data?.records ?? []) });
+    files.push({ name: `panloom-${region}.vcf`, body: toReconcileVcf(chrom, reconcile.data?.records ?? [], { region, nRecords: reconcile.data?.n_records }) });
     files.push({ name: "reproduce.sh", body: reproduceSh(region) });
     downloadBlob(`panloom-${region}-session.zip`, zipStore(files));
     markCase("export");
@@ -1170,6 +1321,7 @@ export function Workbench() {
         return;
       }
       if (typingTarget(event.target)) return;
+      if (document.querySelector("[aria-modal=true]")) return;
       const key = event.key.toLowerCase();
       if (event.key === "/") {
         event.preventDefault();
@@ -1204,10 +1356,23 @@ export function Workbench() {
     return () => window.removeEventListener("keydown", onKey);
   }, [applyLevel, playing, resetAll, startPlay, stopPlay, bottom, reconcileCat, reconcile.data, filteredRows, matrix.bubbles]);
 
+  const lastPanel = useRef(panel);
   useEffect(() => {
+    if (panel === "audit") setReconcileCat((prev) => prev ?? "graph_only");
+    if (lastPanel.current === panel) return;
+    lastPanel.current = panel;
     if (panel === "look" || panel === "impute") setBottom("matrix");
-    if (panel === "audit" || panel === "results") setBottom("scores");
+    else setBottom(panel === "audit" ? "reconcile" : "scores");
   }, [panel]);
+
+  useEffect(() => {
+    const dockDefault = panel === "audit" ? "reconcile" : panel === "results" ? "scores" : "matrix";
+    writeUrl({
+      z: zoom === "chain" || playing ? null : zoom,
+      dock: bottom === dockDefault ? null : bottom,
+      cells: decisionFilter === "all" ? null : decisionFilter,
+    });
+  }, [zoom, bottom, decisionFilter, panel, playing]);
 
   useEffect(() => {
     const name = region === "ecoli" ? "E. coli" : region.toUpperCase();
@@ -1228,16 +1393,18 @@ export function Workbench() {
     setPanel(next);
     const want = WORKFLOW_RAIL[next];
     const ui = useBenchUi.getState();
-    ui.openRail(want);
+    showRail(want);
     if (next === "look" || next === "impute") setBottom("matrix");
-    else setBottom("scores");
+    else if (next === "audit") {
+      setBottom("reconcile");
+      setReconcileCat((prev) => prev ?? "graph_only");
+    } else setBottom("scores");
     if (next === "results" && decisionOn) setFig("decision");
     ui.setDockOpen(true);
-    toast(
-      lang === "zh"
-        ? `已打开「${titles[next]}」· 左栏和底栏跟着切了`
-        : `Opened ${titles[next]}. Sidebar and bottom pane followed.`,
-    );
+    window.setTimeout(() => {
+      flash(".bench__side");
+      flash(".bench__bottom");
+    }, 30);
   }
 
   function jumpQuery(q: string) {
@@ -1336,7 +1503,7 @@ export function Workbench() {
   const caseCopy = CASE[stepNow];
   const allDone = Object.values(caseDone).every(Boolean);
   const status = playing ? t(BENCH.playing) : allDone ? t(BENCH.done) : lang === "zh" ? caseCopy.prompt.zh : caseCopy.prompt.en;
-  const reconcileSites = (reconcile.data?.records ?? []).filter((rec) => rec.category === reconcileCat).slice(0, 80);
+  const reconcileSites = (reconcile.data?.records ?? []).filter((rec) => rec.category === reconcileCat);
   const reconcileTotals =
     reconcile.data?.totals ??
     reconcile.data?.records?.reduce<Record<string, number>>((accu, rec) => {
@@ -1453,13 +1620,17 @@ export function Workbench() {
       return [...(block?.records ?? []), ...(block?.m1 ?? [])];
     }
     const regions = failuresDoc.data?.regions ?? {};
-    const own = regions[region]?.records ?? [];
-    const others = Object.entries(regions)
-      .filter(([id]) => id !== region && id !== "ecoli")
-      .flatMap(([id, block]) => (block?.records ?? []).map((rec) => ({ ...rec, strain: rec.strain ?? id })));
-    const fromApi = [...own, ...others].slice(0, 80);
-    if (fromApi.length) return fromApi;
-    return (reconcile.data?.records ?? []).filter((rec) => rec.category !== "match").slice(0, 80);
+    const own: FailureRecord[] = regions[region]?.records ?? [];
+    const audit: FailureRecord[] = (reconcile.data?.records ?? []).filter((rec) => rec.category !== "match");
+    const seen = new Set<string>();
+    return [...own, ...audit]
+      .filter((rec) => {
+        const key = `${rec.pos ?? JSON.stringify(rec)}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 200);
   })();
   const matrixBusy = (region !== "ecoli" && sites.loading) || alleles.loading || regionM2.loading || (region === "c4" && demo.loading);
   const matrixErr = sites.error || alleles.error || regionM2.error;
@@ -1504,6 +1675,15 @@ export function Workbench() {
   const paletteCommands: PaletteCommand[] = (() => {
     const cmds: PaletteCommand[] = [];
     const needle = paletteQuery.trim().toLowerCase();
+    const genesHit = geneCatalog.filter((item) => !needle || item.symbol.toLowerCase().includes(needle)).slice(0, needle ? 8 : 3);
+    for (const item of genesHit) {
+      cmds.push({ id: `gene:${item.symbol}`, group: "gene", label: item.symbol, hint: lang === "zh" ? "基因" : "Gene", run: () => jumpHit({ kind: "gene", id: item.symbol, label: item.symbol }) });
+    }
+    if (needle) {
+      for (const row of displayRows.filter((item) => item.id.toLowerCase().includes(needle)).slice(0, 8)) {
+        cmds.push({ id: `hap:${row.id}`, group: "hap", label: row.id, hint: lang === "zh" ? "单倍型" : "Haplotype", run: () => jumpHit({ kind: "hap", id: row.id, label: row.id }) });
+      }
+    }
     const nodeHits = (graph.data?.nodes ?? []).filter((item) => !needle || item.id.toLowerCase().includes(needle)).slice(0, 12);
     for (const item of nodeHits) {
       cmds.push({
@@ -1561,17 +1741,74 @@ export function Workbench() {
     undeployed: false,
   };
 
+  /** Walk graph draws anonymous threads only; sample haplotypes and forks need the bubble graph. */
+  function showForkGraph() {
+    if (!usingGbz) return;
+    setGraphKind("sv");
+    setSelected(null);
+    setBubble(null);
+    setThread(null);
+    setThread2(null);
+    setZoom("overview");
+  }
+
+  function changeGraphKind(next: "gbz" | "sv") {
+    stopPlay();
+    if (next === "sv") showForkGraph();
+    else {
+      setGraphKind("gbz");
+      setSelected(null);
+      setBubble(null);
+    }
+    toast(
+      next === "sv"
+        ? lang === "zh" ? "分叉图：每个分叉是一处变异，可以画样本单倍型" : "Fork graph: each fork is a variant; sample haplotypes can be drawn"
+        : lang === "zh" ? "走法图：1000+ 节点的细节，路径是匿名 thread" : "Walk graph: 1000+ nodes; paths are anonymous threads",
+    );
+  }
+
+  useEffect(() => {
+    if (!pendingFork || usingGbz || !graph.data) return;
+    setPendingFork(false);
+    const g = graph.data;
+    const id = focusNode(g.nodes.filter((item) => item.so == null || (item.so >= g.start && item.so <= g.end)));
+    if (!id) return;
+    onSelectNode(id);
+    if (narrow) setInspectorOpen(false);
+    setZoom("node");
+    setInspect("node");
+    toast(lang === "zh" ? `已圈出分叉节点 ${id}，右侧看长度和序列` : `Fork node ${id} circled. Details on the right`, "ok");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingFork, usingGbz, graph.data]);
+
+  useEffect(() => {
+    if (!pendingGene || !graph.data || !displayRows.length) return;
+    if (!geneCatalog.some((item) => item.symbol === pendingGene)) return;
+    setPendingGene(null);
+    jumpHit({ kind: "gene", id: pendingGene, label: pendingGene });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingGene, graph.data, geneCatalog, displayRows.length]);
+
   function startForkTask() {
+    if (usingGbz) {
+      stopPlay();
+      showForkGraph();
+      setPendingFork(true);
+      setPanel("look");
+      setInspectorOpen(!narrow);
+      markCase("fork");
+      return;
+    }
     const id = focusNode(graph.data?.nodes ?? []);
     if (!id) {
       toast(lang === "zh" ? "当前图没有可选的分叉节点" : "This graph has no fork node to select", "warn");
       return;
     }
-    onSelectNode(id);
+    onSelectNode(id, false);
     setZoom("node");
     setInspect("node");
     setPanel("look");
-    setInspectorOpen(true);
+    setInspectorOpen(!narrow);
     markCase("fork");
   }
 
@@ -1587,17 +1824,21 @@ export function Workbench() {
       toast(lang === "zh" ? "没有两条带观测等位的单倍型" : "No two haplotypes with observed alleles", "warn");
       return;
     }
+    stopPlay();
+    showForkGraph();
+    setZoom("overview");
     setHap(a.id);
     setHap2(b.id);
     setInspect("hap");
     setBottom("matrix");
-    setInspectorOpen(true);
     setInspectorTab("compare");
+    setInspectorOpen(!narrow);
     markCase("compare");
     toast(
       lang === "zh"
-        ? `对照 ${a.id} 和 ${b.id}。图上两条路径，矩阵两行，右侧是差异列。`
-        : `Compare ${a.id} and ${b.id}. Two graph paths, two matrix rows, diffs on the right.`,
+        ? `正在对照 ${a.id} 和 ${b.id}：图上两条彩线，右侧是差异`
+        : `Comparing ${a.id} and ${b.id}: two coloured paths, differences on the right`,
+      "ok",
     );
   }
 
@@ -1606,9 +1847,9 @@ export function Workbench() {
   }
 
   const dockMaxPx = Math.max(160, Math.floor(vpH * 0.7));
-  const graphH = preferredCanvasH(layout, zoom, vpH);
+  const graphH = preferredCanvasH(layout, zoom, vpH, panel);
   const dockPinned = dockH >= 160;
-  const dockPx = dockPinned ? Math.min(dockH, dockMaxPx) : Math.max(160, vpH - 110 - graphH);
+  const dockPx = dockPinned ? Math.min(dockH, dockMaxPx) : Math.max(160, vpH - 155 - graphH);
   const benchStyle = {
     "--side-w": narrow ? "0px" : sideOpen ? `${sideW}px` : "0px",
     "--detail-w": narrow ? "0px" : inspectorOpen ? `${inspectW}px` : "0px",
@@ -1646,10 +1887,199 @@ export function Workbench() {
           : `Pooled ${method} ${acc(pooledAll)}; mask ${mask}% ${pooled != null ? acc(pooled) : "—"}. ${rareBit}${pairedBit}Alleles absent from the panel cannot be imputed. Not clinical.`
         : null;
 
+  const zh = lang === "zh";
+  const rail = useBenchUi((s) => s.rail);
+  useFlash(".bench__canvas", playing ? "play" : `${activeColor}|${layout}|${selected}|${hap}|${hap2}|${thread}|${selectedGene}`);
+  useFlash(".bench__detail", `${inspect}|${selected}|${hap}|${hap2}|${selectedGene}`);
+  useFlash(".bench__bottom", `${bottom}|${reconcileCat}|${decisionFilter}|${viewMode}`);
+  useFlash(".bench__side", `${rail}|${method}|${mask}`);
+
+  const lastModel = useRef(`${method}|${mask}`);
+  useEffect(() => {
+    const key = `${method}|${mask}`;
+    if (lastModel.current === key) return;
+    lastModel.current = key;
+    const score = pooled != null ? acc(pooled) : "—";
+    toast(
+      lang === "zh"
+        ? `方法 ${method}，遮蔽 ${mask}%：准确率 ${score}${viewMode === "imputed" ? "" : "。矩阵切到「补全」可看填了哪里"}`
+        : `${method} at ${mask}% mask: accuracy ${score}${viewMode === "imputed" ? "" : ". Switch the matrix to Imputed to see the fills"}`,
+    );
+  }, [method, mask, pooled, viewMode, lang]);
+
+  const human = region !== "ecoli";
+  const comparing = Boolean((hap && hap2) || (thread && thread2));
+  const clearCompare = () => {
+    setHap(null);
+    setHap2(null);
+    setThread(null);
+    setThread2(null);
+    toast(zh ? "已取消对照" : "Comparison cleared");
+  };
+  const forkAction: TaskAction = { key: "fork", label: zh ? "看一处分叉" : "Show a fork", title: zh ? "在分叉图上圈出最长的一处变异" : "Circle the longest variant on the fork graph", icon: "target", mark: "fork", onClick: startForkTask };
+  const compareAction: TaskAction = {
+    key: "compare",
+    label: comparing ? (zh ? "取消对照" : "Stop comparing") : zh ? "对照两条" : "Compare two",
+    title: zh ? "挑两条单倍型，画在图上找不同" : "Draw two haplotypes on the graph and find differences",
+    icon: "swap",
+    pressed: comparing,
+    surface: "open-compare",
+    onClick: comparing ? clearCompare : startCompareTask,
+  };
+  const taskActions: TaskAction[] =
+    panel === "look"
+      ? [
+          ...(tryGene
+            ? [{ key: "gene", label: zh ? `找 ${tryGene}` : `Find ${tryGene}`, title: zh ? "跳到这个基因并按基因上色" : "Jump to this gene and colour by gene", icon: "search" as const, onClick: () => jumpHit({ kind: "gene", id: tryGene, label: tryGene }) }]
+            : []),
+          forkAction,
+          compareAction,
+        ]
+      : panel === "impute"
+        ? [
+            ...(human
+              ? [
+                  { key: "sample", label: zh ? "补全我的样本" : "Impute my sample", title: zh ? "粘贴或导入你测到的位点，推测其余位点" : "Paste or import your typed sites and infer the rest", icon: "download" as const, primary: true, onClick: () => setDesk("sample") },
+                  { key: "sites", label: zh ? "位点与分型清单" : "Sites and typing list", title: zh ? "全部位点、建议必须分型的位点，可下载" : "All sites and the recommended typing list, downloadable", icon: "list" as const, onClick: () => setDesk("sites") },
+                ]
+              : []),
+            {
+              key: "imputed",
+              label: viewMode === "imputed" ? (zh ? "看观测值" : "Show observed") : zh ? "在矩阵里看补全" : "Show imputed matrix",
+              title: zh ? "矩阵在观测值和补全结果之间切换" : "Switch the matrix between observed and imputed",
+              icon: "grid" as const,
+              pressed: viewMode === "imputed",
+              onClick: () => {
+                setViewMode(viewMode === "imputed" ? "observed" : "imputed");
+                setBottom("matrix");
+                setDockOpen(true);
+              },
+            },
+          ]
+        : panel === "audit"
+          ? [
+              { key: "reconcile", label: zh ? "图 vs 线性分歧" : "Graph vs linear", title: zh ? "按类别列出两边说法不同的位点" : "List disagreeing sites by category", icon: "shield" as const, primary: bottom !== "failures", mark: "reconcile", onClick: startReconcileTask },
+              {
+                key: "failures",
+                label: zh ? "模型失败位点" : "Model failures",
+                title: zh ? "当前区段里补错或查不清的位点" : "Sites in this region the model gets wrong",
+                icon: "warn" as const,
+                primary: bottom === "failures",
+                onClick: () => {
+                  setBottom("failures");
+                  setDockOpen(true);
+                },
+              },
+              { key: "pack", label: zh ? "导出审计包" : "Export audit pack", title: zh ? "下载会话、VCF、BED 和复现脚本" : "Download session, VCF, BED and reproduce script", icon: "download" as const, onClick: exportSession },
+            ]
+          : [
+              ...(human ? [{ key: "sites", label: zh ? "必须分型清单" : "Typing list", title: zh ? "建议直接分型的位点，可下载" : "Sites to type directly, downloadable", icon: "list" as const, primary: true, onClick: () => setDesk("sites") }] : []),
+              {
+                key: "scores",
+                label: zh ? "六窗口对比" : "Six windows",
+                title: zh ? "打开底部分数页" : "Open the score tab below",
+                icon: "model" as const,
+                onClick: () => {
+                  setBottom("scores");
+                  if (decisionOn) setFig("decision");
+                  setDockOpen(true);
+                  window.setTimeout(() => flash(".bench__bottom"), 30);
+                },
+              },
+              { key: "pack", label: zh ? "导出结果包" : "Export results pack", title: zh ? "下载会话、决策表和复现脚本" : "Download session, decision table and reproduce script", icon: "download" as const, onClick: exportSession },
+            ];
+
+  const startCards: StartCard[] = [
+    ...(human
+      ? [
+          { key: "sample", icon: "download" as const, title: zh ? "补全我的样本" : "Impute my sample", body: zh ? "我只测了一部分位点，想知道其余位点大概是什么。" : "I typed some sites and want the rest inferred.", onClick: () => { onWorkflow("impute"); setDesk("sample"); } },
+          { key: "sites", icon: "list" as const, title: zh ? "该测哪些位点" : "What should I type", body: zh ? "下载建议直接分型的位点清单。" : "Download the list of sites to type directly.", onClick: () => { onWorkflow("results"); setDesk("sites"); } },
+        ]
+      : []),
+    { key: "look", icon: "search", title: zh ? "找一个基因" : "Find a gene", body: zh ? "在图上定位基因，看它附近有哪些分叉。" : "Locate a gene and see the variation around it.", onClick: () => { onWorkflow("look"); window.setTimeout(() => searchRef.current?.focus(), 60); } },
+    { key: "compare", icon: "swap", title: zh ? "对照两条单倍型" : "Compare two haplotypes", body: zh ? "两条彩线画在图上，右侧列出不同处。" : "Two coloured paths with the differences listed.", onClick: () => { onWorkflow("look"); startCompareTask(); } },
+    { key: "audit", icon: "shield", title: zh ? "审计图和线性参考" : "Audit graph vs linear", body: zh ? "查两种参考说法不一致的位点。" : "Find where the two references disagree.", onClick: () => { onWorkflow("audit"); startReconcileTask(); } },
+    { key: "guide", icon: "help", title: zh ? "带我走一遍" : "Walk me through", body: zh ? "一分钟导览，随时可以跳过。" : "A one-minute tour. Skip anytime.", onClick: () => setGuideOpen(true) },
+  ];
+
+  const searchElsewhere = (() => {
+    const needle = query.trim().toUpperCase();
+    if (needle.length < 2 || hits.length) return [];
+    return (Object.entries(REGION_GENES) as [RegionId, readonly string[]][])
+      .filter(([id]) => id !== region)
+      .flatMap(([id, list]) => {
+        const symbol = list.find((item) => item.startsWith(needle));
+        if (!symbol) return [];
+        const name = REGIONS.find((item) => item.id === id)?.[lang] ?? id.toUpperCase();
+        return [{
+          label: zh ? `${symbol} 在「${name}」，切过去` : `${symbol} is in ${name}. Switch`,
+          onClick: () => {
+            setSearchOpen(false);
+            setQuery(symbol);
+            changeRegion(id);
+            setPendingGene(symbol);
+          },
+        }];
+      })
+      .slice(0, 3);
+  })();
+
+  const locateSite = (index: number, id?: string) => {
+    setDesk(null);
+    if (id && displayRows.some((row) => row.id === id)) {
+      setHap(id);
+      setHap2(null);
+      setInspect("hap");
+    }
+    setDecisionCol(index);
+    setBottom("matrix");
+    setDockOpen(true);
+    const column = matrix.bubbles[index];
+    if (column) onSelectColumn(column);
+    window.setTimeout(() => {
+      const grid = document.querySelector<HTMLElement>(".gridwrap");
+      const head = grid?.querySelector<HTMLElement>("thead th[data-colkey]");
+      if (grid && head) grid.scrollLeft = Math.max(0, index * head.offsetWidth - grid.clientWidth / 3);
+      flash(".bench__bottom");
+    }, 120);
+    toast(zh ? `矩阵已滚到第 ${index + 1} 列` : `Matrix scrolled to column ${index + 1}`, "ok");
+  };
+
+  const diffButton = !inspectorOpen ? (
+    <button type="button" className="wb-task__btn" onClick={() => setInspectorOpen(true)}>
+      {zh ? "看差异列表" : "See differences"}
+    </button>
+  ) : null;
+  const pathChips =
+    usingGbz && (hap || hap2) && !thread ? (
+      <div className="wb-task__chips" data-surface="path-banner">
+        <span>{zh ? `走法图里画不出样本 ${hap ?? hap2}（只有匿名 thread）` : `${hap ?? hap2} is not drawn here: this graph has anonymous threads only`}</span>
+        <button type="button" className="wb-task__btn is-primary" onClick={() => changeGraphKind("sv")}>
+          {zh ? "在分叉图上画出来" : "Draw it on the fork graph"}
+        </button>
+      </div>
+    ) : !usingGbz && graphPaths.length ? (
+      <div className="wb-task__chips" data-surface="path-banner">
+        <span>{zh ? "图上画着" : "Drawn"}</span>
+        {graphPaths.map((path) => (
+          <span key={path.id} className="wb-chip-path">
+            <i aria-hidden="true" style={{ background: path.color }} />
+            {path.id}
+          </span>
+        ))}
+        {diffButton}
+      </div>
+    ) : null;
+
+  const demoCaption = zh
+    ? ["先看整段：中间是主干，旁支是不同人的差异", "沿着链看：节点按参考坐标从左到右排开", "气泡：同一位置出现了不同走法", "放大到节点：右侧能看长度和序列"]
+    : ["The whole window: a backbone with side branches where people differ", "Along the chain: nodes follow reference coordinates", "A bubble: two or more ways through the same spot", "One node: length and sequence are on the right"];
+
   return (
     <main
       className="bench"
       data-bench="workbench"
+      onClickCapture={(event) => echoSelected(event.target)}
       data-side={sideOpen ? "on" : "off"}
       data-detail={inspectorOpen ? "on" : "off"}
       data-bottom={dockOpen ? "on" : "off"}
@@ -1728,6 +2158,8 @@ export function Workbench() {
         inspectorOpen={inspectorOpen}
         onToggleSide={() => setSideOpen(!sideOpen)}
         onToggleInspector={() => setInspectorOpen(!inspectorOpen)}
+        onHome={() => setStartOpen(true)}
+        emptyActions={searchElsewhere}
       />
 
       <ActivityRail lang={lang} />
@@ -1825,7 +2257,10 @@ export function Workbench() {
       ) : null}
 
       <section className="bench__main" id="graph-pane">
+        <div className="bench__head">
         <GraphTools
+          graphKind={region !== "ecoli" && hasWalks(region) ? (usingGbz ? "gbz" : "sv") : null}
+          onGraphKind={changeGraphKind}
           lang={lang}
           t={t}
           layout={layout}
@@ -1852,13 +2287,21 @@ export function Workbench() {
           onFork={startForkTask}
           onCompare={startCompareTask}
           onReconcile={startReconcileTask}
+          setLayoutForGhosts={() => setLayout("tubes")}
         />
-        {evidence ? (
-          <p className="wb-evidence" data-surface="evidence">
-            {evidence}
-          </p>
-        ) : null}
+        <TaskBar lang={lang} panel={panel} actions={taskActions} note={evidence} chips={pathChips} />
+        </div>
         <div className="bench__canvas" data-guide="canvas">
+          {playing ? (
+            <div className="wb-demo" data-surface="demo-caption" role="status">
+              <span key={demoIndex}>
+                {demoIndex + 1} / {DEMO_STEPS.length} · {demoCaption[demoIndex] ?? ""}
+              </span>
+              <div className="wb-demo__bar">
+                <i style={{ transform: `scaleX(${(demoIndex + 1) / DEMO_STEPS.length})` }} />
+              </div>
+            </div>
+          ) : null}
           {graph.data ? (
             <GraphCanvas
               ref={graphRef}
@@ -2149,6 +2592,13 @@ export function Workbench() {
         t={t}
       />
       <ToastHost lang={lang} />
+      {startOpen ? <StartDialog lang={lang} cards={startCards} onClose={() => setStartOpen(false)} /> : null}
+      {shareUrl ? <ShareDialog lang={lang} url={shareUrl} onClose={() => setShareUrl(null)} /> : null}
+      {desk && human ? (
+        <Suspense fallback={null}>
+          <WorkDesk lang={lang} region={region} tab={desk} onTab={setDesk} onClose={() => setDesk(null)} onLocate={locateSite} />
+        </Suspense>
+      ) : null}
       <p className="live" aria-live="polite">
         {status}
       </p>

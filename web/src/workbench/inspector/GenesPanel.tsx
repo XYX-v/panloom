@@ -51,7 +51,7 @@ export function GenesPanel({
       <div className="wb-inspect__card" data-surface="inspector-genes">
         {rows.map((gene) => (
           <button
-            key={gene.symbol}
+            key={`${gene.symbol}-${gene.start}`}
             type="button"
             className={`wb-inspect__listbtn${selected === gene.symbol ? " is-on" : ""}`}
             data-surface="inspector-gene"

@@ -147,6 +147,7 @@ test.describe("ui review 2026-12-16", () => {
     await expect(card).toContainText("0.90/0.80");
     await expect(card).toContainText("次排序");
     await expect(card).toContainText("人群分层");
+    for (const summary of await card.locator("details.wb-decision__notes summary").all()) await summary.click();
     await expect(page.locator("[data-surface=decision-hap-rank]")).toBeVisible();
     await expect(page.locator("[data-surface=decision-pop-rank]")).toBeVisible();
     await expect(page.locator("[data-surface=decision-sensitivity]")).toBeVisible();

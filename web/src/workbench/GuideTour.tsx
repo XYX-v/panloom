@@ -282,6 +282,7 @@ export function GuideTour({
           ref={cardRef}
           className={hole ? "guide__card" : "guide__card is-center"}
           data-side={pop?.side ?? "bottom"}
+          data-half={hole && hole.top + hole.height / 2 > window.innerHeight / 2 ? "low" : "high"}
           data-mode={waiting ? "wait" : looking ? "look" : missing ? "skip" : "next"}
           style={
             pop

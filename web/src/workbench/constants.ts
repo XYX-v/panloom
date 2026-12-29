@@ -20,7 +20,7 @@ export const GHOST_COLORS = ["#1d3f66", "#3e6d8a", "#5c6573", "#6b8f71", "#8a5a3
 export const RECONCILE_COLOR: Record<string, string> = {
   match: "#1d3f66",
   graph_only: "#e5a50a",
-  linear_only: "#b13507",
+  linear_only: "#1f8a84",
   allele_mismatch: "#b13507",
   incomparable: "#5c6573",
 };

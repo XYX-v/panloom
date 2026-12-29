@@ -1,4 +1,6 @@
+import { RECONCILE_CATS } from "./constants";
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import "../styles/a11y.css";
 import type { ZoomLevel } from "../app/prefs";
 import { AlleleGrid } from "../charts/AlleleGrid";
 import type { DemoRow, MatrixView } from "../charts/AlleleGrid";
@@ -7,8 +9,11 @@ import type { BarItem } from "../charts/CompareBars";
 import type { Lang } from "../content/copy";
 import { BENCH } from "../content/copy";
 import { count } from "../data/format";
+import { useJson } from "../data/useJson";
 import { missingCount, nDiff, type HapSort } from "../model/hapStats";
-import type { BottomKind, DecisionFilter, FailureRecord, NodeSort } from "./types";
+import { useSession } from "../session/store";
+import { useCellStore, type CellRecord } from "./inspector/CellExplain";
+import type { BottomKind, DecisionFilter, FailureRecord, GenesFile, NodeSort } from "./types";
 import { Icon } from "./ui/Icon";
 import { Kbd } from "./ui/Kbd";
 import { MenuButton, type MenuItem } from "./ui/Menu";
@@ -158,7 +163,7 @@ export function BottomPane({
   setNodeSort: (sort: NodeSort) => void;
   reconcileLoading: boolean;
   reconcileError?: string | null;
-  reconcileSites: { category: string; pos?: number; reason?: string }[];
+  reconcileSites: { category: string; pos?: number; ref?: string; alt?: string; reason?: string }[];
   jumpToPos: (pos: number) => void;
   reconcileCat: string | null;
   reconcileTotals?: Record<string, number>;
@@ -185,6 +190,69 @@ export function BottomPane({
   const nodeWin = useRowWindow<HTMLDivElement>(bottom === "nodes", nodeRows.length, 28);
   const siteWin = useRowWindow<HTMLUListElement>(bottom === "reconcile", reconcileSites.length, 30);
 
+  const region = useSession((s) => s.region);
+  const method = useSession((s) => s.method);
+  const mask = useSession((s) => s.mask);
+  const genes = useJson<GenesFile>(region !== "ecoli" ? `regions/${region}.genes.json` : "", true);
+  const matrixEnd = useRef<HTMLSpanElement>(null);
+
+  const describeColumn = (index: number): string => {
+    const id = matrix.bubbles[index] ?? "";
+    const zh = lang === "zh";
+    const head = zh ? `第 ${index + 1} 列` : `Column ${index + 1}`;
+    if (!id.startsWith("s:")) return id.startsWith("b:") ? `${head} · ${zh ? "气泡" : "bubble"} ${id}` : `${head} · ${id}`;
+    const pos = Number(id.slice(2));
+    const names = (genes.data?.genes ?? [])
+      .filter((gene) => gene.start != null && gene.end != null && pos >= gene.start && pos <= gene.end)
+      .map((gene) => gene.symbol);
+    const place = `${genes.data?.chrom ? `${genes.data.chrom}:` : zh ? "位置 " : "position "}${count(pos)}`;
+    return `${head} · ${place} · ${names.length ? `${zh ? "基因" : "gene"} ${names.join(", ")}` : zh ? "无重叠基因" : "no overlapping gene"}`;
+  };
+
+  // Predicted values only exist for a cell once the matrix shows predictions for it.
+  const readCell = (id: string, index: number, row: DemoRow) => {
+    const filledNow = filled.has(`${id}:${index}`);
+    return {
+      observed: row.observed[index] ?? ".",
+      predicted: viewMode === "imputed" || filledNow ? (row.predicted[index] ?? ".") : null,
+      method,
+      mask,
+      view: viewMode,
+      filled: filledNow,
+    };
+  };
+
+  function showCell(id: string, index: number) {
+    const row = filteredRows.find((item) => item.id === id);
+    if (!row) return;
+    const rowIndex = filteredRows.indexOf(row);
+    const record: CellRecord = {
+      ...readCell(id, index, row),
+      region,
+      hap: id,
+      index,
+      column: describeColumn(index),
+      decision: decisionRows?.[rowIndex]?.[index],
+    };
+    useCellStore.getState().setCell(record);
+    const ui = useBenchUi.getState();
+    ui.setInspectorTab("detail");
+    if (!ui.inspectorOpen) {
+      const shown = record.observed === "." ? (lang === "zh" ? "没有观测值" : "not observed") : `${lang === "zh" ? "观测值" : "observed"} ${record.observed}`;
+      toast(lang === "zh" ? `${id}：${shown}。打开右侧检查器看说明。` : `${id}: ${shown}. Open the inspector for details.`);
+    }
+  }
+
+  // The click itself may fill the cell, so refresh the card once the rows have caught up.
+  useEffect(() => {
+    const { cell, setCell } = useCellStore.getState();
+    if (!cell || cell.region !== region) return;
+    const row = filteredRows.find((item) => item.id === cell.hap);
+    if (!row) return;
+    const next = readCell(cell.hap, cell.index, row);
+    if ((Object.keys(next) as (keyof typeof next)[]).some((key) => next[key] !== cell[key])) setCell({ ...cell, ...next });
+  }, [filteredRows, filled, viewMode, method, mask, region]);
+
   const hapCount = displayRows.length;
   const cols = matrix.bubbles.length;
   const tabs: TabItem[] = [
@@ -196,6 +264,16 @@ export function BottomPane({
     { key: "bubbles", label: t(BENCH.bubbles), icon: "layers", badge: bubbleRows.length || undefined },
     { key: "scores", label: t(BENCH.bars), icon: "model", badge: barItems.length || undefined },
   ];
+
+  // On a narrow dock the strip scrolls, so keep the current tab in sight.
+  useEffect(() => {
+    const strip = document.querySelector<HTMLElement>(".bench__bottom-bar .wb-tabs");
+    const active = strip?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!strip || !active) return;
+    const gap = active.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+    const spare = strip.clientWidth - active.offsetWidth;
+    if (gap < 0 || gap > spare) strip.scrollLeft += gap - spare / 2;
+  }, [bottom, tabs.length, hapCount]);
 
   function onTab(key: string) {
     setBottom(key as BottomKind);
@@ -238,6 +316,16 @@ export function BottomPane({
           <div className="plate plate--empty mono">{lang === "zh" ? `${t(BENCH.fetchFailed)}：${matrixErr}` : `${t(BENCH.fetchFailed)}: ${matrixErr}`}</div>
         ) : displayRows.length ? (
           <div className="matrix-shell">
+            <a
+              className="matrix-skip"
+              href="#matrix-end"
+              onClick={(event) => {
+                event.preventDefault();
+                matrixEnd.current?.focus();
+              }}
+            >
+              {lang === "zh" ? "跳过矩阵" : "Skip matrix"}
+            </a>
             <div className="matrix-tools">
               <input
                 data-surface="hap-filter"
@@ -473,6 +561,9 @@ export function BottomPane({
               onSelectColumn={onSelectColumn}
               onImputeCell={onImputeCell}
               onPickCell={onPickCell}
+              onCellInfo={showCell}
+              positionColumns={usingGbz}
+              describeColumn={describeColumn}
               filled={filled}
               viewMode={viewMode}
               lang={lang}
@@ -491,6 +582,9 @@ export function BottomPane({
                 </button>
               </div>
             )}
+            <span id="matrix-end" ref={matrixEnd} tabIndex={-1} className="matrix-end">
+              {lang === "zh" ? "矩阵结束" : "End of matrix"}
+            </span>
           </div>
         ) : (
           <div className="plate plate--empty mono">{lang === "zh" ? "这个区段没有矩阵。" : "No matrix for this region."}</div>
@@ -607,11 +701,19 @@ export function BottomPane({
         ) : reconcileSites.length ? (
           <ul className="site-list" data-surface="reconcile-sites" ref={siteWin.ref}>
             {siteWin.start > 0 ? <li aria-hidden="true" style={{ height: siteWin.start * 30 }} /> : null}
-            {reconcileSites.slice(siteWin.start, siteWin.end).map((rec) => (
-              <li key={`${rec.category}-${rec.pos}`}>
+            {reconcileSites.slice(siteWin.start, siteWin.end).map((rec, i) => (
+              <li key={`${rec.category}-${rec.pos}-${siteWin.start + i}`}>
                 <button type="button" data-surface="reconcile-site" data-pos={String(rec.pos ?? "")} onClick={() => rec.pos != null && jumpToPos(rec.pos)}>
-                  {count(rec.pos)} · {rec.category}
-                  {rec.reason ? ` · ${rec.reason}` : ""}
+                  <span>{count(rec.pos)}</span>
+                  <span className="site-list__cat">
+                    <i data-cat={rec.category} aria-hidden="true" />
+                    {RECONCILE_CATS.find((cat) => cat.key === rec.category)?.[lang] ?? rec.category}
+                  </span>
+                  <span className="site-list__alleles">
+                    {rec.ref || rec.alt ? `${rec.ref || "—"} → ${rec.alt || "—"}` : ""}
+                    {rec.reason ? ` · ${rec.reason}` : ""}
+                  </span>
+                  <span className="site-list__go">{lang === "zh" ? "跳到图上" : "Show"}</span>
                 </button>
               </li>
             ))}

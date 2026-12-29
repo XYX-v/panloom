@@ -270,8 +270,8 @@ export function DecisionPanel({
             <tr>
               <th>{lang === "zh" ? "窗口" : "window"}</th>
               <th>{lang === "zh" ? "位点" : "sites"}</th>
-              <th>I</th>
-              <th>?</th>
+              <th>{lang === "zh" ? "可补" : "imputable"}</th>
+              <th>{lang === "zh" ? "不可评估" : "not evaluable"}</th>
               <th>{lang === "zh" ? "k=100 稀有" : "k=100 rare"}</th>
               <th>{lang === "zh" ? "必须位点" : "must-type"}</th>
             </tr>

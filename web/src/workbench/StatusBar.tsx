@@ -56,7 +56,10 @@ export function StatusBar({
   const nodes = graph?.node_count ?? packed?.node_count ?? 0;
   const edges = graph?.edge_count ?? 0;
   const paths = graph?.path_count ?? packed?.path_count ?? 0;
-  const coords = graph ? `${graph.reference} ${count(graph.start)}–${count(graph.end)}` : region.toUpperCase();
+  // "GRCh38#0#chr6:…" reads as noise; show assembly and chromosome only.
+  const [assembly = "", , contig = ""] = (graph?.reference ?? "").split("#");
+  const where = contig ? `${assembly} ${contig.split(":")[0]}` : assembly;
+  const coords = graph ? `${where}:${count(graph.start)}–${count(graph.end)}` : region.toUpperCase();
   const selected = node ? `${node.id} ${node.length} bp` : hap ? hap : thread ? thread : gene ? gene.symbol : "";
   const decision =
     decisionCounts == null
@@ -85,28 +88,20 @@ export function StatusBar({
   return (
     <p className="bench__status mono" data-surface="status" data-guide="status">
       <span className="bench__status-left">
+        <span className="bench__caveat" title={`${caveat} · SAMPLE not mapped`}>{caveat}</span>
         {last ? (
           <span className="bench__status-flash" data-surface="status-flash" title={last}>
             {lang === "zh" ? `刚才 · ${last}` : `Just now · ${last}`}
           </span>
         ) : null}
-        <span title={`${APP_VERSION} ${APP_LICENSE}`}>{`${APP_VERSION} · ${APP_LICENSE}`}</span>
-        <span title={region}>{region.toUpperCase()}</span>
         <span title={coords}>{coords}</span>
         {selected ? (
           <span className="bench__status-chip" title={selected}>
-            {selected}
+            {lang === "zh" ? `选中 ${selected}` : `Selected ${selected}`}
           </span>
         ) : null}
       </span>
       <span className="bench__status-right">
-        <span title={lang === "zh" ? "节点" : "Nodes"}>{nodes} n</span>
-        <span title={lang === "zh" ? "边" : "Edges"}>{edges} e</span>
-        <span title={usingGbz ? "threads" : "path_count"}>
-          {usingGbz ? `${paths} th` : `path_count ${paths}`}
-        </span>
-        {hapCount ? <span title={lang === "zh" ? "单倍型" : "Haplotypes"}>{hapCount} hap</span> : null}
-        {siteCount ? <span title={lang === "zh" ? "位点" : "Sites"}>{siteCount} sites</span> : null}
         {decision ? (
           <span data-surface="status-decision" title={lang === "zh" ? `${decision} · 单点留出 attention_v2 · 不是临床结论 · 合池稀有 0.495 不是这组数` : `${decision} · single-site attention_v2 · not clinical · pooled rare 0.495 is not this set`}>
             {decision}
@@ -118,8 +113,13 @@ export function StatusBar({
             {m2}
           </span>
         ) : null}
-        <span title={`${caveat} · SAMPLE not mapped`}>{caveat}</span>
-        {usingGbz ? <span title="threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped">SAMPLE not mapped</span> : null}
+        <span className="bench__status-extra">{lang === "zh" ? `${count(nodes)} 节点` : `${count(nodes)} nodes`}</span>
+        <span className="bench__status-extra">{lang === "zh" ? `${count(edges)} 边` : `${count(edges)} edges`}</span>
+        <span className="bench__status-extra" title={usingGbz ? "GBWT threads" : "path_count"}>{usingGbz ? `${paths} threads` : `path_count ${paths}`}</span>
+        {hapCount ? <span className="bench__status-extra">{lang === "zh" ? `${hapCount} 单倍型` : `${hapCount} haplotypes`}</span> : null}
+        {siteCount ? <span className="bench__status-extra">{lang === "zh" ? `${count(siteCount)} 位点` : `${count(siteCount)} sites`}</span> : null}
+        {usingGbz ? <span className="bench__status-extra" title="threads≠haplotypes · join=GRCh38 pos · SAMPLE not mapped">SAMPLE not mapped</span> : null}
+        <span className="bench__status-extra" title={`${APP_VERSION} ${APP_LICENSE}`}>{`${APP_VERSION} · ${APP_LICENSE}`}</span>
         <button
           type="button"
           className="bench__status-inspect"

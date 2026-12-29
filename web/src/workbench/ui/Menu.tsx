@@ -33,7 +33,7 @@ function MenuSurface({
 
   useEffect(() => {
     const first = listRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([aria-disabled="true"])');
-    first?.focus();
+    first?.focus({ preventScroll: true });
   }, []);
 
   const handleKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -53,8 +53,12 @@ function MenuSurface({
     } else if (event.key === "End") {
       event.preventDefault();
       nodes[nodes.length - 1]?.focus();
-    } else if (event.key === "Escape" || event.key === "Tab") {
-      if (event.key === "Escape") event.preventDefault();
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      const step = event.shiftKey ? -1 : 1;
+      nodes[(index + step + nodes.length) % nodes.length]?.focus();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
       onClose();
     } else if (event.key === "Enter" || event.key === " ") {
       const active = enabledItems(items).find((item) => item.key === (document.activeElement as HTMLElement | null)?.dataset.menuKey);
@@ -215,6 +219,16 @@ export function ContextMenu({
   const [pos, setPos] = useState<CSSProperties>({ position: "fixed", left: x, top: y, zIndex: 90 });
 
   useOutsideClose(open, onClose, menuRef);
+
+  // Layout effect: read the opener before the menu moves focus to its first item.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement as HTMLElement | null;
+    return () => {
+      const now = document.activeElement;
+      if (opener?.isConnected && (!now || now === document.body || now.closest('[role="menu"]'))) opener.focus({ preventScroll: true });
+    };
+  }, [open]);
 
   useLayoutEffect(() => {
     if (!open) return;

@@ -5,6 +5,7 @@ import type { Lang } from "../../content/copy";
 import { BENCH } from "../../content/copy";
 import { COLORS } from "../constants";
 import { useLayerStore } from "../ui/layerStore";
+import { toast } from "../ui/toast";
 
 type TFn = (text: Record<Lang, string>) => string;
 
@@ -13,7 +14,7 @@ const SWATCH: Record<ColorMode, string> = {
   length: "linear-gradient(90deg,#cfd8e3,#1d3f66)",
   occupancy: "linear-gradient(90deg,#f4e4b2,#c47b16,#1d3f66)",
   gene: "linear-gradient(90deg,#e8eef6,#c5d4e6,#8aabc6,#5a7aad,#2a4a84)",
-  reconcile: "linear-gradient(90deg,#1d3f66,#e5a50a,#b13507,#5c6573)",
+  reconcile: "linear-gradient(90deg,#1d3f66,#e5a50a,#1f8a84,#b13507,#5c6573)",
   blind: "linear-gradient(90deg,#f4e4b2,#b13507)",
   confidence: "linear-gradient(90deg,#d0d0d0,#2f6f4e)",
 };
@@ -110,7 +111,18 @@ export function LayersSection({
               className={item.on ? "wb-toggle is-on" : "wb-toggle"}
               data-toggle={item.key}
               aria-pressed={item.on}
-              onClick={() => item.set(!item.on)}
+              onClick={() => {
+                item.set(!item.on);
+                const name = lang === "zh" ? item.zh : item.en;
+                const state = !item.on ? (lang === "zh" ? "开" : "on") : lang === "zh" ? "关" : "off";
+                const need =
+                  !item.on && item.key === "ghosts"
+                    ? lang === "zh" ? "（只在「管道」布局里画出来）" : " (drawn in the tube layout only)"
+                    : !item.on && item.key === "isolate"
+                      ? lang === "zh" ? "（先选节点或做对照才看得出）" : " (pick a node or compare first)"
+                      : "";
+                toast(lang === "zh" ? `${name}：${state}${need}` : `${name}: ${state}${need}`);
+              }}
             >
               <span className="wb-toggle__knob" aria-hidden="true" />
               {lang === "zh" ? item.zh : item.en}

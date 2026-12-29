@@ -72,8 +72,9 @@ export function CanvasOverlay({
 }) {
   const legend = useLayerStore((s) => s.showLegend);
   const setShowLegend = useLayerStore((s) => s.setShowLegend);
-  const [zoomPad, setZoomPad] = useState(() => readFlag(ZOOM_PAD_KEY, true));
-  const [collapsed, setCollapsed] = useState(false);
+  const [zoomPad, setZoomPad] = useState(() => readFlag(ZOOM_PAD_KEY, false));
+  // Short windows start with the legend folded so it does not cover the graph.
+  const [collapsed, setCollapsed] = useState(() => typeof window !== "undefined" && (window.innerHeight < 1000 || window.innerWidth < 900));
 
   const zh = lang === "zh";
   const occLow = token("--occ-low", "#e8eef6");
@@ -158,7 +159,7 @@ export function CanvasOverlay({
                 <div className="wb-legend__row">
                   {(genes.length ? genes.slice(0, 8) : GENE_PALETTE.map((_, i) => ({ symbol: `g${i + 1}` }))).map((gene, index) => (
                     <Swatch
-                      key={gene.symbol}
+                      key={`${gene.symbol}-${index}`}
                       color={GENE_PALETTE[index % GENE_PALETTE.length] ?? navy}
                       label={gene.symbol}
                     />

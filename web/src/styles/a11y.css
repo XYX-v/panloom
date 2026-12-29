@@ -1,0 +1,157 @@
+/* Keyboard, contrast and non-colour cues. Palette only; selectors are doubled where they
+   must beat wb-ui.css regardless of bundle order. */
+
+/* Matrix grid and skip link */
+.matrix-shell {
+  position: relative;
+}
+
+.matrix-skip {
+  position: absolute;
+  left: -9999px;
+  top: 4px;
+  z-index: 6;
+  padding: 4px 10px;
+  border: 1px solid var(--navy);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.matrix-skip:focus {
+  left: 8px;
+}
+
+.matrix-end {
+  position: absolute;
+  left: 8px;
+  bottom: 4px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.matrix-end:focus {
+  width: auto;
+  height: auto;
+  clip-path: none;
+  z-index: 6;
+  padding: 2px 8px;
+  border: 1px solid var(--navy);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.allele.allele button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px var(--bg);
+}
+
+/* Contrast: deepen rose text toward ink, put white text on the darker gold. */
+.allele.allele thead th[data-decision="A"] .allele__col,
+.allele.allele thead th[data-decision="R"] .allele__col {
+  color: color-mix(in srgb, var(--gold) 80%, var(--ink));
+}
+
+.allele.allele thead th[data-decision="A"] .allele__col {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.allele.allele thead th[data-decision="R"] .allele__col {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.cell.cell--miss {
+  color: color-mix(in srgb, var(--gold) 80%, var(--ink));
+}
+
+.cell.cell[data-decision="A"] {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: var(--btn-fg);
+}
+
+/* Shape cues: rare = one corner, absent = two opposite corners. */
+.cell.cell[data-decision="R"],
+.cell.cell[data-decision="A"] {
+  position: relative;
+}
+
+.cell.cell[data-decision="R"]::after,
+.cell.cell[data-decision="A"]::after,
+.cell.cell[data-decision="A"]::before {
+  content: "";
+  position: absolute;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  pointer-events: none;
+}
+
+.cell.cell[data-decision="R"]::after,
+.cell.cell[data-decision="A"]::after {
+  top: 0;
+  right: 0;
+  border-width: 0 7px 7px 0;
+  border-color: transparent var(--ink) transparent transparent;
+}
+
+.cell.cell[data-decision="A"]::before {
+  bottom: 0;
+  left: 0;
+  border-width: 7px 0 0 7px;
+  border-color: transparent transparent transparent var(--ink);
+}
+
+/* Command palette */
+.palette__list button.is-active {
+  background: var(--soft);
+  box-shadow: inset 3px 0 0 var(--navy);
+  font-weight: 700;
+}
+
+.palette__empty {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+/* Cell explanation card */
+.cell-explain__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cell-explain__dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.cell-explain__dl dt {
+  color: var(--mute);
+}
+
+.cell-explain__dl dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cell-explain__key {
+  margin: 6px 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--mute);
+}

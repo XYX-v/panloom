@@ -46,7 +46,7 @@ export function GeneTrack({
         const fill = palette[index % palette.length] ?? "#8aabc6";
         return (
           <button
-            key={gene.symbol}
+            key={`${gene.symbol}-${gene.start}`}
             type="button"
             className={gene.symbol === selected ? "gene-track__item is-on" : "gene-track__item"}
             data-surface="gene-block"

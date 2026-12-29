@@ -112,6 +112,9 @@ export function GraphTools({
   onFork,
   onCompare,
   onReconcile,
+  graphKind = null,
+  onGraphKind,
+  setLayoutForGhosts,
 }: {
   lang: Lang;
   t: TFn;
@@ -139,11 +142,28 @@ export function GraphTools({
   onFork?: () => void;
   onCompare?: () => void;
   onReconcile?: () => void;
+  /** null when the window has only one graph. */
+  graphKind?: "gbz" | "sv" | null;
+  onGraphKind?: (next: "gbz" | "sv") => void;
+  /** Ghost paths are drawn by the tube layout only. */
+  setLayoutForGhosts?: () => void;
 }) {
   const zh = lang === "zh";
   const legend = useLayerStore((s) => s.showLegend);
   const setShowLegend = useLayerStore((s) => s.setShowLegend);
   const [hint, setHint] = useState(readHint);
+
+  const toggleGhosts = () => {
+    // In blocks layout the ghost paths are invisible, so "on" also switches to tubes.
+    const next = layout === "tubes" ? !ghosts : true;
+    setGhosts(next);
+    if (next && layout !== "tubes") {
+      setLayoutForGhosts?.();
+      toast(zh ? "浅带要用「管道」布局显示，已切过去" : "Ghost paths need the tube layout; switched to it");
+    } else {
+      toast(next ? (zh ? "浅带：淡影路径打开" : "Ghost paths on") : zh ? "浅带已关" : "Ghost paths off");
+    }
+  };
 
   const windowText =
     viewWindow != null
@@ -223,12 +243,7 @@ export function GraphTools({
       key: "ghosts",
       label: ghosts ? (zh ? "隐藏淡影路径" : "Hide ghost paths") : t(BENCH.ghosts),
       icon: "layers",
-      onSelect: () =>
-        setGhosts((value) => {
-          const next = !value;
-          toast(next ? (zh ? "浅带：淡影路径打开" : "Ghost paths on") : zh ? "浅带已关" : "Ghost paths off");
-          return next;
-        }),
+      onSelect: toggleGhosts,
     },
     {
       key: "legend",
@@ -261,6 +276,19 @@ export function GraphTools({
             { key: "tubes", label: t(BENCH.tubes) },
           ]}
         />
+        {graphKind && onGraphKind ? (
+          <span className="wb-viewbar__graph" data-guide="graph-kind">
+            <Segment
+              label={zh ? "图的种类" : "Graph kind"}
+              value={graphKind}
+              onChange={onGraphKind}
+              options={[
+                { key: "gbz", label: zh ? "走法图" : "Walks", title: zh ? "GBZ 走法：节点多，路径是匿名 thread" : "GBZ walks: detailed, anonymous threads" },
+                { key: "sv", label: zh ? "分叉图" : "Forks", title: zh ? "变异气泡：分叉清楚，能画样本单倍型" : "Variant bubbles: clear forks, sample haplotypes" },
+              ]}
+            />
+          </span>
+        ) : null}
         {canSwitchRef ? (
         <span className="wb-viewbar__ref" data-surface="layout-ref">
           <Segment
@@ -284,17 +312,6 @@ export function GraphTools({
             {layoutRef}
           </span>
         ) : null}
-      </div>
-      <div className="wb-viewbar__quick" data-guide="quick">
-        <button type="button" className="wb-quick-btn" data-guide-btn="fork" aria-label={zh ? "选中分叉" : "Select fork"} title={zh ? "选当前图最长非主干节点" : "Longest non-backbone node on this graph"} onClick={onFork}>
-          {zh ? "分叉" : "Fork"}
-        </button>
-        <button type="button" className={comparing ? "wb-quick-btn is-on" : "wb-quick-btn"} data-surface="open-compare" aria-pressed={comparing} aria-label={zh ? "打开对照" : "Open compare"} title={zh ? "对照两条有观测等位的单倍型" : "Compare two haplotypes with observed alleles"} onClick={onCompare}>
-          {zh ? "对照" : "Compare"}
-        </button>
-        <button type="button" className="wb-quick-btn" data-guide-btn="reconcile" aria-label={zh ? "打开对账" : "Open reconcile"} title={zh ? "打开图 vs 矩阵对账" : "Open graph vs matrix reconcile"} onClick={onReconcile}>
-          {zh ? "对账" : "Audit"}
-        </button>
       </div>
       <div className="wb-viewbar__icons">
         <IconToggle mark="zoom-out" title={zh ? "缩小" : "Zoom out"} label={zh ? "缩小" : "Zoom out"} icon="minus" onClick={() => onZoomOut?.()} />
@@ -339,13 +356,7 @@ export function GraphTools({
             title={t(BENCH.ghosts)}
             label={t(BENCH.ghosts)}
             icon="layers"
-            onClick={() =>
-              setGhosts((value) => {
-                const next = !value;
-                toast(next ? (zh ? "浅带：淡影路径打开" : "Ghost paths on") : zh ? "浅带已关" : "Ghost paths off");
-                return next;
-              })
-            }
+            onClick={toggleGhosts}
           />
           <IconToggle
             pressed={legend}

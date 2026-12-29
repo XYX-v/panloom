@@ -10,6 +10,7 @@ import "./styles/wb-side.css";
 import "./styles/wb-graph.css";
 import "./styles/wb-inspect.css";
 import "./styles/wb-shell.css";
+import "./styles/ux.css";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root");

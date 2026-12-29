@@ -2,6 +2,7 @@ import type { InspectKind } from "../../app/prefs";
 import type { Lang } from "../../content/copy";
 import { Icon, Tabs, useBenchUi, type InspectorTab } from "../ui";
 import { BookmarksPanel } from "./BookmarksPanel";
+import { CellExplain } from "./CellExplain";
 import { ComparePanel } from "./ComparePanel";
 import {
   DetailPanel,
@@ -177,6 +178,8 @@ export function Inspector({
         ) : inspectorTab === "marks" ? (
           <BookmarksPanel lang={lang} onJumpNode={onJumpNode} onJumpHap={onJumpHap} onJumpGene={onJumpGene} onJumpCol={onJumpCol} />
         ) : (
+          <>
+          <CellExplain lang={lang} clearOn={`${node?.id ?? ""}|${selectedGene ?? ""}`} />
           <DetailPanel
             kind={kind}
             node={node}
@@ -208,6 +211,7 @@ export function Inspector({
             tryGene={tryGene}
             tryHap={tryHap}
           />
+          </>
         )}
       </div>
     </aside>

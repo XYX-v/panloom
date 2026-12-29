@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { copyText, downloadBlob } from "../data/export";
+import { copyText } from "../data/export";
+import { downloadFigure } from "../data/figure";
 import { CanvasOverlay } from "../workbench/CanvasOverlay";
 import { MiniMap, type MiniMapHandle } from "../workbench/MiniMap";
 import { ContextMenu, type MenuItem } from "../workbench/ui/Menu";
@@ -50,7 +51,7 @@ export interface ViewGraph {
 
 export interface GraphHandle {
   exportPng: () => Promise<void>;
-  exportSvg: () => void;
+  exportSvg: () => Promise<void>;
   zoomIn: () => void;
   zoomOut: () => void;
   fit: () => void;
@@ -612,9 +613,14 @@ export const GraphCanvas = forwardRef<
     const start = current.start;
     const end = current.end;
     const span = Math.max(end - start, 1);
-    const step = span > 2_000_000 ? 500_000 : span > 200_000 ? 50_000 : 10_000;
-    const first = Math.ceil(start / step) * step;
-    for (let bp = first; bp <= end; bp += step) {
+    // Ticks follow the zoom: at least 96 px apart, only across what is on screen.
+    const rough = 96 / Math.max(view.scaleX, 1e-12);
+    const power = 10 ** Math.floor(Math.log10(Math.max(rough, 1)));
+    const step = [1, 2, 5, 10].map((m) => m * power).find((value) => value >= rough) ?? power * 10;
+    const digits = step >= 10_000 ? 2 : step >= 1000 ? 3 : step >= 100 ? 4 : step >= 10 ? 5 : 6;
+    const first = Math.ceil(Math.max(start, -view.panX / view.scaleX) / step) * step;
+    const last = Math.min(end, (width - view.panX) / view.scaleX, start + span);
+    for (let bp = first; bp <= last; bp += step) {
       const x = bp * view.scaleX + view.panX;
       if (x < 0 || x > width) continue;
       ctx.strokeStyle = colors.rule;
@@ -622,7 +628,10 @@ export const GraphCanvas = forwardRef<
       ctx.moveTo(x, height - 22);
       ctx.lineTo(x, height - 14);
       ctx.stroke();
-      const label = current.region_id === "ecoli" ? `${Math.round(bp / 1000)} kb` : `${(bp / 1_000_000).toFixed(2)} Mb`;
+      const label =
+        current.region_id === "ecoli"
+          ? `${(bp / 1000).toFixed(step >= 1000 ? 0 : 2)} kb`
+          : `${(bp / 1_000_000).toFixed(digits)} Mb`;
       if (x > 40 && x < width - 48) ctx.fillText(label, x + 4, height - 8);
     }
 
@@ -710,44 +719,20 @@ export const GraphCanvas = forwardRef<
     applyView(fitView(origin - pad, origin + node.length + pad, maxY, parent.clientWidth, parent.clientHeight), true);
   }
 
+  const figureInput = () => ({
+    graph,
+    tints: tintsRef.current,
+    risk: riskRef.current,
+    colorMode: colorRef.current,
+    paths: pathsRef.current,
+  });
+
   useImperativeHandle(ref, () => ({
     async exportPng() {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (blob) downloadBlob(`panloom-${graph.region_id}.png`, blob);
+      await downloadFigure("png", figureInput());
     },
-    exportSvg() {
-      const colors = palette();
-      const W = 1440;
-      const H = 420;
-      const start = graph.start;
-      const span = Math.max(graph.end - start, 1);
-      const maxY = maxOf(graph.nodes.map((n) => n.y), 1);
-      const sx = (W - 48) / span;
-      const sy = Math.min(28, (H - 48) / (maxY + 2));
-      const xOf = (bp: number) => 24 + (bp - start) * sx;
-      const byId = new Map(graph.nodes.map((n) => [n.id, n]));
-      const parts = [
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">`,
-        `<rect width="${W}" height="${H}" fill="${colors.bg}"/>`,
-      ];
-      for (const edge of graph.edges) {
-        const from = byId.get(edge.from);
-        const to = byId.get(edge.to);
-        if (!from || !to) continue;
-        parts.push(
-          `<line x1="${xOf(originOf(from))}" y1="${from.y * sy + 20}" x2="${xOf(originOf(to))}" y2="${to.y * sy + 20}" stroke="${colors.link}" stroke-opacity="0.35"/>`,
-        );
-      }
-      for (const node of graph.nodes) {
-        const fill = tints?.[node.id] ?? (node.backbone ? colors.navy : colors.link);
-        const w = Math.max(node.length * sx, 2);
-        parts.push(`<rect x="${xOf(originOf(node))}" y="${node.y * sy + 14}" width="${w}" height="12" fill="${fill}"/>`);
-      }
-      parts.push("</svg>");
-      const svg = parts.join("");
-      downloadBlob(`panloom-${graph.region_id}.svg`, new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${svg}`], { type: "image/svg+xml" }));
+    async exportSvg() {
+      await downloadFigure("svg", figureInput());
     },
     zoomIn() {
       zoomBy(1.25);

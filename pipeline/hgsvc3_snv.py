@@ -263,9 +263,11 @@ def main() -> None:
             raise SystemExit(f"{region_id}: category counts do not sum to records")
         (ROOT / "results" / region_id / "reconcile.json").write_text(json.dumps(reconcile_doc, indent=2) + "\n", encoding="utf-8")
         public = dict(reconcile_doc)
-        public["records"] = reconcile_doc["records"][:40]
+        public["records"] = [record_row(record) for record in records]
+        public["records_clipped"] = 0
+        public["records_listed"] = len(records)
         (ROOT / "web" / "public" / "regions" / f"{region_id}.reconcile.json").write_text(
-            json.dumps(public, indent=2) + "\n", encoding="utf-8"
+            json.dumps(public, separators=(",", ":")) + "\n", encoding="utf-8"
         )
         window_stats[region_id] = {
             "linear_sites": len(linear),

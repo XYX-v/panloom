@@ -139,6 +139,7 @@ export interface GenesFile {
 export interface ReconcileFile {
   records?: { category: string; pos?: number; ref?: string; alt?: string; reason?: string }[];
   totals?: Record<string, number>;
+  n_records?: number;
 }
 export interface FailureRecord {
   pos?: number;
