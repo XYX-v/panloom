@@ -632,11 +632,12 @@ def write_model_card(payload: dict) -> None:
         "## 人类位点级（长度特征部署过 type_snp；图侧特征后部署 gbdt）",
         "## 人类位点级（长度特征部署过 type_snp；去频率特征后部署 gbdt）",
         "## 人类位点级（已部署 type_snp；图侧增益来自频率/队列特征，未部署）",
+        "## 人类位点级（wave 对照 HGSVC3；已部署 type_snp；图侧增益来自频率/队列特征，未部署）",
     )
     if payload.get("deployed_full"):
         new_head = "## 人类位点级（长度特征部署过 type_snp；去频率特征后部署 gbdt）"
     else:
-        new_head = "## 人类位点级（已部署 type_snp；图侧增益来自频率/队列特征，未部署）"
+        new_head = "## 人类位点级（wave 对照 HGSVC3；已部署 type_snp；图侧增益来自频率/队列特征，未部署）"
     for head in old_heads:
         existing = existing.replace(head, new_head)
     full = payload["full"]

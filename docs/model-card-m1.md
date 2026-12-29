@@ -1,6 +1,8 @@
 # Model card: M1
 
-## 人类位点级（已部署 type_snp；图侧增益来自频率/队列特征，未部署）
+页面上的人类 M1 是 HG002 GIAB 自召回，不是群体覆盖度。合池部署 `gbdt`；indel 部署 `indel_gbdt`；SNV 未部署。数字见文末「HG002 v2」和 `results/models/human_m1_hg002_v2.json`。
+
+## 人类位点级（wave 对照 HGSVC3；已部署 type_snp；图侧增益来自频率/队列特征，未部署）
 
 任务改动：标签是 wave VCF 位点对照 HGSVC3 SNV/indel，不是 SV 气泡，也不是覆盖度。
 正类 `graph_only|allele_mismatch` = 16394，负类 `match` = 10508，`m1_train` 开。

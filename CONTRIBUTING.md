@@ -1,10 +1,9 @@
 # Contributing
 
-本仓库是课程项目。改界面或流水线之前先跑测试。
+本仓库是课程项目。改界面或流水线之前先跑测试。需要 Python 3.11 或更新版本，以及 Node.js 20 或更新版本。在仓库根目录执行：
 
 ```
-Set-Location E:\生物信息学\panloom
-D:\Anaconda\python.exe -m unittest discover -s pipeline -p "test_*.py"
+python -m unittest discover -s pipeline -p "test_*.py"
 npm test --prefix web
 npm run lint --prefix web
 ```

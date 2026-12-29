@@ -52,7 +52,7 @@ python -m pip install -e .
 python -m panloom serve --port 8088
 ```
 
-然后打开 `http://127.0.0.1:8088/`。也可以执行 `docker compose up --build`，端口可用 `PANLOOM_WEB_PORT` 修改。
+这时 `http://127.0.0.1:8088/api/health` 提供只读 API。要在同一端口打开工作台，先在 `web/` 里执行 `npm run build`，再重新运行 `serve`，然后打开 `http://127.0.0.1:8088/`。也可以执行 `docker compose up --build`，构建完成后打开 `http://127.0.0.1:8088/`，端口可用 `PANLOOM_WEB_PORT` 修改。
 
 `python -m panloom eval-m2` 打印已发表的 M2 分数。`python -m panloom export-demo` 重写 `web/public/api/`。`panloom train` 在人类 `m1_train` 打开时拟合位点级 M1；大肠杆菌 `ecoli_m1_train` 仍关。REST 与其余命令见 [`docs/usage.md`](docs/usage.md)。
 

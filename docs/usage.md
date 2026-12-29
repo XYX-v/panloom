@@ -77,6 +77,8 @@ python -m pip install -e .
 python -m panloom serve --port 8088
 ```
 
+`serve` 默认提供 `/api/*.json`。只有已经生成 `web/dist` 时，`http://127.0.0.1:8088/` 才会打开工作台。生成方法：在 `web/` 里执行 `npm run build`，然后重新运行 `serve`。只看网站时，用上面的 `npm run dev` 即可。
+
 ```
 curl -s http://127.0.0.1:8088/api/health
 curl -s http://127.0.0.1:8088/api/regions.json
