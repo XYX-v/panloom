@@ -539,8 +539,8 @@
 }
 
 .wb-slot.is-b.is-on {
-  border-color: var(--gold);
-  background: rgba(196, 123, 22, 0.16);
+  border-color: var(--navy);
+  background: var(--active);
 }
 
 .wb-method {

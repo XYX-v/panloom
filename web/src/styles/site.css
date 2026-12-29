@@ -1276,7 +1276,7 @@ html {
 
 .bench__play .btn.is-on,
 .btn.is-on {
-  box-shadow: inset 0 0 0 2px var(--gold);
+  box-shadow: none;
 }
 
 .bench__tasks {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseSearch, searchHits } from "./search";
+import { hitAvailable, parseSearch, searchHits } from "./search";
 
 const catalog = {
   nodes: [
@@ -46,5 +46,17 @@ describe("searchHits", () => {
     expect(searchHits("s349695", catalog)[0]).toMatchObject({ kind: "node", id: "s349695" });
     expect(searchHits("HG002", catalog)[0]?.id).toBe("HG002#1");
     expect(searchHits("chr6:31991051", catalog)[0]).toMatchObject({ kind: "pos", id: "s329763" });
+  });
+});
+
+describe("hitAvailable", () => {
+  it("drops a recent node that the current graph does not contain", () => {
+    expect(hitAvailable({ kind: "node", id: "s348272", label: "s348272" }, catalog)).toBe(false);
+    expect(hitAvailable({ kind: "node", id: "s349695", label: "s349695" }, catalog)).toBe(true);
+  });
+
+  it("keeps a coordinate only when a current node covers it", () => {
+    expect(hitAvailable({ kind: "pos", id: "chr6:31991051", label: "chr6:31991051" }, catalog, { start: 31980000, end: 32050000 })).toBe(true);
+    expect(hitAvailable({ kind: "pos", id: "chr6:32510000", label: "chr6:32510000" }, catalog, { start: 31980000, end: 32050000 })).toBe(false);
   });
 });

@@ -91,6 +91,7 @@ export function TopBar({
   searchOpen,
   hits,
   searchExamples = [],
+  keepRecent,
   playing,
   sideOpen,
   inspectorOpen,
@@ -129,6 +130,7 @@ export function TopBar({
   searchOpen: boolean;
   hits: SearchHit[];
   searchExamples?: readonly SearchHit[];
+  keepRecent?: (hit: SearchHit) => boolean;
   playing: boolean;
   sideOpen: boolean;
   inspectorOpen: boolean;
@@ -208,7 +210,11 @@ export function TopBar({
     { key: "reset", label: t(BENCH.reset), icon: "undo", onSelect: resetAll },
   ];
 
-  const recent = useMemo(() => (searchOpen && !query.trim() ? readRecent() : []), [searchOpen, query]);
+  const recent = useMemo(() => {
+    if (!searchOpen || query.trim()) return [];
+    const items = readRecent();
+    return keepRecent ? items.filter(keepRecent) : items;
+  }, [searchOpen, query, keepRecent]);
   const grouped = groupHits(hits);
   const showList = searchOpen;
 

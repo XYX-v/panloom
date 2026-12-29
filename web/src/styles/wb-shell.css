@@ -434,7 +434,9 @@
 }
 
 .bench__play-btn.is-on {
-  box-shadow: inset 0 0 0 2px var(--gold);
+  background: var(--navy-mid);
+  border-color: var(--navy-mid);
+  box-shadow: none;
 }
 
 .bench__lang-btn.wb-icon-btn {

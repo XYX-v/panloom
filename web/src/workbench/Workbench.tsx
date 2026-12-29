@@ -46,7 +46,7 @@ import { attentionRows } from "../model/siteRows";
 import { clusterHapRows, columnsCoveredByNode, geneNodeIds, geneOverlappingNode, genesOverlappingNode, geneTintsByCoord, nodeCoveringPos, posFromColumnId } from "../model/join";
 import { alleleDistribution, isMissingAllele } from "../model/compare";
 import { columnEntropy, columnMissingness, decisionCells, fewestMissing, missingCount, mismatchCells, sortHapRows, type HapSort } from "../model/hapStats";
-import { searchHits, type SearchCatalog, type SearchHit } from "../model/search";
+import { hitAvailable, searchHits, type SearchCatalog, type SearchHit } from "../model/search";
 import { packedRefNames, threadNames, walkByName, walksToViewGraph, type PackedPathFile, type PackedWalks } from "../model/walks";
 import { REGIONS as REGION_WINDOWS } from "../model/catalog";
 import { BottomPane } from "./BottomPane";
@@ -784,14 +784,21 @@ export function Workbench() {
     return out;
   }, [tryGene, tryHap, region]);
 
-  const hits = useMemo(
-    () =>
-      searchHits(query, {
-        nodes: graph.data?.nodes ?? [],
-        haplotypes: displayRows.map((row) => row.id),
-        genes: geneCatalog,
-      }),
-    [query, graph.data, displayRows, geneCatalog],
+  const searchCatalog = useMemo(
+    (): SearchCatalog => ({
+      nodes: graph.data?.nodes ?? [],
+      haplotypes: displayRows.map((row) => row.id),
+      genes: geneCatalog,
+    }),
+    [graph.data, displayRows, geneCatalog],
+  );
+
+  const hits = useMemo(() => searchHits(query, searchCatalog), [query, searchCatalog]);
+
+  const keepRecent = useCallback(
+    (hit: SearchHit) =>
+      hitAvailable(hit, searchCatalog, graph.data ? { start: graph.data.start, end: graph.data.end } : undefined),
+    [searchCatalog, graph.data],
   );
 
   const viewWindow = useMemo(() => {
@@ -1040,6 +1047,10 @@ export function Workbench() {
 
   function jumpHit(hit: SearchHit) {
     setSearchOpen(false);
+    if (!hitAvailable(hit, searchCatalog, graph.data ? { start: graph.data.start, end: graph.data.end } : undefined)) {
+      toast(lang === "zh" ? `当前图上没有「${hit.label}」` : `“${hit.label}” is not on this graph`, "warn");
+      return;
+    }
     if (hit.kind === "hap") {
       stopPlay();
       setHap(hit.id);
@@ -2157,6 +2168,7 @@ export function Workbench() {
         searchOpen={searchOpen}
         hits={hits}
         searchExamples={searchExamples}
+        keepRecent={keepRecent}
         playing={playing}
         setQuery={setQuery}
         setSearchOpen={setSearchOpen}

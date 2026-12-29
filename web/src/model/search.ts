@@ -158,3 +158,20 @@ export function searchHits(q: string, catalog: SearchCatalog, limit = 12): Searc
 
   return out;
 }
+
+/** A stored recent hit is usable only when the current graph still has that target. */
+export function hitAvailable(
+  hit: SearchHit,
+  catalog: SearchCatalog,
+  window?: { start: number; end: number },
+): boolean {
+  if (hit.kind === "node") return catalog.nodes.some((node) => node.id === hit.id);
+  if (hit.kind === "hap") return catalog.haplotypes.some((id) => id === hit.id);
+  if (hit.kind === "gene") return catalog.genes.some((gene) => gene.symbol === hit.id);
+  if (hit.kind !== "pos") return false;
+  if (catalog.nodes.some((node) => node.id === hit.id)) return true;
+  const parsed = parseSearch(hit.label || hit.id);
+  if (parsed.pos == null) return false;
+  if (window && (parsed.pos < window.start || parsed.pos > window.end)) return false;
+  return Boolean(nodeAtPos(catalog.nodes, parsed.pos));
+}
