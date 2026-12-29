@@ -10,4 +10,4 @@
 
 往返由 `pipeline/coordinates.py` 和 `web/src/model/coordinates.ts` 实现。不在骨架上的节点没有参考坐标，不编一个。五个公开窗口上 10 万个随机参考碱基的往返写入 `results/coordinates_roundtrip.json`：未映射不算不一致，只有映回去位置不对才算 mismatch。
 
-当前切开没有单倍型走法，所以没有“任意路径坐标”。基因外显子用的是 GENCODE 在 GRCh38 上的区间，再交到碰到的骨架节点。
+SV rGFA 切开没有 P/W 走法，所以这张图没有“任意路径坐标”。GBZ 窗口另有 packed 走法，节点是 GBZ id，和 SV 节点不是同一套编号。基因外显子用的是 GENCODE 在 GRCh38 上的区间，再交到碰到的骨架节点。

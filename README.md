@@ -1,16 +1,21 @@
 # PanLoom
 
-浏览器工作台：在一个泛基因组图窗口上走单倍型。
+浏览器工作台：在一个泛基因组图窗口上查看走法、对照单倍型、补全位点和审计参考。
 
-[**Live demo**](https://xyx-v.github.io/panloom/)
+[**在线演示**](https://xyx-v.github.io/panloom/)
 
 ![C4 工作台](docs/screens/desktop-bench.png)
 
 ## 30 秒试用
 
-打开 [demo](https://xyx-v.github.io/panloom/)。默认是 C4 GBZ 窗口（1921 节点 / 434 thread），占用着色。在左栏点 `thread_0` 看一条真实走法。点矩阵列按 GRCh38 坐标选中 GBZ 节点，而不是把 `HG002#1` 画成路径。Ctrl/Cmd+K 命令面板；`?graph=sv` 对照 35 节点 SV 示意。`?region=mhc-ii` 打开 MHC-II GBZ。对账五类（含等位不符 / 不可比）可点。导出会话一次带走 HTML、JSON、CSV、BED、GFA、VCF-like 与 `reproduce.sh`。`api/regions.json` 同时给出 SV 与 GBZ 计数。
+打开 [演示](https://xyx-v.github.io/panloom/)。第一次访问会弹出导览，可跳过。默认是 C4 GBZ 窗口（1921 节点 / 434 thread），占用着色。
 
-图上的 GBZ 走法叫 `thread_i`，不是样本名。`SAMPLE not mapped`。矩阵行才是 wave VCF 里的 464 条单倍型。
+1. 顶栏选区段。六个基因窗口是 C4、MHC-II、AMY1、LPA、KIR、CFH，另有大肠杆菌示例。
+2. 搜索框可搜基因、节点、单倍型或坐标，例如 `C4A`、`HG002#1`、`chr6:31980000`。
+3. 顶栏切换 **看图 / 补全 / 审计 / 结果**。看图里可点「对照两条」；补全里可点「补全我的样本」；审计里可点「图 vs 线性分歧」。
+4. 右上角导出可带走当前图、表或整包。分享会复制当前画面的链接。
+
+图上的 GBZ 走法叫 `thread_i`，不是样本名。状态栏写 `SAMPLE not mapped`。矩阵行才是 wave VCF 里的 464 条单倍型。点矩阵列会按 GRCh38 坐标选中 GBZ 节点，不会把 `HG002#1` 画成路径。`?graph=sv` 对照 SV 示意。详细操作见 [`docs/usage.md`](docs/usage.md)。
 
 ## 什么是真的
 
@@ -27,21 +32,31 @@
 
 ## 本机运行
 
-在 PowerShell 里逐行执行（不要用 `&&`）：
+需要 Node.js 20 或更新版本。在仓库根目录打开终端后执行。PowerShell 请逐行执行，不要用 `&&`。
 
 ```
-Set-Location E:\生物信息学\panloom\web
+git clone https://github.com/XYX-v/panloom.git
+cd panloom/web
 npm install
-npm test
-npm run lint
 npm run dev
 ```
 
-然后打开 `http://127.0.0.1:5191/`。预览和 Playwright 用 `5192`。不要占用 5173。
+然后打开 `http://127.0.0.1:5191/`。演示数据已在 `web/public/`，不必另下原始图。
 
-REST 与 CLI 见 `docs/usage.md`。仓库根目录执行 `D:\Anaconda\python.exe -m panloom serve --port 8088`，或 `docker compose up --build` 后打开 `http://127.0.0.1:8088/`（`PANLOOM_WEB_PORT` 可改）。`python -m panloom eval-m2` 打印已发表 M2 分数；`python -m panloom export-demo` 重写 `web/public/api/`。`panloom train` 在人类 `m1_train` 打开时拟合位点级 M1；大肠杆菌 `ecoli_m1_train` 仍关。
+检查界面时，在 `web/` 下执行 `npm test` 和 `npm run lint`。预览和 Playwright 使用 `http://127.0.0.1:5192/`。
 
-装有 GNU make 时，在仓库根目录执行 `make test`，它会跑同一套 `npm test`。`make stage-f` 写坐标往返和性能/无障碍结果，并在 `http://127.0.0.1:5192/` 跑 Playwright。
+命令行和本地 API 需要 Python 3.11 或更新版本。在仓库根目录执行：
+
+```
+python -m pip install -e .
+python -m panloom serve --port 8088
+```
+
+然后打开 `http://127.0.0.1:8088/`。也可以执行 `docker compose up --build`，端口可用 `PANLOOM_WEB_PORT` 修改。
+
+`python -m panloom eval-m2` 打印已发表的 M2 分数。`python -m panloom export-demo` 重写 `web/public/api/`。`panloom train` 在人类 `m1_train` 打开时拟合位点级 M1；大肠杆菌 `ecoli_m1_train` 仍关。REST 与其余命令见 [`docs/usage.md`](docs/usage.md)。
+
+装有 GNU make 时，可在仓库根目录执行 `make test`。`make stage-f` 写坐标往返和性能/无障碍结果，并在 `5192` 跑 Playwright。
 
 ## 只读 API（curl）
 
@@ -53,7 +68,7 @@ curl -s https://xyx-v.github.io/panloom/api/demo/completion.json
 curl -s https://xyx-v.github.io/panloom/api/openapi.yaml
 ```
 
-本机开发 `http://127.0.0.1:5191/`，预览 `5192`。
+本机开发用 `http://127.0.0.1:5191/`，预览用 `5192`。
 
 ## 引用
 
