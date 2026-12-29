@@ -18,6 +18,18 @@ function enabledItems(items: MenuItem[]): MenuItem[] {
   return items.filter((item) => !item.separator && !item.disabled);
 }
 
+function placeMenu(anchor: HTMLElement, align: MenuAlign): CSSProperties {
+  const rect = anchor.getBoundingClientRect();
+  const next: CSSProperties = {
+    position: "fixed",
+    top: rect.bottom + 4,
+    zIndex: 80,
+  };
+  if (align === "end") next.right = Math.max(8, window.innerWidth - rect.right);
+  else next.left = Math.max(8, rect.left);
+  return next;
+}
+
 function MenuSurface({
   items,
   onClose,
@@ -158,16 +170,12 @@ export function MenuButton({
 
   useLayoutEffect(() => {
     if (!open || !btnRef.current) return;
-    const rect = btnRef.current.getBoundingClientRect();
-    const next: CSSProperties = {
-      position: "fixed",
-      top: rect.bottom + 4,
-      zIndex: 80,
-    };
-    if (align === "end") next.right = Math.max(8, window.innerWidth - rect.right);
-    else next.left = Math.max(8, rect.left);
-    setPos(next);
+    setPos(placeMenu(btnRef.current, align));
   }, [open, align, items.length]);
+
+  // The button is already on screen when the menu opens. Place the menu in this
+  // render so the guide measures it under the button, not at the end of the page.
+  const menuStyle = open && btnRef.current ? placeMenu(btnRef.current, align) : pos;
 
   return (
     <div className="wb-menu-wrap">
@@ -195,7 +203,7 @@ export function MenuButton({
       {open && typeof document !== "undefined"
         ? createPortal(
             <div ref={menuRef}>
-              <MenuSurface items={items} onClose={close} style={pos} labelledBy={id} />
+              <MenuSurface items={items} onClose={close} style={menuStyle} labelledBy={id} />
             </div>,
             document.body,
           )

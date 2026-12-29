@@ -131,8 +131,25 @@ export function GuideTour({
     const el = firstVisible(selectors.filter(Boolean));
     // Keep the previous hole until the next target is on screen, so the card does not jump to the center.
     if (!el) return;
-    el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: looking ? "smooth" : "auto" });
-    setBox(el.getBoundingClientRect());
+    const rect = el.getBoundingClientRect();
+    const vw = window.visualViewport?.width ?? window.innerWidth;
+    const vh = window.visualViewport?.height ?? window.innerHeight;
+    const fullyVisible = rect.top >= 0 && rect.left >= 0 && rect.bottom <= vh && rect.right <= vw;
+    if (!fullyVisible) el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: looking ? "smooth" : "auto" });
+    const next = el.getBoundingClientRect();
+    // Menus and the start page open with a short scale animation. Keep the hole on the moving box.
+    setBox((prev) => {
+      if (
+        prev &&
+        Math.abs(prev.top - next.top) < 0.4 &&
+        Math.abs(prev.left - next.left) < 0.4 &&
+        Math.abs(prev.width - next.width) < 0.4 &&
+        Math.abs(prev.height - next.height) < 0.4
+      ) {
+        return prev;
+      }
+      return next;
+    });
   }, [looking, step.lookAt, step.target]);
 
   useEffect(() => {
@@ -180,6 +197,18 @@ export function GuideTour({
       window.clearTimeout(id3);
     };
   }, [clicked, measure]);
+
+  // Pop-in lasts about 160ms, and the start cards keep rising for 220ms. Follow until they settle.
+  useEffect(() => {
+    const started = performance.now();
+    let raf = 0;
+    const tick = () => {
+      measure();
+      if (performance.now() - started < 480) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [measure, clicked]);
 
   // A blank click closes the menu the step is asking the user to look at. Open it again.
   useEffect(() => {
