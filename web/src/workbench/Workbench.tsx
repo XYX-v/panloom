@@ -386,8 +386,9 @@ export function Workbench() {
       if (step.rail) openRail(step.rail);
       if (step.bottom) setBottom(step.bottom);
       if (step.inspectTab) setInspectorTab(step.inspectTab);
+      setStartOpen(false);
     },
-    [narrow, openRail, setDockOpen, setInspectorOpen, setInspectorTab, setPanel, setSideOpen],
+    [narrow, openRail, setDockOpen, setInspectorOpen, setInspectorTab, setPanel, setSideOpen, setStartOpen],
   );
 
   const guideSnap = useRef<ReturnType<typeof useSession.getState> | null>(null);
@@ -431,6 +432,7 @@ export function Workbench() {
     setPanel("look");
     openRail("layers");
     setBottom("matrix");
+    setStartOpen(false);
     useLayerStore.getState().setGhosts(true);
     useLayerStore.getState().setShowLegend(true);
     useLayerStore.getState().setShowGenes(true);
@@ -438,7 +440,7 @@ export function Workbench() {
     useLayerStore.getState().setShowDiversity(true);
     useLayerStore.getState().setShowMinimap(true);
     useLayerStore.getState().setIsolate(false);
-  }, [openRail, setBottom, setGuide, setPanel, setWelcomed]);
+  }, [openRail, setBottom, setGuide, setPanel, setStartOpen, setWelcomed]);
 
   useEffect(() => {
     const rail = useBenchUi.getState().rail;

@@ -20,6 +20,7 @@ export function StartDialog({ lang, cards, onClose }: { lang: Lang; cards: Start
     panel.current?.querySelector<HTMLButtonElement>(".wb-start__card")?.focus();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        if (document.body.classList.contains("guide-on")) return;
         event.preventDefault();
         onClose();
         return;
@@ -45,7 +46,13 @@ export function StartDialog({ lang, cards, onClose }: { lang: Lang; cards: Start
   }, [onClose]);
 
   return (
-    <div className="wb-modal" data-surface="start" onClick={onClose}>
+    <div
+      className="wb-modal"
+      data-surface="start"
+      onClick={() => {
+        if (!document.body.classList.contains("guide-on")) onClose();
+      }}
+    >
       <div
         ref={panel}
         className="wb-modal__panel wb-start"
@@ -59,7 +66,15 @@ export function StartDialog({ lang, cards, onClose }: { lang: Lang; cards: Start
             <h2 id="wb-start-title">{zh ? "你想做什么？" : "What do you want to do?"}</h2>
             <p>{zh ? "选一项，工作台会直接带你到那一步。" : "Pick one and the workbench takes you there."}</p>
           </div>
-          <button type="button" className="wb-icon-btn" onClick={onClose} aria-label={zh ? "关闭" : "Close"} title={zh ? "关闭" : "Close"}>
+          <button
+            type="button"
+            className="wb-icon-btn"
+            onClick={() => {
+              if (!document.body.classList.contains("guide-on")) onClose();
+            }}
+            aria-label={zh ? "关闭" : "Close"}
+            title={zh ? "关闭" : "Close"}
+          >
             <Icon name="x" />
           </button>
         </header>
@@ -72,6 +87,7 @@ export function StartDialog({ lang, cards, onClose }: { lang: Lang; cards: Start
               style={{ animationDelay: `${i * 35}ms` }}
               data-start={card.key}
               onClick={() => {
+                if (document.body.classList.contains("guide-on")) return;
                 onClose();
                 card.onClick();
               }}

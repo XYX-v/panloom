@@ -524,30 +524,7 @@ export const GraphCanvas = forwardRef<
       }
       const score = riskRef.current?.[node.id];
       if (score != null && score >= 0.5) hatch(ctx, box, "rgba(255,255,255,0.45)");
-      if (node.occupancy === 1 && colorRef.current === "occupancy") {
-        ctx.strokeStyle = colors.gold;
-        ctx.strokeRect(box.x, box.y, box.w, box.h);
-      }
-      if (hoverMembers?.has(node.id) || node.id === hoverIdRef.current) {
-        ctx.strokeStyle = colors.gold;
-        ctx.globalAlpha = 0.9;
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(box.x - 1.5, box.y - 1.5, box.w + 3, box.h + 3);
-        ctx.lineWidth = 1;
-      }
-      if (node.id === selectedRef.current) {
-        ctx.strokeStyle = colors.gold;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2);
-        const pulseT = (performance.now() - pulseAtRef.current) / 600;
-        if (pulseT >= 0 && pulseT < 1 && !motionOff()) {
-          ctx.globalAlpha = 0.85 * (1 - pulseT);
-          ctx.lineWidth = 2 + 3 * pulseT;
-          const grow = 2 + 6 * pulseT;
-          ctx.strokeRect(box.x - grow, box.y - grow, box.w + grow * 2, box.h + grow * 2);
-        }
-        ctx.lineWidth = 1;
-      } else if (!tubes && members.length === 1) {
+      if (node.id !== selectedRef.current && !tubes && members.length === 1) {
         ctx.strokeStyle = members[0]?.color ?? colors.navy;
         ctx.strokeRect(box.x, box.y, box.w, box.h);
       }
@@ -576,6 +553,42 @@ export const GraphCanvas = forwardRef<
         }
       }
       ctx.globalAlpha = 1;
+    }
+    // These outlines sit outside the node. Drawing them here keeps later nodes from covering the frame.
+    const hoverId = hoverIdRef.current;
+    for (const node of current.nodes) {
+      const selectedNow = node.id === selectedRef.current;
+      const hovered = node.id === hoverId || Boolean(hoverMembers?.has(node.id));
+      const singleton = node.occupancy === 1 && colorRef.current === "occupancy";
+      if (!selectedNow && !hovered && !singleton) continue;
+      const box = rectOf(node, view);
+      if (box.x > width || box.x + box.w < 0 || box.y > height || box.y + box.h < 0) continue;
+      if (singleton && !selectedNow) {
+        ctx.strokeStyle = colors.gold;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(box.x + 0.5, box.y + 0.5, Math.max(box.w - 1, 0.5), Math.max(box.h - 1, 0.5));
+      }
+      if (hovered && !selectedNow) {
+        ctx.strokeStyle = colors.gold;
+        ctx.globalAlpha = 0.9;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(box.x - 1.5, box.y - 1.5, box.w + 3, box.h + 3);
+        ctx.globalAlpha = 1;
+      }
+      if (selectedNow) {
+        ctx.strokeStyle = colors.gold;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2);
+        const pulseT = (performance.now() - pulseAtRef.current) / 600;
+        if (pulseT >= 0 && pulseT < 1 && !motionOff()) {
+          ctx.globalAlpha = 0.85 * (1 - pulseT);
+          ctx.lineWidth = 2 + 3 * pulseT;
+          const grow = 2 + 6 * pulseT;
+          ctx.strokeRect(box.x - grow, box.y - grow, box.w + grow * 2, box.h + grow * 2);
+          ctx.globalAlpha = 1;
+        }
+      }
+      ctx.lineWidth = 1;
     }
     if (!sample && current.nodes.length) {
       const fallback =

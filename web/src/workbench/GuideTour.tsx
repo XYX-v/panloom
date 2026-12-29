@@ -122,11 +122,8 @@ export function GuideTour({
   const copy = looking && step.after ? step.after : { title: step.title, body: step.body };
 
   const measure = useCallback(() => {
-    const selectors = looking
-      ? [...asList(step.lookAt), "canvas.graph-canvas", "[data-guide=canvas]", step.target]
-      : step.target
-        ? [step.target]
-        : [];
+    // While looking, only the opened result counts. Falling back to the canvas frames the wrong place.
+    const selectors = looking ? asList(step.lookAt) : step.target ? [step.target] : [];
     const el = firstVisible(selectors.filter(Boolean));
     if (!el) {
       setBox(null);
@@ -144,6 +141,8 @@ export function GuideTour({
   useEffect(() => {
     setClicked(false);
     setMissing(false);
+    // Close a menu left open by the previous step, after this step is already showing.
+    document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
     onStep(step);
   }, [step, onStep]);
 
@@ -172,6 +171,33 @@ export function GuideTour({
     };
   }, [clicked, measure]);
 
+  // A blank click closes the menu the step is asking the user to look at. Open it again.
+  useEffect(() => {
+    if (!looking) return;
+    let busy = false;
+    const restore = () => {
+      if (busy) return;
+      if (firstVisible(asList(step.lookAt))) {
+        measure();
+        return;
+      }
+      const target = document.querySelector(step.target);
+      if (!clickable(target)) return;
+      busy = true;
+      target.click();
+      target.focus({ preventScroll: true });
+      window.setTimeout(() => {
+        busy = false;
+        measure();
+      }, 160);
+    };
+    const observer = new MutationObserver(() => {
+      if (!firstVisible(asList(step.lookAt))) restore();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [looking, measure, step.lookAt, step.target]);
+
   useLayoutEffect(() => {
     const node = cardRef.current;
     if (!node) return;
@@ -190,7 +216,6 @@ export function GuideTour({
 
   const go = useCallback(
     (delta: number) => {
-      document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
       setIndex((cur) => {
         const next = cur + delta;
         if (next < 0) return 0;
@@ -208,6 +233,7 @@ export function GuideTour({
     const el = document.querySelector(step.target);
     if (clickable(el)) {
       el.click();
+      el.focus({ preventScroll: true });
       setClicked(true);
       return true;
     }

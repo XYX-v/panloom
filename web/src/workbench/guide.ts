@@ -3,7 +3,7 @@ import type { BottomKind } from "./types";
 import type { InspectorTab, RailSection } from "./ui/benchUi";
 
 /** Bump when tour content changes so returning visitors see it once. */
-export const GUIDE_ID = "use-4";
+export const GUIDE_ID = "use-5";
 
 export type GuideSide = "top" | "bottom" | "left" | "right";
 
@@ -49,8 +49,8 @@ export const GUIDE_STEPS: GuideStep[] = [
     needClick: false,
     title: { zh: "顶栏外壳", en: "Top-bar chrome" },
     body: {
-      zh: "语言、明暗和右侧详情开关在右上角。左上角的 P 随时打开开始页。",
-      en: "Language, theme and the inspector toggle are top right. The P at top left opens the start page anytime.",
+      zh: "语言、明暗和右侧详情开关在右上角。",
+      en: "Language, theme and the inspector toggle are top right.",
     },
   },
   {
@@ -70,7 +70,7 @@ export const GUIDE_STEPS: GuideStep[] = [
   {
     id: "search",
     target: "[data-surface=search]",
-    lookAt: ["[data-surface=search-list]", "[data-guide=search]"],
+    lookAt: "[data-surface=search-list]",
     panel: "look",
     side: "bottom",
     lookSide: "bottom",
@@ -148,6 +148,20 @@ export const GUIDE_STEPS: GuideStep[] = [
     },
   },
   {
+    id: "home",
+    target: "[data-surface=home]",
+    lookAt: "[data-surface=start] .wb-start",
+    panel: "look",
+    side: "bottom",
+    lookSide: "bottom",
+    title: { zh: "不知道做什么时", en: "When you are not sure" },
+    body: { zh: "点左上角的 PanLoom，打开任务列表。", en: "Press PanLoom at the top left to open the task list." },
+    after: {
+      title: { zh: "从这里选一件事", en: "Pick a task here" },
+      body: { zh: "补全样本、查位点、找基因、对照、审计都在这一页。看完点下一步，先不用选。", en: "Imputation, site lists, genes, comparison and audit all start here. Look, then press Next. No need to pick yet." },
+    },
+  },
+  {
     id: "done",
     target: "",
     panel: "look",
@@ -155,8 +169,8 @@ export const GUIDE_STEPS: GuideStep[] = [
     bottom: "matrix",
     title: { zh: "可以开始了", en: "You can start" },
     body: {
-      zh: "不知道从哪下手，点左上角的 P 选一个任务。右上角问号可以重看导览。",
-      en: "Not sure where to start? Press the P at top left and pick a task. The ? replays this tour.",
+      zh: "以后不知道从哪下手，再点左上角的 PanLoom。右上角问号可以重看导览。",
+      en: "Later, press PanLoom at the top left when you are not sure where to start. The ? replays this tour.",
     },
   },
 ];

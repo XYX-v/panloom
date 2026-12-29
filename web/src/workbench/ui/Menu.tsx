@@ -121,6 +121,8 @@ function useOutsideClose(
       const target = event.target as Node | null;
       if (!target) return;
       if (anchor.current?.contains(target) || extra?.current?.contains(target)) return;
+      // The guide card sits outside the menu. Closing on that press moves the card before Next can fire.
+      if (target instanceof Element && target.closest("[data-surface=guide]")) return;
       onClose();
     };
     document.addEventListener("pointerdown", onPointer);

@@ -35,8 +35,12 @@ test.describe("ui review 2026-12-16", () => {
     await expect(card).toHaveAttribute("data-guide-look", "1");
     await expect(card).toContainText("看这个菜单");
     await expect(page.locator("[data-surface=float-menu]")).toBeVisible();
+    await page.locator("canvas.graph-canvas").click({ position: { x: 40, y: 40 }, force: true });
+    await expect(card).toContainText("看这个菜单");
+    await expect(page.locator("[data-surface=float-menu]")).toBeVisible();
     await page.locator("[data-guide-next]").click();
     await expect(card).not.toContainText("看这个菜单");
+    await expect(page.locator("[data-surface=float-menu]")).toHaveCount(0);
   });
 
   test("help can replay the guide", async ({ page }) => {
