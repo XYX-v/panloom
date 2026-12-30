@@ -1,5 +1,7 @@
 # PanLoom：在泛基因组图工作台上核对走法、矩阵和对账
 
+> 早期草稿，正文主要讨论大肠杆菌示例。人类窗口的当前结果见 `docs/model-card-m1.md`、`docs/model-card-m2.md`、`docs/decision-protocol-c4.md` §16 与 `results/decision/compare.json`。
+
 福州大学生物信息学课程报告草稿。数字只引用 `results/`。人类 GBZ 窗口已有 packed 走法，名字是 `thread_i`，SAMPLE 未映射。SV rGFA 仍没有 P/W 行。独立线性集是 HGSVC3 SNV/indel，位点级 `m1_train` 已开，不是覆盖度预测。等位补全关口开，部署 `attention_v2`。大肠杆菌 18 株装配上的 M1 负类不到 300，仍是探索和诊断。学号、姓名、课程名称和学校模板还没有，本稿不是最终排版。
 
 ## 摘要

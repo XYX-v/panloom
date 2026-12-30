@@ -7,7 +7,7 @@
 任务改动：标签是 wave VCF 位点对照 HGSVC3 SNV/indel，不是 SV 气泡，也不是覆盖度。
 正类 `graph_only|allele_mismatch` = 16394，负类 `match` = 10508，`m1_train` 开。
 划分：按窗口留出。特征不含窗口 one-hot（它在 leave-window-out 下失败）。
-部署 `type_snp` AUROC 0.682。GBDT 0.596，未部署。occupancy 未用。
+部署 `type_snp` AUROC 0.682。只用类型与长度特征的 GBDT 为 0.596（`results/models/human_m1.json`，即 `human_m1_features.json` 的 type_only 消融）；加入全部图侧特征后 GBDT 为 0.798，去掉频率/队列特征后降到 0.621，两者均未部署，详见下文「图侧额外特征」。occupancy 未用。
 合池与分层见 `results/human/hgsvc3_snv.json`、`results/human/reconcile_strata.json`。
 GIAB 高置信 BED 只定义区内/区外，不打开覆盖度关口。区内 4159 行（正 2881 / 负 1278）上 type_snp AUROC 0.609，GBDT 0.429，未部署。数字见 `results/models/human_m1_coverage.json`。
 

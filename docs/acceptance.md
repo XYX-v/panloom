@@ -11,8 +11,8 @@
 ## 0. 总判定（2026-12-24）
 
 - **覆盖度/盲区 M1 仍不合格。** 大肠杆菌画布任务负类 203，低于约 300。类型特征单独就能打出高 AUROC，是标签诊断，不是盲区预测。GNN 弱于树模型，且依赖 occupancy。人类覆盖度标签以 `results/human/giab_highconf.json` 为准；未 compared 之前不得声称有覆盖度。
-- **位点级人类 M1 关口已开（任务改动）。** wave 位点对照 HGSVC3 SNV/indel：正类 16394，负类 10508，都过 300。部署 `type_snp` AUROC 0.682；GBDT 0.596，未部署。这不是覆盖度预测。
-- **M2 人类关口已开。** 决策台部署冻结 `attention_v2`（未重训）。六窗：C4 / MHC-II / AMY1 / LPA / KIR / CFH。合池稀有 0.495 vs 最近邻 0.541 不是窗口决策数。数字见 `results/decision/compare.json` 与 `results/models/human_m2_attention.json`。
+- **位点级人类 M1 关口已开（任务改动）。** wave 位点对照 HGSVC3 SNV/indel：正类 16394，负类 10508，都过 300。部署 `type_snp` AUROC 0.682；只用类型与长度特征的 GBDT 为 0.596（`results/models/human_m1.json`，即 `human_m1_features.json` 的 type_only 消融）；加入全部图侧特征后 GBDT 为 0.798，去掉频率/队列特征后降到 0.621，两者均未部署。这不是覆盖度预测。
+- **M2 人类关口已开。** 决策台部署冻结 `attention_v2`（未重训）。决策包六窗：C4 / MHC-II / AMY1 / LPA / KIR / CFH。M2 位点块评估只有前五窗，CFH 不在其中。五窗合池稀有 0.495 vs 最近邻 0.541 不是窗口决策数。数字见 `results/decision/compare.json` 与 `results/models/human_m2_attention_v2.json`。
 - **GBZ 走法已取得，SAMPLE 仍未映射。** `api/regions.json`：C4 inline 1921 节点 / 434 thread；MHC-II / AMY1 / LPA / KIR / CFH 为 deferred sidecar（AMY1 624、KIR 760）。占用是 GBWT thread 计数。`named_sample_paths=0`。人类 SV rGFA `path_count` 仍为 0。不把 `thread_i` 当样本名。
 - **工作台与公开页。** https://github.com/XYX-v/panloom ，demo https://xyx-v.github.io/panloom/ 。产品版本 `v1.12.1`。
 - **课程仍缺：** 用户测试 2 轮 × ≥3 人、3 分钟录屏、福大论文、邮件/QQ。

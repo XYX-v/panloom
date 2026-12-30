@@ -1,8 +1,8 @@
 # C4 决策台协议（v1.0）
 
-- 状态：v1.0 已冻结。实现以 §13 为准；正文若与 §13 冲突，以 §13 为准
+- 状态：v1.0 已冻结。实现以 §13 为准；正文若与 §13 冲突，以 §13 为准。**实现与冻结原文不一致之处（CFH、`*` 等位、人群表、目标抽取、选点规则）记录在 §16，阅读结果以 §16 为准**
 - 日期：2026-12-17
-- 范围：C4 的难位点补全决策；先 C4，再铺到有 M2 矩阵的另外四个窗口
+- 范围：C4 的难位点补全决策；先 C4，再铺到有 M2 矩阵的另外四个窗口（现已覆盖含 CFH 在内的六个窗口，见 §16）
 - 不在本轮：全量 GBZ 的 thread↔sample 映射、M1 重训、E. coli 主线、全窗口基因层、临床解读
 - 相关：`docs/ui-review-2026-12-16.md`、`docs/model-card-m2.md`、`results/models/human_m2_attention_v2.json`、`results/models/human_m2_audit.json`
 
@@ -36,7 +36,7 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
 | CPU 参考 | C4 的 v2 稀有箱（per-window）是 attention_v2 `0.6883`、NN `0.7079`，n=3,758；**不是**合池的 `0.495/0.541`（n=52,023） | `results/models/human_m2_attention_v2.json.per_window.c4` |
 | 遮蔽数据 | 只有 `random:0.05/0.20/0.50` + `contiguous:0.20`，5 repeats；per-window 的 mask 结果只有 `attention`（不是 attention_v2）；v2 的 masks 是合池的 | `results/models/human_m2_attention_masks.json`、`human_m2_attention_v2.json` |
 | 逐位预测 | 现有公开 JSON 中**未找到** 970 位的逐位 OOF 预测；`m2_preview` 只有 7 个 bubble 的预览 | `web/public/regions/c4.m2.json`、`results/c4/m2_preview.json` |
-| M2 窗口 | 5 个：`c4, mhc-ii, amy1, lpa, kir`；CFH**没有** M2 矩阵（`cfh.alleles.json` 空） | `human_m2_attention_v2.json.per_window`、`web/public/regions/cfh.alleles.json` |
+| M2 窗口 | 5 个：`c4, mhc-ii, amy1, lpa, kir`；CFH**没有** M2 矩阵（`cfh.alleles.json` 空）；CFH 现有决策包，仍无 M2 分窗评估，见 §16 | `human_m2_attention_v2.json.per_window`、`web/public/regions/cfh.alleles.json` |
 | 模型状态 | attention_v2 是部署到格子上的；Li–Stephens、hybrid、GRU 等只在模型卡/对照里，标未部署 | 模型卡 |
 
 ### 1.1 必须遵守的单位规则
@@ -45,7 +45,7 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
 - **目标单倍型**的参考面板 = 去掉该个体（两条 hap 都去掉）之后的 **462** 条 hap（231 个个体）；不要只去掉一条 hap，也不要写成 463。
 - 目标等位 = `calls` 中该 hap 在该 site 的字符；缺失 `.` 不是“没有等位”。
 - 等位是多等位的：一个 site 可以有多个 `alt`（C4 的 SV 位点很长、等位很多），每个等位都要独立标注；不能折叠成 0/1 后再说“面板里没有”。
-- 现有页面图例只写 `0 / 1 / 缺失`，与 C4 的实际编码不一致；决策台的图例/编码必须先统一，且明确 `*` 等特殊等位的含义（来自 `wave_alleles.py` 的编码，不能当作缺失）。
+- 现有页面图例只写 `0 / 1 / 缺失`，与 C4 的实际编码不一致；决策台的图例/编码必须先统一，且明确 `*` 等特殊等位的含义（来自 `wave_alleles.py` 的编码，不能当作缺失）（实现口径见 §16）。
 
 ---
 
@@ -117,7 +117,7 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
 
 - **主产出是逐格**：464×970 的每个 cell 有目标等位与标签；同时每个 site 给等位级别的 count/accuracy。
 - C4 是多等位 SV 矩阵：一个 site 可能有多个 alt，不能给整站一个标签；如果 UI 必须要一个 site badge，建议用“该 site 的非参考等位中是否含 absent / rare_unreliable / 全部 imputable”的计数徽标，**不要**用一个标签掩盖等位差异。
-- 多等位、`*`、长 alt、缺失：沿用 `wave_alleles.py` 的编码；标签必须能处理全部等位。当前页面只画 0/1 的图例需要补齐。
+- 多等位、`*`、长 alt、缺失：沿用 `wave_alleles.py` 的编码；标签必须能处理全部等位（实现口径见 §16）。当前页面只画 0/1 的图例需要补齐。
 
 ### 4.4 标签输出（每个 cell）
 
@@ -248,7 +248,7 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
 - `M1` 不重训；不进决策主线；保留为档案/附录，不把 M1 数字当补全决策证据。
 - `E. coli` 不进主线；保留档案。
 - 全量 GBZ 不进本轮：`thread_i` 继续 `SAMPLE not mapped`；不做 thread→sample。矩阵的 232 样本与 GBZ 的 231 样本是两套对象，禁止在 UI 里暗示一一对应。
-- CFH 没有 M2 矩阵：本轮不做 CFH 的 A/B/C；C4 之后能铺的是 `mhc-ii, amy1, lpa, kir` 四个窗口（若后续补出 CFH 的 wave alleles/M2 再另开）。
+- CFH 没有 M2 矩阵：本轮不做 CFH 的 A/B/C；C4 之后能铺的是 `mhc-ii, amy1, lpa, kir` 四个窗口（若后续补出 CFH 的 wave alleles/M2 再另开）。CFH 现已纳入决策包，见 §16。
 - 所有对外数字仍只来自 JSON；不写临床声明；研究/教学用途。
 
 ---
@@ -314,7 +314,7 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
 5. `c4.loo.json`：目标集固定；目标集不含被移除个体；个体级与 hap 级都标注；relatedness/population 可追溯；没有用“移除自己、评自己”的结果冒充参考贡献。
 6. 样本表：232 样本；haplotype=464；匹配/未匹配报告；CHM13 明确状态；population 字段原样；没有用 464 作独立样本做人群统计。
 7. 基因层：GENCODE 版本/坐标；四个目标基因 + 其他重叠；CN 仅在验证通过出现，否则 `cn: null`；单位与样本/ hap 匹配。
-8. 范围：无 M1 重训、无 E. coli 主线、无全量 GBZ 映射、无 CFH 决策；`thread_i` 仍标 `SAMPLE not mapped`；Li–Stephens/hybrid/GRU 不出现在逐格标签/B 推荐里。
+8. 范围：无 M1 重训、无 E. coli 主线、无全量 GBZ 映射、无 CFH 决策（CFH 现已纳入，见 §16）；`thread_i` 仍标 `SAMPLE not mapped`；Li–Stephens/hybrid/GRU 不出现在逐格标签/B 推荐里。
 9. 复现：从输入 + 冻结模型 + seed/folds 能重跑出相同结果；文件带版本/哈希；测试通过。
 10. 文档：本协议中的阈值为可调参数；任何改动必须改协议版本并做敏感性报告，不能只改实现不改文档。
 
@@ -328,7 +328,7 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
 4. **C 参考贡献**：固定目标集；个体级 LOO；private rare；relatedness/population；计算预算评估。
 5. **基因/CN**：GENCODE overlay；若公开表通过验证则 CN，否则仅 overlap。
 6. **冻结数据与 UI**：`results/decision/c4/` → `web/public/decision/c4/`；决策台显示 A/B/C 三块 + 边界；验证测试。
-7. **再谈铺开**：另外四个 M2 窗口（`mhc-ii, amy1, lpa, kir`）；CFH 仅在有 M2 数据后再进。
+7. **再谈铺开**：另外四个 M2 窗口（`mhc-ii, amy1, lpa, kir`）；CFH 仅在有 M2 数据后再进（现已纳入，见 §16）。
 
 **C4 pilot 的 DoD**：上述验收 1–10 全通过；文档说明“新推理、不重训”；能在决策台看到 C4-specific 的 A/B/C；能从数据追溯到模型卡/JSON；没有新临床声明。
 
@@ -345,13 +345,13 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
    - 其余可评估格子是 `rare_unreliable`。
    - Bootstrap：1000 次，个体为重抽样单位，下界取 2.5 分位。频率分箱仍是 rare < 0.05、mid < 0.20、common ≥ 0.20。主标签用这组阈值。另报一组 0.90 / 0.80 的计数作敏感性，不替换主标签。
 2. **A 的定义是单点留出。** 只遮目标位点，其余 969 个可见。实现用与这个定义相同的一次距离计算（从全可见距离里去掉该位点），不要对 970 个 mask 各跑一遍全量前向。20% 遮蔽不能作为开工方案。只有在这份等价计算在本机跑不完一夜、并写下计时之后，才允许改名为 `imputable_under_20pct` 的降级结果，且不得叫做“可补”。
-3. **主单位是逐格。** 464×970 每格一个标签。位点只给等位计数徽标，不给一个盖住多等位的总标签。`*` 沿用 `wave_alleles.py`，不是缺失。
-4. **B 的预算。** k 网格为 `0, 10, 25, 50, 100, 200, 400, 800, 970`。页面默认同时给出 k=100 和 k=200，不单封一个“最优 k”。`total_typed_sites = |must_type ∪ anchors|`，这条总数是 x 轴。`|must_type|` 大于预算时，anchors 为空，按训练折里稀有/缺失等位多少截断 must_type，并报告覆盖比例。随机基线 5 次重复。选点只用训练折，规则是可解释排序，不是逐步重跑补全的贪心搜索：rare-aware 按该位点在训练折承载的稀有或缺失等位多少排序；overall 按训练折列熵排序。两条曲线都要。**默认推荐集合是 rare-aware。** k=0 只画 majority 和 NN，标明未部署基线。
-5. **C 以个体为主。** 232 人全部计算 `private_rare_alleles`（不跑模型）。`rare_accuracy_drop` 只在冻结的 **64** 个目标个体上估计，种子 `20261217`；人群表匹配率 ≥ 80% 时按 `pop` 分层抽样，否则在 232 人里简单随机。目标集不含被移除的个体。名称写 `reference_drop_on_frozen_targets`，n_target=64。不跑 232×231，也不把这份结果叫做全体留一。用种子 `20261218` 再抽 64 人做一次敏感性。次排序才是 hap。
-6. **人群表。** 主表是 1000 Genomes phase 3 的 `integrated_call_samples_v3.20130502.ALL.panel`，字段原样保留 `sample`、`pop`、`super_pop`、`gender`。`family_id` 只从 1000 Genomes 的 `20130606_sample_info.txt`（或同栏目的后继文件）的 `Family ID` 读取；没有这一列就写 null，亲缘继续只用 `human_m2_audit.json`。别名只允许官方同义词表里有的行，整张表哈希后入库；不允许手写别名。CHM13 若不在表里：`match=unmatched`，`role=reference`，population 为 null。HPRC year-1 小表只作覆盖对照，不作主人群来源，因为它盖不住这 232 人。URL 404 就停，不换一张没记录的表。
+3. **主单位是逐格。** 464×970 每格一个标签。位点只给等位计数徽标，不给一个盖住多等位的总标签。`*` 沿用 `wave_alleles.py`，不是缺失（实现口径见 §16）。
+4. **B 的预算。** k 网格为 `0, 10, 25, 50, 100, 200, 400, 800, 970`。页面默认同时给出 k=100 和 k=200，不单封一个“最优 k”。`total_typed_sites = |must_type ∪ anchors|`，这条总数是 x 轴。`|must_type|` 大于预算时，anchors 为空，按训练折里稀有/缺失等位多少截断 must_type，并报告覆盖比例。随机基线 5 次重复。选点只用训练折，规则是可解释排序，不是逐步重跑补全的贪心搜索：rare-aware 按该位点在训练折承载的稀有或缺失等位多少排序；overall 按训练折列熵排序。两条曲线都要。**默认推荐集合是 rare-aware。** k=0 只画 majority 和 NN，标明未部署基线（实现口径见 §16）。
+5. **C 以个体为主。** 232 人全部计算 `private_rare_alleles`（不跑模型）。`rare_accuracy_drop` 只在冻结的 **64** 个目标个体上估计，种子 `20261217`；人群表匹配率 ≥ 80% 时按 `pop` 分层抽样，否则在 232 人里简单随机。目标集不含被移除的个体。名称写 `reference_drop_on_frozen_targets`，n_target=64。不跑 232×231，也不把这份结果叫做全体留一。用种子 `20261218` 再抽 64 人做一次敏感性。次排序才是 hap（实现口径见 §16）。
+6. **人群表。** 主表是 1000 Genomes phase 3 的 `integrated_call_samples_v3.20130502.ALL.panel`，字段原样保留 `sample`、`pop`、`super_pop`、`gender`。`family_id` 只从 1000 Genomes 的 `20130606_sample_info.txt`（或同栏目的后继文件）的 `Family ID` 读取；没有这一列就写 null，亲缘继续只用 `human_m2_audit.json`。别名只允许官方同义词表里有的行，整张表哈希后入库；不允许手写别名。CHM13 若不在表里：`match=unmatched`，`role=reference`，population 为 null。HPRC year-1 小表只作覆盖对照，不作主人群来源，因为它盖不住这 232 人。URL 404 就停，不换一张没记录的表（实现口径见 §16）。
 7. **拷贝数。** v1.0 的 `cn` 为 null。基因层用已经切好的 GENCODE v47（`c4.genes.json`），不另下一版 GTF。以后若要打开 CN，须同时满足：≥100 / 232 个样本精确匹配、单位是二倍体样本而不是单倍型、一致率 ≥ 0.90；否则维持 null。
 8. **模型。** 格子上只有 `attention_v2`。NN 和 majority 只出现在模型卡，以及 B 的 k=0 基线，不产生 A 的标签，也不参与选点。Li–Stephens、hybrid、GRU 只在模型卡，不进入 k=0。界面在数据包验收之后再改；图例要能表示多等位，不能停在 0/1/缺失。
-9. **CFH。** 本轮不做。
+9. **CFH。** 本轮不做（现已纳入决策包，见 §16）。
 10. **外部真值。** 本轮只有内部留出。HGSVC3 与这批样本重叠，不当作独立验证。限制写进 provenance 和界面。
 
 ---
@@ -363,7 +363,7 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
 - 232 个体的参考面板不是人群代表性面板；population 标签只是 HPRC sample 表的字段，不是遗传祖源检测；CHM13 可能未匹配。
 - 参考面板含相关个体（C4 159 对 flagged、130 对跨折）；A/C 需 relatedness 敏感性。
 - C4 多等位 SV 与长 alt；`*`、`.` 不能混；现站图例 0/1/缺失需要更新。
-- CFH 无 M2；不能承诺“另外五个窗口”全部可做；C4 后是另外四个。
+- CFH 无 M2；不能承诺“另外五个窗口”全部可做；C4 后是另外四个（现已覆盖六窗，见 §16）。
 - 无外部队列验证前，只能称“内部留出、基于 464 hap 的参考面板”；不构成临床/新样本保证。
 - 计算量：单点留出（464×970）与 LOO（232×232 目标/参考）可能很重；先评估预算并冻结抽样方案。
 
@@ -373,10 +373,22 @@ C4 的数据决策归数据，图只是背景；`thread_i` 继续 `SAMPLE not ma
 
 - 不做全量 GBZ thread→sample 映射；不把 `thread_i` 写成样本。
 - 不重训 M1/M2；不把 Li–Stephens/hybrid/GRU 部署到格子。
-- 不做 E. coli 主线；不做 CFH 决策；不做其他四个窗口的基因层。
+- 不做 E. coli 主线；不做 CFH 决策；不做其他四个窗口的基因层（CFH 与其余窗口的基因层现已纳入，见 §16）。
 - 不做临床/诊断声明；不编造 population/CN。
 - 不先改 UI；先把 `c4.labels/panels/loo/samples/genes` 做出来并通过验收。
 
 ---
 
 *v1.0 已冻结。阈值、折、种子见 §13，实现时写入 `c4.provenance.json`。*
+
+---
+
+## 16. 实现记录（2026-12-30 补记）
+
+§1–§15 保留 v1.0 冻结时的原文，便于对照。本节记录 `pipeline/decision_c4.py` 的实际口径；两者不一致时，阅读结果以本节为准。阈值、种子、模型超参和 `protocol_version` 字符串都没有改，也没有重训或重算任何结果。
+
+1. **窗口范围（§1、§9、§11.8、§12.7、§13.9、§14、§15）。** 决策包覆盖六个窗口。C4 为 `c4-decision-1.0`，`mhc-ii`、`amy1`、`lpa`、`kir`、`cfh` 为 `m2-decision-1.0`。CFH 的等位矩阵（464×2481）已从本机 wave VCF 抽出，直接套用冻结的 `attention_v2`。M2 位点块评估（`human_m2_attention_v2.json` 的 `per_window`）仍只有五个窗口，CFH 没有这项评估，也不在合池数字里。CFH 的亲缘统计按同一规则在本窗计算，存于 `results/decision/cfh/cfh.relatedness.json`。六窗都有 GENCODE v47 基因层，`cn` 均为 null。
+2. **`*` 等位（§1.1、§4.3、§11.1、§13.3）。** `wave_alleles.py` 把编号大于 35 的等位统一记为 `*`，不同等位无法区分。冻结编码器 `human_m2.encode_calls` 把它当作缺失。目标等位为 `*` 的格子标 `?`，原因码 `allele_star`，与 `.` 的 `target_missing` 分开。在参考计数和缺失率里，`*` 同样按缺失计。六窗共 817 格：C4 22、MHC-II 54、LPA 280、KIR 461，AMY1 与 CFH 为 0。
+3. **人群表（§13.6）。** 名册合并 1000 Genomes phase 3 panel 与 HPRC Release 2 样本表 `hprc_release2_sample_metadata.csv`。1000G 匹配 100/232，HPRC 匹配 232/232，229/232 有 population 缩写。两表都有时取 1000G 的 `pop`、`super_pop`、`gender`；否则取 HPRC 的 `population_abbreviation`、`sex`，`super_pop` 由 1000G 表中的对应关系补出。`family_id` 先取 1000G，缺失时取 HPRC。别名只用 HPRC 表的 `alternative_id`。CHM13 在 HPRC 表中，记 `role=reference`；HG002、HG005 记 `role=giab`；三者 population 为 null。HPRC 表的 URL 与 SHA-256 在 `*.samples.json` 的 `sources.hprc`，`*.provenance.json` 只记录 1000G 两张表的哈希。
+4. **C 的目标抽取（§13.5）。** 主抽取按 1000G 匹配率（0.431 < 0.80）做简单随机抽样，`target_rule=simple_random_match_rate_below_0.80`，加入 HPRC 标签后没有重抽。换种子 `20261218` 的结果在 `sensitivity`。按 population 分层的重抽另存在 `population_stratified`（种子 `20261217`，无标签的 3 人归为一层），只作敏感性，不替换主抽取。
+5. **必须位点与选点（§5.2、§13.4）。** `must_type` 由训练折矩阵直接判定：任一已观测等位频率 < 0.05 或出现次数 < 5，或整列无观测；不使用 A 的标签。rare-aware 按该位点上这类等位的观测总数降序排列，不计入缺失观测。overall 按列熵降序排列。两者都先取必须位点，再取其余位点。k=0 只给训练折众数，因为没有可见位点时 NN 无法计算距离。C4 以外的窗口在 `0, 10, 25, 50, 100, 200, 400, 800, 1600, 3200, 6400` 中取小于位点数的值，再加上全部位点数。

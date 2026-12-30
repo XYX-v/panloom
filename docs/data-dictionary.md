@@ -23,3 +23,10 @@
 | `gates.ecoli_coverage_train` | 由脚本写。1 kb 区间覆盖正负类都过 300，且 GBDT 赢过重复指示和众数才开。不是事件级 `ecoli_m1_train`。 |
 | `mash_non_core` | Mash 最近株在非核心基因上的准确率。整份 FASTA 素描，不是基因矩阵。 |
 | `attention` | 按可见位点 Hamming 距离对其他单倍型做 softmax 投票的位点块准确率。 |
+| `calls` 中的 `*` | `wave_alleles.py` 把编号大于 35 的等位统一记为 `*`。冻结编码器按缺失处理。 |
+| `allele_star` | 目标等位为 `*` 的格子，标签为 `?`（不可评估），与 `.` 的 `target_missing` 分开记录。 |
+| `must_type` | 训练折中含频率 < 0.05 或出现 < 5 次的等位，或整列无观测的位点。 |
+| `selected_rare_aware` | 按位点上稀有等位（频率 < 0.05 或出现 < 5 次）的观测总数降序选点，必须位点优先。 |
+| `selected_overall` | 按训练折列熵降序选点，必须位点优先。 |
+| `sensitivity`（`*.loo.json`） | 换种子 `20261218` 再简单随机抽 64 个目标的参考贡献敏感性。 |
+| `population_stratified`（`*.loo.json`） | 用 HPRC 人群标签分层重抽 64 个目标的敏感性，不替换冻结的主抽取。 |

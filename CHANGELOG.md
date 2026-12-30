@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- 文档对齐当前结果：`docs/model-card-m2.md` 写明决策包六窗（含 CFH）、M2 分窗评估五窗；`docs/model-card-m1.md` 标明 GBDT 0.596 与 0.798 各自的特征集；`docs/decision-protocol-c4.md` 新增 §16 记录实现口径。代码与结果未改。
+
 ## 1.12.1
 
 - 样本名册改用 HPRC Release 2 官方表：232/232 对上。1000 Genomes phase 3 仍是 100/232。CHM13 标 reference，HG002 标 GIAB（alternative_id NA24385）。没有手写别名。C 的 64 个目标仍是当时按 1000G 0.431 冻结的随机抽，没有重抽。

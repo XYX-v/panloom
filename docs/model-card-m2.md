@@ -27,7 +27,7 @@
 划分：按个体留出（同一个体两条单倍型不拆开），窗口内位点按坐标五段整段留出。
 部署方法：`attention_v2`。是否优于众数：True。 tau=0.002。first grid 0.5-10 degenerate (collapsed to majority, 0.933); regrid 0.0005-0.01 hybrid_threshold=0.005。 attention_v2 tau=0.002 beta=0.0 k=all m=10。
 
-决策格子、测点预算和参考贡献来自 `pipeline/decision_c4.py` 对这套冻结权重的新推理，**没有重训**。C4 协议 `c4-decision-1.0`；MHC-II / AMY1 / LPA / KIR 协议 `m2-decision-1.0`（同一套阈值和折，k 网格随位点数延长）。CFH 没有 M2 矩阵，不做。合池稀有箱 0.495 / 0.541（n=52023）不是任一窗口的决策数字。拷贝数为 null。只有内部 leave-individual-out，没有外部队列。不是临床结论。参考贡献的敏感性种子 `20261218` 再抽 64 个目标，与主抽重叠 17/64；各窗稀有 drop 的个体 Spearman 见 `results/decision/*/loo.json` 的 `sensitivity` 字段，大约 0.24–0.46，排名不稳定。
+决策格子、测点预算和参考贡献来自 `pipeline/decision_c4.py` 对这套冻结权重的新推理，**没有重训**。C4 协议 `c4-decision-1.0`；MHC-II / AMY1 / LPA / KIR / CFH 协议 `m2-decision-1.0`（同一套阈值和折，k 网格随位点数延长）。决策包共六个窗口；本卡的位点块评估、合池与分窗准确率只覆盖 C4 / MHC-II / AMY1 / LPA / KIR 五窗。CFH（464×2481）直接套用冻结的 `attention_v2` 生成决策包，没有位点块分窗评估，也不在合池数字里。实现与冻结协议的差异见 `docs/decision-protocol-c4.md` §16。合池稀有箱 0.495 / 0.541（n=52023）不是任一窗口的决策数字。拷贝数为 null。只有内部 leave-individual-out，没有外部队列。不是临床结论。参考贡献的敏感性种子 `20261218` 再抽 64 个目标，与主抽重叠 17/64；各窗稀有 drop 的个体 Spearman 见 `results/decision/*/*.loo.json` 的 `sensitivity` 字段，六窗为 0.236–0.465；按人群分层重抽的结果在 `population_stratified` 字段，为 0.165–0.474。排名不稳定。
 
 ### 位点块留出准确率
 - majority: 0.904（95% 区间 0.902–0.906），评分位点 9741822。
